@@ -9,26 +9,26 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package measurement ;import (_b "regexp";_c "strconv";);
+package measurement ;import (_e "regexp";_d "strconv";);const _gc =60000;
 
-// ToEMU converts float64 distance units to int64 EMU.
-func ToEMU (m float64 )int64 {return int64 (914400.0/Inch *m )};
-
-// Convert ST_Angle to degree.
-func DegreeFromSTAngle (stAngle int32 )float64 {return -float64 (stAngle )/_a };var _bg =_b .MustCompile ("\u005e\u005c\u0073\u002a\u0028\u002d\u003f\u005b\u0030\u002d\u0039]\u002b\u0028\u003f\u003a\u005c\u002e\u005b\u0030-\u0039]\u002b\u0029\u003f\u0029\u005c\u0073\u002a\u0028\u006d\u006d\u007c\u0063\u006d\u007c\u0069\u006e\u007c\u0070t\u007c\u0070\u0063\u007c\u0070\u0069\u0029\u005c\u0073\u002a\u0024");
-
+// FromEMU converts int64 EMU units to float64 distance units.
+func FromEMU (emu int64 )float64 {return float64 (emu )/914400*Inch };
 
 // Distance represents a distance and is automatically converted
 // to the units needed internally in the various ECMA 376 formats.
 type Distance float64 ;
 
+// Convert ST_Angle to degree.
+func DegreeFromSTAngle (stAngle int32 )float64 {return -float64 (stAngle )/_gc };
+
+// ToEMU converts float64 distance units to int64 EMU.
+func ToEMU (m float64 )int64 {return int64 (914400.0/Inch *m )};var _f =_e .MustCompile ("\u005e\u005c\u0073\u002a\u0028\u002d\u003f\u005b\u0030\u002d\u0039]\u002b\u0028\u003f\u003a\u005c\u002e\u005b\u0030-\u0039]\u002b\u0029\u003f\u0029\u005c\u0073\u002a\u0028\u006d\u006d\u007c\u0063\u006d\u007c\u0069\u006e\u007c\u0070t\u007c\u0070\u0063\u007c\u0070\u0069\u0029\u005c\u0073\u002a\u0024");
+
+
 // ParseUniversalMeasure converts an OOXML ST_UniversalMeasure string such as
 // "2.5pt", "0.5in" or "10mm" to a Distance. It reports false for anything
 // that is not a number followed by one of mm, cm, in, pt, pc or pi.
-func ParseUniversalMeasure (s string )(Distance ,bool ){_f :=_bg .FindStringSubmatch (s );if _f ==nil {return 0,false ;};_e ,_fb :=_c .ParseFloat (_f [1],64);if _fb !=nil {return 0,false ;};switch _f [2]{case "\u006d\u006d":return Distance (_e )*Millimeter ,true ;
-case "\u0063\u006d":return Distance (_e )*Centimeter ,true ;case "\u0069\u006e":return Distance (_e )*Inch ,true ;case "\u0070\u0063","\u0070\u0069":return Distance (_e )*12*Point ,true ;default:return Distance (_e )*Point ,true ;};};const (Zero Distance =0;
+func ParseUniversalMeasure (s string )(Distance ,bool ){_de :=_f .FindStringSubmatch (s );if _de ==nil {return 0,false ;};_gb ,_c :=_d .ParseFloat (_de [1],64);if _c !=nil {return 0,false ;};switch _de [2]{case "\u006d\u006d":return Distance (_gb )*Millimeter ,true ;
+case "\u0063\u006d":return Distance (_gb )*Centimeter ,true ;case "\u0069\u006e":return Distance (_gb )*Inch ,true ;case "\u0070\u0063","\u0070\u0069":return Distance (_gb )*12*Point ,true ;default:return Distance (_gb )*Point ,true ;};};const (Zero Distance =0;
 Point =1;Pixel72 =1.0/72.0*Inch ;Pixel96 =1.0/96.0*Inch ;HalfPoint =1.0/2.0*Point ;Character =7*Point ;Millimeter =2.83465*Point ;Centimeter =10*Millimeter ;Inch =72*Point ;Foot =12*Inch ;Twips =1.0/20.0*Point ;EMU =1.0/914400.0*Inch ;HundredthPoint =1/100.0;
 Dxa =Twips ;);
-
-// FromEMU converts int64 EMU units to float64 distance units.
-func FromEMU (emu int64 )float64 {return float64 (emu )/914400*Inch };const _a =60000;

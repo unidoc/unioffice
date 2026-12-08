@@ -11,42 +11,52 @@
 
 // Package memstore implements tempStorage interface
 // by using memory as a storage
-package memstore ;import (_d "encoding/hex";_b "errors";_f "fmt";_fc "github.com/unidoc/unioffice/v2/common/tempstorage";_e "io";_ca "io/ioutil";_c "math/rand";_a "sync";);
-
-// Write writes to the end of the underlying memDataCell in order to implement Writer interface
-func (_ae *memFile )Write (p []byte )(int ,error ){_ae ._fa ._ea =append (_ae ._fa ._ea ,p ...);_ae ._fa ._ab +=int64 (len (p ));return len (p ),nil ;};
-
-// TempFile creates a new empty file in the storage and returns it
-func (_bc *memStorage )TempFile (dir ,pattern string )(_fc .File ,error ){_adg :=dir +"\u002f"+_fbg (pattern );_bf :=&memDataCell {_eb :_adg ,_ea :[]byte {}};_efa :=&memFile {_fa :_bf };_bc ._ed .Store (_adg ,_bf );return _efa ,nil ;};
-
-// TempDir creates a name for a new temp directory using a pattern argument
-func (_bb *memStorage )TempDir (pattern string )(string ,error ){return _fbg (pattern ),nil };
-
-// SetAsStorage sets temp storage as a memory storage
-func SetAsStorage (){_ef :=memStorage {_ed :_a .Map {}};_fc .SetAsStorage (&_ef )};type memStorage struct{_ed _a .Map };type memDataCell struct{_eb string ;_ea []byte ;_ab int64 ;};
+package memstore ;import (_ef "encoding/hex";_d "errors";_e "fmt";_ce "github.com/unidoc/unioffice/v2/common/tempstorage";_c "io";_cf "io/ioutil";_f "math/rand";_cd "strings";_ac "sync";);
 
 // Read reads from the underlying memDataCell in order to implement Reader interface
-func (_fb *memFile )Read (p []byte )(int ,error ){_dc :=_fb ._fd ;_ce :=_fb ._fa ._ab ;_ad :=int64 (len (p ));if _ad > _ce {_ad =_ce ;p =p [:_ad ];};if _dc >=_ce {return 0,_e .EOF ;};_aa :=_dc +_ad ;if _aa >=_ce {_aa =_ce ;};_bg :=copy (p ,_fb ._fa ._ea [_dc :_aa ]);
-_fb ._fd =_aa ;return _bg ,nil ;};func _ceb (_dcd int )(string ,error ){_gf :=make ([]byte ,_dcd );if _ ,_fbgb :=_c .Read (_gf );_fbgb !=nil {return "",_fbgb ;};return _d .EncodeToString (_gf ),nil ;};
-
-// Open returns tempstorage File object by name
-func (_fad *memStorage )Open (path string )(_fc .File ,error ){_cg ,_de :=_fad ._ed .Load (path );if !_de {return nil ,_b .New (_f .Sprintf ("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073",path ));
-};return &memFile {_fa :_cg .(*memDataCell )},nil ;};func _fbg (_ga string )string {_fde ,_ :=_ceb (6);return _ga +_fde };type memFile struct{_fa *memDataCell ;_fd int64 ;};
-
-// RemoveAll removes all files according to the dir argument prefix
-func (_cea *memStorage )RemoveAll (dir string )error {_cea ._ed .Range (func (_fadd ,_db interface{})bool {_cea ._ed .Delete (_fadd );return true });return nil ;};
+func (_dc *memFile )Read (p []byte )(int ,error ){_gb :=_dc ._cc ;_cff :=_dc ._g ._edb ;_b :=int64 (len (p ));if _b > _cff {_b =_cff ;p =p [:_b ];};if _gb >=_cff {return 0,_c .EOF ;};_fa :=_gb +_b ;if _fa >=_cff {_fa =_cff ;};_ab :=copy (p ,_dc ._g ._gf [_gb :_fa ]);
+_dc ._cc =_fa ;return _ab ,nil ;};
 
 // Close is not applicable in this implementation
-func (_ec *memFile )Close ()error {return nil };
+func (_bf *memFile )Close ()error {return nil };func (_fe *memStorage )hold (_fb string ,_bc *memDataCell )bool {_fe ._gba .Lock ();defer _fe ._gba .Unlock ();if _ ,_edd :=_fe ._ca .Load (_fb );_edd {if _ ,_agf :=_fe ._ace [_fb ];_agf {_fe ._ace [_fb ]++;
+};return true ;};if _bc !=nil {_fe ._ca .Store (_fb ,_bc );_fe ._ace [_fb ]=1;};return false ;};
 
-// Name returns the filename of the underlying memDataCell
-func (_ff *memFile )Name ()string {return _ff ._fa ._eb };
+// Open returns tempstorage File object by name
+func (_acb *memStorage )Open (path string )(_ce .File ,error ){_eg ,_ag :=_acb ._ca .Load (path );if !_ag {return nil ,_d .New (_e .Sprintf ("\u0043\u0061\u006eno\u0074\u0020\u006f\u0070\u0065\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0025\u0073",path ));
+};return &memFile {_g :_eg .(*memDataCell )},nil ;};type memStorage struct{_ca _ac .Map ;_gba _ac .Mutex ;_ace map[string ]int ;};type memDataCell struct{_df string ;_gf []byte ;_edb int64 ;};
+
+// SetAsStorage sets temp storage as a memory storage
+func SetAsStorage (){_ce .SetAsStorage (&memStorage {_ace :map[string ]int {}})};
 
 // ReadAt reads from the underlying memDataCell at an offset provided in order to implement ReaderAt interface.
 // It does not affect f.readOffset.
-func (_aae *memFile )ReadAt (p []byte ,readOffset int64 )(int ,error ){_af :=_aae ._fa ._ab ;_fg :=int64 (len (p ));if _fg > _af {_fg =_af ;p =p [:_fg ];};if readOffset >=_af {return 0,_e .EOF ;};_bd :=readOffset +_fg ;if _bd >=_af {_bd =_af ;};_cee :=copy (p ,_aae ._fa ._ea [readOffset :_bd ]);
-return _cee ,nil ;};
+func (_ed *memFile )ReadAt (p []byte ,readOffset int64 )(int ,error ){_be :=_ed ._g ._edb ;_ae :=int64 (len (p ));if _ae > _be {_ae =_be ;p =p [:_ae ];};if readOffset >=_be {return 0,_c .EOF ;};_bee :=readOffset +_ae ;if _bee >=_be {_bee =_be ;};_fad :=copy (p ,_ed ._g ._gf [readOffset :_bee ]);
+return _fad ,nil ;};
 
-// Add reads a file from a disk and adds it to the storage
-func (_bbd *memStorage )Add (path string )error {_ ,_cf :=_bbd ._ed .Load (path );if _cf {return nil ;};_fcd ,_gc :=_ca .ReadFile (path );if _gc !=nil {return _gc ;};_bbd ._ed .Store (path ,&memDataCell {_eb :path ,_ea :_fcd ,_ab :int64 (len (_fcd ))});
+// Release drops one caller of the file added at path and removes the file
+// once none is left.
+func (_bcb *memStorage )Release (path string )error {_bcb ._gba .Lock ();defer _bcb ._gba .Unlock ();_ge ,_ff :=_bcb ._ace [path ];if !_ff {return nil ;};if _ge > 1{_bcb ._ace [path ]=_ge -1;return nil ;};delete (_bcb ._ace ,path );_bcb ._ca .Delete (path );
 return nil ;};
+
+// RemoveAll removes the file or directory at dir with everything under it,
+// callers of the files included, leaving the rest of the storage alone.
+func (_fg *memStorage )RemoveAll (dir string )error {if dir ==""{return nil ;};_fg ._gba .Lock ();defer _fg ._gba .Unlock ();_fg ._ca .Range (func (_efa ,_acd interface{})bool {if _ade :=_efa .(string );_ade ==dir ||_cd .HasPrefix (_ade ,dir +"\u002f"){_fg ._ca .Delete (_efa );
+delete (_fg ._ace ,_ade );};return true ;});return nil ;};
+
+// Write writes to the end of the underlying memDataCell in order to implement Writer interface
+func (_de *memFile )Write (p []byte )(int ,error ){_de ._g ._gf =append (_de ._g ._gf ,p ...);_de ._g ._edb +=int64 (len (p ));return len (p ),nil ;};type memFile struct{_g *memDataCell ;_cc int64 ;};func _egd (_beb string )string {_dg ,_ :=_cgg (6);return _beb +_dg };
+func _cgg (_fbd int )(string ,error ){_faf :=make ([]byte ,_fbd );if _ ,_bg :=_f .Read (_faf );_bg !=nil {return "",_bg ;};return _ef .EncodeToString (_faf ),nil ;};
+
+// TempDir creates a name for a new temp directory using a pattern argument
+func (_ad *memStorage )TempDir (pattern string )(string ,error ){return _egd (pattern ),nil };
+
+// TempFile creates a new empty file in the storage and returns it
+func (_cdb *memStorage )TempFile (dir ,pattern string )(_ce .File ,error ){_cg :=dir +"\u002f"+_egd (pattern );_caf :=&memDataCell {_df :_cg ,_gf :[]byte {}};_ea :=&memFile {_g :_caf };_cdb ._ca .Store (_cg ,_caf );return _ea ,nil ;};
+
+// Add reads a file from a disk and adds it to the storage, kept until every
+// caller has released it. A file the storage holds for another reason (one
+// made with TempFile) is left to its owner and not counted.
+func (_ga *memStorage )Add (path string )error {if _ga .hold (path ,nil ){return nil ;};_ee ,_bd :=_cf .ReadFile (path );if _bd !=nil {return _bd ;};_ga .hold (path ,&memDataCell {_df :path ,_gf :_ee ,_edb :int64 (len (_ee ))});return nil ;};
+
+// Name returns the filename of the underlying memDataCell
+func (_ede *memFile )Name ()string {return _ede ._g ._df };

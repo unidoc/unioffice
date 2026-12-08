@@ -9,4 +9,4 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package algo ;func RepeatString (s string ,cnt int )string {if cnt <=0{return "";};_a :=make ([]byte ,len (s )*cnt );_c :=[]byte (s );for _d :=0;_d < cnt ;_d ++{copy (_a [_d :],_c );};return string (_a );};
+package algo ;func RepeatString (s string ,cnt int )string {if cnt <=0{return "";};_e :=make ([]byte ,len (s )*cnt );_b :=[]byte (s );for _c :=0;_c < cnt ;_c ++{copy (_e [_c :],_b );};return string (_e );};

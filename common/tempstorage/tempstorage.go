@@ -11,24 +11,36 @@
 
 package tempstorage ;import _e "io";
 
-// Add reads a file from a disk and adds it to the storage.
-func Add (path string )error {return _cd .Add (path )};type storage interface{Open (_a string )(File ,error );TempFile (_c ,_ab string )(File ,error );TempDir (_ba string )(string ,error );RemoveAll (_f string )error ;Add (_cf string )error ;};
+// CopyFile copies the storage file at src into a new file in the directory
+// dir and returns the copy's path. A copy that cannot be completed is
+// removed.
+func CopyFile (src ,dir string )(string ,error ){_gd ,_ab :=_ed .Open (src );if _ab !=nil {return "",_ab ;};defer _gd .Close ();_cb ,_ab :=_ed .TempFile (dir ,"\u007a\u007a");if _ab !=nil {return "",_ab ;};if _ ,_b :=_e .Copy (_cb ,_gd );_b !=nil {_cb .Close ();
+_ed .RemoveAll (_cb .Name ());return "",_b ;};if _dg :=_cb .Close ();_dg !=nil {_ed .RemoveAll (_cb .Name ());return "",_dg ;};return _cb .Name (),nil ;};
 
-// TempFile creates new empty file in the storage and returns it.
-func TempFile (dir ,pattern string )(File ,error ){return _cd .TempFile (dir ,pattern )};var _cd storage ;
+// SetAsStorage changes temporary storage to newStorage.
+func SetAsStorage (newStorage storage ){_ed =newStorage };var _ed storage ;
+
+// Open returns tempstorage File object by name.
+func Open (path string )(File ,error ){return _ed .Open (path )};
 
 // File is a representation of a storage file
 // with Read, Write, Close and Name methods identical to os.File.
 type File interface{_e .Reader ;_e .ReaderAt ;_e .Writer ;_e .Closer ;Name ()string ;};
 
-// Open returns tempstorage File object by name.
-func Open (path string )(File ,error ){return _cd .Open (path )};
+// Release tells the storage that the caller of Add no longer needs the file
+// at path; a storage that keeps added files frees one once every caller has
+// released it. A storage that reads files from disk ignores it.
+func Release (path string )error {if _ae ,_ga :=_ed .(interface{Release (_db string )error ;});_ga {return _ae .Release (path );};return nil ;};
 
 // RemoveAll removes all files according to the dir argument prefix.
-func RemoveAll (dir string )error {return _cd .RemoveAll (dir )};
+func RemoveAll (dir string )error {return _ed .RemoveAll (dir )};
 
 // TempDir creates a name for a new temp directory using a pattern argument.
-func TempDir (pattern string )(string ,error ){return _cd .TempDir (pattern )};
+func TempDir (pattern string )(string ,error ){return _ed .TempDir (pattern )};
 
-// SetAsStorage changes temporary storage to newStorage.
-func SetAsStorage (newStorage storage ){_cd =newStorage };
+// Add reads a file from a disk and adds it to the storage.
+func Add (path string )error {return _ed .Add (path )};
+
+// TempFile creates new empty file in the storage and returns it.
+func TempFile (dir ,pattern string )(File ,error ){return _ed .TempFile (dir ,pattern )};type storage interface{Open (_a string )(File ,error );TempFile (_f ,_g string )(File ,error );TempDir (_d string )(string ,error );RemoveAll (_aa string )error ;Add (_da string )error ;
+};

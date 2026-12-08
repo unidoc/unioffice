@@ -9,512 +9,93 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package presentation ;import (_fe "archive/zip";_fa "bytes";_da "crypto/sha256";_cg "encoding/xml";_ag "errors";_eg "fmt";_e "github.com/unidoc/unioffice/v2";_gdc "github.com/unidoc/unioffice/v2/common";_acd "github.com/unidoc/unioffice/v2/common/logger";
-_bf "github.com/unidoc/unioffice/v2/common/tempstorage";_gc "github.com/unidoc/unioffice/v2/crypto";_fg "github.com/unidoc/unioffice/v2/drawing";_ba "github.com/unidoc/unioffice/v2/internal/choiceorder";_fgb "github.com/unidoc/unioffice/v2/internal/formatutils";
-_fcg "github.com/unidoc/unioffice/v2/internal/license";_bff "github.com/unidoc/unioffice/v2/internal/mscfb";_cb "github.com/unidoc/unioffice/v2/internal/offcrypto";_ccg "github.com/unidoc/unioffice/v2/internal/oledetect";_dc "github.com/unidoc/unioffice/v2/measurement";
-_af "github.com/unidoc/unioffice/v2/schema/soo/dml";_bfd "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";_fc "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";_fee "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_cbe "github.com/unidoc/unioffice/v2/schema/soo/pml";
-_gb "github.com/unidoc/unioffice/v2/zippkg";_dg "image";_c "image/jpeg";_ge "io";_db "math";_eb "os";_cc "path";_ac "regexp";_b "slices";_gd "sort";_d "strconv";_g "strings";_f "sync/atomic";_ab "time";);
-
-// Slide represents a slide of a presentation.
-type Slide struct{_gbcc *_cbe .CT_SlideIdListEntry ;_dddg *_cbe .Sld ;_gfdb *Presentation ;_fbg *_af .CT_ColorMapping ;};
-
-// GetPlaceholderByIndex returns a placeholder given its index.  If there are multiplace
-// placeholders of the same index, this method returns the first one.  You must use the
-// PlaceHolders() method to access the others.
-func (_bagd Slide )GetPlaceholderByIndex (idx uint32 )(PlaceHolder ,error ){for _ ,_aead :=range _bagd ._dddg .CSld .SpTree .GroupShapeChoice {if _aead .Sp !=nil &&_aead .Sp .NvSpPr !=nil &&_aead .Sp .NvSpPr .NvPr !=nil &&_aead .Sp .NvSpPr .NvPr .Ph !=nil {if (idx ==0&&_aead .Sp .NvSpPr .NvPr .Ph .IdxAttr ==nil )||(_aead .Sp .NvSpPr .NvPr .Ph .IdxAttr !=nil &&*_aead .Sp .NvSpPr .NvPr .Ph .IdxAttr ==idx ){return PlaceHolder {_aead .Sp ,_bagd ._dddg },nil ;
-};};};return PlaceHolder {},_ag .New ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072");};
-
-// PresentationText is an array of extracted text items which has some methods for representing extracted text.
-type PresentationText struct{Slides []*SlideText ;};
-
-// SetTextAnchor controls the text anchoring
-func (_gcgd TextBox )SetTextAnchor (a _af .ST_TextAnchoringType ){_gcgd ._fcgeab .TxBody .BodyPr =_af .NewCT_TextBodyProperties ();_gcgd ._fcgeab .TxBody .BodyPr .AnchorAttr =a ;};func (_edcb *Presentation )slidePartNumber (_eged Slide )(int ,bool ){if _agaa :=_edcb .slidePosition (_eged );
-_agaa >=0&&_agaa < len (_edcb ._cfcc ){return _edcb ._cfcc [_agaa ],true ;};return 0,false ;};func _dfgc ()*_af .Theme {_cafd :=_af .NewTheme ();_cafd .NameAttr =_e .String ("\u0075n\u0069o\u0066\u0066\u0069\u0063\u0065\u0020\u0054\u0068\u0065\u006d\u0065");
-_cafd .ThemeElements .ClrScheme .NameAttr ="\u004f\u0066\u0066\u0069\u0063\u0065";_cafd .ThemeElements .ClrScheme .Dk1 .SysClr =_af .NewCT_SystemColor ();_cafd .ThemeElements .ClrScheme .Dk1 .SysClr .LastClrAttr =_e .String ("\u0030\u0030\u0030\u0030\u0030\u0030");
-_cafd .ThemeElements .ClrScheme .Dk1 .SysClr .ValAttr =_af .ST_SystemColorValWindowText ;_cafd .ThemeElements .ClrScheme .Lt1 .SysClr =_af .NewCT_SystemColor ();_cafd .ThemeElements .ClrScheme .Lt1 .SysClr .LastClrAttr =_e .String ("\u0066\u0066\u0066\u0066\u0066\u0066");
-_cafd .ThemeElements .ClrScheme .Lt1 .SysClr .ValAttr =_af .ST_SystemColorValWindow ;_cafd .ThemeElements .ClrScheme .Dk2 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Dk2 .SrgbClr .ValAttr ="\u0034\u0034\u0035\u0034\u0036\u0061";_cafd .ThemeElements .ClrScheme .Lt2 .SrgbClr =_af .NewCT_SRgbColor ();
-_cafd .ThemeElements .ClrScheme .Lt2 .SrgbClr .ValAttr ="\u0065\u0037\u0065\u0037\u0065\u0036";_cafd .ThemeElements .ClrScheme .Accent1 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent1 .SrgbClr .ValAttr ="\u0034\u0034\u0037\u0032\u0063\u0034";
-_cafd .ThemeElements .ClrScheme .Accent2 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent2 .SrgbClr .ValAttr ="\u0065\u0064\u0037\u0064\u0033\u0031";_cafd .ThemeElements .ClrScheme .Accent3 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent3 .SrgbClr .ValAttr ="\u0061\u0035\u0061\u0035\u0061\u0035";
-_cafd .ThemeElements .ClrScheme .Accent4 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent4 .SrgbClr .ValAttr ="\u0066\u0066\u0063\u0030\u0030\u0030";_cafd .ThemeElements .ClrScheme .Accent5 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent5 .SrgbClr .ValAttr ="\u0035\u0062\u0039\u0062\u0064\u0035";
-_cafd .ThemeElements .ClrScheme .Accent6 .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Accent6 .SrgbClr .ValAttr ="\u0037\u0030\u0061\u0064\u0034\u0037";_cafd .ThemeElements .ClrScheme .Hlink .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .Hlink .SrgbClr .ValAttr ="\u0030\u0035\u0036\u0033\u0063\u0031";
-_cafd .ThemeElements .ClrScheme .FolHlink .SrgbClr =_af .NewCT_SRgbColor ();_cafd .ThemeElements .ClrScheme .FolHlink .SrgbClr .ValAttr ="\u0039\u0035\u0034\u0066\u0037\u0032";_cafd .ThemeElements .FontScheme .NameAttr ="\u004f\u0066\u0066\u0069\u0063\u0065";
-_cafd .ThemeElements .FontScheme .MajorFont .Latin .TypefaceAttr ="\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0020\u004c\u0069\u0067\u0068\u0074";_cafd .ThemeElements .FontScheme .MinorFont .Latin .TypefaceAttr ="\u0043a\u006c\u0069\u0062\u0072\u0069";
-_cafd .ThemeElements .FmtScheme .NameAttr =_e .String ("\u004f\u0066\u0066\u0069\u0063\u0065");_bca :=_af .NewEG_FillProperties ();_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_bca );
-_bca .FillPropertiesChoice .SolidFill =&_af .CT_SolidColorFillProperties {SchemeClr :&_af .CT_SchemeColor {ValAttr :_af .ST_SchemeColorValPhClr }};_bca =_af .NewEG_FillProperties ();_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_bca );
-_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_bca );_bca .FillPropertiesChoice .GradFill =&_af .CT_GradientFillProperties {RotWithShapeAttr :_e .Bool (true ),GsLst :&_af .CT_GradientStopList {},ShadePropertiesChoice :&_af .EG_ShadePropertiesChoice {Lin :&_af .CT_LinearShadeProperties {}}};
-_bca .FillPropertiesChoice .GradFill .ShadePropertiesChoice .Lin .AngAttr =_e .Int32 (5400000);_bca .FillPropertiesChoice .GradFill .ShadePropertiesChoice .Lin .ScaledAttr =_e .Bool (false );_afbd :=_af .NewCT_GradientStop ();_afbd .PosAttr .ST_PositiveFixedPercentageDecimal =_e .Int32 (0);
-_afbd .SchemeClr =&_af .CT_SchemeColor {ValAttr :_af .ST_SchemeColorValPhClr };_bca .FillPropertiesChoice .GradFill .GsLst .Gs =append (_bca .FillPropertiesChoice .GradFill .GsLst .Gs ,_afbd );_afbd =_af .NewCT_GradientStop ();_afbd .PosAttr .ST_PositiveFixedPercentageDecimal =_e .Int32 (50000);
-_afbd .SchemeClr =&_af .CT_SchemeColor {ValAttr :_af .ST_SchemeColorValPhClr };_bca .FillPropertiesChoice .GradFill .GsLst .Gs =append (_bca .FillPropertiesChoice .GradFill .GsLst .Gs ,_afbd );_cafd .ThemeElements .FmtScheme .LnStyleLst =_af .NewCT_LineStyleList ();
-for _bcfc :=0;_bcfc < 3;_bcfc ++{_gdab :=_af .NewCT_LineProperties ();_gdab .WAttr =_e .Int32 (int32 (6350*(_bcfc +1)));_gdab .CapAttr =_af .ST_LineCapFlat ;_gdab .CmpdAttr =_af .ST_CompoundLineSng ;_gdab .AlgnAttr =_af .ST_PenAlignmentCtr ;_cafd .ThemeElements .FmtScheme .LnStyleLst .Ln =append (_cafd .ThemeElements .FmtScheme .LnStyleLst .Ln ,_gdab );
-};_cafd .ThemeElements .FmtScheme .EffectStyleLst =_af .NewCT_EffectStyleList ();for _dfd :=0;_dfd < 3;_dfd ++{_gffg :=_af .NewCT_EffectStyleItem ();_gffg .EffectPropertiesChoice .EffectLst =_af .NewCT_EffectList ();_cafd .ThemeElements .FmtScheme .EffectStyleLst .EffectStyle =append (_cafd .ThemeElements .FmtScheme .EffectStyleLst .EffectStyle ,_gffg );
-};_ebab :=_af .NewEG_FillProperties ();_ebab .FillPropertiesChoice .SolidFill =&_af .CT_SolidColorFillProperties {SchemeClr :&_af .CT_SchemeColor {ValAttr :_af .ST_SchemeColorValPhClr }};_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_ebab );
-_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_ebab );_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_cafd .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_bca );
-return _cafd ;};
-
-// Images returns the images referenced by the slide, in relationship order.
-// Images that come only from the slide layout or master are not included.
-func (_cgagb *Slide )Images ()[]_gdc .ImageRef {_agec :=_cgagb .getSlideRels ();if (_agec ==_gdc .Relationships {}){return nil ;};var _fdgf []_gdc .ImageRef ;for _ ,_agac :=range _agec .Relationships (){if _agac .Type ()!=_e .ImageType {continue ;};for _ ,_bggg :=range _cgagb ._gfdb .Images {if _bggg .Target ()==_agac .Target (){_fdgf =append (_fdgf ,_bggg );
-break ;};};};return _fdgf ;};
-
-// GetSlideLayout returns a slide layout related to the slide.
-func (_afed *Slide )GetSlideLayout ()*_cbe .SldLayout {_dbdgb :=_afed .getSlideRels ();for _ ,_badfab :=range _dbdgb .Relationships (){if _badfab .Type ()==_e .SlideLayoutType {if _eefa ,_fbbe :=_fgb .StringToNumbers (_badfab .Target ());_fbbe {return _afed ._gfdb ._dcda [_eefa -1];
-};return nil ;};};return nil ;};func _abfa (_fbec *_cbe .CT_GroupShape )uint32 {var _dfbe uint32 ;if _fbec .NvGrpSpPr !=nil &&_fbec .NvGrpSpPr .CNvPr !=nil {_dfbe =_fbec .NvGrpSpPr .CNvPr .IdAttr ;};for _ ,_gaed :=range _fbec .GroupShapeChoice {var _gaef *_af .CT_NonVisualDrawingProps ;
-switch {case _gaed .Sp !=nil &&_gaed .Sp .NvSpPr !=nil :_gaef =_gaed .Sp .NvSpPr .CNvPr ;case _gaed .GrpSp !=nil :if _gcege :=_abfa (_gaed .GrpSp );_gcege > _dfbe {_dfbe =_gcege ;};continue ;case _gaed .GraphicFrame !=nil &&_gaed .GraphicFrame .NvGraphicFramePr !=nil :_gaef =_gaed .GraphicFrame .NvGraphicFramePr .CNvPr ;
-case _gaed .CxnSp !=nil &&_gaed .CxnSp .NvCxnSpPr !=nil :_gaef =_gaed .CxnSp .NvCxnSpPr .CNvPr ;case _gaed .Pic !=nil &&_gaed .Pic .NvPicPr !=nil :_gaef =_gaed .Pic .NvPicPr .CNvPr ;};if _gaef !=nil &&_gaef .IdAttr > _dfbe {_dfbe =_gaef .IdAttr ;};};return _dfbe ;
-};
-
-// SetHidden controls whether the slide is skipped during the slide show.
-// Unhiding removes the attribute, matching what PowerPoint writes.
-func (_fbbag Slide )SetHidden (hidden bool ){if hidden {_fbbag ._dddg .ShowAttr =_e .Bool (false );}else {_fbbag ._dddg .ShowAttr =nil ;};};
-
-// Paragraphs returns the paragraphs of the notes body placeholder.
-func (_bffa Notes )Paragraphs ()[]_fg .Paragraph {_bbbb :=[]_fg .Paragraph {};_febe :=_bffa .bodyShape ();if _febe ==nil ||_febe .TxBody ==nil {return _bbbb ;};for _ ,_gcgb :=range _febe .TxBody .P {_bbbb =append (_bbbb ,_fg .MakeParagraph (_gcgb ));};
-return _bbbb ;};func _ebe (_geg uint32 ,_bdd ,_cd ,_ef string ,_ad func ()uint32 )*_cbe .CT_TimeNodeListChoice {_fd :=_cbe .NewCT_TLAnimateBehavior ();_fd .CalcmodeAttr =_cbe .ST_TLAnimateBehaviorCalcModeLin ;_fd .ValueTypeAttr =_cbe .ST_TLAnimateBehaviorValueTypeNum ;
-_fd .CBhvr .AdditiveAttr =_cbe .ST_TLBehaviorAdditiveTypeBase ;_fd .CBhvr .CTn .IdAttr =_e .Uint32 (_ad ());_fd .CBhvr .CTn .DurAttr =_bda (500);_fd .CBhvr .CTn .FillAttr =_cbe .ST_TLTimeNodeFillTypeHold ;_fd .CBhvr .TgtEl =_bce (_geg );_fd .CBhvr .AttrNameLst =_cbe .NewCT_TLBehaviorAttributeNameList ();
-_fd .CBhvr .AttrNameLst .AttrName =[]string {_bdd };_fd .TavLst =_cbe .NewCT_TLTimeAnimateValueList ();_fd .TavLst .Tav =append (_fd .TavLst .Tav ,_cad (0,_cd ),_cad (100000,_ef ));_ffa :=_cbe .NewCT_TimeNodeListChoice ();_ffa .Anim =_fd ;return _ffa ;
-};func _fead (_cdag *_cbe .CT_SlideTransition )Transition {_dacdg :=Transition {};switch _cdag .SpdAttr {case _cbe .ST_TransitionSpeedSlow :_dacdg .Speed =SpeedSlow ;case _cbe .ST_TransitionSpeedMed :_dacdg .Speed =SpeedMedium ;default:_dacdg .Speed =SpeedFast ;
-};if _cdag .AdvClickAttr !=nil &&!*_cdag .AdvClickAttr {_dacdg .DisableAdvanceOnClick =true ;};if _cdag .AdvTmAttr !=nil {_dacdg .AutoAdvance =true ;_dacdg .AdvanceAfter =_ab .Duration (*_cdag .AdvTmAttr )*_ab .Millisecond ;};_cced :=_cdag .SlideTransitionChoice ;
-if _cced ==nil {return _dacdg ;};switch {case _cced .Cut !=nil :_dacdg .Type ,_dacdg .ThroughBlack =TransitionCut ,_ccgb (_cced .Cut );case _cced .Fade !=nil :_dacdg .Type ,_dacdg .ThroughBlack =TransitionFade ,_ccgb (_cced .Fade );case _cced .Blinds !=nil :_dacdg .Type ,_dacdg .Direction =TransitionBlinds ,_fefg (_cced .Blinds .DirAttr );
-case _cced .Checker !=nil :_dacdg .Type ,_dacdg .Direction =TransitionChecker ,_fefg (_cced .Checker .DirAttr );case _cced .Comb !=nil :_dacdg .Type ,_dacdg .Direction =TransitionComb ,_fefg (_cced .Comb .DirAttr );case _cced .RandomBar !=nil :_dacdg .Type ,_dacdg .Direction =TransitionRandomBar ,_fefg (_cced .RandomBar .DirAttr );
-case _cced .Cover !=nil :_dacdg .Type ,_dacdg .Direction =TransitionCover ,_gbde (_cced .Cover .DirAttr );case _cced .Pull !=nil :_dacdg .Type ,_dacdg .Direction =TransitionPull ,_gbde (_cced .Pull .DirAttr );case _cced .Push !=nil :_dacdg .Type ,_dacdg .Direction =TransitionPush ,_ggdf (_cced .Push .DirAttr );
-case _cced .Wipe !=nil :_dacdg .Type ,_dacdg .Direction =TransitionWipe ,_ggdf (_cced .Wipe .DirAttr );case _cced .Strips !=nil :_dacdg .Type ,_dacdg .Direction =TransitionStrips ,_baea (_cced .Strips .DirAttr );case _cced .Split !=nil :_dacdg .Type ,_dacdg .Direction =TransitionSplit ,_fgac (_cced .Split .OrientAttr ,_cced .Split .DirAttr );
-case _cced .Wheel !=nil :_dacdg .Type ,_dacdg .Spokes =TransitionWheel ,4;if _cced .Wheel .SpokesAttr !=nil {_dacdg .Spokes =*_cced .Wheel .SpokesAttr ;};case _cced .Zoom !=nil :_dacdg .Type ,_dacdg .Direction =TransitionZoom ,_aaced (_cced .Zoom .DirAttr );
-case _cced .Circle !=nil :_dacdg .Type =TransitionCircle ;case _cced .Diamond !=nil :_dacdg .Type =TransitionDiamond ;case _cced .Dissolve !=nil :_dacdg .Type =TransitionDissolve ;case _cced .Newsflash !=nil :_dacdg .Type =TransitionNewsflash ;case _cced .Plus !=nil :_dacdg .Type =TransitionPlus ;
-case _cced .Random !=nil :_dacdg .Type =TransitionRandom ;case _cced .Wedge !=nil :_dacdg .Type =TransitionWedge ;};return _dacdg ;};
-
-// SetShowJump makes clicking the image navigate the running slide show.
-func (_adcg Image )SetShowJump (j _fg .ShowJump )_fg .Hyperlink {_ffgg :=_fda (_adcg .nonVisualProps ());_ffgg .SetShowJump (j );return _ffgg ;};
-
-// Paragraphs returns the paragraphs defined in the placeholder.
-func (_dfaff PlaceHolder )Paragraphs ()[]_fg .Paragraph {_fgg :=[]_fg .Paragraph {};for _ ,_agca :=range _dfaff ._gbea .TxBody .P {_fgg =append (_fgg ,_fg .MakeParagraph (_agca ));};return _fgg ;};
-
-// SlideLayouts returns a slice of all layouts in SlideMaster.
-func (_dgbee SlideMaster )SlideLayouts ()[]SlideLayout {_fbfc :=map[string ]int {};_fcda :=[]SlideLayout {};for _ ,_cge :=range _dgbee ._bfef .Relationships (){_ccffb :=_g .Replace (_cge .Target (),".\u002e\u002f\u0073\u006c\u0069\u0064e\u004c\u0061\u0079\u006f\u0075\u0074\u0073\u002f\u0073l\u0069\u0064\u0065L\u0061y\u006f\u0075\u0074","",-1);
-_ccffb =_g .Replace (_ccffb ,"\u002e\u0078\u006d\u006c","",-1);if _gggd ,_baga :=_d .ParseInt (_ccffb ,10,32);_baga ==nil {_fbfc [_cge .ID ()]=int (_gggd );};};for _ ,_geaaa :=range _dgbee ._bada .SldLayoutIdLst .SldLayoutId {if _cedf ,_eefb :=_fbfc [_geaaa .RIdAttr ];
-_eefb {_ddgg :=_dgbee ._gfbg ._dcda [_cedf -1];_fcda =append (_fcda ,SlideLayout {_ddgg });};};return _fcda ;};
-
-// AddSlideWithLayout adds a new slide with content copied from a layout.  Normally you should
-// use AddDefaultSlideWithLayout as it will do some post processing similar to PowerPoint to
-// clear place holder text, etc.
-func (_fbbf *Presentation )AddSlideWithLayout (l SlideLayout )(Slide ,error ){_ebaf :=_cbe .NewCT_SlideIdListEntry ();_ebaf .IdAttr =_fbbf .nextSlideID ();_fbbf ._aeb .SldIdLst .SldId =append (_fbbf ._aeb .SldIdLst .SldId ,_ebaf );_eafg :=_cbe .NewSld ();
-_fae :=_fa .Buffer {};_ebdg :=_cg .NewEncoder (&_fae );_cdbe :=_cg .StartElement {Name :_cg .Name {Local :"\u0073\u006c\u0069d\u0065"}};_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078\u006d\u006cn\u0073"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"});
-_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0061"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"});
-_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0070"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"});
-_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0072"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"});
-_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078\u006d\u006c\u006e\u0073\u003a\u0073\u0068"},Value :"\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0068\u0061\u0072e\u0064\u0054\u0079\u0070\u0065\u0073"});
-_cdbe .Attr =append (_cdbe .Attr ,_cg .Attr {Name :_cg .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"},Value :"\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"});
-if _dcgc :=l ._bcba .CSld .MarshalXML (_ebdg ,_cdbe );_dcgc !=nil {return Slide {},_dcgc ;};if _cecg :=_ebdg .Flush ();_cecg !=nil {return Slide {},_cecg ;};_cebe :=_cg .NewDecoder (&_fae );_eafg .CSld =_cbe .NewCT_CommonSlideData ();if _acfa :=_cebe .Decode (_eafg .CSld );
-_acfa !=nil {return Slide {},_acfa ;};_eafg .CSld .NameAttr =nil ;_eafg .CSld .SpTree .GroupShapeChoice =_bcae (_eafg .CSld .SpTree .GroupShapeChoice );_efa :=make ([]*_cbe .CT_GroupShapeChoice ,0);for _ ,_gdcg :=range _eafg .CSld .SpTree .GroupShapeChoice {if _deae :=_gdcg .Sp ;
-_deae !=nil {if _ffdc :=_deae .NvSpPr ;_ffdc !=nil {if _bdce :=_ffdc .NvPr ;_bdce !=nil {if _ccbb :=_bdce .Ph ;_ccbb !=nil {_efa =append (_efa ,_gdcg );};};};};};_eafg .CSld .SpTree .GroupShapeChoice =_efa ;_fbbf ._fdcd =append (_fbbf ._fdcd ,_eafg );_fbbf ._cfcc =append (_fbbf ._cfcc ,_fbbf .nextSlidePartNumber ());
-_befd :=_fbbf ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,_fbbf ._cfcc [len (_fbbf ._cfcc )-1],_e .SlideType );_ebaf .RIdAttr =_befd .ID ();_efea :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_fbbf ._cfcc [len (_fbbf ._cfcc )-1]);
-_fbbf .ContentTypes .AddOverride (_efea ,_e .SlideContentType );_bccd :=_gdc .NewRelationships ();_fbbf ._fbdf =append (_fbbf ._fbdf ,_bccd );for _bdac ,_affb :=range _fbbf ._dcda {if _affb ==l .X (){_dca (_bccd ,_fbbf ._eaab [_bdac ],_e .SlideMasterType );
-_bccd .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideType ,_bdac +1,_e .SlideLayoutType );};};_bcdg :=Slide {_ebaf ,_eafg ,_fbbf ,nil };return _bcdg ,nil ;};func _ccb (_ccf *_af .CT_NonVisualDrawingProps )(_fg .Hyperlink ,bool ){if _ccf ==nil ||_ccf .HlinkClick ==nil {return _fg .Hyperlink {},false ;
-};return _fg .MakeHyperlink (_ccf .HlinkClick ),true ;};
-
-// SetHeight sets height of slide screen size with given value in EMU units.
-func (_gbeee *SlideScreenSize )SetHeight (val int32 ){_gbeee [1]=val };
-
-// SetShowJump makes clicking the text box navigate the running slide show.
-func (_dbd TextBox )SetShowJump (j _fg .ShowJump )_fg .Hyperlink {_dfe :=_fda (_dbd .nonVisualProps ());_dfe .SetShowJump (j );return _dfe ;};func (_beabc *Slide )ensureClrMap (){if len (_beabc ._gfdb ._ddb )==0||len (_beabc ._gfdb ._gcab )==0{return ;
-};_fabf :=_beabc ._gfdb ._ddb [0];_efac :=_fabf .ClrMap ;if _befb :=_beabc ._dddg .ClrMapOvr ;_befb !=nil {if _eafge :=_befb .ColorMappingOverrideChoice ;_eafge !=nil {if _eafge .MasterClrMapping ==nil {if _gdcbe :=_eafge .OverrideClrMapping ;_gdcbe !=nil {if _gdcbe .Bg1Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Bg1Attr =_gdcbe .Bg1Attr ;
-};if _gdcbe .Tx1Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Tx1Attr =_gdcbe .Tx1Attr ;};if _gdcbe .Bg2Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Bg2Attr =_gdcbe .Bg2Attr ;};if _gdcbe .Tx2Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Tx2Attr =_gdcbe .Tx2Attr ;
-};if _gdcbe .Accent1Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent1Attr =_gdcbe .Accent1Attr ;};if _gdcbe .Accent2Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent2Attr =_gdcbe .Accent2Attr ;};if _gdcbe .Accent3Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent3Attr =_gdcbe .Accent3Attr ;
-};if _gdcbe .Accent4Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent4Attr =_gdcbe .Accent4Attr ;};if _gdcbe .Accent5Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent5Attr =_gdcbe .Accent5Attr ;};if _gdcbe .Accent6Attr !=_af .ST_ColorSchemeIndexUnset {_efac .Accent6Attr =_gdcbe .Accent6Attr ;
-};if _gdcbe .HlinkAttr !=_af .ST_ColorSchemeIndexUnset {_efac .HlinkAttr =_gdcbe .HlinkAttr ;};if _gdcbe .FolHlinkAttr !=_af .ST_ColorSchemeIndexUnset {_efac .FolHlinkAttr =_gdcbe .FolHlinkAttr ;};};};};};_beabc ._fbg =_efac ;};func _ddc (_dgb *_af .CT_NonVisualDrawingProps ){if _dgb !=nil {_dgb .HlinkClick =nil ;
-};};func (_gda jumpHolder )remapHyperlinkRefs (_cgg func (_bcd string )(string ,bool )){_bgg :=_feda (_cgg );_ceec (_gda ._ccc ,_bgg );for _ ,_cef :=range _gda ._bbf {_dcbbg (_cef ,_bgg );};};
-
-// RemoveTransition removes the slide's transition, including a PowerPoint
-// transition preserved as mc:AlternateContent.
-func (_dbccg Slide )RemoveTransition (){_dbccg ._dddg .Transition =nil ;_dbccg ._dddg .Extra =_egge (_dbccg ._dddg .Extra );};func _dgc (_gdf *_cbe .CT_TimeNodeList )*_cbe .CT_TLCommonTimeNodeData {var _babd *_cbe .CT_TLCommonTimeNodeData ;_bfc (_gdf ,func (_aff *_cbe .CT_TimeNodeListChoice ){if _babd ==nil &&_aff .Par !=nil &&_aff .Par .CTn !=nil &&_aff .Par .CTn .NodeTypeAttr ==_cbe .ST_TLTimeNodeTypeTmRoot {_babd =_aff .Par .CTn ;
-};});return _babd ;};func _dagea (_aaga []*_fe .File )map[string ]string {_accfb :=make (map[string ]string ,len (_aaga ));for _ ,_fgdgd :=range _aaga {if _fab :=_bdbf (_fgdgd .Name );_accfb [_fab ]==""{_accfb [_fab ]=_fgdgd .Name ;};};return _accfb ;};
-func _ebbd (_daeg *_af .CT_NonVisualDrawingProps ,_deee func (**_af .CT_Hyperlink )){if _daeg ==nil {return ;};_deee (&_daeg .HlinkClick );_deee (&_daeg .HlinkHover );};func _gcbc (_dfg *Presentation ,_dadc []*_cbe .CT_GroupShapeChoice ,_bfcb []rectangle ,_bffg []*TextItem )[]*TextItem {for _ ,_fea :=range _dadc {_bae :=append ([]rectangle {},_bfcb ...);
-if _fea .Sp !=nil {_bffg =append (_bffg ,_faga (_dfg ,_fea .Sp ,nil ,nil ,_fea .Sp .SpPr .Xfrm ,0,_bfcb ,_fea .Sp .TxBody .P )...);};if _fea .GraphicFrame !=nil &&_fea .GraphicFrame .Graphic !=nil &&_fea .GraphicFrame .Graphic .GraphicData !=nil {_cdfe :=_fea .GraphicFrame .Xfrm ;
-for _ ,_aga :=range _fea .GraphicFrame .Graphic .GraphicData .Any {if _ffg ,_cfb :=_aga .(*_af .Tbl );_cfb {_dea :=&_ffg .CT_Table ;_dag :=0;for _ccgf ,_ggad :=range _ffg .Tr {for _dcb ,_fgcd :=range _ggad .Tc {_bfb :=&TableInfo {Table :_dea ,Row :_ggad ,Cell :_fgcd ,RowIndex :_ccgf ,ColIndex :_dcb };
-_bffg =append (_bffg ,_faga (_dfg ,nil ,_fea .GraphicFrame ,_bfb ,_cdfe ,_dag ,_bfcb ,_fgcd .TxBody .P )...);_dag ++;};};};};};if _fea .GrpSp !=nil {if _fea .GrpSp .GrpSpPr !=nil {_gbee :=_fea .GrpSp .GrpSpPr .Xfrm ;var _gea ,_fccd int64 ;if _gbee .Off !=nil {_gcg ,_geag :=_gbee .Off .XAttr .ST_CoordinateUnqualified ,_gbee .Off .YAttr .ST_CoordinateUnqualified ;
-if _gcg !=nil &&_geag !=nil {if _fagg :=_gbee .Ext ;_fagg !=nil {_gea ,_fccd =_fagg .CxAttr ,_fagg .CyAttr ;};_bae =append (_bae ,rectangle {_egbd :*_gcg ,_dgg :*_geag ,_fga :*_gcg +_gea ,_ceb :*_geag +_fccd });};};};_bffg =_gcbc (_dfg ,_fea .GrpSp .GroupShapeChoice ,_bae ,_bffg );
-};};return _bffg ;};
-
-// Open opens and reads a document from a file (.pptx).
-func Open (filename string )(*Presentation ,error ){return OpenWithOptions (filename ,nil )};
-
-// TableInfo is used for keep information about a table, a row and a cell where the text is located.
-type TableInfo struct{Table *_af .CT_Table ;Row *_af .CT_TableRow ;Cell *_af .CT_TableCell ;RowIndex int ;ColIndex int ;};
-
-// Text returns text from a slide as one string separated with line breaks.
-func (_daef *SlideText )Text ()string {_gca :=_fa .NewBuffer ([]byte {});for _ ,_aefc :=range _daef .Items {if _aefc .Text !=""{_gca .WriteString (_aefc .Text );_gca .WriteString ("\u000a");};};return _gca .String ();};func _adbe (_ecaef *_cbe .CT_GroupShape ){_ceec (_ecaef ,func (_aecfd **_af .CT_Hyperlink ){_cefc :=*_aecfd ;
-if _cefc ==nil ||(_cefc .IdAttr !=nil &&*_cefc .IdAttr !=""){return ;};if _ ,_bdbeg :=_fg .MakeHyperlink (_cefc ).ShowJump ();!_bdbeg {*_aecfd =nil ;};});};func _fdca (_aefca *_cbe .CT_GroupShape )map[string ]bool {_abd :=map[string ]bool {};_ceec (_aefca ,func (_abfe **_af .CT_Hyperlink ){if _gcc :=*_abfe ;
-_gcc !=nil &&_gcc .IdAttr !=nil &&*_gcc .IdAttr !=""{_abd [*_gcc .IdAttr ]=true ;};});return _abd ;};func (_ce Image )nonVisualProps ()*_af .CT_NonVisualDrawingProps {if _ce ._fefb ==nil {return nil ;};if _ce ._fefb .NvPicPr ==nil {_ce ._fefb .NvPicPr =_cbe .NewCT_PictureNonVisual ();
-};if _ce ._fefb .NvPicPr .CNvPr ==nil {_ce ._fefb .NvPicPr .CNvPr =_af .NewCT_NonVisualDrawingProps ();};return _ce ._fefb .NvPicPr .CNvPr ;};var _gega _f .Uint64 ;func _aea (_ced EntranceEffect )(int32 ,int32 ){switch _ced {case EntranceFlyIn :return 2,4;
-case EntranceFade :return 10,0;default:return 1,0;};};
-
-// NewViewProperties constructs a new ViewProperties.
-func NewViewProperties ()ViewProperties {return ViewProperties {_aeega :_cbe .NewViewPr ()}};func _aaced (_fccc _cbe .ST_TransitionInOutDirectionType )TransitionDirection {if _fccc ==_cbe .ST_TransitionInOutDirectionTypeIn {return DirectionIn ;};return DirectionOut ;
-};
-
-// SlideMaster is the slide master for a presentation.
-type SlideMaster struct{_gfbg *Presentation ;_bfef _gdc .Relationships ;_bada *_cbe .SldMaster ;};
-
-// SetSize sets the slide size, take argument of SlideScreenSize. When the
-// dimensions change, the size type is set if they exactly match a known
-// PowerPoint preset and cleared otherwise, so a stale type never describes
-// the wrong dimensions. Setting the current dimensions again keeps whatever
-// type the deck already carries; use SetType to override either way.
-func (_def SlideSize )SetSize (sz SlideScreenSize ){if sz ==_def .Size (){return ;};_def ._ccdd .CxAttr =sz [0];_def ._ccdd .CyAttr =sz [1];_def ._ccdd .TypeAttr =_edf [sz ];};const (SpeedFast TransitionSpeed =iota ;SpeedMedium ;SpeedSlow ;);
-
-// SlideLayout is a layout from which slides can be created.
-type SlideLayout struct{_bcba *_cbe .SldLayout };
-
-// AddImage adds an image textbox to a slide.
-func (_abcg Slide )AddImage (img _gdc .ImageRef )Image {_effb :=_cbe .NewCT_GroupShapeChoice ();_abcg ._dddg .CSld .SpTree .GroupShapeChoice =append (_abcg ._dddg .CSld .SpTree .GroupShapeChoice ,_effb );_cddd :=_cbe .NewCT_Picture ();_effb .Pic =_cddd ;
-_cddd .NvPicPr .CNvPr .IdAttr =_gddg (_abcg ._dddg .CSld .SpTree );_cddd .NvPicPr .CNvPicPr =_af .NewCT_NonVisualPictureProperties ();_cddd .NvPicPr .CNvPicPr .PicLocks =_af .NewCT_PictureLocking ();_cddd .NvPicPr .CNvPicPr .PicLocks .NoChangeAspectAttr =_e .Bool (true );
-_cddd .BlipFill =_af .NewCT_BlipFillProperties ();_cddd .BlipFill .Blip =_af .NewCT_Blip ();_eccdc :=_abcg .AddImageToRels (img );_cddd .BlipFill .Blip .EmbedAttr =_e .String (_eccdc );_cddd .BlipFill .FillModePropertiesChoice .Stretch =_af .NewCT_StretchInfoProperties ();
-_cddd .BlipFill .FillModePropertiesChoice .Stretch .FillRect =_af .NewCT_RelativeRect ();_cddd .SpPr =_af .NewCT_ShapeProperties ();_cddd .SpPr .GeometryChoice .PrstGeom =_af .NewCT_PresetGeometry2D ();_cddd .SpPr .GeometryChoice .PrstGeom .PrstAttr =_af .ST_ShapeTypeRect ;
-_dcdd :=Image {_cddd };_egdc :=img .Size ();_dcdd .Properties ().SetWidth (_dc .Distance (_egdc .X )*_dc .Pixel72 );_dcdd .Properties ().SetHeight (_dc .Distance (_egdc .Y )*_dc .Pixel72 );_dcdd .Properties ().SetPosition (0,0);return _dcdd ;};func _dgdb (_ebcf Slide ,_edab *_cbe .SldLayout )(layoutCopyKey ,[]byte ,error ){if _ebcf ._gfdb ==nil {return layoutCopyKey {},nil ,_ag .New ("\u0073l\u0069\u0064\u0065\u0020h\u0061\u0073\u0020\u006e\u006f \u0070r\u0065s\u0065\u006e\u0074\u0061\u0074\u0069\u006fn");
-};_aecg ,_gaeg :=_cg .Marshal (_edab );if _gaeg !=nil {return layoutCopyKey {},nil ,_gaeg ;};_ddca :=_da .New ();_ddca .Write (_aecg );if _cbec :=_ebcf .getSlideLayoutRels ();_cbec .X ()!=nil {_bgdfb ,_fgbc :=_cg .Marshal (_cbec .X ());if _fgbc !=nil {return layoutCopyKey {},nil ,_fgbc ;
-};_ddca .Write (_bgdfb );};_dbf :=layoutCopyKey {_eca :_ebcf ._gfdb ._ccgg };copy (_dbf ._dbc [:],_ddca .Sum (nil ));return _dbf ,_aecg ,nil ;};func _ddfe (_gacg []byte )map[string ]bool {_ecb :=map[string ]bool {};for _ ,_feb :=range _dee .FindAllSubmatch (_gacg ,-1){_ecb [string (_feb [1])]=true ;
-};return _ecb ;};func _afaaf (_beba TransitionDirection )(_cbe .ST_Direction ,bool ){switch _beba {case DirectionDefault :return _cbe .ST_DirectionUnset ,true ;case DirectionHorizontal :return _cbe .ST_DirectionHorz ,true ;case DirectionVertical :return _cbe .ST_DirectionVert ,true ;
-};return _cbe .ST_DirectionUnset ,false ;};
-
-// X returns the inner wrapped XML type.
-func (_bdedf SlideSize )X ()*_cbe .CT_SlideSize {return _bdedf ._ccdd };
-
-// Hyperlink returns the image's click link, if it has one.
-func (_ebc Image )Hyperlink ()(_fg .Hyperlink ,bool ){return _ccb (_ebc .existingNonVisualProps ())};func (_gdfg *Presentation )saveToFile (_bbbd string ,_agaab bool )error {_aebg ,_fagf :=_eb .Create (_bbbd );if _fagf !=nil {return _fagf ;};if _dfc :=_gdfg .save (_aebg ,_agaab );
-_dfc !=nil {_ =_aebg .Close ();return _dfc ;};return _aebg .Close ();};
-
-// X returns the inner wrapped XML type.
-func (_cfbf Notes )X ()*_cbe .Notes {return _cfbf ._dffd };func (_dccad *Presentation )otherNotesOwner (_acdd ,_cgdb int )int {for _egbdb :=range _dccad ._fdcd {if _acce ,_bdfb :=_dccad .notesAt (_egbdb );_bdfb &&_acce ==_cgdb &&_egbdb !=_acdd {return _egbdb ;
-};};return -1;};func _dgcb (_aefcg []_e .Any )[]_e .Any {var _eadcc []_e .Any ;for _ ,_gbcb :=range _aefcg {if _dacd ,_fdeae :=_gbcb .(*_e .XSDAny );_fdeae &&_gcae (_dacd ){continue ;};_eadcc =append (_eadcc ,_gbcb );};return _eadcc ;};
-
-// AddParagraph adds a new paragraph to a placeholder.
-func (_geda PlaceHolder )AddParagraph ()_fg .Paragraph {_eeab :=_fg .MakeParagraph (_af .NewCT_TextParagraph ());_geda ._gbea .TxBody .P =append (_geda ._gbea .TxBody .P ,_eeab .X ());return _eeab ;};func _baea (_fgefc _cbe .ST_TransitionCornerDirectionType )TransitionDirection {switch _fgefc {case _cbe .ST_TransitionCornerDirectionTypeRu :return DirectionRightUp ;
-case _cbe .ST_TransitionCornerDirectionTypeLd :return DirectionLeftDown ;case _cbe .ST_TransitionCornerDirectionTypeRd :return DirectionRightDown ;};return DirectionLeftUp ;};func (_dfda *Presentation )promoteMasterTheme (){if len (_dfda ._gfb )< 2||len (_dfda ._eddgd )==0{return ;
-};for _ ,_agae :=range _dfda ._fbbg .X ().Relationship {if _fafg ,_deac :=_fgb .StringToNumbers (_agae .TargetAttr );_deac &&_agae .TypeAttr ==_e .ThemeType &&_fafg ==_dfda ._gfb [0]{return ;};};for _ ,_dgfa :=range _dfda ._eddgd [0].X ().Relationship {if _dgfa .TypeAttr !=_e .ThemeType {continue ;
-};_gdbe ,_ccff :=_fgb .StringToNumbers (_dgfa .TargetAttr );if !_ccff {return ;};_aaee :=_b .Index (_dfda ._gfb ,_gdbe );if _aaee <=0{return ;};_gcgab ,_adafd ,_babc :=_dfda ._gcab [_aaee ],_dfda ._gfb [_aaee ],_dfda ._cffcc [_aaee ];_dfda ._gcab =_b .Insert (_b .Delete (_dfda ._gcab ,_aaee ,_aaee +1),0,_gcgab );
-_dfda ._gfb =_b .Insert (_b .Delete (_dfda ._gfb ,_aaee ,_aaee +1),0,_adafd );_dfda ._cffcc =_b .Insert (_b .Delete (_dfda ._cffcc ,_aaee ,_aaee +1),0,_babc );return ;};};func _egge (_gcca []_e .Any )[]_e .Any {var _bbgde []_e .Any ;for _ ,_cgee :=range _gcca {if _egfeb (_cgee )==nil {_bbgde =append (_bbgde ,_cgee );
-};};return _bbgde ;};
-
-// Type returns the type of the slide layout.
-func (_gegf SlideLayout )Type ()_cbe .ST_SlideLayoutType {return _gegf ._bcba .TypeAttr };
-
-// PlaceHolder is a place holder from a slide.
-type PlaceHolder struct{_gbea *_cbe .CT_Shape ;_cdgcd *_cbe .Sld ;};func _bfde (_dce *_cbe .CT_GroupShape ){_dce .NvGrpSpPr .CNvPr .IdAttr =1;_dce .GrpSpPr .Xfrm =_af .NewCT_GroupTransform2D ();_dce .GrpSpPr .Xfrm .Off =_af .NewCT_Point2D ();_dce .GrpSpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_e .Int64 (0);
-_dce .GrpSpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_e .Int64 (0);_dce .GrpSpPr .Xfrm .Ext =_af .NewCT_PositiveSize2D ();_dce .GrpSpPr .Xfrm .Ext .CxAttr =0;_dce .GrpSpPr .Xfrm .Ext .CyAttr =0;_dce .GrpSpPr .Xfrm .ChOff =_dce .GrpSpPr .Xfrm .Off ;
-_dce .GrpSpPr .Xfrm .ChExt =_dce .GrpSpPr .Xfrm .Ext ;};func _fac (_gcb *_cbe .ST_TLTime )*_cbe .CT_TLTimeConditionList {_cfe :=_cbe .NewCT_TLTimeConditionList ();_eag :=_cbe .NewCT_TLTimeCondition ();_eag .DelayAttr =_gcb ;_cfe .Cond =append (_cfe .Cond ,_eag );
-return _cfe ;};
-
-// NotesTextViewPr returns the NotesTextViewPr property.
-func (_bbcga ViewProperties )NotesTextViewPr ()*_cbe .CT_NotesTextViewProperties {return _bbcga ._aeega .NotesTextViewPr ;};
-
-// Size returns slide size value as SlideScreenSize.
-func (_badgc SlideSize )Size ()SlideScreenSize {return SlideScreenSize {_badgc ._ccdd .CxAttr ,_badgc ._ccdd .CyAttr };};
-
-// SaveAsTemplate writes the presentation out to a writer in the Zip package format as a template
-func (_cdbf *Presentation )SaveAsTemplate (w _ge .Writer )error {return _cdbf .save (w ,true )};func _dgca (_ee _cbe .ST_TLTriggerEvent )*_cbe .CT_TLTimeConditionList {_ggf :=_fac (_bda (0));_eaf :=_ggf .Cond [0];_eaf .EvtAttr =_ee ;_eaf .TLTimeConditionChoice =_cbe .NewCT_TLTimeConditionChoice ();
-_eaf .TLTimeConditionChoice .TgtEl =_cbe .NewCT_TLTimeTargetElement ();_eaf .TLTimeConditionChoice .TgtEl .TLTimeTargetElementChoice .SldTgt =_cbe .NewCT_Empty ();return _ggf ;};func _gebb (_debbe string )(int ,bool ){_gdgee :=_cc .Base (_debbe );return _fgb .StringToNumbers (_g .TrimSuffix (_gdgee ,_cc .Ext (_gdgee )));
-};
-
-// NewSlideScreenSizeWithValue returns slide screen size with given width and height.
-// Width and Height value is in EMU units, use our measurement.ToEMU to convert the -
-// width and height value.
-func NewSlideScreenSizeWithValue (width ,height int32 )SlideScreenSize {return SlideScreenSize {width ,height };};func (_acade Slide )hyperlinkRelationship (_eae _fg .Hyperlink )_gdc .Relationship {_ddg :=_acade .getSlideRels ();if _eae .RelID ()==""||_ddg .X ()==nil {return _gdc .Relationship {};
-};return _ddg .GetByRelId (_eae .RelID ());};func _bda (_gec uint32 )*_cbe .ST_TLTime {return &_cbe .ST_TLTime {Uint32 :_e .Uint32 (_gec )}};
-
-// TextBox is a text box within a slide.
-type TextBox struct{_fcgeab *_cbe .CT_Shape };
-
-// AddOnClickEntrance appends a click-triggered entrance animation step for
-// the shape to the main sequence and registers the matching build entry.
-// A shape's entrance is set once; a repeat call for a shape that already has
-// an entrance in this sequence is ignored, since a shape can only enter once.
-// The target must be a shape on this sequence's slide.
-func (_ae AnimationSequence )AddOnClickEntrance (target AnimationTarget ,effect EntranceEffect ){if _ae ._ec ==nil ||target ==nil {return ;};_ebd :=target .nonVisualProps ();if _ebd ==nil {return ;};_cf :=_dbe (_ae ._gg ,_ebd );_bb :=_ae ._gg ._dddg .Timing ;
-if _df (_bb ,_cf ){return ;};_bd :=_eda (_bb .TnLst );if _ae ._ec .CTn .ChildTnLst ==nil {_ae ._ec .CTn .ChildTnLst =_cbe .NewCT_TimeNodeList ();};_ae ._ec .CTn .ChildTnLst .TimeNodeListChoice =append (_ae ._ec .CTn .ChildTnLst .TimeNodeListChoice ,_ede (_cf ,effect ,_bd ));
-_gf (_bb ,_cf );};
-
-// New initializes and returns a new presentation
-func New ()*Presentation {_beed :=_cfec ();_beed .ContentTypes .AddOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-_beed .Rels .AddRelationship ("\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063\u006f\u0072e\u002e\u0078\u006d\u006c","\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006ba\u0067\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065\u0074\u0061\u0064\u0061\u0074\u0061/\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073");
-_beed .Rels .AddRelationship ("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c","\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073.\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069p\u0073\u002f\u0065x\u0074\u0065\u006e\u0064\u0065d\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073");
-_beed .Rels .AddRelationship ("p\u0070t\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074a\u0074\u0069\u006f\u006e.x\u006d\u006c","\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072g\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006fc\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074");
-_beed ._aeb .SldMasterIdLst =_cbe .NewCT_SlideMasterIdList ();_dabf :=_cbe .NewSldMaster ();_dabf .ClrMap .Bg1Attr =_af .ST_ColorSchemeIndexLt1 ;_dabf .ClrMap .Bg2Attr =_af .ST_ColorSchemeIndexLt2 ;_dabf .ClrMap .Tx1Attr =_af .ST_ColorSchemeIndexDk1 ;_dabf .ClrMap .Tx2Attr =_af .ST_ColorSchemeIndexDk2 ;
-_dabf .ClrMap .Accent1Attr =_af .ST_ColorSchemeIndexAccent1 ;_dabf .ClrMap .Accent2Attr =_af .ST_ColorSchemeIndexAccent2 ;_dabf .ClrMap .Accent3Attr =_af .ST_ColorSchemeIndexAccent3 ;_dabf .ClrMap .Accent4Attr =_af .ST_ColorSchemeIndexAccent4 ;_dabf .ClrMap .Accent5Attr =_af .ST_ColorSchemeIndexAccent5 ;
-_dabf .ClrMap .Accent6Attr =_af .ST_ColorSchemeIndexAccent6 ;_dabf .ClrMap .HlinkAttr =_af .ST_ColorSchemeIndexHlink ;_dabf .ClrMap .FolHlinkAttr =_af .ST_ColorSchemeIndexFolHlink ;_beed ._ddb =append (_beed ._ddb ,_dabf );_beed ._ggg =append (_beed ._ggg ,len (_beed ._ddb ));
-_ggge :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideMasterType ,1);_beed .ContentTypes .AddOverride (_ggge ,_e .SlideMasterContentType );_aedf :=_beed ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,1,_e .SlideMasterType );
-_abg :=_cbe .NewCT_SlideMasterIdListEntry ();_abg .IdAttr =_e .Uint32 (2147483648);_abg .RIdAttr =_aedf .ID ();_beed ._aeb .SldMasterIdLst .SldMasterId =append (_beed ._aeb .SldMasterIdLst .SldMasterId ,_abg );_abb :=_gdc .NewRelationships ();_beed ._eddgd =append (_beed ._eddgd ,_abb );
-_fcgea :=_cbe .NewSldLayout ();_fedf :=_abb .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideMasterType ,1,_e .SlideLayoutType );_gdac :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideLayoutType ,1);_beed .ContentTypes .AddOverride (_gdac ,_e .SlideLayoutContentType );
-_abb .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideMasterType ,1,_e .ThemeType );_beed ._dcda =append (_beed ._dcda ,_fcgea );_dabf .SldLayoutIdLst =_cbe .NewCT_SlideLayoutIdList ();_gbac :=_cbe .NewCT_SlideLayoutIdListEntry ();_gbac .IdAttr =_e .Uint32 (2147483649);
-_gbac .RIdAttr =_fedf .ID ();_dabf .SldLayoutIdLst .SldLayoutId =append (_dabf .SldLayoutIdLst .SldLayoutId ,_gbac );_ddd :=_gdc .NewRelationships ();_beed ._eaab =append (_beed ._eaab ,_ddd );_ddd .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideType ,1,_e .SlideMasterType );
-_bbfe :=_beed .SlideSize ();_bbfe .SetSize (SlideScreenSize16x9 );_beed .SetNotesSize (SlideScreenSizeNotesPortrait );_edca :=_dfgc ();_beed ._gcab =append (_beed ._gcab ,_edca );_fffa :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .ThemeType ,1);
-_beed .ContentTypes .AddOverride (_fffa ,_e .ThemeContentType );_beed ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,1,_e .ThemeType );_badfa :=_gdc .NewRelationships ();_beed ._cffcc =append (_beed ._cffcc ,_badfa );_beed ._gfb =append (_beed ._gfb ,len (_beed ._gcab ));
-_beed .ensurePropertiesParts ();return _beed ;};func (_ddff *Presentation )notesAt (_gdbg int )(int ,bool ){if _gdbg < 0||_gdbg >=len (_ddff ._fbdf ){return -1,false ;};for _ ,_bdf :=range _ddff ._fbdf [_gdbg ].X ().Relationship {if _bdf .TypeAttr !=_e .NotesSlideType {continue ;
-};if _eafe ,_aad :=_fgb .StringToNumbers (_bdf .TargetAttr );_aad {for _bbdg ,_cfc :=range _ddff ._agg {if _cfc ==_eafe {return _bbdg ,true ;};};};};return -1,false ;};
-
-// Close closes the presentation, removing any temporary files that might have been
-// created when opening a document.
-func (_ggbe *Presentation )Close ()error {if _ggbe .TmpPath !=""{return _bf .RemoveAll (_ggbe .TmpPath );};return nil ;};func (_dggc *Presentation )ensurePropertiesParts (){_geaa :=_e .DocTypePresentation ;for _ ,_cebg :=range []struct{_eddef ,_fcba string }{{_e .PresentationPropertiesType ,_e .PresentationPropertiesContentType },{_e .ViewPropertiesType ,_e .ViewPropertiesContentType },{_e .TableStylesType ,_e .TableStylesContentType }}{if _dggc ._fbbg .FindRIDForN (0,_cebg ._eddef )==""{_dggc ._fbbg .AddAutoRelationship (_geaa ,_e .OfficeDocumentType ,0,_cebg ._eddef );
-};_dggc .ContentTypes .EnsureOverride ("\u002f"+_e .AbsoluteFilename (_geaa ,_cebg ._eddef ,0),_cebg ._fcba );};};func _fcef (_cbeg []_e .Any )*_cbe .CT_SlideTransition {for _ ,_facgb :=range _cbeg {_bdfg :=_egfeb (_facgb );if _bdfg ==nil {continue ;};
-var _dedf *_e .XSDAny ;for _ ,_eeffb :=range _bdfg .Nodes {if _fded :=_dbbed (_eeffb );_fded !=nil &&(_dedf ==nil ||_gfcb (_eeffb ,"\u0046\u0061\u006c\u006c\u0062\u0061\u0063\u006b")){_dedf =_fded ;};};_fadg ,_cebea :=_cg .Marshal (_dedf );if _cebea !=nil {continue ;
-};_bfae :=_cbe .NewCT_SlideTransition ();if _dceg :=_cg .Unmarshal (_fadg ,_bfae );_dceg !=nil {continue ;};return _bfae ;};return nil ;};
-
-// EnsureNotes returns the speaker notes of the slide, creating the notes
-// slide part (and a notes master, if the presentation has none) on demand.
-// If the slide does not belong to the presentation (e.g. a stale handle
-// after RemoveSlide), the returned Notes is a no-op zero value.
-func (_edabe Slide )EnsureNotes ()Notes {if _bfbe ,_fbba :=_edabe .GetNotes ();_fbba {return _bfbe ;};_dbdg :=_edabe ._gfdb ;_feag :=_dbdg .slidePosition (_edabe );if _feag ==-1||_feag >=len (_dbdg ._fbdf ){return Notes {};};_dbdg .ensureNotesMaster ();
-_ccba :=_cded ();_ffc :=1;for _ ,_bfbf :=range _dbdg ._agg {if _bfbf >=_ffc {_ffc =_bfbf +1;};};_dbdg ._accf =append (_dbdg ._accf ,_ccba );_dbdg ._agg =append (_dbdg ._agg ,_ffc );_ffee :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .NotesSlideType ,_ffc );
-_dbdg .ContentTypes .AddOverride (_ffee ,_e .NotesSlideContentType );_dbdg ._fbdf [_feag ].AddAutoRelationship (_e .DocTypePresentation ,_e .SlideType ,_ffc ,_e .NotesSlideType );_beg :=_gdc .NewRelationships ();_beg .AddAutoRelationship (_e .DocTypePresentation ,_e .NotesSlideType ,_dbdg ._cfcc [_feag ],_e .SlideType );
-_beg .AddAutoRelationship (_e .DocTypePresentation ,_e .NotesSlideType ,_dbdg ._degg [0],_e .NotesMasterType );_dbdg ._cbde =append (_dbdg ._cbde ,_beg );return Notes {_ccba };};func _gcae (_gge *_e .XSDAny )bool {for _ ,_febd :=range _gge .Attrs {if _febd .Name .Space ==_bfff {return true ;
-};};for _ ,_dfga :=range _gge .Nodes {if _gcae (_dfga ){return true ;};};return false ;};func _cded ()*_cbe .Notes {_gacd :=_cbe .NewNotes ();_fbc :=_gacd .CSld .SpTree ;_bfde (_fbc );_fedg (_fbc ,2,"\u0053l\u0069\u0064\u0065\u0020I\u006d\u0061\u0067\u0065\u0020P\u006ca\u0063e\u0068\u006f\u006c\u0064\u0065\u0072\u00201",_cbe .ST_PlaceholderTypeSldImg ,nil ,false );
-_fedg (_fbc ,3,"\u004e\u006f\u0074\u0065s \u0050\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065\u0072\u0020\u0032",_cbe .ST_PlaceholderTypeBody ,_e .Uint32 (1),true );_gacd .ClrMapOvr =_af .NewCT_ColorMappingOverride ();_gacd .ClrMapOvr .ColorMappingOverrideChoice .MasterClrMapping =_af .NewCT_EmptyElement ();
-return _gacd ;};func _dca (_bdg ,_feg _gdc .Relationships ,_aed string ){if _feg .X ()==nil {return ;};for _ ,_fcfgg :=range _feg .X ().Relationship {if _fcfgg .TypeAttr ==_aed {continue ;};_cbc :=*_fcfgg ;_bdg .X ().Relationship =append (_bdg .X ().Relationship ,&_cbc );
-};};func (_agga *Slide )getSlideLayoutRels ()_gdc .Relationships {_bdddc :=_agga ._gfdb ;for _eeff ,_ecbe :=range _bdddc .SlideLayouts (){if *_agga .GetSlideLayout ().CSld ==*_ecbe ._bcba .CSld {return _bdddc ._eaab [_eeff ];};};return _gdc .Relationships {};
-};func _fdda (_gfcc *_af .CT_TextBody ,_bbca func (**_af .CT_Hyperlink )){if _gfcc ==nil {return ;};_dcbbg (_gfcc .LstStyle ,_bbca );for _ ,_eeaa :=range _gfcc .P {if _eeaa .PPr !=nil {_ffge (_eeaa .PPr .DefRPr ,_bbca );};for _ ,_dcd :=range _eeaa .EG_TextRun {if _dcd .TextRunChoice ==nil {continue ;
-};switch {case _dcd .TextRunChoice .R !=nil :_ffge (_dcd .TextRunChoice .R .RPr ,_bbca );case _dcd .TextRunChoice .Br !=nil :_ffge (_dcd .TextRunChoice .Br .RPr ,_bbca );case _dcd .TextRunChoice .Fld !=nil :_ffge (_dcd .TextRunChoice .Fld .RPr ,_bbca );
-};};_ffge (_eeaa .EndParaRPr ,_bbca );};};
-
-// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
-// slide.
-func (_ebabc *Slide )GetChartSpaceByRelId (relId string )*_bfd .ChartSpace {_acbb :=_ebabc .getSlideRels ();if (_acbb ==_gdc .Relationships {}){return nil ;};_fgdc :=_acbb .GetTargetByRelId (relId );for _ ,_fegd :=range _ebabc ._gfdb ._fce {if _fgdc ==_fegd .Target (){return _fegd ._ddf ;
-};};return nil ;};
-
-// OpenTemplate opens a template file.
-func OpenTemplate (fn string )(*Presentation ,error ){_dbg ,_cce :=Open (fn );if _cce !=nil {return nil ,_cce ;};return _dbg ,nil ;};func _bdbf (_fdbf string )string {return _g .ToLower (_g .TrimPrefix (_cc .Clean (_fdbf ),"\u002f"))};
-
-// Type returns the slide size type attribute, or pml.ST_SlideSizeTypeUnset
-// when the size has no preset type.
-func (_acdgc SlideSize )Type ()_cbe .ST_SlideSizeType {return _acdgc ._ccdd .TypeAttr };
-
-// GetLayoutImageByRelID returns an ImageRef with the associated relation ID in the
-// slide layout.
-func (_cdfac *Slide )GetLayoutImageByRelID (relID string )(_gdc .ImageRef ,bool ){_bfcc :=_cdfac .getSlideLayoutRels ();if (_bfcc ==_gdc .Relationships {}){return _gdc .ImageRef {},false ;};_dffb :=_bfcc .GetTargetByRelId (relID );for _ ,_ccaa :=range _cdfac ._gfdb .Images {if _ccaa .Target ()==_dffb {return _ccaa ,true ;
-};};return _gdc .ImageRef {},false ;};func _efd (_cga int )string {return _cc .Base (_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_cga ));};
-
-// RemoveSlide removes a slide from a presentation. Links that jump to the
-// slide are unlinked; see Slide.AddSlideJump.
-func (_dfeb *Presentation )RemoveSlide (s Slide )error {_cagag :=false ;_fdgb :=0;for _efff ,_bfdcd :=range _dfeb ._fdcd {if _bfdcd ==s ._dddg {_gbfd :=_dfeb ._aeb .SldIdLst !=nil &&_efff < len (_dfeb ._aeb .SldIdLst .SldId );if _gbfd {if _dfeb ._aeb .SldIdLst .SldId [_efff ]!=s ._gbcc {return _ag .New ("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074");
-};}else if s ._gbcc !=nil {return _ag .New ("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074");};_dfeb .retargetSharedNotes (_efff );
-_dfeb .removeNotesAt (_efff );if _gbfd &&s ._gbcc .RIdAttr !=""{if _cfcg :=_dfeb ._fbbg .GetByRelId (s ._gbcc .RIdAttr );_cfcg .X ()!=nil {_dfeb ._fbbg .Remove (_cfcg );};};copy (_dfeb ._fdcd [_efff :],_dfeb ._fdcd [_efff +1:]);_dfeb ._fdcd =_dfeb ._fdcd [0:len (_dfeb ._fdcd )-1];
-copy (_dfeb ._fbdf [_efff :],_dfeb ._fbdf [_efff +1:]);_dfeb ._fbdf =_dfeb ._fbdf [0:len (_dfeb ._fbdf )-1];if _gbfd {copy (_dfeb ._aeb .SldIdLst .SldId [_efff :],_dfeb ._aeb .SldIdLst .SldId [_efff +1:]);_dfeb ._aeb .SldIdLst .SldId =_dfeb ._aeb .SldIdLst .SldId [0:len (_dfeb ._aeb .SldIdLst .SldId )-1];
-};_fdgb =_dfeb ._cfcc [_efff ];copy (_dfeb ._cfcc [_efff :],_dfeb ._cfcc [_efff +1:]);_dfeb ._cfcc =_dfeb ._cfcc [0:len (_dfeb ._cfcc )-1];_cagag =true ;break ;};};if !_cagag {return _ag .New ("u\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0073li\u0064\u0065");
-};_dfeb .dropSlideJumps (_fdgb );if _fdgb > _dfeb ._afbgf {_dfeb ._afbgf =_fdgb ;};_dfeb .ContentTypes .RemoveOverride (_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_fdgb ));return nil ;};func (_eef *Presentation )slidePosition (_ggab Slide )int {for _feeg ,_cbdb :=range _eef ._fdcd {if _cbdb ==_ggab ._dddg {return _feeg ;
-};};return -1;};
-
-// ClearHyperlink removes the text box's click link.
-func (_agbg TextBox )ClearHyperlink (){_ddc (_agbg .existingNonVisualProps ())};func (_dfef Notes )bodyShape ()*_cbe .CT_Shape {if _dfef ._dffd ==nil {return nil ;};for _ ,_fgbb :=range _dfef ._dffd .CSld .SpTree .GroupShapeChoice {if _fgbb .Sp !=nil &&_fgbb .Sp .NvSpPr !=nil &&_fgbb .Sp .NvSpPr .NvPr !=nil &&_fgbb .Sp .NvSpPr .NvPr .Ph !=nil &&_fgbb .Sp .NvSpPr .NvPr .Ph .TypeAttr ==_cbe .ST_PlaceholderTypeBody {return _fgbb .Sp ;
-};};return nil ;};
-
-// Tables returns all of the tables within a given slide.
-func (_abad Slide )Tables ()[]*_gdc .Table {_efg :=[]*_gdc .Table {};_eabf :=_abad .X ().CSld ;if _gdbd :=_eabf .SpTree ;_gdbd !=nil {for _ ,_bbfeg :=range _gdbd .GroupShapeChoice {if _bbfeg .GraphicFrame !=nil &&_bbfeg .GraphicFrame .Graphic !=nil &&_bbfeg .GraphicFrame .Graphic .GraphicData !=nil {for _ ,_bbag :=range _bbfeg .GraphicFrame .Graphic .GraphicData .Any {if _cdd ,_cceb :=_bbag .(*_af .Tbl );
-_cceb {_bade :=_gdc .NewTableFromTbl (_cdd ,_bbfeg .GraphicFrame .Xfrm );_efg =append (_efg ,_bade );};};};};};return _efg ;};func (_dbge *Slide )getSlideRels ()_gdc .Relationships {if _dbge ._gfdb ==nil {return _gdc .Relationships {};};if _bbagf :=_dbge ._gfdb .slidePosition (*_dbge );
-_bbagf >=0&&_bbagf < len (_dbge ._gfdb ._fbdf ){return _dbge ._gfdb ._fbdf [_bbagf ];};return _gdc .Relationships {};};
-
-// SetTransition sets the slide's transition, replacing any existing one,
-// including a PowerPoint transition preserved as mc:AlternateContent. A
-// transition sound and extension list on the replaced transition are kept.
-// It returns an error when a direction, spoke count or through-black flag
-// does not apply to the effect, or when AdvanceAfter is set without
-// AutoAdvance, negative or too large.
-func (_bbga Slide )SetTransition (t Transition )error {_bcfcf ,_deec :=t .toXML ();if _deec !=nil {return _deec ;};_afcfea :=_bbga ._dddg .Transition ;if _afcfea ==nil {_afcfea =_fcef (_bbga ._dddg .Extra );};if _afcfea !=nil {_bcfcf .SndAc =_afcfea .SndAc ;
-_bcfcf .ExtLst =_afcfea .ExtLst ;};_bbga ._dddg .Transition =_bcfcf ;_bbga ._dddg .Extra =_egge (_bbga ._dddg .Extra );return nil ;};func _dae (_fad *_cbe .CT_TimeNodeList )*_cbe .CT_TLTimeNodeSequence {var _ebeg *_cbe .CT_TLTimeNodeSequence ;_bfc (_fad ,func (_aec *_cbe .CT_TimeNodeListChoice ){if _ebeg ==nil &&_aec .Seq !=nil &&_aec .Seq .CTn !=nil &&_aec .Seq .CTn .NodeTypeAttr ==_cbe .ST_TLTimeNodeTypeMainSeq {_ebeg =_aec .Seq ;
-};});return _ebeg ;};
-
-// Text returns text from a presentation as one string separated with line breaks.
-func (_gedbd *PresentationText )Text ()string {_bcc :=_fa .NewBuffer ([]byte {});for _ ,_egfb :=range _gedbd .Slides {_bcc .WriteString (_egfb .Text ());};return _bcc .String ();};
-
-// GetLayoutByName retrieves a slide layout given a layout name.
-func (_cgfd *Presentation )GetLayoutByName (name string )(SlideLayout ,error ){for _ ,_gfcf :=range _cgfd ._dcda {if _gfcf .CSld .NameAttr !=nil &&name ==*_gfcf .CSld .NameAttr {return SlideLayout {_gfcf },nil ;};};return SlideLayout {},_ag .New ("\u0075\u006eab\u006c\u0065\u0020t\u006f\u0020\u0066\u0069nd \u006cay\u006f\u0075\u0074\u0020\u0077\u0069\u0074h \u0074\u0068\u0061\u0074\u0020\u006e\u0061m\u0065");
-};func _dda (_fdb *_af .CT_NonVisualDrawingProps ,_ada _gdc .Hyperlink )_fg .Hyperlink {if _fdb ==nil ||_gdc .Relationship (_ada ).X ()==nil {return _fg .Hyperlink {};};_agf :=_fda (_fdb );_agf .SetTarget (_ada );return _agf ;};func (_beee *Presentation )retargetSharedNotes (_eed int ){_fdff ,_edde :=_beee .notesAt (_eed );
-if !_edde ||_fdff >=len (_beee ._cbde )||_eed >=len (_beee ._cfcc ){return ;};_eddg :=_beee .otherNotesOwner (_eed ,_fdff );if _eddg < 0||_eddg >=len (_beee ._cfcc ){return ;};_gdae :=_beee ._cbde [_fdff ];var _baad _gdc .Relationship ;for _ ,_gegg :=range _gdae .Relationships (){_gcgc ,_cbdg :=_ededb (_gegg );
-if !_cbdg ||_gegg .Type ()!=_e .SlideType {continue ;};if _gcgc ==_beee ._cfcc [_eddg ]{return ;};if _gcgc ==_beee ._cfcc [_eed ]&&_baad .X ()==nil {_baad =_gegg ;};};if _baad .X ()==nil {return ;};var _gdff *_cbe .CT_GroupShape ;if _fdff < len (_beee ._accf )&&_beee ._accf [_fdff ]!=nil &&_beee ._accf [_fdff ].CSld !=nil {_gdff =_beee ._accf [_fdff ].CSld .SpTree ;
-};if _fdca (_gdff )[_baad .ID ()]{_cdea :=_gdae .AddRelationship (_baad .Target (),_e .SlideType );_dff (_gdff ,func (_afd string )(string ,bool ){if _afd ==_baad .ID (){return _cdea .ID (),true ;};return _afd ,true ;});};_baad .SetTarget (_e .RelativeFilename (_e .DocTypePresentation ,_e .NotesSlideType ,_e .SlideType ,_beee ._cfcc [_eddg ]));
-};func _ff (_ebgf uint32 ,_fgd EntranceEffect ,_ffb func ()uint32 )[]*_cbe .CT_TimeNodeListChoice {switch _fgd {case EntranceFade :return []*_cbe .CT_TimeNodeListChoice {_fb (_ebgf ,_ffb ),_edc (_ebgf ,_ffb )};case EntranceFlyIn :return []*_cbe .CT_TimeNodeListChoice {_fb (_ebgf ,_ffb ),_ebe (_ebgf ,"\u0070\u0070\u0074_\u0078","\u0023\u0070\u0070\u0074\u005f\u0078","\u0023\u0070\u0070\u0074\u005f\u0078",_ffb ),_ebe (_ebgf ,"\u0070\u0070\u0074_\u0079","\u0031\u002b\u0023\u0070\u0070\u0074\u005f\u0068\u002f\u0032","\u0023\u0070\u0070\u0074\u005f\u0079",_ffb )};
-default:return []*_cbe .CT_TimeNodeListChoice {_fb (_ebgf ,_ffb )};};};
-
-// Hyperlink returns the text box's click link, if it has one.
-func (_bebe TextBox )Hyperlink ()(_fg .Hyperlink ,bool ){return _ccb (_bebe .existingNonVisualProps ())};
-
-// GridSpacing returns the GridSpacing property.
-func (_dfba ViewProperties )GridSpacing ()*_af .CT_PositiveSize2D {return _dfba ._aeega .GridSpacing };
-
-// SetOffsetX sets horizontal offset of text box in distance units (see measurement package).
-func (_bbec TextBox )SetOffsetX (offX float64 ){_cfdd :=_bbec .getOff ();_dceb :=_dc .ToEMU (offX );_cfdd .XAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_dceb };};
+package presentation ;import (_g "archive/zip";_bad "bytes";_gd "crypto/sha256";_ed "encoding/xml";_ab "errors";_dbg "fmt";_ea "github.com/unidoc/unioffice/v2";_bf "github.com/unidoc/unioffice/v2/common";_bd "github.com/unidoc/unioffice/v2/common/logger";
+_dga "github.com/unidoc/unioffice/v2/common/tempstorage";_cef "github.com/unidoc/unioffice/v2/crypto";_c "github.com/unidoc/unioffice/v2/drawing";_dbb "github.com/unidoc/unioffice/v2/internal/choiceorder";_be "github.com/unidoc/unioffice/v2/internal/docprops";
+_ce "github.com/unidoc/unioffice/v2/internal/docstorage";_da "github.com/unidoc/unioffice/v2/internal/formatutils";_fe "github.com/unidoc/unioffice/v2/internal/license";_fa "github.com/unidoc/unioffice/v2/internal/mscfb";_fg "github.com/unidoc/unioffice/v2/internal/offcrypto";
+_abe "github.com/unidoc/unioffice/v2/internal/oledetect";_bg "github.com/unidoc/unioffice/v2/measurement";_fc "github.com/unidoc/unioffice/v2/schema/soo/dml";_gc "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";_gf "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";
+_dbga "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_ca "github.com/unidoc/unioffice/v2/schema/soo/pml";_ac "github.com/unidoc/unioffice/v2/zippkg";_ef "image";_d "image/jpeg";_ge "io";_db "math";_efb "os";_dg "path";_ga "regexp";_ba "slices";
+_eea "sort";_f "strconv";_b "strings";_a "sync/atomic";_ee "time";);
 
 // PlaceHolders returns all of the content place holders within a given slide.
-func (_gadf Slide )PlaceHolders ()[]PlaceHolder {_ebfb :=[]PlaceHolder {};for _ ,_eedd :=range _gadf ._dddg .CSld .SpTree .GroupShapeChoice {if _eedd .Sp !=nil &&_eedd .Sp .NvSpPr !=nil &&_eedd .Sp .NvSpPr .NvPr !=nil &&_eedd .Sp .NvSpPr .NvPr .Ph !=nil {_ebfb =append (_ebfb ,PlaceHolder {_eedd .Sp ,_gadf ._dddg });
-};};return _ebfb ;};var _gef =false ;type layoutCopyKey struct{_eca uint64 ;_dbc [_da .Size ]byte ;};
+func (_aedb Slide )PlaceHolders ()[]PlaceHolder {_cefd :=[]PlaceHolder {};for _ ,_dabc :=range _aedb ._bace .CSld .SpTree .GroupShapeChoice {if _dabc .Sp !=nil &&_dabc .Sp .NvSpPr !=nil &&_dabc .Sp .NvSpPr .NvPr !=nil &&_dabc .Sp .NvSpPr .NvPr .Ph !=nil {_cefd =append (_cefd ,PlaceHolder {_dabc .Sp ,_aedb ._bace });
+};};return _cefd ;};
 
-// AnimationSequence is the main click-driven animation sequence of a slide.
-type AnimationSequence struct{_gg Slide ;_ec *_cbe .CT_TLTimeNodeSequence ;};func (_dfee *Presentation )save (_dagff _ge .Writer ,_cgcf bool )error {const _bba ="\u0050\u0072\u0065\u0073en\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0070\u002e\u0053\u0061\u0076\u0065";
-if _dbcc :=_dfee ._aeb .Validate ();_dbcc !=nil {_acd .Log .Debug ("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073",_dbcc );
-};if !_fcg .GetLicenseKey ().IsLicensed ()&&!_gef {_eg .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");_eg .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
-return _ag .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_ggfa :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _faea ,_bdgc :=_dagff .(*_eb .File );
-_bdgc {_ggfa =_faea .Name ();};if len (_dfee ._fba )==0{_gedaa ,_bgea :=_fcg .GenRefId ("\u0070\u0077");if _bgea !=nil {_acd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_bgea );return _bgea ;};_dfee ._fba =_gedaa ;};if _gafg :=_fcg .Track (_dfee ._fba ,_bba ,_ggfa );
-_gafg !=nil {_acd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_gafg );return _gafg ;};if _cgcf {_dfee .ContentTypes .RemoveOverride ("\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-_dfee .ContentTypes .EnsureOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-}else {_dfee .ContentTypes .RemoveOverride ("\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-_dfee .ContentTypes .EnsureOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-};_dbffd :=_e .DocTypePresentation ;_dfee .ensurePropertiesParts ();_aecf :=_gb .NewWriter (_dagff );defer func (){_ =_aecf .Close ()}();if _dgfc :=_aecf .WriteXML (_e .BaseRelsFilename ,_dfee .Rels .X ());_dgfc !=nil {return _dgfc ;};if _gggg :=_aecf .WriteXMLByType (_dbffd ,_e .ExtendedPropertiesType ,_dfee .AppProperties .X ());
-_gggg !=nil {return _gggg ;};if _fdcb :=_aecf .WriteXMLByType (_dbffd ,_e .CorePropertiesType ,_dfee .CoreProperties .X ());_fdcb !=nil {return _fdcb ;};if _bdca :=_aecf .WriteXMLByType (_dbffd ,_e .PresentationPropertiesType ,_dfee ._egfa .X ());_bdca !=nil {return _bdca ;
-};if _dddf :=_aecf .WriteXMLByType (_dbffd ,_e .ViewPropertiesType ,_dfee ._bcdb .X ());_dddf !=nil {return _dddf ;};if _dddc :=_aecf .WriteXMLByType (_dbffd ,_e .TableStylesType ,_dfee ._cffa .X ());_dddc !=nil {return _dddc ;};for _fddag ,_aebc :=range _dfee ._cgag {_afca :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .CustomXMLType ,_dfee ._fbfg [_fddag ]);
-if _cdfcb :=_aecf .WriteXML (_afca ,_aebc );_cdfcb !=nil {return _cdfcb ;};if !_dfee ._cgacg [_fddag ].IsEmpty (){if _cgbf :=_aecf .WriteXML (_gb .RelationsPathFor (_afca ),_dfee ._cgacg [_fddag ].X ());_cgbf !=nil {return _cgbf ;};};};if _dfee .CustomProperties .X ()!=nil {if _gaad :=_aecf .WriteXMLByType (_dbffd ,_e .CustomPropertiesType ,_dfee .CustomProperties .X ());
-_gaad !=nil {return _gaad ;};};if _dfee .Thumbnail !=nil {_fcbfa ,_fefbg :=_aecf .Create ("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067");if _fefbg !=nil {return _fefbg ;
-};if _bddd :=_c .Encode (_fcbfa ,_dfee .Thumbnail ,nil );_bddd !=nil {return _bddd ;};};_caga :=_e .AbsoluteFilename (_dbffd ,_e .OfficeDocumentType ,0);if _fbfd :=_aecf .WriteXML (_caga ,_dfee ._aeb );_fbfd !=nil {return _fbfd ;};if _egbed :=_aecf .WriteXML (_gb .RelationsPathFor (_caga ),_dfee ._fbbg .X ());
-_egbed !=nil {return _egbed ;};for _aace ,_dabb :=range _dfee ._fdcd {if _dabb ==nil {continue ;};_ceba :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_dfee ._cfcc [_aace ]);if _fedd :=_aecf .WriteXML (_ceba ,_dabb );_fedd !=nil {return _fedd ;
-};if !_dfee ._fbdf [_aace ].IsEmpty (){_aebb :=_gb .RelationsPathFor (_ceba );if _dge :=_aecf .WriteXML (_aebb ,_dfee ._fbdf [_aace ].X ());_dge !=nil {return _dge ;};};};for _agdg ,_cffd :=range _dfee ._ddb {if _cffd ==nil {continue ;};_gdaad :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideMasterType ,_dfee ._ggg [_agdg ]);
-if _fffc :=_aecf .WriteXML (_gdaad ,_cffd );_fffc !=nil {return _fffc ;};if !_dfee ._eddgd [_agdg ].IsEmpty (){_dcacg :=_gb .RelationsPathFor (_gdaad );if _geaf :=_aecf .WriteXML (_dcacg ,_dfee ._eddgd [_agdg ].X ());_geaf !=nil {return _geaf ;};};};for _faa ,_dbca :=range _dfee ._dcda {if _dbca ==nil {continue ;
-};_ddfc :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideLayoutType ,_faa +1);if _ecge :=_aecf .WriteXML (_ddfc ,_dbca );_ecge !=nil {return _ecge ;};if !_dfee ._eaab [_faa ].IsEmpty (){_cdec :=_gb .RelationsPathFor (_ddfc );if _agdgf :=_aecf .WriteXML (_cdec ,_dfee ._eaab [_faa ].X ());
-_agdgf !=nil {return _agdgf ;};};};for _acfg ,_cebae :=range _dfee ._gcab {if _cebae ==nil {continue ;};_adga :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .ThemeType ,_dfee ._gfb [_acfg ]);if _dfac :=_aecf .WriteXML (_adga ,_cebae );_dfac !=nil {return _dfac ;
-};if !_dfee ._cffcc [_acfg ].IsEmpty (){_aacb :=_gb .RelationsPathFor (_adga );if _bcca :=_aecf .WriteXML (_aacb ,_dfee ._cffcc [_acfg ].X ());_bcca !=nil {return _bcca ;};};};for _ceeb ,_cgfc :=range _dfee ._fce {_ba .SortDataLabels (_cgfc .X ());_begg :=_e .AbsoluteFilename (_dbffd ,_e .ChartType ,_ceeb +1);
-if _gagf :=_aecf .WriteXML (_begg ,_cgfc .X ());_gagf !=nil {return _gagf ;};_dfee .ContentTypes .EnsureOverride ("\u002f"+_begg ,_e .ChartContentType );if !_dfee ._eeaba [_ceeb ].IsEmpty (){if _ggce :=_aecf .WriteXML (_gb .RelationsPathFor (_begg ),_dfee ._eeaba [_ceeb ].X ());
-_ggce !=nil {return _ggce ;};};};for _gece ,_cfba :=range _dfee ._bbgf {_efae :=_e .AbsoluteFilename (_dbffd ,_e .HandoutMasterType ,_dfee ._dgf [_gece ]);if _abef :=_aecf .WriteXML (_efae ,_cfba );_abef !=nil {return _abef ;};if !_dfee ._ddfd [_gece ].IsEmpty (){if _gdcad :=_aecf .WriteXML (_gb .RelationsPathFor (_efae ),_dfee ._ddfd [_gece ].X ());
-_gdcad !=nil {return _gdcad ;};};};for _daegd ,_bdecb :=range _dfee ._dccg {if _bdecb ==nil {continue ;};_dadad :=_e .AbsoluteFilename (_dbffd ,_e .NotesMasterType ,_dfee ._degg [_daegd ]);if _gdcfb :=_aecf .WriteXML (_dadad ,_bdecb );_gdcfb !=nil {return _gdcfb ;
-};if _daegd < len (_dfee ._eee )&&!_dfee ._eee [_daegd ].IsEmpty (){_aafbb :=_gb .RelationsPathFor (_dadad );if _fdeaea :=_aecf .WriteXML (_aafbb ,_dfee ._eee [_daegd ].X ());_fdeaea !=nil {return _fdeaea ;};};};for _dfdgb ,_ebabf :=range _dfee ._accf {if _ebabf ==nil {continue ;
-};_fegg :=_e .AbsoluteFilename (_dbffd ,_e .NotesSlideType ,_dfee ._agg [_dfdgb ]);if _ddee :=_aecf .WriteXML (_fegg ,_ebabf );_ddee !=nil {return _ddee ;};if _dfdgb < len (_dfee ._cbde )&&!_dfee ._cbde [_dfdgb ].IsEmpty (){_bdad :=_gb .RelationsPathFor (_fegg );
-if _ccdf :=_aecf .WriteXML (_bdad ,_dfee ._cbde [_dfdgb ].X ());_ccdf !=nil {return _ccdf ;};};};_dfee .ContentTypes .SetImageDefaults ("");_cdce :=make ([]string ,0,len (_dfee .Images ));for _fbe ,_cdbc :=range _dfee .Images {_fagea :=_fbe +1;if _feee ,_cagd :=_gebb (_cdbc .Target ());
-_cagd &&_fagea !=_feee {_fagea =_feee ;};_fceb ,_fcagf :=_gdc .AddImageToWriter (_aecf ,_cdbc ,_fagea ,_e .DocTypePresentation );if _fcagf !=nil {return _fcagf ;};_dfee .ContentTypes .EnsureImageContentType (_fceb ,_cdbc .ContentType ());_cdce =append (_cdce ,_fceb );
-};_dfee .DropStaleMediaOverrides ("\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f",_cdce );if _gfdd :=_aecf .WriteXML (_e .ContentTypesFilename ,_dfee .ContentTypes .X ());_gfdd !=nil {return _gfdd ;};if _ffde :=_dfee .WriteExtraFilesTo (_aecf );
-_ffde !=nil {return _ffde ;};return _aecf .Close ();};
+// Paragraphs returns the paragraphs defined in the placeholder.
+func (_ffa PlaceHolder )Paragraphs ()[]_c .Paragraph {_egd :=[]_c .Paragraph {};if _ffa ._cega .TxBody ==nil {return _egd ;};for _ ,_afcg :=range _ffa ._cega .TxBody .P {_egd =append (_egd ,_c .MakeParagraph (_afcg ));};return _egd ;};func (_fbe sort2d )Len ()int {return len (_fbe )};
+func _gcf (_dcb []byte )map[string ]bool {_cbe :=map[string ]bool {};for _ ,_deb :=range _aeeb .FindAllSubmatch (_dcb ,-1){_cbe [string (_deb [1])]=true ;};return _cbe ;};func (_aggf *Presentation )otherNotesOwner (_cdgf ,_bbfe int )int {for _eafg :=range _aggf ._degf {if _bddc ,_daeeg :=_aggf .notesAt (_eafg );
+_daeeg &&_bddc ==_bbfe &&_eafg !=_cdgf {return _eafg ;};};return -1;};
 
-// X returns the inner wrapped XML type.
-func (_ed AnimationSequence )X ()*_cbe .CT_TLTimeNodeSequence {return _ed ._ec };
+// PresentationText is an array of extracted text items which has some methods for representing extracted text.
+type PresentationText struct{Slides []*SlideText ;};func _ecc (_cee *_ca .ST_TLTime )*_ca .CT_TLTimeConditionList {_gedf :=_ca .NewCT_TLTimeConditionList ();_bgb :=_ca .NewCT_TLTimeCondition ();_bgb .DelayAttr =_cee ;_gedf .Cond =append (_gedf .Cond ,_bgb );
+return _gedf ;};
 
-// Themes returns an array of presentation themes.
-func (_bfea *Presentation )Themes ()[]*_af .Theme {return _bfea ._gcab };
+// TransitionDirection is the direction or orientation of a directional
+// transition. Side and corner directions name the direction of motion as the
+// file stores it: a push with DirectionLeft moves the slides leftwards, which
+// PowerPoint's effect options list as "From Right".
+type TransitionDirection byte ;func (_gdad *partCopier )srcImage (_daea string )(_bf .ImageRef ,bool ){if _dg .Dir (_adb (_daea ))!="\u0070p\u0074\u002f\u006d\u0065\u0064\u0069a"{return _bf .ImageRef {},false ;};return _gdad ._bed .GetImageByTarget ("\u002e.\u002f\u006d\u0065\u0064\u0069\u0061/"+_dg .Base (_daea ));
+};func _bbda (_fagb []*_g .File )map[string ]string {_afafg :=make (map[string ]string ,len (_fagb ));for _ ,_cfabc :=range _fagb {if _eead :=_adb (_cfabc .Name );_afafg [_eead ]==""{_afafg [_eead ]=_cfabc .Name ;};};return _afafg ;};func _dcfb (_gbaf TransitionDirection )(_ca .ST_Direction ,_ca .ST_TransitionInOutDirectionType ,bool ){switch _gbaf {case DirectionDefault :return _ca .ST_DirectionUnset ,_ca .ST_TransitionInOutDirectionTypeUnset ,true ;
+case DirectionHorizontalIn :return _ca .ST_DirectionHorz ,_ca .ST_TransitionInOutDirectionTypeIn ,true ;case DirectionHorizontalOut :return _ca .ST_DirectionHorz ,_ca .ST_TransitionInOutDirectionTypeOut ,true ;case DirectionVerticalIn :return _ca .ST_DirectionVert ,_ca .ST_TransitionInOutDirectionTypeIn ,true ;
+case DirectionVerticalOut :return _ca .ST_DirectionVert ,_ca .ST_TransitionInOutDirectionTypeOut ,true ;};return _ca .ST_DirectionUnset ,_ca .ST_TransitionInOutDirectionTypeUnset ,false ;};func (_ege *Presentation )notesAt (_ace int )(int ,bool ){if _ace < 0||_ace >=len (_ege ._befg ){return -1,false ;
+};for _ ,_fede :=range _ege ._befg [_ace ].X ().Relationship {if _fede .TypeAttr !=_ea .NotesSlideType {continue ;};if _bgd ,_cbde :=_da .StringToNumbers (_fede .TargetAttr );_cbde {for _dgcc ,_baebc :=range _ege ._bcc {if _baebc ==_bgd {return _dgcc ,true ;
+};};};};return -1,false ;};func _edeg (_acbb *_ca .CT_GroupShape )uint32 {var _bdaeg uint32 ;if _acbb .NvGrpSpPr !=nil &&_acbb .NvGrpSpPr .CNvPr !=nil {_bdaeg =_acbb .NvGrpSpPr .CNvPr .IdAttr ;};for _ ,_fbffd :=range _acbb .GroupShapeChoice {var _bbbg *_fc .CT_NonVisualDrawingProps ;
+switch {case _fbffd .Sp !=nil &&_fbffd .Sp .NvSpPr !=nil :_bbbg =_fbffd .Sp .NvSpPr .CNvPr ;case _fbffd .GrpSp !=nil :if _fdcec :=_edeg (_fbffd .GrpSp );_fdcec > _bdaeg {_bdaeg =_fdcec ;};continue ;case _fbffd .GraphicFrame !=nil &&_fbffd .GraphicFrame .NvGraphicFramePr !=nil :_bbbg =_fbffd .GraphicFrame .NvGraphicFramePr .CNvPr ;
+case _fbffd .CxnSp !=nil &&_fbffd .CxnSp .NvCxnSpPr !=nil :_bbbg =_fbffd .CxnSp .NvCxnSpPr .CNvPr ;case _fbffd .Pic !=nil &&_fbffd .Pic .NvPicPr !=nil :_bbbg =_fbffd .Pic .NvPicPr .CNvPr ;};if _bbbg !=nil &&_bbbg .IdAttr > _bdaeg {_bdaeg =_bbbg .IdAttr ;
+};};return _bdaeg ;};
 
-// Height returns slide screen size height in EMU units.
-func (_abfea *SlideScreenSize )Height ()int32 {return _abfea [1]};
-
-// AddImageToRels adds an image relationship to a slide without putting image on the slide.
-func (_ggd Slide )AddImageToRels (img _gdc .ImageRef )string {_cggf :=0;for _daff ,_eafa :=range _ggd ._gfdb .Images {if _eafa ==img {_cggf =_daff +1;break ;};};var _cfcd string ;for _bebf ,_ffce :=range _ggd ._gfdb .Slides (){if _ffce ._dddg ==_ggd ._dddg {_cbfc :=img .Target ();
-if _cbfc ==""{_cbfc =_e .RelativeImageFilename (_e .DocTypePresentation ,_e .SlideType ,_e .ImageType ,_cggf ,img .Format ());};_gcdb :=_ggd ._gfdb ._fbdf [_bebf ].AddRelationship (_cbfc ,_e .ImageType );_cfcd =_gcdb .ID ();};};return _cfcd ;};
-
-// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
-func (_ecfe *Slide )GetColorBySchemeColor (schClr _af .ST_SchemeColorVal )*_af .CT_Color {_ecfe .ensureClrMap ();_gegbg :=_ecfe ._fbg ;if _gegbg ==nil {return nil ;};var _dadb _af .ST_ColorSchemeIndex ;switch schClr .String (){case "\u0062\u0067\u0031":_dadb =_gegbg .Bg1Attr ;
-case "\u0062\u0067\u0032":_dadb =_gegbg .Bg2Attr ;case "\u0074\u0078\u0031":_dadb =_gegbg .Tx1Attr ;case "\u0074\u0078\u0032":_dadb =_gegbg .Tx2Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0031":_dadb =_gegbg .Accent1Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0032":_dadb =_gegbg .Accent2Attr ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0033":_dadb =_gegbg .Accent3Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0034":_dadb =_gegbg .Accent4Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0035":_dadb =_gegbg .Accent5Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0036":_dadb =_gegbg .Accent6Attr ;
-case "\u0068\u006c\u0069n\u006b":_dadb =_gegbg .HlinkAttr ;case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":_dadb =_gegbg .FolHlinkAttr ;case "\u0064\u006b\u0031":_dadb =_af .ST_ColorSchemeIndexDk1 ;case "\u0064\u006b\u0032":_dadb =_af .ST_ColorSchemeIndexDk2 ;
-case "\u006c\u0074\u0031":_dadb =_af .ST_ColorSchemeIndexLt1 ;case "\u006c\u0074\u0032":_dadb =_af .ST_ColorSchemeIndexLt2 ;default:_dadb =_af .ST_ColorSchemeIndexUnset ;};_cadc :=_ecfe ._gfdb ._gcab [0];_agef :=_cadc .ThemeElements ;if _agef ==nil {return nil ;
-};var _bfddgc *_af .CT_Color ;_bbdb :=_agef .ClrScheme ;switch _dadb .String (){case "\u0064\u006b\u0031":_bfddgc =_bbdb .Dk1 ;case "\u0064\u006b\u0032":_bfddgc =_bbdb .Dk2 ;case "\u006c\u0074\u0031":_bfddgc =_bbdb .Lt1 ;case "\u006c\u0074\u0032":_bfddgc =_bbdb .Lt2 ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0031":_bfddgc =_bbdb .Accent1 ;case "\u0061c\u0063\u0065\u006e\u0074\u0032":_bfddgc =_bbdb .Accent2 ;case "\u0061c\u0063\u0065\u006e\u0074\u0033":_bfddgc =_bbdb .Accent3 ;case "\u0061c\u0063\u0065\u006e\u0074\u0034":_bfddgc =_bbdb .Accent4 ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0035":_bfddgc =_bbdb .Accent5 ;case "\u0061c\u0063\u0065\u006e\u0074\u0036":_bfddgc =_bbdb .Accent6 ;case "\u0068\u006c\u0069n\u006b":_bfddgc =_bbdb .Hlink ;case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":_bfddgc =_bbdb .FolHlink ;
-default:return nil ;};return _bfddgc ;};
+// SlideSize represents a slide size of a presentation.
+type SlideSize struct{_egbc *_ca .CT_SlideSize ;_eacb *Presentation ;};
 
 // ClrMru returns the ClrMru property.
-func (_ega PresentationProperties )ClrMru ()*_af .CT_ColorMRU {return _ega ._caf .ClrMru };
+func (_acg PresentationProperties )ClrMru ()*_fc .CT_ColorMRU {return _acg ._eeeb .ClrMru };func (_cgcd *Slide )layoutIndex ()int {for _ ,_fccgg :=range _cgcd .getSlideRels ().Relationships (){if _fccgg .Type ()==_ea .SlideLayoutType {return _cgcd ._gfeda .layoutIndex (_fccgg .Target ());
+};};return -1;};
 
-// SetHyperlink makes clicking anywhere on the text box follow link, which
-// must come from the slide that holds the text box.
-func (_dfge TextBox )SetHyperlink (link _gdc .Hyperlink )_fg .Hyperlink {return _dda (_dfge .nonVisualProps (),link );};
+// New initializes and returns a new presentation
+func New ()*Presentation {_gff :=_edbgg ();_gff .ContentTypes .AddOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+_gff .Rels .AddRelationship ("\u0064\u006f\u0063\u0050\u0072\u006f\u0070\u0073\u002f\u0063\u006f\u0072e\u002e\u0078\u006d\u006c","\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0070\u0061\u0063\u006ba\u0067\u0065\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006d\u0065\u0074\u0061\u0064\u0061\u0074\u0061/\u0063\u006f\u0072\u0065\u002d\u0070\u0072\u006f\u0070e\u0072\u0074i\u0065\u0073");
+_gff .Rels .AddRelationship ("\u0064\u006fc\u0050\u0072\u006fp\u0073\u002f\u0061\u0070\u0070\u002e\u0078\u006d\u006c","\u0068t\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073.\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074i\u006f\u006e\u0073\u0068\u0069p\u0073\u002f\u0065x\u0074\u0065\u006e\u0064\u0065d\u002d\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0069\u0065\u0073");
+_gff .Rels .AddRelationship ("p\u0070t\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074a\u0074\u0069\u006f\u006e.x\u006d\u006c","\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072g\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006fc\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074");
+_gff ._ccfeb .SldMasterIdLst =_ca .NewCT_SlideMasterIdList ();_ecfg :=_ca .NewSldMaster ();_ecfg .ClrMap .Bg1Attr =_fc .ST_ColorSchemeIndexLt1 ;_ecfg .ClrMap .Bg2Attr =_fc .ST_ColorSchemeIndexLt2 ;_ecfg .ClrMap .Tx1Attr =_fc .ST_ColorSchemeIndexDk1 ;_ecfg .ClrMap .Tx2Attr =_fc .ST_ColorSchemeIndexDk2 ;
+_ecfg .ClrMap .Accent1Attr =_fc .ST_ColorSchemeIndexAccent1 ;_ecfg .ClrMap .Accent2Attr =_fc .ST_ColorSchemeIndexAccent2 ;_ecfg .ClrMap .Accent3Attr =_fc .ST_ColorSchemeIndexAccent3 ;_ecfg .ClrMap .Accent4Attr =_fc .ST_ColorSchemeIndexAccent4 ;_ecfg .ClrMap .Accent5Attr =_fc .ST_ColorSchemeIndexAccent5 ;
+_ecfg .ClrMap .Accent6Attr =_fc .ST_ColorSchemeIndexAccent6 ;_ecfg .ClrMap .HlinkAttr =_fc .ST_ColorSchemeIndexHlink ;_ecfg .ClrMap .FolHlinkAttr =_fc .ST_ColorSchemeIndexFolHlink ;_gff ._dafc =append (_gff ._dafc ,_ecfg );_gff ._afcb =append (_gff ._afcb ,len (_gff ._dafc ));
+_eaea :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideMasterType ,1);_gff .ContentTypes .AddOverride (_eaea ,_ea .SlideMasterContentType );_fbfc :=_gff ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,1,_ea .SlideMasterType );
+_agcf :=_ca .NewCT_SlideMasterIdListEntry ();_agcf .IdAttr =_ea .Uint32 (2147483648);_agcf .RIdAttr =_fbfc .ID ();_gff ._ccfeb .SldMasterIdLst .SldMasterId =append (_gff ._ccfeb .SldMasterIdLst .SldMasterId ,_agcf );_eaaed :=_bf .NewRelationships ();_gff ._cfcb =append (_gff ._cfcb ,_eaaed );
+_egbf :=_ca .NewSldLayout ();_ddgf :=_eaaed .AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideMasterType ,1,_ea .SlideLayoutType );_dfe :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideLayoutType ,1);_gff .ContentTypes .AddOverride (_dfe ,_ea .SlideLayoutContentType );
+_eaaed .AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideMasterType ,1,_ea .ThemeType );_gff ._efgcg =append (_gff ._efgcg ,_egbf );_gff ._edbg =append (_gff ._edbg ,1);_ecfg .SldLayoutIdLst =_ca .NewCT_SlideLayoutIdList ();_gfff :=_ca .NewCT_SlideLayoutIdListEntry ();
+_gfff .IdAttr =_ea .Uint32 (2147483649);_gfff .RIdAttr =_ddgf .ID ();_ecfg .SldLayoutIdLst .SldLayoutId =append (_ecfg .SldLayoutIdLst .SldLayoutId ,_gfff );_feeb :=_bf .NewRelationships ();_gff ._bfc =append (_gff ._bfc ,_feeb );_feeb .AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideType ,1,_ea .SlideMasterType );
+_deaga :=_gff .SlideSize ();_deaga .SetSize (SlideScreenSize16x9 );_gff .SetNotesSize (SlideScreenSizeNotesPortrait );_efdd :=_ebac ();_gff ._cdca =append (_gff ._cdca ,_efdd );_efgbb :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ThemeType ,1);
+_gff .ContentTypes .AddOverride (_efgbb ,_ea .ThemeContentType );_gff ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,1,_ea .ThemeType );_efbg :=_bf .NewRelationships ();_gff ._effg =append (_gff ._effg ,_efbg );_gff ._gfgb =append (_gff ._gfgb ,len (_gff ._cdca ));
+_gff .ensurePropertiesParts ();return _gff ;};
 
-// Properties returns the properties of the TextBox.
-func (_bfcd TextBox )Properties ()_fg .ShapeProperties {if _bfcd ._fcgeab .SpPr ==nil {_bfcd ._fcgeab .SpPr =_af .NewCT_ShapeProperties ();};return _fg .MakeShapeProperties (_bfcd ._fcgeab .SpPr );};const (TransitionNone TransitionType =iota ;TransitionCut ;
-TransitionFade ;TransitionBlinds ;TransitionChecker ;TransitionComb ;TransitionRandomBar ;TransitionCover ;TransitionPull ;TransitionPush ;TransitionWipe ;TransitionStrips ;TransitionSplit ;TransitionWheel ;TransitionZoom ;TransitionCircle ;TransitionDiamond ;
-TransitionDissolve ;TransitionNewsflash ;TransitionPlus ;TransitionRandom ;TransitionWedge ;);
+// AddSlideJump adds a relationship from the slide to target, another slide of
+// the same presentation. Runs and shapes that link to it jump to target
+// during the slide show. Slides keep their parts when moved, so every jump to
+// target keeps finding it.
+//
+// Removing target unlinks every jump to it held by slides, notes slides,
+// layouts, slide masters, notes masters and handout masters. Parts the
+// package keeps verbatim, such as part types it does not read, are not
+// updated and keep a relationship to the removed part.
+// While the presentation stays open, no new slide takes that part.
+func (_aee Slide )AddSlideJump (target Slide )(_bf .Hyperlink ,error ){if _aee ._gfeda ==nil {return _bf .Hyperlink {},_ab .New ("\u0073l\u0069\u0064\u0065\u0020h\u0061\u0073\u0020\u006e\u006f \u0070r\u0065s\u0065\u006e\u0074\u0061\u0074\u0069\u006fn");
+};if target ._gfeda !=_aee ._gfeda {return _bf .Hyperlink {},_ab .New ("\u0074a\u0072\u0067e\u0074\u0020\u0073\u006ci\u0064\u0065\u0020b\u0065\u006c\u006f\u006e\u0067\u0073\u0020\u0074\u006f a\u006e\u006f\u0074h\u0065\u0072 \u0070\u0072\u0065\u0073\u0065\u006et\u0061\u0074i\u006f\u006e");
+};_edcg ,_bgba :=_aee ._gfeda .slidePartNumber (target );if !_bgba {return _bf .Hyperlink {},_ab .New ("\u0074\u0061\u0072\u0067\u0065\u0074\u0020\u0073\u006c\u0069\u0064\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069n\u0020\u0070\u0072\u0065\u0073e\u006e\u0074a\u0074\u0069\u006f\u006e");
+};_agbg :=_aee .getSlideRels ();if _agbg .X ()==nil {return _bf .Hyperlink {},_ab .New ("\u0073\u006c\u0069d\u0065\u0020\u006e\u006ft\u0020\u0066\u006f\u0075\u006e\u0064\u0020i\u006e\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e");
+};_beae :=_gdc (_edcg );if _fgb ,_bdb :=_edcf (_agbg ,_beae ,_ea .SlideType );_bdb {return _bf .Hyperlink (_fgb ),nil ;};return _bf .Hyperlink (_agbg .AddRelationship (_beae ,_ea .SlideType )),nil ;};const (_cgeba ="\u0068\u0074\u0074\u0070\u003a\u002f\u002fs\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006cf\u006fr\u006d\u0061\u0074\u0073\u002e\u006fr\u0067\u002f\u006f\u0066\u0066\u0069\u0063e\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073\u002f\u0064\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0061t\u0061";
+_eecf ="h\u0074\u0074p\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074.\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f\u0032\u0030\u0030\u0037\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002fd\u0069\u0061\u0067\u0072\u0061\u006d\u0044\u0072\u0061\u0077\u0069n\u0067";
+_eaac ="\u0068\u0074t\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072\u006f\u0073\u006ff\u0074\u002e\u0063\u006f\u006d\u002fo\u0066\u0066\u0069\u0063\u0065\u002f\u0032\u0030\u0031\u0038\u002f\u0031\u0030\u002fr\u0065\u006ca\u0074\u0069\u006f\u006es\u0068\u0069\u0070\u0073\u002fc\u006f\u006d\u006d\u0065\u006e\u0074\u0073";
+);
 
-// SetType sets the slide size type attribute, e.g. pml.ST_SlideSizeTypeA4.
-// Passing pml.ST_SlideSizeTypeUnset removes the attribute, which is what
-// PowerPoint writes for its widescreen default.
-func (_fbbb SlideSize )SetType (t _cbe .ST_SlideSizeType ){_fbbb ._ccdd .TypeAttr =t };
-
-// TextItem is used for keeping text with references to a paragraph and run, a shape or a table, a row and a cell where it is located.
-type TextItem struct{Text string ;Presentation *Presentation ;Shape *_cbe .CT_Shape ;GraphicFrame *_cbe .CT_GraphicalObjectFrame ;Paragraph *_af .CT_TextParagraph ;Run *_af .CT_RegularTextRun ;TableInfo *TableInfo ;_cedd []rectangle ;_cac int ;_bdc int ;
+// GetSlideMaster returns the slide master the slide's layout belongs to, or the
+// first slide master when the slide has no layout or the layout names none.
+func (_eddeb *Slide )GetSlideMaster ()*_ca .SldMaster {if _febg :=_eddeb .masterIndex (_eddeb .layoutIndex ());_febg >=0{return _eddeb ._gfeda ._dafc [_febg ];};return nil ;};func (_cae *chart )X ()*_gc .ChartSpace {return _cae ._cdc };func (_bdae *Presentation )alignSlidesWithIdList (){if _bdae ._ccfeb .SldIdLst ==nil ||len (_bdae ._ccfeb .SldIdLst .SldId )!=len (_bdae ._degf )||len (_bdae ._cadaf )!=len (_bdae ._degf ){return ;
+};_degb :=map[int ]int {};for _fadb ,_aabcg :=range _bdae ._cadaf {_degb [_aabcg ]=_fadb ;};_agaed :=make ([]int ,0,len (_bdae ._degf ));_gcddf :=map[int ]bool {};for _ ,_gdfe :=range _bdae ._ccfeb .SldIdLst .SldId {_faeea :=_bdae ._cgdc .GetByRelId (_gdfe .RIdAttr );
+if _faeea .X ()==nil ||_faeea .Type ()!=_ea .SlideType {return ;};_fcebc ,_dacg :=_cdg (_faeea );_cgbe ,_ffaf :=_degb [_fcebc ];if !_dacg ||!_ffaf ||_gcddf [_cgbe ]{return ;};_gcddf [_cgbe ]=true ;_agaed =append (_agaed ,_cgbe );};_cadfa :=make ([]*_ca .Sld ,len (_agaed ));
+_faega :=make ([]_bf .Relationships ,len (_agaed ));_afee :=make ([]int ,len (_agaed ));for _ccgb ,_gacg :=range _agaed {_cadfa [_ccgb ],_faega [_ccgb ],_afee [_ccgb ]=_bdae ._degf [_gacg ],_bdae ._befg [_gacg ],_bdae ._cadaf [_gacg ];};_bdae ._degf ,_bdae ._befg ,_bdae ._cadaf =_cadfa ,_faega ,_afee ;
 };
 
-// AddSlide adds a new slide to the presentation.
-func (_aebd *Presentation )AddSlide ()Slide {_eeg :=_cbe .NewCT_SlideIdListEntry ();_eeg .IdAttr =_aebd .nextSlideID ();_aebd ._aeb .SldIdLst .SldId =append (_aebd ._aeb .SldIdLst .SldId ,_eeg );_dcag :=_cbe .NewSld ();_dcag .CSld .SpTree .NvGrpSpPr .CNvPr .IdAttr =1;
-_dcag .CSld .SpTree .GrpSpPr .Xfrm =_af .NewCT_GroupTransform2D ();_dcag .CSld .SpTree .GrpSpPr .Xfrm .Off =_af .NewCT_Point2D ();_dcag .CSld .SpTree .GrpSpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_e .Int64 (0);_dcag .CSld .SpTree .GrpSpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_e .Int64 (0);
-_dcag .CSld .SpTree .GrpSpPr .Xfrm .Ext =_af .NewCT_PositiveSize2D ();_dcag .CSld .SpTree .GrpSpPr .Xfrm .Ext .CxAttr =int64 (0*_dc .Point );_dcag .CSld .SpTree .GrpSpPr .Xfrm .Ext .CyAttr =int64 (0*_dc .Point );_dcag .CSld .SpTree .GrpSpPr .Xfrm .ChOff =_dcag .CSld .SpTree .GrpSpPr .Xfrm .Off ;
-_dcag .CSld .SpTree .GrpSpPr .Xfrm .ChExt =_dcag .CSld .SpTree .GrpSpPr .Xfrm .Ext ;_aebd ._fdcd =append (_aebd ._fdcd ,_dcag );_aebd ._cfcc =append (_aebd ._cfcc ,_aebd .nextSlidePartNumber ());_ddge :=_aebd ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,_aebd ._cfcc [len (_aebd ._cfcc )-1],_e .SlideType );
-_eeg .RIdAttr =_ddge .ID ();_agce :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_aebd ._cfcc [len (_aebd ._cfcc )-1]);_aebd .ContentTypes .AddOverride (_agce ,_e .SlideContentType );_cede :=_gdc .NewRelationships ();_aebd ._fbdf =append (_aebd ._fbdf ,_cede );
-_cede .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideType ,len (_aebd ._dcda ),_e .SlideLayoutType );return Slide {_eeg ,_dcag ,_aebd ,nil };};func (_egf *chart )X ()*_bfd .ChartSpace {return _egf ._ddf };type chart struct{_ddf *_bfd .ChartSpace ;
-_cdf string ;_fcd string ;};func _fefg (_ddcg _cbe .ST_Direction )TransitionDirection {if _ddcg ==_cbe .ST_DirectionVert {return DirectionVertical ;};return DirectionHorizontal ;};
-
-// ExtLst returns the ExtLst property.
-func (_fedgc PresentationProperties )ExtLst ()*_cbe .CT_ExtensionList {return _fedgc ._caf .ExtLst };func (_ccab *Presentation )slideListAligned ()bool {if _ccab ._aeb .SldIdLst ==nil ||len (_ccab ._aeb .SldIdLst .SldId )!=len (_ccab ._fdcd )||len (_ccab ._cfcc )!=len (_ccab ._fdcd ){return false ;
-};for _eaed ,_aedba :=range _ccab ._aeb .SldIdLst .SldId {_efec :=_ccab ._fbbg .GetByRelId (_aedba .RIdAttr );if _efec .X ()==nil ||_efec .Type ()!=_e .SlideType {return false ;};if _bfda ,_decd :=_ededb (_efec );!_decd ||_bfda !=_ccab ._cfcc [_eaed ]{return false ;
-};};return true ;};
-
-// SlideScreenSize represents the slide screen size as a 2 element array
-// representing the width and height in EMU units.
-type SlideScreenSize [2]int32 ;
-
-// SetOffsetY sets vertical offset of text box in distance units (see measurement package).
-func (_dbdge TextBox )SetOffsetY (offY float64 ){_cgcb :=_dbdge .getOff ();_fgfd :=_dc .ToEMU (offY );_cgcb .YAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_fgfd };};
-
-// Type returns the placeholder type
-func (_badg PlaceHolder )Type ()_cbe .ST_PlaceholderType {return _badg ._gbea .NvSpPr .NvPr .Ph .TypeAttr };func (_dafce *Presentation )recordNumberedPart (_bfed *_gb .DecodeMap ,_dfea ,_badd string ,_edcaa int ){_bfed .RecordIndex (_dbaa (_dfea ,_badd ),_edcaa );
-_abgd :="\u002f"+_e .AbsoluteFilename (_e .DocTypePresentation ,_dfea ,_edcaa );if "\u002f"+_badd ==_abgd {return ;};if _afcf ,_fcfgd :=_dafce .takeOverrides (_badd );_fcfgd {_dafce .takeOverrides (_abgd );_dafce .ContentTypes .AddOverride (_abgd ,_afcf );
-};};func _feda (_gfdcf func (_gdb string )(string ,bool ))func (**_af .CT_Hyperlink ){return func (_dbfc **_af .CT_Hyperlink ){_fcdf :=*_dbfc ;if _fcdf ==nil {return ;};if _fcdf .IdAttr !=nil &&*_fcdf .IdAttr !=""{_egbe ,_fdcg :=_gfdcf (*_fcdf .IdAttr );
-if !_fdcg {*_dbfc =nil ;return ;};if _egbe !=*_fcdf .IdAttr {_fcdf .IdAttr =_e .String (_egbe );};};if _fcdf .Snd !=nil &&_fcdf .Snd .EmbedAttr !=""{if _bfdg ,_bacd :=_gfdcf (_fcdf .Snd .EmbedAttr );_bacd {_fcdf .Snd .EmbedAttr =_bfdg ;}else {_fcdf .Snd =nil ;
-};};};};
-
-// SaveToFileAsTemplate writes the Presentation out to a file as a template.
-func (_ffcc *Presentation )SaveToFileAsTemplate (path string )error {return _ffcc .saveToFile (path ,true );};func _ede (_afb uint32 ,_age EntranceEffect ,_dd func ()uint32 )*_cbe .CT_TimeNodeListChoice {_ca ,_bab :=_aea (_age );_bc :=_dd ();_fed :=_dd ();
-_ecf :=_cbe .NewCT_TLTimeNodeParallel ();_ecf .CTn .IdAttr =_e .Uint32 (_dd ());_ecf .CTn .PresetIDAttr =_e .Int32 (_ca );_ecf .CTn .PresetClassAttr =_cbe .ST_TLTimeNodePresetClassTypeEntr ;_ecf .CTn .PresetSubtypeAttr =_e .Int32 (_bab );_ecf .CTn .FillAttr =_cbe .ST_TLTimeNodeFillTypeHold ;
-_ecf .CTn .GrpIdAttr =_e .Uint32 (0);_ecf .CTn .NodeTypeAttr =_cbe .ST_TLTimeNodeTypeClickEffect ;_ecf .CTn .StCondLst =_fac (_bda (0));_ecf .CTn .ChildTnLst =_cbe .NewCT_TimeNodeList ();_ecf .CTn .ChildTnLst .TimeNodeListChoice =_ff (_afb ,_age ,_dd );
-_ebgb :=_cbe .NewCT_TLTimeNodeParallel ();_ebgb .CTn .IdAttr =_e .Uint32 (_fed );_ebgb .CTn .FillAttr =_cbe .ST_TLTimeNodeFillTypeHold ;_ebgb .CTn .StCondLst =_fac (_bda (0));_ebgb .CTn .ChildTnLst =_gac (_ecf );_ged :=_cbe .NewCT_TLTimeNodeParallel ();
-_ged .CTn .IdAttr =_e .Uint32 (_bc );_ged .CTn .FillAttr =_cbe .ST_TLTimeNodeFillTypeHold ;_ged .CTn .StCondLst =_fac (_gbc ());_ged .CTn .ChildTnLst =_gac (_ebgb );_dba :=_cbe .NewCT_TimeNodeListChoice ();_dba .Par =_ged ;return _dba ;};func (_gaee *Presentation )alignSlidesWithIdList (){if _gaee ._aeb .SldIdLst ==nil ||len (_gaee ._aeb .SldIdLst .SldId )!=len (_gaee ._fdcd )||len (_gaee ._cfcc )!=len (_gaee ._fdcd ){return ;
-};_fggd :=map[int ]int {};for _afda ,_daaa :=range _gaee ._cfcc {_fggd [_daaa ]=_afda ;};_fdfag :=make ([]int ,0,len (_gaee ._fdcd ));_cfbfa :=map[int ]bool {};for _ ,_gdeg :=range _gaee ._aeb .SldIdLst .SldId {_ffbf :=_gaee ._fbbg .GetByRelId (_gdeg .RIdAttr );
-if _ffbf .X ()==nil ||_ffbf .Type ()!=_e .SlideType {return ;};_fec ,_ggbad :=_ededb (_ffbf );_ggfgb ,_bgfab :=_fggd [_fec ];if !_ggbad ||!_bgfab ||_cfbfa [_ggfgb ]{return ;};_cfbfa [_ggfgb ]=true ;_fdfag =append (_fdfag ,_ggfgb );};_dfcb :=make ([]*_cbe .Sld ,len (_fdfag ));
-_fdga :=make ([]_gdc .Relationships ,len (_fdfag ));_bacg :=make ([]int ,len (_fdfag ));for _dfde ,_efb :=range _fdfag {_dfcb [_dfde ],_fdga [_dfde ],_bacg [_dfde ]=_gaee ._fdcd [_efb ],_gaee ._fbdf [_efb ],_gaee ._cfcc [_efb ];};_gaee ._fdcd ,_gaee ._fbdf ,_gaee ._cfcc =_dfcb ,_fdga ,_bacg ;
-};func _edc (_fag uint32 ,_eab func ()uint32 )*_cbe .CT_TimeNodeListChoice {_fcc :=_cbe .NewCT_TLAnimateEffectBehavior ();_fcc .TransitionAttr =_cbe .ST_TLAnimateEffectTransitionIn ;_fcc .FilterAttr =_e .String ("\u0066\u0061\u0064\u0065");_fcc .CBhvr .CTn .IdAttr =_e .Uint32 (_eab ());
-_fcc .CBhvr .CTn .DurAttr =_bda (500);_fcc .CBhvr .TgtEl =_bce (_fag );_agd :=_cbe .NewCT_TimeNodeListChoice ();_agd .AnimEffect =_fcc ;return _agd ;};func _gae (_adaf _gdc .Relationships ,_dcc ,_dafe string )(_gdc .Relationship ,bool ){_fff ,_ :=_fgb .StringToNumbers (_cc .Base (_dcc ));
-for _ ,_egc :=range _adaf .Relationships (){if _egc .Type ()!=_dafe {continue ;};if _egc .Target ()==_dcc {return _egc ,true ;};if _dafe ==_e .SlideType {if _gdca ,_ccaf :=_ededb (_egc );_ccaf &&_gdca ==_fff {return _egc ,true ;};};};return _gdc .Relationship {},false ;
-};
-
-// Remove removes a placeholder from a presentation.
-func (_facg PlaceHolder )Remove ()error {for _bfaa ,_dbb :=range _facg ._cdgcd .CSld .SpTree .GroupShapeChoice {if _dbb .Sp !=nil &&_dbb .Sp ==_facg ._gbea {copy (_facg ._cdgcd .CSld .SpTree .GroupShapeChoice [_bfaa :],_facg ._cdgcd .CSld .SpTree .GroupShapeChoice [_bfaa +1:]);
-_facg ._cdgcd .CSld .SpTree .GroupShapeChoice =_facg ._cdgcd .CSld .SpTree .GroupShapeChoice [0:len (_facg ._cdgcd .CSld .SpTree .GroupShapeChoice )-1];return nil ;};};return _ag .New ("\u0070\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065r\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u006c\u0069\u0064\u0065");
-};func (_efdd *Presentation )addLayoutFromSlide (_cfdf Slide ,_aggc []byte )(*_cbe .SldLayout ,error ){_dfdg :=_efdd .nextImageNumber ();_ebgff :=_cbe .NewSldLayout ();if _cbcg :=_cg .Unmarshal (_aggc ,_ebgff );_cbcg !=nil {return nil ,_cbcg ;};_efdd ._dcda =append (_efdd ._dcda ,_ebgff );
-_bfdgd :=_gdc .NewRelationships ();_dca (_bfdgd ,_cfdf .getSlideLayoutRels (),"");_ccdc :=map[string ]bool {};for _ ,_aee :=range _bfdgd .Relationships (){if _aee .Type ()==_e .SlideType {_ccdc [_aee .ID ()]=true ;_bfdgd .Remove (_aee );};};if _ebgff .CSld !=nil {_dff (_ebgff .CSld .SpTree ,func (_egae string )(string ,bool ){return _egae ,!_ccdc [_egae ]});
-_adbe (_ebgff .CSld .SpTree );};_eaae :=_dfdg ;for _ ,_gdcab :=range _bfdgd .X ().Relationship {if _gdcab .TypeAttr ==_e .ImageType {if _cgbg ,_begb :=_gebb (_gdcab .TargetAttr );_begb &&_cgbg >=_dfdg {_dfdg =_cgbg +1;};};};_bfddg :=map[string ]string {};
-for _ ,_befg :=range _bfdgd .X ().Relationship {if _befg .TypeAttr ==_e .ImageType {if _bgfd ,_ggc :=_bfddg [_befg .TargetAttr ];_ggc {_befg .TargetAttr =_bgfd ;continue ;};_gee ,_eff :=_cfdf ._gfdb .GetImageByTarget (_befg .TargetAttr );if _eff {if _ffdf ,_eefd :=_gebb (_gee .Target ());
-_eefd &&_ffdf < _eaae {_gee .SetTarget (_g .ReplaceAll (_gee .Target (),_eg .Sprint (_ffdf ),_eg .Sprint (_dfdg )));_dfdg =_dfdg +1;};_bfddg [_befg .TargetAttr ]=_gee .Target ();_befg .TargetAttr =_gee .Target ();_efdd .Images =append (_efdd .Images ,_gee );
-};};};_efdd ._eaab =append (_efdd ._eaab ,_bfdgd );if len (_efdd ._ddb )> 0&&len (_efdd ._eddgd )> 0{_gcag :=_efdd ._eddgd [0].AddAutoRelationship (_e .DocTypePresentation ,_e .SlideMasterType ,len (_efdd ._dcda ),_e .SlideLayoutType );_efdd ._eddgd [0].Reorder ();
-_gbgb :=_cbe .NewCT_SlideLayoutIdListEntry ();_gbgb .IdAttr =_e .Uint32 (2147483649);_gbgb .RIdAttr =_gcag .ID ();for _ ,_gcadb :=range _efdd ._ddb [0].SldLayoutIdLst .SldLayoutId {if *_gcadb .IdAttr >=*_gbgb .IdAttr {_gbgb .IdAttr =_e .Uint32 ((*_gcadb .IdAttr +2));
-};};_efdd ._ddb [0].SldLayoutIdLst .SldLayoutId =append (_efdd ._ddb [0].SldLayoutIdLst .SldLayoutId ,_gbgb );};_gggf :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideLayoutType ,len (_efdd ._dcda ));_efdd .ContentTypes .AddOverride (_gggf ,_e .SlideLayoutContentType );
-return _ebgff ,nil ;};
-
-// EntranceEffect selects an entrance animation preset.
-type EntranceEffect byte ;
-
-// X returns the inner wrapped XML type.
-func (_bga PlaceHolder )X ()*_cbe .CT_Shape {return _bga ._gbea };func _bfce (_accg TransitionDirection )(*_cbe .ST_TransitionEightDirectionType ,bool ){if _accg ==DirectionDefault {return nil ,true ;};_bgcb :=&_cbe .ST_TransitionEightDirectionType {};
-var _ddaf bool ;if _bgcb .ST_TransitionSideDirectionType ,_ddaf =_dacf (_accg );_ddaf {return _bgcb ,true ;};if _bgcb .ST_TransitionCornerDirectionType ,_ddaf =_ebce (_accg );_ddaf {return _bgcb ,true ;};return nil ,false ;};func (_bbd *chart )RelId ()string {return _bbd ._cdf };
-
-
-// NotesSize returns the notes page size in EMU, or a zero size when unset.
-// The schema allows int64 extents but PowerPoint caps pages at 56in, far
-// inside int32, so out-of-range values saturate rather than wrap.
-func (_abfg *Presentation )NotesSize ()SlideScreenSize {if _abfg ._aeb .NotesSz ==nil {return SlideScreenSize {};};return SlideScreenSize {_gaca (_abfg ._aeb .NotesSz .CxAttr ),_gaca (_abfg ._aeb .NotesSz .CyAttr )};};
-
-// Slides returns the slides in the presentation.
-func (_gdge *Presentation )Slides ()[]Slide {_gcaed :=[]Slide {};for _ccfc ,_ccga :=range _gdge ._fdcd {var _fdgc *_cbe .CT_SlideIdListEntry ;if _gdge ._aeb .SldIdLst !=nil &&_ccfc < len (_gdge ._aeb .SldIdLst .SldId ){_fdgc =_gdge ._aeb .SldIdLst .SldId [_ccfc ];
-};_gcaed =append (_gcaed ,Slide {_fdgc ,_ccga ,_gdge ,nil });};return _gcaed ;};
-
-// Image is an image within a slide.
-type Image struct{_fefb *_cbe .CT_Picture };
-
-// Notes represents the speaker notes attached to a slide.
-type Notes struct{_dffd *_cbe .Notes };func _gga (_cdg string )*_cbe .CT_TLAnimVariant {_cdc :=_cbe .NewCT_TLAnimVariant ();_cdc .TLAnimVariantChoice .StrVal =_cbe .NewCT_TLAnimVariantStringVal ();_cdc .TLAnimVariantChoice .StrVal .ValAttr =_cdg ;return _cdc ;
-};
-
-// SetWidth sets width of slide screen size with given value in EMU units.
-func (_ebeca *SlideScreenSize )SetWidth (val int32 ){_ebeca [0]=val };
-
-// CopySlide copies existing slide from another presentation and inserts it as a last one.
-func (_baee *Presentation )CopySlide (s Slide )(Slide ,error ){_bggb :=s .GetSlideLayout ();if _bggb ==nil {return Slide {},_ag .New ("\u0073\u006c\u0069\u0064e \u0068\u0061\u0073\u0020\u006e\u006f\u0020\u006c\u0061\u0079\u006f\u0075\u0074");};_ggb ,_fcdb :=_cg .Marshal (s ._dddg );
-if _fcdb !=nil {return Slide {},_fcdb ;};_dadca :=_cbe .NewSld ();if _ebec :=_cg .Unmarshal (_ggb ,_dadca );_ebec !=nil {return Slide {},_ebec ;};_dadca .Extra =_dgcb (_dadca .Extra );if !_b .Contains (_baee ._dcda ,_bggb ){_caa ,_acb ,_ddfed :=_dgdb (s ,_bggb );
-if _ddfed !=nil {return Slide {},_ddfed ;};if _eadc ,_bded :=_baee ._dcga [_caa ];_bded {_bggb =_eadc ;}else {if _bggb ,_ddfed =_baee .addLayoutFromSlide (s ,_acb );_ddfed !=nil {return Slide {},_ddfed ;};if _baee ._dcga ==nil {_baee ._dcga =map[layoutCopyKey ]*_cbe .SldLayout {};
-};_baee ._dcga [_caa ]=_bggb ;};};_dbff :=_cbe .NewCT_SlideIdListEntry ();_dbff .IdAttr =_baee .nextSlideID ();_baee ._aeb .SldIdLst .SldId =append (_baee ._aeb .SldIdLst .SldId ,_dbff );_baee ._fdcd =append (_baee ._fdcd ,_dadca );_baee ._cfcc =append (_baee ._cfcc ,_baee .nextSlidePartNumber ());
-_dege :=_baee ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,_baee ._cfcc [len (_baee ._cfcc )-1],_e .SlideType );_dbff .RIdAttr =_dege .ID ();_cbg :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .SlideType ,_baee ._cfcc [len (_baee ._cfcc )-1]);
-_baee .ContentTypes .AddOverride (_cbg ,_e .SlideContentType );_dec :=_gdc .NewRelationships ();_baee ._fbdf =append (_baee ._fbdf ,_dec );for _ecba ,_agee :=range _baee ._dcda {if _agee ==_bggb {_dca (_dec ,_baee ._eaab [_ecba ],_e .SlideMasterType );
-_dec .AddAutoRelationship (_e .DocTypePresentation ,_e .SlideType ,_ecba +1,_e .SlideLayoutType );};};_fbbd :=s .getSlideRels ();_aeac :=_ddfe (_ggb );_ggagg :=map[string ]string {};_dff (_dadca .CSld .SpTree ,func (_eeabad string )(string ,bool ){if _eacd ,_fcbb :=_ggagg [_eeabad ];
-_fcbb {return _eacd ,true ;};var _cdcb _gdc .Relationship ;if _fbbd .X ()!=nil {_cdcb =_fbbd .GetByRelId (_eeabad );};var _fdcc _gdc .Relationship ;switch {case _cdcb .X ()==nil :return "",false ;case s ._gfdb ==_baee ||(_cdcb .Type ()==_e .HyperLinkType &&_cdcb .X ().TargetModeAttr ==_fee .ST_TargetModeExternal ):_fdcc =_dec .AddRelationshipAvoiding (_cdcb .Target (),_cdcb .Type (),_aeac );
-_fdcc .X ().TargetModeAttr =_cdcb .X ().TargetModeAttr ;default:return "",false ;};_ggagg [_eeabad ]=_fdcc .ID ();return _fdcc .ID (),true ;});if s ._gfdb !=_baee {_adbe (_dadca .CSld .SpTree );};_bgdbg :=Slide {_dbff ,_dadca ,_baee ,nil };return _bgdbg ,nil ;
-};var _egfe =[...]string {"\u006e\u006f\u006e\u0065","\u0063\u0075\u0074","\u0066\u0061\u0064\u0065","\u0062\u006c\u0069\u006e\u0064\u0073","\u0063h\u0065\u0063\u006b\u0065\u0072","\u0063\u006f\u006d\u0062","\u0072a\u006e\u0064\u006f\u006d\u0042\u0061r","\u0063\u006f\u0076e\u0072","\u0070\u0075\u006c\u006c","\u0070\u0075\u0073\u0068","\u0077\u0069\u0070\u0065","\u0073\u0074\u0072\u0069\u0070\u0073","\u0073\u0070\u006ci\u0074","\u0077\u0068\u0065e\u006c","\u007a\u006f\u006f\u006d","\u0063\u0069\u0072\u0063\u006c\u0065","\u0064i\u0061\u006d\u006f\u006e\u0064","\u0064\u0069\u0073\u0073\u006f\u006c\u0076\u0065","\u006ee\u0077\u0073\u0066\u006c\u0061\u0073h","\u0070\u006c\u0075\u0073","\u0072\u0061\u006e\u0064\u006f\u006d","\u0077\u0065\u0064g\u0065"};
-func _gfcb (_acgb *_e .XSDAny ,_dacdc string )bool {return _acgb .XMLName .Space ==_acbc &&_acgb .XMLName .Local ==_dacdc ;};
+// Text returns text from a slide as one string separated with line breaks.
+func (_bgc *SlideText )Text ()string {_fgdg :=_bad .NewBuffer ([]byte {});for _ ,_ceec :=range _bgc .Items {if _ceec .Text !=""{_fgdg .WriteString (_ceec .Text );_fgdg .WriteString ("\u000a");};};return _fgdg .String ();};
 
 // Transition describes a slide's transition effect and its advance timing.
 type Transition struct{Type TransitionType ;
@@ -535,505 +116,1037 @@ AutoAdvance bool ;
 
 // AdvanceAfter is the automatic advance delay, rounded to a millisecond;
 // zero advances as soon as the transition ends. It requires AutoAdvance.
-AdvanceAfter _ab .Duration ;
+AdvanceAfter _ee .Duration ;
 
 // DisableAdvanceOnClick stops a mouse click from advancing the slide.
-DisableAdvanceOnClick bool ;};func _gddg (_gbb *_cbe .CT_GroupShape )uint32 {if _gbb ==nil {return 2;};_agdb :=_abfa (_gbb );if _agdb < 1{_agdb =1;};return _agdb +1;};func _gbde (_cccgf *_cbe .ST_TransitionEightDirectionType )TransitionDirection {if _cccgf ==nil {return DirectionLeft ;
-};if _cccgf .ST_TransitionCornerDirectionType !=_cbe .ST_TransitionCornerDirectionTypeUnset {return _baea (_cccgf .ST_TransitionCornerDirectionType );};return _ggdf (_cccgf .ST_TransitionSideDirectionType );};
-
-// X returns the inner wrapped XML type.
-func (_bgdff *Presentation )X ()*_cbe .Presentation {return _bgdff ._aeb };func (_efeg *Presentation )onNewRelationship (_aaad *_gb .DecodeMap ,_bfbeg ,_ecccc string ,_ecgf []*_fe .File ,_fbde *_fee .Relationship ,_fedde _gb .Target )error {_adge :=_e .DocTypePresentation ;
-switch _ecccc {case _e .OfficeDocumentType :_efeg ._aeb =_cbe .NewPresentation ();_aaad .AddTarget (_bfbeg ,_efeg ._aeb ,_ecccc ,0);_aaad .AddTarget (_gb .RelationsPathFor (_bfbeg ),_efeg ._fbbg .X (),_ecccc ,0);_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);
-case _e .CorePropertiesType :_aaad .AddTarget (_bfbeg ,_efeg .CoreProperties .X (),_ecccc ,0);_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .CustomPropertiesType :_aaad .AddTarget (_bfbeg ,_efeg .CustomProperties .X (),_ecccc ,0);
-_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .PresentationPropertiesType :_aaad .AddTarget (_bfbeg ,_efeg ._egfa .X (),_ecccc ,0);_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .ViewPropertiesType :_aaad .AddTarget (_bfbeg ,_efeg ._bcdb .X (),_ecccc ,0);
-_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .TableStylesType :_aaad .AddTarget (_bfbeg ,_efeg ._cffa .X (),_ecccc ,0);_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .HyperLinkType :_cbae :=_af .NewCT_Hyperlink ();
-_cadd :=uint32 (len (_efeg ._bgdb ));_aaad .AddTarget (_bfbeg ,_cbae ,_ecccc ,_cadd );_efeg ._bgdb =append (_efeg ._bgdb ,_cbae );case _e .CustomXMLType :_fgae :=&_e .XSDAny {};if _efeg .registerNumberedPart (_aaad ,_ecccc ,_bfbeg ,_fbde ,_fedde ,_fgae ,&_efeg ._fbfg ,&_efeg ._cgacg ){_efeg ._cgag =append (_efeg ._cgag ,_fgae );
-};case _e .ChartType :_bfbeg =_cc .Clean (_bfbeg );if _edg :=_aaad .IndexFor (_bfbeg );_edg > 0{_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,_edg );return nil ;};_gacf :=chart {_ddf :_bfd .NewChartSpace ()};_aedb :=uint32 (len (_efeg ._fce ));
-_aaad .AddTarget (_bfbeg ,_gacf ._ddf ,_ecccc ,_aedb );_efeg ._fce =append (_efeg ._fce ,&_gacf );_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,len (_efeg ._fce ));_gacf ._fcd =_fbde .TargetAttr ;_aaad .RecordIndex (_bfbeg ,len (_efeg ._fce ));
-_efeg .ContentTypes .TakeOverride (_bfbeg );_cbacd :=_gdc .NewRelationships ();_aaad .AddTarget (_gb .RelationsPathFor (_bfbeg ),_cbacd .X (),_ecccc ,_aedb );_efeg ._eeaba =append (_efeg ._eeaba ,_cbacd );case _e .HandoutMasterType :_fadc :=_cbe .NewHandoutMaster ();
-if _efeg .registerNumberedPart (_aaad ,_ecccc ,_bfbeg ,_fbde ,_fedde ,_fadc ,&_efeg ._dgf ,&_efeg ._ddfd ){_efeg ._bbgf =append (_efeg ._bbgf ,_fadc );};case _e .NotesMasterType :_gbca :=_cbe .NewNotesMaster ();if _efeg .registerNumberedPart (_aaad ,_ecccc ,_bfbeg ,_fbde ,_fedde ,_gbca ,&_efeg ._degg ,&_efeg ._eee ){_efeg ._dccg =append (_efeg ._dccg ,_gbca );
-};case _e .NotesSlideType :if _bdff ,_ffca :=_fgb .StringToNumbers (_bfbeg );_ffca {_faaf :=_cbe .NewNotes ();if !_aaad .AddTarget (_bfbeg ,_faaf ,_ecccc ,uint32 (_bdff )){return nil ;};_efeg ._accf =append (_efeg ._accf ,_faaf );_efeg ._agg =append (_efeg ._agg ,_bdff );
-_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,_bdff );_baec :=_gdc .NewRelationships ();_aaad .AddTarget (_gb .RelationsPathFor (_bfbeg ),_baec .X (),_ecccc ,0);_efeg ._cbde =append (_efeg ._cbde ,_baec );};case _e .ExtendedPropertiesType :_aaad .AddTarget (_bfbeg ,_efeg .AppProperties .X (),_ecccc ,0);
-_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,0);case _e .SlideType :if _fedde .Typ !=_e .OfficeDocumentType {return nil ;};if _bbaf ,_fdbe :=_fgb .StringToNumbers (_bfbeg );_fdbe {_eaeg :=_cbe .NewSld ();if _b .Contains (_efeg ._cfcc ,_bbaf )||!_aaad .AddTarget (_bfbeg ,_eaeg ,_ecccc ,uint32 (_bbaf )){return nil ;
-};_efeg ._fdcd =append (_efeg ._fdcd ,_eaeg );_efeg ._cfcc =append (_efeg ._cfcc ,_bbaf );_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,_bbaf );_dabfg :=_gdc .NewRelationships ();_aaad .AddTarget (_gb .RelationsPathFor (_bfbeg ),_dabfg .X (),_ecccc ,0);
-_efeg ._fbdf =append (_efeg ._fbdf ,_dabfg );};case _e .SlideMasterType :_fefda :=_cbe .NewSldMaster ();if _efeg .registerNumberedPart (_aaad ,_ecccc ,_bfbeg ,_fbde ,_fedde ,_fefda ,&_efeg ._ggg ,&_efeg ._eddgd ){_efeg ._ddb =append (_efeg ._ddb ,_fefda );
-};case _e .SlideLayoutType :if _dagb ,_cggc :=_fgb .StringToNumbers (_bfbeg );_cggc {_gdeb :=_cbe .NewSldLayout ();if !_aaad .AddTarget (_bfbeg ,_gdeb ,_ecccc ,uint32 (_dagb )){return nil ;};for _cccg :=len (_efeg ._dcda );_cccg < _dagb ;_cccg ++{_efeg ._dcda =append (_efeg ._dcda ,nil );
-};_efeg ._dcda [_dagb -1]=_gdeb ;_fbde .TargetAttr =_e .RelativeFilename (_adge ,_fedde .Typ ,_ecccc ,_dagb );for _gfg :=len (_efeg ._eaab );_gfg < _dagb ;_gfg ++{_efeg ._eaab =append (_efeg ._eaab ,_gdc .NewRelationships ());};_daefa :=_gdc .NewRelationships ();
-_aaad .AddTarget (_gb .RelationsPathFor (_bfbeg ),_daefa .X (),_ecccc ,0);_efeg ._eaab [_dagb -1]=_daefa ;};case _e .ThumbnailType :for _fdfa ,_fgdgdd :=range _ecgf {if _fgdgdd ==nil {continue ;};if _fgdgdd .Name ==_bfbeg {_ceg ,_bbgb :=_fgdgdd .Open ();
-if _bbgb !=nil {return _eg .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_bbgb );};if _efeg .Thumbnail ,_ ,_bbgb =_dg .Decode (_ceg );_bbgb !=nil {return _eg .Errorf ("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073",_bbgb );
-};if _cggd :=_ceg .Close ();_cggd !=nil {return _eg .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0063l\u006f\u0073\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_cggd );};_ecgf [_fdfa ]=nil ;};};case _e .ThemeType :_egba :=_af .NewTheme ();
-if _efeg .registerNumberedPart (_aaad ,_ecccc ,_bfbeg ,_fbde ,_fedde ,_egba ,&_efeg ._gfb ,&_efeg ._cffcc ){_efeg ._gcab =append (_efeg ._gcab ,_egba );};case _e .ImageType :if _fbde .TargetModeAttr ==_fee .ST_TargetModeExternal {return nil ;};_bfbeg =_cc .Clean (_bfbeg );
-if _bbae ,_dggg :=_aaad .TargetFor (_bfbeg );_dggg {_fbde .TargetAttr =_bbae ;return nil ;};_gcabg :="";for _eaff ,_aaec :=range _ecgf {if _aaec ==nil {continue ;};if _aaec .Name ==_bfbeg {_gada ,_beab :=_gb .ExtractToDiskTmp (_aaec ,_efeg .TmpPath );if _beab !=nil {return _beab ;
-};_bcag ,_beab :=_gdc .ImageFromStorage (_gada );if _beab !=nil {return _beab ;};_aacf :=_g .ToLower (_g .TrimPrefix (_cc .Ext (_bfbeg ),"\u002e"));_acg :=_gdc .ImageContentType (_aacf )==_gdc .ImageContentType (_bcag .Format );if _acg {_bcag .Format =_aacf ;
-};_gcabg =_g .ToLower (_bcag .Format );_aggf :=_gdc .MakeImageRef (_bcag ,&_efeg .DocBase ,_efeg ._fbbg );if _cfce ,_cdfb :=_efeg .ContentTypes .TakeOverride (_bfbeg );_cdfb &&_acg {_aggf .SetContentType (_cfce );};_efeg .Images =append (_efeg .Images ,_aggf );
-_ecgf [_eaff ]=nil ;_dcad :=len (_efeg .Images );if _bbgd ,_gfa :=_fgb .StringToNumbers (_bfbeg );_gfa {_dcad =_bbgd ;};_aaad .RecordIndex (_bfbeg ,_dcad );break ;};};if _gcabg ==""{return nil ;};_gbga :=_aaad .IndexFor (_bfbeg );_fbde .TargetAttr =_e .RelativeImageFilename (_adge ,_fedde .Typ ,_ecccc ,_gbga ,_gcabg );
-_aaad .RecordTarget (_bfbeg ,_fbde .TargetAttr );_afa :=_e .AbsoluteImageFilename (_adge ,_gbga ,_gcabg );_efeg .Images [len (_efeg .Images )-1].SetTarget ("\u002e\u002e\u002f"+_afa [len ("\u0070\u0070\u0074\u002f"):]);default:_acd .Log .Debug ("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073",_ecccc ,_bfbeg );
-};return nil ;};const (EntranceAppear EntranceEffect =iota ;EntranceFlyIn ;EntranceFade ;);
-
-// SetHyperlink makes clicking the image follow link, which must come from
-// the slide that holds the image.
-func (_ecfbf Image )SetHyperlink (link _gdc .Hyperlink )_fg .Hyperlink {return _dda (_ecfbf .nonVisualProps (),link );};func _bagdd (_bbce TransitionDirection )(_cbe .ST_Direction ,_cbe .ST_TransitionInOutDirectionType ,bool ){switch _bbce {case DirectionDefault :return _cbe .ST_DirectionUnset ,_cbe .ST_TransitionInOutDirectionTypeUnset ,true ;
-case DirectionHorizontalIn :return _cbe .ST_DirectionHorz ,_cbe .ST_TransitionInOutDirectionTypeIn ,true ;case DirectionHorizontalOut :return _cbe .ST_DirectionHorz ,_cbe .ST_TransitionInOutDirectionTypeOut ,true ;case DirectionVerticalIn :return _cbe .ST_DirectionVert ,_cbe .ST_TransitionInOutDirectionTypeIn ,true ;
-case DirectionVerticalOut :return _cbe .ST_DirectionVert ,_cbe .ST_TransitionInOutDirectionTypeOut ,true ;};return _cbe .ST_DirectionUnset ,_cbe .ST_TransitionInOutDirectionTypeUnset ,false ;};const (_bfff ="\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073";
-_acbc ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006d\u0061\u0072\u006b\u0075\u0070\u002d\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006ci\u0074\u0079\u002f\u0032\u00300\u0036";
-_ebge ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e";
-_debb ="\u0068\u0074t\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002f\u006d\u0061\u0069\u006e";
-);
-
-// AddSlideJump adds a relationship from the slide to target, another slide of
-// the same presentation. Runs and shapes that link to it jump to target
-// during the slide show. Slides keep their parts when moved, so every jump to
-// target keeps finding it.
-//
-// Removing target unlinks every jump to it held by slides, notes slides,
-// layouts, slide masters, notes masters and handout masters. Parts the
-// package keeps verbatim, such as part types it does not read, are not
-// updated and keep a relationship to the removed part.
-// While the presentation stays open, no new slide takes that part.
-func (_daed Slide )AddSlideJump (target Slide )(_gdc .Hyperlink ,error ){if _daed ._gfdb ==nil {return _gdc .Hyperlink {},_ag .New ("\u0073l\u0069\u0064\u0065\u0020h\u0061\u0073\u0020\u006e\u006f \u0070r\u0065s\u0065\u006e\u0074\u0061\u0074\u0069\u006fn");
-};if target ._gfdb !=_daed ._gfdb {return _gdc .Hyperlink {},_ag .New ("\u0074a\u0072\u0067e\u0074\u0020\u0073\u006ci\u0064\u0065\u0020b\u0065\u006c\u006f\u006e\u0067\u0073\u0020\u0074\u006f a\u006e\u006f\u0074h\u0065\u0072 \u0070\u0072\u0065\u0073\u0065\u006et\u0061\u0074i\u006f\u006e");
-};_efe ,_gdfb :=_daed ._gfdb .slidePartNumber (target );if !_gdfb {return _gdc .Hyperlink {},_ag .New ("\u0074\u0061\u0072\u0067\u0065\u0074\u0020\u0073\u006c\u0069\u0064\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069n\u0020\u0070\u0072\u0065\u0073e\u006e\u0074a\u0074\u0069\u006f\u006e");
-};_eeb :=_daed .getSlideRels ();if _eeb .X ()==nil {return _gdc .Hyperlink {},_ag .New ("\u0073\u006c\u0069d\u0065\u0020\u006e\u006ft\u0020\u0066\u006f\u0075\u006e\u0064\u0020i\u006e\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e");
-};_ebb :=_efd (_efe );if _fada ,_dacc :=_gae (_eeb ,_ebb ,_e .SlideType );_dacc {return _gdc .Hyperlink (_fada ),nil ;};return _gdc .Hyperlink (_eeb .AddRelationship (_ebb ,_e .SlideType )),nil ;};
-
-// Presentation is the a presentation base document.
-type Presentation struct{_gdc .DocBase ;_aeb *_cbe .Presentation ;_fbbg _gdc .Relationships ;_fdcd []*_cbe .Sld ;_fbdf []_gdc .Relationships ;_cfcc []int ;_ddb []*_cbe .SldMaster ;_eddgd []_gdc .Relationships ;_ggg []int ;_dcda []*_cbe .SldLayout ;_eaab []_gdc .Relationships ;
-_gcab []*_af .Theme ;_cffcc []_gdc .Relationships ;_gfb []int ;_cffa _gdc .TableStyles ;_egfa PresentationProperties ;_bcdb ViewProperties ;_bgdb []*_af .CT_Hyperlink ;_fce []*chart ;_eeaba []_gdc .Relationships ;_bbgf []*_cbe .HandoutMaster ;_dgf []int ;
-_ddfd []_gdc .Relationships ;_dccg []*_cbe .NotesMaster ;_degg []int ;_eee []_gdc .Relationships ;_accf []*_cbe .Notes ;_cbde []_gdc .Relationships ;_agg []int ;_cgag []*_e .XSDAny ;_fbfg []int ;_cgacg []_gdc .Relationships ;_abe map[string ]string ;_afbgf int ;
-_ccgg uint64 ;_dcga map[layoutCopyKey ]*_cbe .SldLayout ;_fba string ;};
-
-// MoveSlide moves a slide with given number to position targetPos within a presentation.
-// The slide keeps its part, so links and notes that refer to it still find it.
-func (_bgbg *Presentation )MoveSlide (slideNumber ,targetPos int )error {if slideNumber < 0||slideNumber >=len (_bgbg ._fdcd ){return _ag .New ("\u0073\u006c\u0069\u0064eN\u0075\u006d\u0062\u0065\u0072\u0020\u0069\u0073\u0020\u0069\u006e\u0076\u0061\u006ci\u0064");
-};if targetPos < 0||targetPos >=len (_bgbg ._fdcd ){return _ag .New ("t\u0061r\u0067\u0065\u0074\u0050\u006f\u0073\u0020\u0069s\u0020\u0069\u006e\u0076al\u0069\u0064");};if slideNumber ==targetPos {return nil ;};if !_bgbg .slideListAligned (){return _ag .New ("\u0073\u006c\u0069d\u0065\u0020\u006c\u0069\u0073\u0074\u0020\u0061\u006e\u0064\u0020\u0073\u006c\u0069\u0064\u0065\u0020\u0070\u0061\u0072\u0074\u0073\u0020\u0061\u0072\u0065\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0073\u0074\u0065\u0070");
-};_ebba :=_bgbg ._fdcd [slideNumber ];_bgbg ._fdcd =_b .Insert (_b .Delete (_bgbg ._fdcd ,slideNumber ,slideNumber +1),targetPos ,_ebba );_gbaa :=_bgbg ._fbdf [slideNumber ];_bgbg ._fbdf =_b .Insert (_b .Delete (_bgbg ._fbdf ,slideNumber ,slideNumber +1),targetPos ,_gbaa );
-_bgbf :=_bgbg ._cfcc [slideNumber ];_bgbg ._cfcc =_b .Insert (_b .Delete (_bgbg ._cfcc ,slideNumber ,slideNumber +1),targetPos ,_bgbf );_gbcf :=_bgbg ._aeb .SldIdLst ;_bfedb :=_gbcf .SldId [slideNumber ];_gbcf .SldId =_b .Insert (_b .Delete (_gbcf .SldId ,slideNumber ,slideNumber +1),targetPos ,_bfedb );
-return nil ;};func _faga (_bceb *Presentation ,_cgd *_cbe .CT_Shape ,_cgfb *_cbe .CT_GraphicalObjectFrame ,_bfa *TableInfo ,_dde *_af .CT_Transform2D ,_fcf int ,_dcbb []rectangle ,_dded []*_af .CT_TextParagraph )[]*TextItem {_cbee :=[]*TextItem {};var _bgd ,_gff ,_bfdd ,_cffc ,_acad ,_eded int64 ;
-_bed :=_dde ==nil ;_ffgf :=0;for _ ,_gfc :=range _dded {for _ ,_adg :=range _gfc .EG_TextRun {if _bgc :=_adg .TextRunChoice .R ;_bgc !=nil {if !_bed {if _dde .Off !=nil {if _gdg :=_dde .Ext ;_gdg !=nil {_acad ,_eded =_gdg .CxAttr ,_gdg .CyAttr ;};if _aecd :=_dde .Off .XAttr .ST_CoordinateUnqualified ;
-_aecd !=nil {_bgd =*_aecd ;_gff =_bgd +_acad ;_bed =true ;};if _dage :=_dde .Off .YAttr .ST_CoordinateUnqualified ;_dage !=nil {_bfdd =*_dage ;_cffc =_bfdd +_eded ;_bed =true ;};};};_eaa :=append ([]rectangle {},_dcbb ...);_eaa =append (_eaa ,rectangle {_egbd :_bgd ,_fga :_gff ,_dgg :_bfdd ,_ceb :_cffc });
-_cbee =append (_cbee ,&TextItem {Presentation :_bceb ,Shape :_cgd ,GraphicFrame :_cgfb ,TableInfo :_bfa ,Paragraph :_gfc ,Run :_bgc ,Text :_bgc .T ,_cedd :_eaa ,_cac :_fcf ,_bdc :_ffgf });_ffgf ++;};};};return _cbee ;};func _gaca (_gbfg int64 )int32 {if _gbfg > _db .MaxInt32 {return _db .MaxInt32 ;
-};if _gbfg < _db .MinInt32 {return _db .MinInt32 ;};return int32 (_gbfg );};func _ededb (_cebb _gdc .Relationship )(int ,bool ){return _fgb .StringToNumbers (_cc .Base (_cebb .Target ()));};
-
-// SlideMasters returns the slide masters defined in the presentation.
-func (_cdeag *Presentation )SlideMasters ()[]SlideMaster {_bbba :=[]SlideMaster {};for _eabg ,_ffcf :=range _cdeag ._ddb {if _eabg < len (_cdeag ._eddgd ){_bbba =append (_bbba ,SlideMaster {_cdeag ,_cdeag ._eddgd [_eabg ],_ffcf });};};return _bbba ;};func _fage (_gba *_cbe .CT_TimeNodeList )*_cbe .CT_TLTimeNodeSequence {_gfda :=_eda (_gba );
-_cag :=_dgc (_gba );if _cag ==nil {_cgf :=_cbe .NewCT_TLTimeNodeParallel ();_cgf .CTn .IdAttr =_e .Uint32 (_gfda ());_cgf .CTn .DurAttr =_gbc ();_cgf .CTn .RestartAttr =_cbe .ST_TLTimeNodeRestartTypeNever ;_cgf .CTn .NodeTypeAttr =_cbe .ST_TLTimeNodeTypeTmRoot ;
-_cgf .CTn .ChildTnLst =_cbe .NewCT_TimeNodeList ();_cag =_cgf .CTn ;_gbd :=_cbe .NewCT_TimeNodeListChoice ();_gbd .Par =_cgf ;_gba .TimeNodeListChoice =append (_gba .TimeNodeListChoice ,_gbd );};if _cag .ChildTnLst ==nil {_cag .ChildTnLst =_cbe .NewCT_TimeNodeList ();
-};_fbb :=_cbe .NewCT_TLTimeNodeSequence ();_fbb .ConcurrentAttr =_e .Bool (true );_fbb .NextAcAttr =_cbe .ST_TLNextActionTypeSeek ;_fbb .CTn .IdAttr =_e .Uint32 (_gfda ());_fbb .CTn .DurAttr =_gbc ();_fbb .CTn .NodeTypeAttr =_cbe .ST_TLTimeNodeTypeMainSeq ;
-_fbb .PrevCondLst =_dgca (_cbe .ST_TLTriggerEventOnPrev );_fbb .NextCondLst =_dgca (_cbe .ST_TLTriggerEventOnNext );_cdb :=_cbe .NewCT_TimeNodeListChoice ();_cdb .Seq =_fbb ;_cag .ChildTnLst .TimeNodeListChoice =append (_cag .ChildTnLst .TimeNodeListChoice ,_cdb );
-return _fbb ;};func (_aeg *Presentation )relsEntry (_fede string )string {_ggbg :=_gb .RelationsPathFor (_fede );if _bdfbf :=_aeg ._abe [_bdbf (_ggbg )];_bdfbf !=""{return _bdfbf ;};return _ggbg ;};
-
-// NewPresentationProperties constructs a new PresentationProperties.
-func NewPresentationProperties ()PresentationProperties {return PresentationProperties {_caf :_cbe .NewPresentationPr ()};};func (_dcac *Presentation )ensureNotesMaster (){if len (_dcac ._dccg )> 0{return ;};_ead :=_cbe .NewNotesMaster ();_ead .ClrMap .Bg1Attr =_af .ST_ColorSchemeIndexLt1 ;
-_ead .ClrMap .Bg2Attr =_af .ST_ColorSchemeIndexLt2 ;_ead .ClrMap .Tx1Attr =_af .ST_ColorSchemeIndexDk1 ;_ead .ClrMap .Tx2Attr =_af .ST_ColorSchemeIndexDk2 ;_ead .ClrMap .Accent1Attr =_af .ST_ColorSchemeIndexAccent1 ;_ead .ClrMap .Accent2Attr =_af .ST_ColorSchemeIndexAccent2 ;
-_ead .ClrMap .Accent3Attr =_af .ST_ColorSchemeIndexAccent3 ;_ead .ClrMap .Accent4Attr =_af .ST_ColorSchemeIndexAccent4 ;_ead .ClrMap .Accent5Attr =_af .ST_ColorSchemeIndexAccent5 ;_ead .ClrMap .Accent6Attr =_af .ST_ColorSchemeIndexAccent6 ;_ead .ClrMap .HlinkAttr =_af .ST_ColorSchemeIndexHlink ;
-_ead .ClrMap .FolHlinkAttr =_af .ST_ColorSchemeIndexFolHlink ;_cfd :=_ead .CSld .SpTree ;_bfde (_cfd );_gcge :=_fedg (_cfd ,2,"\u0053l\u0069\u0064\u0065\u0020I\u006d\u0061\u0067\u0065\u0020P\u006ca\u0063e\u0068\u006f\u006c\u0064\u0065\u0072\u00201",_cbe .ST_PlaceholderTypeSldImg ,_e .Uint32 (2),false );
-_bbe (_gcge ,685800,1143000,5486400,3086100);_babb :=_fedg (_cfd ,3,"\u004e\u006f\u0074\u0065s \u0050\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065\u0072\u0020\u0032",_cbe .ST_PlaceholderTypeBody ,_e .Uint32 (3),true );_babb .NvSpPr .NvPr .Ph .SzAttr =_cbe .ST_PlaceholderSizeQuarter ;
-_bbe (_babb ,685800,4400550,5486400,3600450);_ead .NotesStyle =_af .NewCT_TextListStyle ();_gbf :=_af .NewCT_TextParagraphProperties ();_deab :=_fg .MakeParagraphProperties (_gbf );_deab .SetLeftMargin (0);_deab .SetAlign (_af .ST_TextAlignTypeL );_gbf .DefRPr =_af .NewCT_TextCharacterProperties ();
-_cgdg :=_fg .MakeRunProperties (_gbf .DefRPr );_cgdg .SetSize (12*_dc .Point );_cgdg .SetKerning (12*_dc .Point );_ead .NotesStyle .Lvl1pPr =_gbf ;_dcac ._dccg =append (_dcac ._dccg ,_ead );_dcac ._degg =append (_dcac ._degg ,1);_fcag :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .NotesMasterType ,1);
-_dcac .ContentTypes .AddOverride (_fcag ,_e .NotesMasterContentType );_baaa :=1;for _ ,_dffc :=range _dcac ._gfb {if _dffc >=_baaa {_baaa =_dffc +1;};};_dcac ._gcab =append (_dcac ._gcab ,_dfgc ());_dcac ._gfb =append (_dcac ._gfb ,_baaa );_dcac ._cffcc =append (_dcac ._cffcc ,_gdc .NewRelationships ());
-_abdf :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .ThemeType ,_baaa );_dcac .ContentTypes .AddOverride (_abdf ,_e .ThemeContentType );_bccfd :=_gdc .NewRelationships ();_bccfd .AddAutoRelationship (_e .DocTypePresentation ,_e .NotesMasterType ,_baaa ,_e .ThemeType );
-_dcac ._eee =append (_dcac ._eee ,_bccfd );_eba :=_dcac ._fbbg .AddAutoRelationship (_e .DocTypePresentation ,_e .OfficeDocumentType ,1,_e .NotesMasterType );if _dcac ._aeb .NotesMasterIdLst ==nil {_dcac ._aeb .NotesMasterIdLst =_cbe .NewCT_NotesMasterIdList ();
-};_gceb :=_cbe .NewCT_NotesMasterIdListEntry ();_gceb .IdAttr =_eba .ID ();_dcac ._aeb .NotesMasterIdLst .NotesMasterId =_gceb ;};func _gac (_cff *_cbe .CT_TLTimeNodeParallel )*_cbe .CT_TimeNodeList {_fgc :=_cbe .NewCT_TimeNodeListChoice ();_fgc .Par =_cff ;
-_dcg :=_cbe .NewCT_TimeNodeList ();_dcg .TimeNodeListChoice =append (_dcg .TimeNodeListChoice ,_fgc );return _dcg ;};
-
-// WebPr returns the WebPr property.
-func (_dace PresentationProperties )WebPr ()*_cbe .CT_WebProperties {return _dace ._caf .WebPr };func _bfc (_gedb *_cbe .CT_TimeNodeList ,_ded func (*_cbe .CT_TimeNodeListChoice )){if _gedb ==nil {return ;};for _ ,_aa :=range _gedb .TimeNodeListChoice {_ded (_aa );
-if _bea :=_ecc (_aa );_bea !=nil {_bfc (_bea .ChildTnLst ,_ded );_bfc (_bea .SubTnLst ,_ded );};};};func _bce (_fgba uint32 )*_cbe .CT_TLTimeTargetElement {_gfd :=_cbe .NewCT_TLTimeTargetElement ();_gfd .TLTimeTargetElementChoice .SpTgt =_cbe .NewCT_TLShapeTargetElement ();
-_gfd .TLTimeTargetElementChoice .SpTgt .SpidAttr =_fgba ;return _gfd ;};func _dacf (_badbc TransitionDirection )(_cbe .ST_TransitionSideDirectionType ,bool ){switch _badbc {case DirectionDefault :return _cbe .ST_TransitionSideDirectionTypeUnset ,true ;
-case DirectionLeft :return _cbe .ST_TransitionSideDirectionTypeL ,true ;case DirectionRight :return _cbe .ST_TransitionSideDirectionTypeR ,true ;case DirectionUp :return _cbe .ST_TransitionSideDirectionTypeU ,true ;case DirectionDown :return _cbe .ST_TransitionSideDirectionTypeD ,true ;
-};return _cbe .ST_TransitionSideDirectionTypeUnset ,false ;};func _gf (_beb *_cbe .CT_SlideTiming ,_gdcb uint32 ){if _beb .BldLst ==nil {_beb .BldLst =_cbe .NewCT_BuildList ();};_bg :=_cbe .NewCT_TLBuildParagraph ();_bg .SpidAttr =_gdcb ;_bg .GrpIdAttr =0;
-_deb :=_cbe .NewCT_BuildListChoice ();_deb .BldP =_bg ;_beb .BldLst .BuildListChoice =append (_beb .BldLst .BuildListChoice ,_deb );};func _fedg (_fcca *_cbe .CT_GroupShape ,_dcbf uint32 ,_gde string ,_daeb _cbe .ST_PlaceholderType ,_cedda *uint32 ,_dbda bool )*_cbe .CT_Shape {_dgga :=_cbe .NewCT_GroupShapeChoice ();
-_fcca .GroupShapeChoice =append (_fcca .GroupShapeChoice ,_dgga );_dedg :=_cbe .NewCT_Shape ();_dgga .Sp =_dedg ;_dedg .NvSpPr .CNvPr .IdAttr =_dcbf ;_dedg .NvSpPr .CNvPr .NameAttr =_gde ;_dedg .NvSpPr .NvPr .Ph =_cbe .NewCT_Placeholder ();_dedg .NvSpPr .NvPr .Ph .TypeAttr =_daeb ;
-_dedg .NvSpPr .NvPr .Ph .IdxAttr =_cedda ;_dedg .SpPr =_af .NewCT_ShapeProperties ();if _dbda {_dedg .TxBody =_af .NewCT_TextBody ();_dedg .TxBody .LstStyle =_af .NewCT_TextListStyle ();_bccf :=_af .NewCT_TextParagraph ();_bccf .EndParaRPr =_af .NewCT_TextCharacterProperties ();
-_fg .MakeRunProperties (_bccf .EndParaRPr ).SetLanguage ("\u0065\u006e\u002dU\u0053");_dedg .TxBody .P =[]*_af .CT_TextParagraph {_bccf };};return _dedg ;};
-
-// TransitionSpeed is the playback speed of a transition effect.
-type TransitionSpeed byte ;var _edf =map[SlideScreenSize ]_cbe .ST_SlideSizeType {SlideScreenSize4x3 :_cbe .ST_SlideSizeTypeScreen4x3 ,SlideScreenSizeA4 :_cbe .ST_SlideSizeTypeA4 };
-
-// Sid returns the sid of slide
-func (_agdd Slide )Sid ()*_cbe .CT_SlideIdListEntry {return _agdd ._gbcc };
-
-// Animations returns the slide's main animation sequence, creating the timing
-// scaffold if the slide has none yet. It is safe to call more than once: every
-// handle shares the slide's single main sequence, and id allocation is reseeded
-// from the committed tree on each append so concurrent handles cannot collide.
-func (_bfg Slide )Animations ()AnimationSequence {if _bfg ._dddg .Timing ==nil {_bfg ._dddg .Timing =_cbe .NewCT_SlideTiming ();};_agb :=_bfg ._dddg .Timing ;if _agb .TnLst ==nil {_agb .TnLst =_cbe .NewCT_TimeNodeList ();};_ebg :=_dae (_agb .TnLst );if _ebg ==nil {_ebg =_fage (_agb .TnLst );
-};return AnimationSequence {_gg :_bfg ,_ec :_ebg };};
-
-// Charts return the array of presentation charts.
-func (_baca *Presentation )Charts ()[]_bfd .ChartSpace {_bcb :=make ([]_bfd .ChartSpace ,0);for _ ,_aafg :=range _baca ._fce {_bcb =append (_bcb ,*_aafg .X ());};return _bcb ;};
-
-// X returns TextBox's underlying *pml.CT_Shape.
-func (_acfgd TextBox )X ()*_cbe .CT_Shape {return _acfgd ._fcgeab };func (_gdcc *Presentation )Validate ()error {if _gaadf :=_gdcc ._aeb .Validate ();_gaadf !=nil {return _gaadf ;};for _caca ,_dadcf :=range _gdcc .Slides (){if _gaae :=_dadcf .ValidateWithPath (_eg .Sprintf ("\u0053l\u0069\u0064\u0065\u005b\u0025\u0064]",_caca ));
-_gaae !=nil {return _gaae ;};};for _ffcbg ,_accb :=range _gdcc ._ddb {if _ggac :=_accb .ValidateWithPath (_eg .Sprintf ("\u0053l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u005b\u0025\u0064\u005d",_ffcbg ));_ggac !=nil {return _ggac ;};};for _baf ,_bege :=range _gdcc ._dcda {if _aecda :=_bege .ValidateWithPath (_eg .Sprintf ("\u0053l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u005b\u0025\u0064\u005d",_baf ));
-_aecda !=nil {return _aecda ;};};return nil ;};
-
-// AddImage adds an image to the document package, returning a reference that
-// can be used to add the image to a run and place it in the document contents.
-func (_fdee *Presentation )AddImage (i _gdc .Image )(_gdc .ImageRef ,error ){_acge :=_gdc .MakeImageRef (i ,&_fdee .DocBase ,_fdee ._fbbg );if i .Data ==nil &&i .Path ==""{return _acge ,_ag .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068");
-};if i .Format ==""{return _acge ,_ag .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");};if i .Size .X ==0||i .Size .Y ==0{return _acge ,_ag .New ("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065");
-};if i .Path !=""{_fagfb :=_bf .Add (i .Path );if _fagfb !=nil {return _acge ,_fagfb ;};};_acge .SetTarget (_e .RelativeImageFilename (_e .DocTypePresentation ,_e .SlideType ,_e .ImageType ,_fdee .nextImageNumber (),i .Format ));_fdee .Images =append (_fdee .Images ,_acge );
-_fdee .ContentTypes .SetImageDefaults (i .Format );return _acge ,nil ;};
-
-// Properties returns the properties of the TextBox.
-func (_agba Image )Properties ()_fg .ShapeProperties {if _agba ._fefb .SpPr ==nil {_agba ._fefb .SpPr =_af .NewCT_ShapeProperties ();};return _fg .MakeShapeProperties (_agba ._fefb .SpPr );};
-
-// Width returns slide screen size width in EMU units.
-func (_gefa *SlideScreenSize )Width ()int32 {return _gefa [0]};func _ecc (_baa *_cbe .CT_TimeNodeListChoice )*_cbe .CT_TLCommonTimeNodeData {switch {case _baa .Par !=nil :return _baa .Par .CTn ;case _baa .Seq !=nil :return _baa .Seq .CTn ;case _baa .Excl !=nil :return _baa .Excl .CTn ;
-case _baa .Anim !=nil &&_baa .Anim .CBhvr !=nil :return _baa .Anim .CBhvr .CTn ;case _baa .AnimClr !=nil &&_baa .AnimClr .CBhvr !=nil :return _baa .AnimClr .CBhvr .CTn ;case _baa .AnimEffect !=nil &&_baa .AnimEffect .CBhvr !=nil :return _baa .AnimEffect .CBhvr .CTn ;
-case _baa .AnimMotion !=nil &&_baa .AnimMotion .CBhvr !=nil :return _baa .AnimMotion .CBhvr .CTn ;case _baa .AnimRot !=nil &&_baa .AnimRot .CBhvr !=nil :return _baa .AnimRot .CBhvr .CTn ;case _baa .AnimScale !=nil &&_baa .AnimScale .CBhvr !=nil :return _baa .AnimScale .CBhvr .CTn ;
-case _baa .Cmd !=nil &&_baa .Cmd .CBhvr !=nil :return _baa .Cmd .CBhvr .CTn ;case _baa .Set !=nil &&_baa .Set .CBhvr !=nil :return _baa .Set .CBhvr .CTn ;case _baa .Audio !=nil &&_baa .Audio .CMediaNode !=nil :return _baa .Audio .CMediaNode .CTn ;case _baa .Video !=nil &&_baa .Video .CMediaNode !=nil :return _baa .Video .CMediaNode .CTn ;
-};return nil ;};func _dbe (_aab Slide ,_gad *_af .CT_NonVisualDrawingProps )uint32 {if _gad .IdAttr ==0{_gad .IdAttr =_gddg (_aab ._dddg .CSld .SpTree );};return _gad .IdAttr ;};
-
-// String returns a readable name for the direction.
-func (_eeaeg TransitionDirection )String ()string {if int (_eeaeg )< len (_afcfe ){return _afcfe [_eeaeg ];};return _eg .Sprintf ("\u0054\u0072\u0061ns\u0069\u0074\u0069\u006f\u006e\u0044\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u0028\u0025\u0064\u0029",byte (_eeaeg ));
-};
-
-// AddTable adds an empty table to a slide.
-func (_bbcg Slide )AddTable ()*_gdc .Table {_efde :=_cbe .NewCT_GroupShapeChoice ();_bbcg ._dddg .CSld .SpTree .GroupShapeChoice =append (_bbcg ._dddg .CSld .SpTree .GroupShapeChoice ,_efde );_bage :=_cbe .NewCT_GraphicalObjectFrame ();_efde .GraphicFrame =_bage ;
-_bage .NvGraphicFramePr .CNvPr .IdAttr =_gddg (_bbcg ._dddg .CSld .SpTree );_bage .Xfrm .Off =_af .NewCT_Point2D ();_bgcf :=int64 (1);_bage .Xfrm .Off .XAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_bgcf };_bage .Xfrm .Off .YAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_bgcf };
-_afgg :=_bage .Graphic .CT_GraphicalObject .GraphicData ;_afgg .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065";
-_cfbde :=_gdc .NewTableWithXfrm (_bage .Xfrm );_afgg .Any =append (_afgg .Any ,_cfbde .X ());return _cfbde ;};func (_gffa *Presentation )removeNotesAt (_cecd int ){_ggag ,_cebd :=_gffa .notesAt (_cecd );if !_cebd {return ;};if _gffa .otherNotesOwner (_cecd ,_ggag )>=0{return ;
-};_dcbc :=_e .AbsoluteFilename (_e .DocTypePresentation ,_e .NotesSlideType ,_gffa ._agg [_ggag ]);_gffa .ContentTypes .RemoveOverride (_dcbc );copy (_gffa ._accf [_ggag :],_gffa ._accf [_ggag +1:]);_gffa ._accf =_gffa ._accf [:len (_gffa ._accf )-1];copy (_gffa ._agg [_ggag :],_gffa ._agg [_ggag +1:]);
-_gffa ._agg =_gffa ._agg [:len (_gffa ._agg )-1];copy (_gffa ._cbde [_ggag :],_gffa ._cbde [_ggag +1:]);_gffa ._cbde =_gffa ._cbde [:len (_gffa ._cbde )-1];};
-
-// NormalViewPr returns the NormalViewPr property.
-func (_gdbc ViewProperties )NormalViewPr ()*_cbe .CT_NormalViewProperties {return _gdbc ._aeega .NormalViewPr ;};
-
-// Text returns the notes text with paragraphs separated by line breaks.
-func (_acf Notes )Text ()string {_abde :=_acf .bodyShape ();if _abde ==nil ||_abde .TxBody ==nil {return "";};_bde :=[]string {};for _ ,_fcaa :=range _abde .TxBody .P {_gfdg :=_g .Builder {};for _ ,_fefd :=range _fcaa .EG_TextRun {if _bdec :=_fefd .TextRunChoice .R ;
-_bdec !=nil {_gfdg .WriteString (_bdec .T );};};_bde =append (_bde ,_gfdg .String ());};return _g .Join (_bde ,"\u000a");};func (_fadd *Presentation )numberedPart (_eeea *_gb .DecodeMap ,_feeda ,_agcf string ,_bdbfb *_fee .Relationship ,_gebc _gb .Target ,_cgffg []int )(string ,int ,bool ){_fegc ,_fefa :=_fgb .StringToNumbers (_agcf );
-if !_fefa {return "",0,false ;};_eddda :=_bdbf (_agcf );if _ggacd :=_eeea .IndexFor (_dbaa (_feeda ,_agcf ));_ggacd > 0{_bdbfb .TargetAttr =_e .RelativeFilename (_e .DocTypePresentation ,_gebc .Typ ,_feeda ,_ggacd );return "",0,false ;};_aebbf :=_fadd ._abe [_eddda ];
-if _aebbf ==""{return "",0,false ;};_cdfed :=func (_fge int )bool {_abab :=_bdbf (_e .AbsoluteFilename (_e .DocTypePresentation ,_feeda ,_fge ));return _b .Contains (_cgffg ,_fge )||(_abab !=_eddda &&_fadd ._abe [_abab ]!="");};if _fegc <=0||_cdfed (_fegc ){_fegc =1;
-if len (_cgffg )> 0{_fegc =_b .Max (_cgffg )+1;};for _cdfed (_fegc ){_fegc ++;};};return _aebbf ,_fegc ,true ;};
-
-// AddDefaultSlideWithLayout tries to replicate what PowerPoint does when
-// inserting a slide with a new style by clearing placeholder content and removing
-// some placeholders.  Use AddSlideWithLayout if you need more control.
-func (_dcba *Presentation )AddDefaultSlideWithLayout (l SlideLayout )(Slide ,error ){_eeaf ,_bgb :=_dcba .AddSlideWithLayout (l );for _ ,_abga :=range _eeaf .PlaceHolders (){_abga .Clear ();switch _abga .Type (){case _cbe .ST_PlaceholderTypeFtr ,_cbe .ST_PlaceholderTypeDt ,_cbe .ST_PlaceholderTypeSldNum :if _dccf :=_abga .Remove ();
-_dccf !=nil {return Slide {},_dccf ;};};};return _eeaf ,_bgb ;};
-
-// SetText sets the text of a placeholder for the initial paragraph. This is a
-// shortcut method that is useful for things like titles which only contain a
-// single paragraph.
-func (_geb PlaceHolder )SetText (text string ){_geb .Clear ();_agfg :=_af .NewEG_TextRun ();_agfg .TextRunChoice .R =_af .NewCT_RegularTextRun ();_agfg .TextRunChoice .R .T =text ;if len (_geb ._gbea .TxBody .P )==0{_geb ._gbea .TxBody .P =append (_geb ._gbea .TxBody .P ,_af .NewCT_TextParagraph ());
-};_geb ._gbea .TxBody .P [0].EG_TextRun =nil ;_geb ._gbea .TxBody .P [0].EG_TextRun =append (_geb ._gbea .TxBody .P [0].EG_TextRun ,_agfg );};func (_eebb TextBox )getOff ()*_af .CT_Point2D {if _eebb ._fcgeab .SpPr ==nil {_eebb ._fcgeab .SpPr =_af .NewCT_ShapeProperties ();
-};if _eebb ._fcgeab .SpPr .Xfrm ==nil {_eebb ._fcgeab .SpPr .Xfrm =_af .NewCT_Transform2D ();};if _eebb ._fcgeab .SpPr .Xfrm .Off ==nil {_eebb ._fcgeab .SpPr .Xfrm .Off =_af .NewCT_Point2D ();};return _eebb ._fcgeab .SpPr .Xfrm .Off ;};func (_edb *Presentation )dropSlideJumps (_cgdd int ){for _ ,_agbe :=range _edb .jumpHolders (){_dcf :=map[string ]bool {};
-for _ ,_gfdc :=range _agbe ._dbea .Relationships (){if _gbg ,_cee :=_ededb (_gfdc );_cee &&_gbg ==_cgdd &&_gfdc .Type ()==_e .SlideType {_dcf [_gfdc .ID ()]=true ;_agbe ._dbea .Remove (_gfdc );};};if len (_dcf )==0{continue ;};_agbe .remapHyperlinkRefs (func (_aag string )(string ,bool ){return _aag ,!_dcf [_aag ]});
-};};
-
-// GetImageByTarget returns an ImageRef with the given target in the
-// document.
-func (_befde *Presentation )GetImageByTarget (target string )(_gdc .ImageRef ,bool ){for _ ,_gcf :=range _befde .Images {if _gcf .Target ()==target {return _gcf ,true ;};};return _gdc .ImageRef {},false ;};
-
-// String returns the effect's OOXML element name, or "none".
-func (_gbae TransitionType )String ()string {if int (_gbae )< len (_egfe ){return _egfe [_gbae ];};return _eg .Sprintf ("\u0054r\u0061n\u0073\u0069\u0074\u0069\u006fn\u0054\u0079p\u0065\u0028\u0025\u0064\u0029",byte (_gbae ));};
-
-// AddTextBox adds an empty textbox to a slide.
-func (_egg Slide )AddTextBox ()TextBox {_ebad :=_cbe .NewCT_GroupShapeChoice ();_egg ._dddg .CSld .SpTree .GroupShapeChoice =append (_egg ._dddg .CSld .SpTree .GroupShapeChoice ,_ebad );_eege :=_cbe .NewCT_Shape ();_ebad .Sp =_eege ;_eege .SpPr =_af .NewCT_ShapeProperties ();
-_eege .SpPr .Xfrm =_af .NewCT_Transform2D ();_eege .SpPr .GeometryChoice .PrstGeom =_af .NewCT_PresetGeometry2D ();_eege .SpPr .GeometryChoice .PrstGeom .PrstAttr =_af .ST_ShapeTypeRect ;_eege .NvSpPr =_cbe .NewCT_ShapeNonVisual ();_eege .NvSpPr .CNvPr .IdAttr =_gddg (_egg ._dddg .CSld .SpTree );
-_eege .NvSpPr .CNvSpPr =_af .NewCT_NonVisualDrawingShapeProps ();_gdgea :=true ;_eege .NvSpPr .CNvSpPr .TxBoxAttr =&_gdgea ;_eege .TxBody =_af .NewCT_TextBody ();_eege .TxBody .BodyPr =_af .NewCT_TextBodyProperties ();_eege .TxBody .BodyPr .WrapAttr =_af .ST_TextWrappingTypeSquare ;
-_eege .TxBody .BodyPr .TextAutofitChoice .SpAutoFit =_af .NewCT_TextShapeAutofit ();_fdccg :=TextBox {_eege };_fdccg .Properties ().SetWidth (3*_dc .Inch );_fdccg .Properties ().SetHeight (1*_dc .Inch );_fdccg .Properties ().SetPosition (0,0);return _fdccg ;
-};
-
-// SlideLayouts returns the slide layouts defined in the presentation.
-func (_dagfff *Presentation )SlideLayouts ()[]SlideLayout {_gcef :=[]SlideLayout {};for _ ,_fcbc :=range _dagfff ._dcda {if _fcbc ==nil {continue ;};if _fcbc .CSld .NameAttr ==nil {continue ;};_gcef =append (_gcef ,SlideLayout {_fcbc });};return _gcef ;
-};
-
-// AnimationTarget is a slide shape that can be animated, e.g. TextBox or Image.
-type AnimationTarget interface{nonVisualProps ()*_af .CT_NonVisualDrawingProps ;};func _egfeb (_bdcf _e .Any )*_e .XSDAny {_accgg ,_fdgff :=_bdcf .(*_e .XSDAny );if !_fdgff ||!_gfcb (_accgg ,"\u0041\u006ct\u0065\u0072\u006ea\u0074\u0065\u0043\u006f\u006e\u0074\u0065\u006e\u0074"){return nil ;
-};for _ ,_gbgd :=range _accgg .Nodes {if (_gfcb (_gbgd ,"\u0043\u0068\u006f\u0069\u0063\u0065")||_gfcb (_gbgd ,"\u0046\u0061\u006c\u006c\u0062\u0061\u0063\u006b"))&&_dbbed (_gbgd )!=nil {return _accgg ;};};return nil ;};
-
-// Less is for implementing sorting of two locations. Symbols share the same location if they are in the same paragraph or table. One location is 'less' than another first by y coordinate, if y coordinates are equal or differ by less than yEpsilon, then x coordinates are compared, then if they are also equal, indexes of locations in the table are compared, then positions of locations in a paragraph.
-func (_bdb sort2d )Less (i ,j int )bool {_dagf ,_badf :=_bdb [i ],_bdb [j ];_daf ,_eccc :=_dagf ._cedd ,_badf ._cedd ;_agc ,_dgce :=len (_daf )-1,len (_eccc )-1;_fdc ,_bedc :=0,0;for {_fdd ,_agdfb ,_gcbe ,_cdfc ,_baeb ,_cda ,_fde ,_fcfg :=_daf [_fdc ]._dgg ,_eccc [_bedc ]._dgg ,_daf [_fdc ]._ceb ,_eccc [_bedc ]._ceb ,_daf [_fdc ]._egbd ,_eccc [_bedc ]._egbd ,_daf [_fdc ]._fga ,_eccc [_bedc ]._fga ;
-if _fdd ==_agdfb ||((_db .Abs (float64 (_fdd )-float64 (_agdfb ))< _bbg )&&((_fdd >=_agdfb &&_fdd <=_cdfc )||(_agdfb >=_fdd &&_agdfb <=_gcbe ))&&(_fde < _cda ||_baeb > _fcfg )){if _baeb ==_cda {if _fdc < _agc &&_bedc < _dgce {_fdc ++;_bedc ++;continue ;
-};if _fdc >=_agc &&_bedc >=_dgce {break ;};return _fdc >=_agc ;}else {return _baeb < _cda ;};}else {return _fdd < _agdfb ;};};_gcdf ,_ggaa ,_fdea ,_fgaf :=_dagf ._cac ,_badf ._cac ,_dagf ._bdc ,_badf ._bdc ;if _gcdf ==_ggaa {return _fdea <=_fgaf ;};return _gcdf < _ggaa ;
-};
-
-// AddHyperlink adds an external URL relationship to the slide. Runs and
-// shapes of this slide link to it through their SetHyperlink methods; a URL
-// used several times on one slide shares a single relationship.
-func (_agab Slide )AddHyperlink (url string )_gdc .Hyperlink {_fef :=_agab .getSlideRels ();if _fef .X ()==nil {return _gdc .Hyperlink {};};if _ggfg ,_fdg :=_gae (_fef ,url ,_e .HyperLinkType );_fdg {return _gdc .Hyperlink (_ggfg );};return _fef .AddHyperlink (url );
-};func _cfec ()*Presentation {_eeae :=&Presentation {_aeb :_cbe .NewPresentation (),_ccgg :_gega .Add (1)};_eeae ._aeb .SldIdLst =_cbe .NewCT_SlideIdList ();_eeae ._aeb .ConformanceAttr =_fc .ST_ConformanceClassTransitional ;_eeae .AppProperties =_gdc .NewAppProperties ();
-_eeae .CoreProperties =_gdc .NewCoreProperties ();_eeae ._cffa =_gdc .NewTableStyles ();_eeae .ContentTypes =_gdc .NewContentTypes ();_eeae .Rels =_gdc .NewRelationships ();_eeae ._fbbg =_gdc .NewRelationships ();_eeae ._egfa =NewPresentationProperties ();
-_eeae ._bcdb =NewViewProperties ();return _eeae ;};
-
-// ClearHyperlink removes the image's click link.
-func (_cgff Image )ClearHyperlink (){_ddc (_cgff .existingNonVisualProps ())};func _fadb (_egea TransitionDirection )(_cbe .ST_TransitionInOutDirectionType ,bool ){switch _egea {case DirectionDefault :return _cbe .ST_TransitionInOutDirectionTypeUnset ,true ;
-case DirectionIn :return _cbe .ST_TransitionInOutDirectionTypeIn ,true ;case DirectionOut :return _cbe .ST_TransitionInOutDirectionTypeOut ,true ;};return _cbe .ST_TransitionInOutDirectionTypeUnset ,false ;};
-
-// SlideSize represents a slide size of a presentation.
-type SlideSize struct{_ccdd *_cbe .CT_SlideSize ;_dacgb *Presentation ;};func _dcbbg (_eac *_af .CT_TextListStyle ,_ffaf func (**_af .CT_Hyperlink )){if _eac ==nil {return ;};for _ ,_cgc :=range []*_af .CT_TextParagraphProperties {_eac .DefPPr ,_eac .Lvl1pPr ,_eac .Lvl2pPr ,_eac .Lvl3pPr ,_eac .Lvl4pPr ,_eac .Lvl5pPr ,_eac .Lvl6pPr ,_eac .Lvl7pPr ,_eac .Lvl8pPr ,_eac .Lvl9pPr }{if _cgc !=nil {_ffge (_cgc .DefRPr ,_ffaf );
-};};};
-
-// HyperlinkURL returns the URL of an external link on the slide.
-func (_bfdc Slide )HyperlinkURL (h _fg .Hyperlink )(string ,bool ){_edd :=_bfdc .hyperlinkRelationship (h );if _edd .X ()==nil ||_edd .Type ()!=_e .HyperLinkType {return "",false ;};return _edd .Target (),true ;};
-
-// X returns the inner wrapped XML type.
-func (_eegg SlideLayout )X ()*_cbe .SldLayout {return _eegg ._bcba };func _ffge (_dffg *_af .CT_TextCharacterProperties ,_bcf func (**_af .CT_Hyperlink )){if _dffg ==nil {return ;};_bcf (&_dffg .HlinkClick );_bcf (&_dffg .HlinkMouseOver );};func _dbaa (_dacg ,_abcd string )string {return _dacg +"\u0020"+_bdbf (_abcd )};
-func _bcae (_gffd []*_cbe .CT_GroupShapeChoice )[]*_cbe .CT_GroupShapeChoice {var _cbac []*_cbe .CT_GroupShapeChoice ;for _ ,_aeeg :=range _gffd {if _aeeg .Pic ==nil {_cbac =append (_cbac ,_aeeg );};};return _cbac ;};
-
-// ClearAll completely clears a placeholder. To be useable, at least one
-// paragraph must be added after ClearAll via AddParagraph.
-func (_bdbe PlaceHolder )ClearAll (){_bdbe ._gbea .SpPr =_af .NewCT_ShapeProperties ();_bdbe ._gbea .TxBody =_af .NewCT_TextBody ();_bdbe ._gbea .TxBody .LstStyle =_af .NewCT_TextListStyle ();};type sort2d []*TextItem ;var (SlideScreenSize16x9 =SlideScreenSize {12192000,6858000};
-SlideScreenSize4x3 =SlideScreenSize {9144000,6858000};SlideScreenSizeA4 =SlideScreenSize {9906000,6858000};SlideScreenSizeNotesPortrait =SlideScreenSize {6858000,9144000};);
-
-// LastViewAttr returns the LastViewAttr property.
-func (_ecd ViewProperties )LastViewAttr ()_cbe .ST_ViewType {return _ecd ._aeega .LastViewAttr };
-
-// ExtractText returns text from a slide as a SlideText object.
-func (_cgb *Slide )ExtractText ()*SlideText {_daaf :=_gcbc (_cgb ._gfdb ,_cgb ._dddg .CSld .SpTree .GroupShapeChoice ,[]rectangle {},[]*TextItem {});_gd .Sort (sort2d (_daaf ));return &SlideText {Items :_daaf };};
-
-// PresentationProperties contains document specific properties.
-type PresentationProperties struct{_caf *_cbe .PresentationPr };
-
-// X returns the inner wrapped XML type.
-func (_fbdc PresentationProperties )X ()*_cbe .PresentationPr {return _fbdc ._caf };func _fb (_dad uint32 ,_dac func ()uint32 )*_cbe .CT_TimeNodeListChoice {_bfgb :=_cbe .NewCT_TLSetBehavior ();_bfgb .CBhvr .CTn .IdAttr =_e .Uint32 (_dac ());_bfgb .CBhvr .CTn .DurAttr =_bda (1);
-_bfgb .CBhvr .CTn .FillAttr =_cbe .ST_TLTimeNodeFillTypeHold ;_bfgb .CBhvr .CTn .StCondLst =_fac (_bda (0));_bfgb .CBhvr .TgtEl =_bce (_dad );_bfgb .CBhvr .AttrNameLst =_cbe .NewCT_TLBehaviorAttributeNameList ();_bfgb .CBhvr .AttrNameLst .AttrName =[]string {"\u0073\u0074y\u006c\u0065\u002ev\u0069\u0073\u0069\u0062\u0069\u006c\u0069\u0074\u0079"};
-_bfgb .To =_gga ("\u0076i\u0073\u0069\u0062\u006c\u0065");_de :=_cbe .NewCT_TimeNodeListChoice ();_de .Set =_bfgb ;return _de ;};func (_cbecb *Presentation )nextSlidePartNumber ()int {_dgbg :=_cbecb ._afbgf ;for _ ,_babe :=range _cbecb ._cfcc {if _babe > _dgbg {_dgbg =_babe ;
-};};return _dgbg +1;};
-
-// SetText replaces the notes content with a single paragraph of plain text.
-func (_abfd Notes )SetText (text string ){_fccf :=_abfd .bodyShape ();if _fccf ==nil {return ;};_fccf .TxBody =_af .NewCT_TextBody ();_fccf .TxBody .LstStyle =_af .NewCT_TextListStyle ();_abfd .AddParagraph ().AddRun ().SetText (text );};
-
-// Hidden returns true if the slide is skipped during the slide show.
-func (_beeb Slide )Hidden ()bool {return _beeb ._dddg .ShowAttr !=nil &&!*_beeb ._dddg .ShowAttr };
-
-// ViewProperties contains presentation specific properties.
-type ViewProperties struct{_aeega *_cbe .ViewPr };func (_bfe Image )existingNonVisualProps ()*_af .CT_NonVisualDrawingProps {if _bfe ._fefb ==nil ||_bfe ._fefb .NvPicPr ==nil {return nil ;};return _bfe ._fefb .NvPicPr .CNvPr ;};func _fgac (_cccd _cbe .ST_Direction ,_bbgaa _cbe .ST_TransitionInOutDirectionType )TransitionDirection {_bgfde :=_bbgaa ==_cbe .ST_TransitionInOutDirectionTypeIn ;
-if _cccd ==_cbe .ST_DirectionVert {if _bgfde {return DirectionVerticalIn ;};return DirectionVerticalOut ;};if _bgfde {return DirectionHorizontalIn ;};return DirectionHorizontalOut ;};func (_cefd *Presentation )jumpHolders ()[]jumpHolder {var _acc []jumpHolder ;
-_agbc :=func (_dgbd []_gdc .Relationships ,_cbd int ,_afe *_cbe .CT_CommonSlideData ,_ffbe ...*_af .CT_TextListStyle ){if _cbd >=len (_dgbd )||_dgbd [_cbd ].X ()==nil {return ;};_bedf :=jumpHolder {_dbea :_dgbd [_cbd ],_bbf :_ffbe };if _afe !=nil {_bedf ._ccc =_afe .SpTree ;
-};_acc =append (_acc ,_bedf );};for _agfd ,_afbg :=range _cefd ._fdcd {if _afbg !=nil {_agbc (_cefd ._fbdf ,_agfd ,_afbg .CSld );};};for _gaaf ,_aafd :=range _cefd ._accf {if _aafd !=nil {_agbc (_cefd ._cbde ,_gaaf ,_aafd .CSld );};};for _gaf ,_efc :=range _cefd ._dcda {if _efc !=nil {_agbc (_cefd ._eaab ,_gaf ,_efc .CSld );
-};};for _bge ,_cba :=range _cefd ._ddb {if _cba ==nil {continue ;};if _dafc :=_cba .TxStyles ;_dafc !=nil {_agbc (_cefd ._eddgd ,_bge ,_cba .CSld ,_dafc .TitleStyle ,_dafc .BodyStyle ,_dafc .OtherStyle );}else {_agbc (_cefd ._eddgd ,_bge ,_cba .CSld );
-};};for _adb ,_eage :=range _cefd ._dccg {if _eage !=nil {_agbc (_cefd ._eee ,_adb ,_eage .CSld ,_eage .NotesStyle );};};for _ebef ,_gcad :=range _cefd ._bbgf {if _gcad !=nil {_agbc (_cefd ._ddfd ,_ebef ,_gcad .CSld );};};return _acc ;};
-
-// X returns the inner wrapped XML type.
-func (_dedga ViewProperties )X ()*_cbe .ViewPr {return _dedga ._aeega };
-
-// GetImageByRelID returns an ImageRef with the associated relation ID in the
-// slide.
-func (_gcabc *Slide )GetImageByRelID (relID string )(_gdc .ImageRef ,bool ){_bagg :=_gcabc .getSlideRels ();if (_bagg ==_gdc .Relationships {}){return _gdc .ImageRef {},false ;};_daec :=_bagg .GetTargetByRelId (relID );for _ ,_ggfgg :=range _gcabc ._gfdb .Images {if _ggfgg .Target ()==_daec {return _ggfgg ,true ;
-};};return _gdc .ImageRef {},false ;};func _ceec (_dfed *_cbe .CT_GroupShape ,_bbcf func (**_af .CT_Hyperlink )){if _dfed ==nil {return ;};if _dfed .NvGrpSpPr !=nil {_ebbd (_dfed .NvGrpSpPr .CNvPr ,_bbcf );};for _ ,_bee :=range _dfed .GroupShapeChoice {switch {case _bee .Sp !=nil :if _bee .Sp .NvSpPr !=nil {_ebbd (_bee .Sp .NvSpPr .CNvPr ,_bbcf );
-};_fdda (_bee .Sp .TxBody ,_bbcf );case _bee .Pic !=nil :if _bee .Pic .NvPicPr !=nil {_ebbd (_bee .Pic .NvPicPr .CNvPr ,_bbcf );};case _bee .GrpSp !=nil :_ceec (_bee .GrpSp ,_bbcf );case _bee .CxnSp !=nil :if _bee .CxnSp .NvCxnSpPr !=nil {_ebbd (_bee .CxnSp .NvCxnSpPr .CNvPr ,_bbcf );
-};case _bee .GraphicFrame !=nil :if _bee .GraphicFrame .NvGraphicFramePr !=nil {_ebbd (_bee .GraphicFrame .NvGraphicFramePr .CNvPr ,_bbcf );};if _bee .GraphicFrame .Graphic ==nil ||_bee .GraphicFrame .Graphic .GraphicData ==nil {continue ;};for _ ,_fbdd :=range _bee .GraphicFrame .Graphic .GraphicData .Any {_dagd ,_ffd :=_fbdd .(*_af .Tbl );
-if !_ffd {continue ;};for _ ,_ace :=range _dagd .Tr {for _ ,_ecg :=range _ace .Tc {_fdda (_ecg .TxBody ,_bbcf );};};};};};};func (_gdgf *Presentation )adoptUnreferencedParts (_add []*_fe .File )error {_eebe :=_e .DocTypePresentation ;_cgae :=[]struct{_badb string ;
-_ggaf interface{};_baae func ();}{{_e .PresentationPropertiesType ,_gdgf ._egfa .X (),func (){_gdgf ._egfa =NewPresentationProperties ()}},{_e .ViewPropertiesType ,_gdgf ._bcdb .X (),func (){_gdgf ._bcdb =NewViewProperties ()}},{_e .TableStylesType ,_gdgf ._cffa .X (),func (){_gdgf ._cffa =_gdc .NewTableStyles ()}}};
-for _ ,_adcc :=range _cgae {if _gdgf ._fbbg .FindRIDForN (0,_adcc ._badb )!=""{continue ;};_gffac :=_e .AbsoluteFilename (_eebe ,_adcc ._badb ,0);for _gceg ,_bfad :=range _add {if _bfad ==nil ||!_g .EqualFold (_bfad .Name ,_gffac ){continue ;};if _afcd :=_gb .Decode (_bfad ,_adcc ._ggaf );
-_afcd !=nil {_acd .Log .Debug ("\u0069\u0067\u006e\u006fr\u0069\u006e\u0067\u0020\u0075\u006e\u0072\u0065\u0066\u0065r\u0065n\u0063\u0065\u0064\u0020\u0025\u0073\u003a \u0025\u0073",_bfad .Name ,_afcd );_adcc ._baae ();break ;};_add [_gceg ]=nil ;_acd .Log .Debug ("\u0061\u0064\u006f\u0070t\u0065\u0064\u0020\u0075\u006e\u0072\u0065\u0066\u0065\u0072e\u006ec\u0065\u0064\u0020\u0070\u0061\u0072\u0074 \u0025\u0073",_bfad .Name );
-break ;};};return nil ;};
-
-// SetNotesSize sets the notes page size in EMU.
-func (_aggfc *Presentation )SetNotesSize (sz SlideScreenSize ){if _aggfc ._aeb .NotesSz ==nil {_aggfc ._aeb .NotesSz =_af .NewCT_PositiveSize2D ();};_aggfc ._aeb .NotesSz .CxAttr =int64 (sz [0]);_aggfc ._aeb .NotesSz .CyAttr =int64 (sz [1]);};
-
-// AddTable adds a new table to a placeholder.
-func (_cefa PlaceHolder )AddTable ()*_gdc .Table {_cefa .Clear ();_fcbf :=_cbe .NewCT_GroupShapeChoice ();_cefa ._cdgcd .CSld .SpTree .GroupShapeChoice =append (_cefa ._cdgcd .CSld .SpTree .GroupShapeChoice ,_fcbf );_dbfcd :=_cbe .NewCT_GraphicalObjectFrame ();
-_fcbf .GraphicFrame =_dbfcd ;_dbfcd .NvGraphicFramePr .CNvPr .IdAttr =_gddg (_cefa ._cdgcd .CSld .SpTree );_dbfcd .Xfrm .Off =_af .NewCT_Point2D ();_cebc :=int64 (1);_dbfcd .Xfrm .Off .XAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_cebc };_dbfcd .Xfrm .Off .YAttr =_af .ST_Coordinate {ST_CoordinateUnqualified :&_cebc };
-_dada :=_dbfcd .Graphic .CT_GraphicalObject .GraphicData ;_dada .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065";
-_gdaa :=_gdc .NewTableWithXfrm (_dbfcd .Xfrm );_dada .Any =append (_dada .Any ,_gdaa .X ());return _gdaa ;};
-
-// HtmlPubPr returns the HtmlPubPr property.
-func (_ccd PresentationProperties )HtmlPubPr ()*_cbe .CT_HtmlPublishProperties {return _ccd ._caf .HtmlPubPr ;};
-
-// ExtLst returns the ExtLst property.
-func (_edaf ViewProperties )ExtLst ()*_cbe .CT_ExtensionList {return _edaf ._aeega .ExtLst };
-
-// TransitionDirection is the direction or orientation of a directional
-// transition. Side and corner directions name the direction of motion as the
-// file stores it: a push with DirectionLeft moves the slides leftwards, which
-// PowerPoint's effect options list as "From Right".
-type TransitionDirection byte ;func _dff (_ebgc *_cbe .CT_GroupShape ,_abc func (_bgef string )(string ,bool )){_ceec (_ebgc ,_feda (_abc ));};type rectangle struct{_egbd int64 ;_dgg int64 ;_fga int64 ;_ceb int64 ;};func _ebce (_agddb TransitionDirection )(_cbe .ST_TransitionCornerDirectionType ,bool ){switch _agddb {case DirectionDefault :return _cbe .ST_TransitionCornerDirectionTypeUnset ,true ;
-case DirectionLeftUp :return _cbe .ST_TransitionCornerDirectionTypeLu ,true ;case DirectionRightUp :return _cbe .ST_TransitionCornerDirectionTypeRu ,true ;case DirectionLeftDown :return _cbe .ST_TransitionCornerDirectionTypeLd ,true ;case DirectionRightDown :return _cbe .ST_TransitionCornerDirectionTypeRd ,true ;
-};return _cbe .ST_TransitionCornerDirectionTypeUnset ,false ;};func _cdgc (_aca *_cbe .CT_TimeNodeList )uint32 {var _daa uint32 ;_bfc (_aca ,func (_bec *_cbe .CT_TimeNodeListChoice ){if _egb :=_ecc (_bec );_egb !=nil &&_egb .IdAttr !=nil &&*_egb .IdAttr > _daa {_daa =*_egb .IdAttr ;
-};});return _daa ;};
-
-// ExtractText returns text from a presentation as a PresentationText object.
-func (_bcg *Presentation )ExtractText ()*PresentationText {_dfa :=[]*SlideText {};for _ ,_gbe :=range _bcg .Slides (){_bbb :=_gbe .ExtractText ();if _bbb !=nil {_dfa =append (_dfa ,_bbb );};};return &PresentationText {Slides :_dfa };};var _dee =_ac .MustCompile ("\u005c\u0062\u0072:[\u0041\u002d\u005a\u0061\u002d\u007a\u005d\u002b\u003d\u0022\u0028\u005b\u005e\u0022\u005d\u002b\u0029\u0022");
-func _ggdf (_gabf _cbe .ST_TransitionSideDirectionType )TransitionDirection {switch _gabf {case _cbe .ST_TransitionSideDirectionTypeR :return DirectionRight ;case _cbe .ST_TransitionSideDirectionTypeU :return DirectionUp ;case _cbe .ST_TransitionSideDirectionTypeD :return DirectionDown ;
-};return DirectionLeft ;};
-
-// Transition returns the slide's transition. ok is false when the slide has
-// none. A transition stored as mc:AlternateContent is read from its
-// mc:Fallback, so an extension effect such as morph is reported as its
-// fallback effect and the p14 duration is not reported.
-func (_abce Slide )Transition ()(_eeaea Transition ,_cea bool ){_abdd :=_abce ._dddg .Transition ;if _abdd ==nil {_abdd =_fcef (_abce ._dddg .Extra );};if _abdd ==nil {return Transition {},false ;};return _fead (_abdd ),true ;};
-
-// Save writes the presentation out to a writer in the Zip package format.
-// It puts chart data labels in schema order in place, so it must not run
-// concurrently with other use of the presentation.
-func (_gbaf *Presentation )Save (w _ge .Writer )error {return _gbaf .SaveWithOptions (w ,nil )};
-
-// Read reads a document from an io.Reader.
-func Read (r _ge .ReaderAt ,size int64 )(*Presentation ,error ){const _fbdb ="\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e:\u0052\u0065\u0061\u0064";if !_fcg .GetLicenseKey ().IsLicensed ()&&!_gef {_eg .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
-_eg .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
-return nil ,_ag .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_cgaa :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _afaa ,_egbg :=r .(*_eb .File );
-_egbg {_cgaa =_afaa .Name ();};if _fgf :=_ccg .Check (r );_fgf !=nil {return nil ,_fgf ;};_eccf :=_cfec ();_geef ,_afg :=_fcg .GenRefId ("\u0070\u0072");if _afg !=nil {_acd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_afg );return nil ,_afg ;
-};_eccf ._fba =_geef ;if _acdg :=_fcg .Track (_eccf ._fba ,_fbdb ,_cgaa );_acdg !=nil {_acd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_acdg );return nil ,_acdg ;};_fegf ,_afg :=_bf .TempDir ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078");
-if _afg !=nil {return nil ,_afg ;};_eccf .TmpPath =_fegf ;_fedeb ,_afg :=_fe .NewReader (r ,size );if _afg !=nil {return nil ,_eg .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073",_afg );};_edbg :=[]*_fe .File {};
-_edbg =append (_edbg ,_fedeb .File ...);_ffeb :=false ;for _ ,_cffe :=range _edbg {if _cffe .FileHeader .Name =="\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c"{_ffeb =true ;break ;};};if _ffeb {_eccf .CreateCustomProperties ();
-};_eccf ._abe =_dagea (_edbg );defer func (){_eccf ._abe =nil }();_ccgfd :=_gb .DecodeMap {};_ccgfd .SetOnNewRelationshipFunc (_eccf .onNewRelationship );_ccgfd .AddTarget (_e .ContentTypesFilename ,_eccf .ContentTypes .X (),"",0);_ccgfd .AddTarget (_e .BaseRelsFilename ,_eccf .Rels .X (),"",0);
-if _ebde :=_ccgfd .Decode (_edbg );_ebde !=nil {return nil ,_ebde ;};_eccf .alignSlidesWithIdList ();_eccf .promoteMasterTheme ();if _fdeb :=_eccf .adoptUnreferencedParts (_edbg );_fdeb !=nil {return nil ,_fdeb ;};for _ ,_abaa :=range _edbg {if _abaa ==nil {continue ;
-};if _ffdd :=_eccf .AddExtraFileFromZip (_abaa );_ffdd !=nil {return nil ,_ffdd ;};};if _ffeb {_cgbe :=false ;for _ ,_cccb :=range _eccf .Rels .X ().Relationship {if _cccb .TargetAttr =="\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c"{_cgbe =true ;
-break ;};};if !_cgbe {_eccf .AddCustomRelationships ();};};_eccf .ensurePropertiesParts ();return _eccf ,nil ;};func (_eefe *Presentation )nextImageNumber ()int {_cfag :=len (_eefe .Images )+1;for _ ,_fedab :=range _eefe .Images {if _fgbg ,_ffec :=_gebb (_fedab .Target ());
-_ffec &&_fgbg >=_cfag {_cfag =_fgbg +1;};};return _cfag ;};
-
-// GetImageByRelID returns an ImageRef with the associated relation ID in the
-// document.
-func (_eaeb *Presentation )GetImageByRelID (relID string )(_gdc .ImageRef ,bool ){for _ ,_bfeg :=range _eaeb .Images {if _bfeg .RelID ()==relID {return _bfeg ,true ;};};return _gdc .ImageRef {},false ;};func (_cbdgg *Presentation )registerNumberedPart (_ebgbe *_gb .DecodeMap ,_dddb ,_gffb string ,_dabba *_fee .Relationship ,_gfe _gb .Target ,_egdb interface{},_gcgcg *[]int ,_eccd *[]_gdc .Relationships )bool {_dcdc ,_ggba ,_acdb :=_cbdgg .numberedPart (_ebgbe ,_dddb ,_gffb ,_dabba ,_gfe ,*_gcgcg );
-if !_acdb ||!_ebgbe .AddTarget (_dcdc ,_egdb ,_dddb ,uint32 (_ggba )){return false ;};*_gcgcg =append (*_gcgcg ,_ggba );_fdcae :=_gdc .NewRelationships ();_ebgbe .AddTarget (_cbdgg .relsEntry (_dcdc ),_fdcae .X (),_dddb ,0);*_eccd =append (*_eccd ,_fdcae );
-_cbdgg .recordNumberedPart (_ebgbe ,_dddb ,_dcdc ,_ggba );_dabba .TargetAttr =_e .RelativeFilename (_e .DocTypePresentation ,_gfe .Typ ,_dddb ,_ggba );return true ;};
-
-// GetTableStyleById returns *dml.CT_TableStyle by its style id.
-func (_dabe *Presentation )GetTableStyleById (id string )*_af .CT_TableStyle {_agfe :=_dabe ._cffa .TblStyle ();for _ ,_cada :=range _agfe {if _cada .StyleIdAttr ==id {return _cada ;};};return nil ;};
-
-// Index returns the placeholder index
-func (_cbece PlaceHolder )Index ()uint32 {if _cbece ._gbea .NvSpPr .NvPr .Ph .IdxAttr ==nil {return 0;};return *_cbece ._gbea .NvSpPr .NvPr .Ph .IdxAttr ;};
-
-// ShowCommentsAttr returns the WebPr property.
-func (_dfdd ViewProperties )ShowCommentsAttr ()*bool {return _dfdd ._aeega .ShowCommentsAttr };
-
-// ValidateWithPath validates the slide passing path informaton for a better
-// error message.
-func (_cegf Slide )ValidateWithPath (path string )error {if _ggfd :=_cegf ._dddg .ValidateWithPath (path );_ggfd !=nil {return _ggfd ;};for _ ,_cfbd :=range _cegf ._dddg .CSld .SpTree .GroupShapeChoice {if _cfbd .Sp !=nil &&_cfbd .Sp .TxBody !=nil {if len (_cfbd .Sp .TxBody .P )==0{return _ag .New (path +"\u0020\u003a \u0073\u006c\u0069\u0064\u0065 \u0073\u0068\u0061\u0070\u0065 \u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0074\u0078\u0062\u006f\u0064\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0073");
-};};};return nil ;};func _cad (_agdf int32 ,_ffag string )*_cbe .CT_TLTimeAnimateValue {_be :=_cbe .NewCT_TLTimeAnimateValue ();_be .TmAttr =&_cbe .ST_TLTimeAnimateValueTime {ST_PositiveFixedPercentage :&_af .ST_PositiveFixedPercentage {ST_PositiveFixedPercentageDecimal :_e .Int32 (_agdf )}};
-_be .Val =_gga (_ffag );return _be ;};
-
-// SlideText is an array of extracted text items which has some methods for representing extracted text from a slide.
-type SlideText struct{Items []*TextItem ;};
-
-// X returns the inner wrapped XML type.
-func (_gged SlideMaster )X ()*_cbe .SldMaster {return _gged ._bada };
-
-// PrnPr returns the PrnPr property.
-func (_feef PresentationProperties )PrnPr ()*_cbe .CT_PrintProperties {return _feef ._caf .PrnPr };
-
-// GetNotes returns the speaker notes of the slide, if any.
-func (_ffdb Slide )GetNotes ()(Notes ,bool ){if _gegb ,_acec :=_ffdb ._gfdb .notesAt (_ffdb ._gfdb .slidePosition (_ffdb ));_acec {return Notes {_ffdb ._gfdb ._accf [_gegb ]},true ;};return Notes {},false ;};func _dbbed (_aeee *_e .XSDAny )*_e .XSDAny {for _ ,_fgff :=range _aeee .Nodes {if _fgff .XMLName .Local =="\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e"&&(_fgff .XMLName .Space ==_ebge ||_fgff .XMLName .Space ==_debb ){return _fgff ;
-};};return nil ;};func _eda (_bef *_cbe .CT_TimeNodeList )func ()uint32 {_fcb :=_cdgc (_bef )+1;return func ()uint32 {_fgcg :=_fcb ;_fcb ++;return _fgcg };};func (_eec *Presentation )takeOverrides (_cfaf string )(string ,bool ){if !_g .HasPrefix (_cfaf ,"\u002f"){_cfaf ="\u002f"+_cfaf ;
-};_aae :=_eec .ContentTypes .X ();_fgef ,_fagef :="",false ;_gab :=_aae .TypesChoice [:0];for _ ,_ggeg :=range _aae .TypesChoice {if _ggeg .Override !=nil &&_g .EqualFold (_ggeg .Override .PartNameAttr ,_cfaf ){if !_fagef {_fgef ,_fagef =_ggeg .Override .ContentTypeAttr ,true ;
-};continue ;};_gab =append (_gab ,_ggeg );};_aae .TypesChoice =_gab ;return _fgef ,_fagef ;};func _gbc ()*_cbe .ST_TLTime {return &_cbe .ST_TLTime {ST_TLTimeIndefinite :_cbe .ST_TLTimeIndefiniteIndefinite };};
-
-// Name returns the name of the slide layout.
-func (_ddef SlideLayout )Name ()string {if _ddef ._bcba .CSld !=nil &&_ddef ._bcba .CSld .NameAttr !=nil {return *_ddef ._bcba .CSld .NameAttr ;};return "";};
-
-// Presentation returns a slide's presentation.
-func (_agaf Slide )Presentation ()*Presentation {return _agaf ._gfdb };
-
-// AddParagraph adds a paragraph to the text box
-func (_gaefb TextBox )AddParagraph ()_fg .Paragraph {_dddfa :=_af .NewCT_TextParagraph ();_gaefb ._fcgeab .TxBody .P =append (_gaefb ._fcgeab .TxBody .P ,_dddfa );return _fg .MakeParagraph (_dddfa );};func (_abf sort2d )Swap (i ,j int ){_abf [i ],_abf [j ]=_abf [j ],_abf [i ]};
-func _ccgb (_fceg *_cbe .CT_OptionalBlackTransition )bool {return _fceg .ThruBlkAttr !=nil &&*_fceg .ThruBlkAttr ;};type jumpHolder struct{_dbea _gdc .Relationships ;_ccc *_cbe .CT_GroupShape ;_bbf []*_af .CT_TextListStyle ;};
-
-// HyperlinkSlide returns the slide a slide-jump link on the slide points at.
-func (_aece Slide )HyperlinkSlide (h _fg .Hyperlink )(Slide ,bool ){_gaa :=_aece .hyperlinkRelationship (h );if _gaa .X ()==nil ||_gaa .Type ()!=_e .SlideType {return Slide {},false ;};_ecfb ,_bgdf :=_ededb (_gaa );if !_bgdf {return Slide {},false ;};for _ddfb ,_aafb :=range _aece ._gfdb ._cfcc {if _aafb ==_ecfb &&_ddfb < len (_aece ._gfdb ._fdcd ){return _aece ._gfdb .Slides ()[_ddfb ],true ;
-};};return Slide {},false ;};func _bbe (_cgac *_cbe .CT_Shape ,_aac ,_bag ,_dfaf ,_dab int64 ){_cgac .SpPr .Xfrm =_af .NewCT_Transform2D ();_cgac .SpPr .Xfrm .Off =_af .NewCT_Point2D ();_cgac .SpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_e .Int64 (_aac );
-_cgac .SpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_e .Int64 (_bag );_cgac .SpPr .Xfrm .Ext =_af .NewCT_PositiveSize2D ();_cgac .SpPr .Xfrm .Ext .CxAttr =_dfaf ;_cgac .SpPr .Xfrm .Ext .CyAttr =_dab ;_cgac .SpPr .GeometryChoice .PrstGeom =_af .NewCT_PresetGeometry2D ();
-_cgac .SpPr .GeometryChoice .PrstGeom .PrstAttr =_af .ST_ShapeTypeRect ;};func _fda (_cfad *_af .CT_NonVisualDrawingProps )_fg .Hyperlink {if _cfad ==nil {return _fg .Hyperlink {};};if _cfad .HlinkClick ==nil {_cfad .HlinkClick =_af .NewCT_Hyperlink ();
-};return _fg .MakeHyperlink (_cfad .HlinkClick );};func (_dgd sort2d )Len ()int {return len (_dgd )};
-
-// X returns the inner wrapped XML type.
-func (_gdbge Slide )X ()*_cbe .Sld {return _gdbge ._dddg };func (_ageg *chart )Target ()string {return _ageg ._fcd };
-
-// SaveToFileWithOptions writes the presentation to a file, encrypting it when
-// opts.Password is set.
-func (_bad *Presentation )SaveToFileWithOptions (path string ,opts *_gc .SaveOptions )error {_aeca ,_gag :=_eb .Create (path );if _gag !=nil {return _gag ;};if _ege :=_bad .SaveWithOptions (_aeca ,opts );_ege !=nil {_ =_aeca .Close ();return _ege ;};return _aeca .Close ();
-};
-
-// NotesViewPr returns the NotesViewPr property.
-func (_aedc ViewProperties )NotesViewPr ()*_cbe .CT_NotesViewProperties {return _aedc ._aeega .NotesViewPr ;};func (_ea TextBox )nonVisualProps ()*_af .CT_NonVisualDrawingProps {if _ea ._fcgeab ==nil {return nil ;};if _ea ._fcgeab .NvSpPr ==nil {_ea ._fcgeab .NvSpPr =_cbe .NewCT_ShapeNonVisual ();
-};if _ea ._fcgeab .NvSpPr .CNvPr ==nil {_ea ._fcgeab .NvSpPr .CNvPr =_af .NewCT_NonVisualDrawingProps ();};return _ea ._fcgeab .NvSpPr .CNvPr ;};
-
-// SorterViewPr returns the SorterViewPr property.
-func (_afbe ViewProperties )SorterViewPr ()*_cbe .CT_SlideSorterViewProperties {return _afbe ._aeega .SorterViewPr ;};
-
-// AddParagraph adds a new paragraph to the notes body placeholder.
-func (_cec Notes )AddParagraph ()_fg .Paragraph {_cgce :=_fg .MakeParagraph (_af .NewCT_TextParagraph ());if _acadf :=_cec .bodyShape ();_acadf !=nil {if _acadf .TxBody ==nil {_acadf .TxBody =_af .NewCT_TextBody ();_acadf .TxBody .LstStyle =_af .NewCT_TextListStyle ();
-};_acadf .TxBody .P =append (_acadf .TxBody .P ,_cgce .X ());};return _cgce ;};
-
-// SaveToFile writes the Presentation out to a file.
-func (_aaa *Presentation )SaveToFile (path string )error {return _aaa .SaveToFileWithOptions (path ,nil )};
-
-// Clear clears the placeholder contents and adds a single empty paragraph.  The
-// empty paragrah is required by PowerPoint or it will report the file as being
-// invalid.
-func (_abda PlaceHolder )Clear (){_abda .ClearAll ();_bede :=_af .NewCT_TextParagraph ();_abda ._gbea .TxBody .P =[]*_af .CT_TextParagraph {_bede };_bede .EndParaRPr =_af .NewCT_TextCharacterProperties ();_fg .MakeRunProperties (_bede .EndParaRPr ).SetLanguage ("\u0065\u006e\u002dU\u0053");
-};
-
-// ShowPr returns the ShowPr property.
-func (_gade PresentationProperties )ShowPr ()*_cbe .CT_ShowProperties {return _gade ._caf .ShowPr };const _bbg float64 =500000;func (_ecae *Presentation )nextSlideID ()uint32 {_gdcf :=uint32 (256);for _ ,_dfb :=range _ecae ._aeb .SldIdLst .SldId {if _dfb .IdAttr >=_gdcf {_gdcf =_dfb .IdAttr +1;
-};};return _gdcf ;};func _df (_cbf *_cbe .CT_SlideTiming ,_ga uint32 )bool {if _cbf .BldLst ==nil {return false ;};for _ ,_bffc :=range _cbf .BldLst .BuildListChoice {if _bffc .BldP !=nil &&_bffc .BldP .SpidAttr ==_ga {return true ;};};return false ;};
-
-
-// ReadWithOptions reads a presentation, decrypting it first when opts.Password
-// is set. See OpenWithOptions for the supported schemes and errors.
-func ReadWithOptions (r _ge .ReaderAt ,size int64 ,opts *_gc .OpenOptions )(*Presentation ,error ){if opts !=nil &&opts .Password !=""{if _ccg .IsCompoundFile (r ){_deg ,_cagf :=_cb .DecryptFile (r ,opts .Password );if _cagf !=nil {return nil ,_cagf ;};
-return Read (_fa .NewReader (_deg ),int64 (len (_deg )));};};return Read (r ,size );};
-
-// NewSlideScreenSize returns slide screen size with default MS PowerPoint slide screen size 16x9.
-func NewSlideScreenSize ()SlideScreenSize {return NewSlideScreenSizeWithValue (SlideScreenSize16x9 [0],SlideScreenSize16x9 [1]);};
-
-// OutlineViewPr returns the OutlineViewPr property.
-func (_dbgff ViewProperties )OutlineViewPr ()*_cbe .CT_OutlineViewProperties {return _dbgff ._aeega .OutlineViewPr ;};
-
-// SlideViewPr returns the SlideViewPr property.
-func (_gbab ViewProperties )SlideViewPr ()*_cbe .CT_SlideViewProperties {return _gbab ._aeega .SlideViewPr ;};
-
-// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
-func (_baebd *Presentation )GetColorBySchemeColor (schClr _af .ST_SchemeColorVal )*_af .CT_Color {if len (_baebd ._ddb )==0||len (_baebd ._gcab )==0{return nil ;};var _afec _af .ST_ColorSchemeIndex ;_agfc :=_baebd ._ddb [0];_dadd :=_agfc .ClrMap ;switch schClr .String (){case "\u0062\u0067\u0031":_afec =_dadd .Bg1Attr ;
-case "\u0062\u0067\u0032":_afec =_dadd .Bg2Attr ;case "\u0074\u0078\u0031":_afec =_dadd .Tx1Attr ;case "\u0074\u0078\u0032":_afec =_dadd .Tx2Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0031":_afec =_dadd .Accent1Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0032":_afec =_dadd .Accent2Attr ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0033":_afec =_dadd .Accent3Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0034":_afec =_dadd .Accent4Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0035":_afec =_dadd .Accent5Attr ;case "\u0061c\u0063\u0065\u006e\u0074\u0036":_afec =_dadd .Accent6Attr ;
-case "\u0068\u006c\u0069n\u006b":_afec =_dadd .HlinkAttr ;case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":_afec =_dadd .FolHlinkAttr ;case "\u0064\u006b\u0031":_afec =_af .ST_ColorSchemeIndexDk1 ;case "\u0064\u006b\u0032":_afec =_af .ST_ColorSchemeIndexDk2 ;
-case "\u006c\u0074\u0031":_afec =_af .ST_ColorSchemeIndexLt1 ;case "\u006c\u0074\u0032":_afec =_af .ST_ColorSchemeIndexLt2 ;default:_afec =_af .ST_ColorSchemeIndexUnset ;};_edgg :=_baebd ._gcab [0];_gcgf :=_edgg .ThemeElements ;if _gcgf ==nil {return nil ;
-};var _gcbb *_af .CT_Color ;_gecd :=_gcgf .ClrScheme ;switch _afec .String (){case "\u0064\u006b\u0031":_gcbb =_gecd .Dk1 ;case "\u0064\u006b\u0032":_gcbb =_gecd .Dk2 ;case "\u006c\u0074\u0031":_gcbb =_gecd .Lt1 ;case "\u006c\u0074\u0032":_gcbb =_gecd .Lt2 ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0031":_gcbb =_gecd .Accent1 ;case "\u0061c\u0063\u0065\u006e\u0074\u0032":_gcbb =_gecd .Accent2 ;case "\u0061c\u0063\u0065\u006e\u0074\u0033":_gcbb =_gecd .Accent3 ;case "\u0061c\u0063\u0065\u006e\u0074\u0034":_gcbb =_gecd .Accent4 ;
-case "\u0061c\u0063\u0065\u006e\u0074\u0035":_gcbb =_gecd .Accent5 ;case "\u0061c\u0063\u0065\u006e\u0074\u0036":_gcbb =_gecd .Accent6 ;case "\u0068\u006c\u0069n\u006b":_gcbb =_gecd .Hlink ;case "\u0066\u006f\u006c\u0048\u006c\u0069\u006e\u006b":_gcbb =_gecd .FolHlink ;
-default:return nil ;};return _gcbb ;};func (_gdaab Transition )toXML ()(*_cbe .CT_SlideTransition ,error ){_gbcd :=_cbe .NewCT_SlideTransition ();switch _gdaab .Speed {case SpeedFast :_gbcd .SpdAttr =_cbe .ST_TransitionSpeedUnset ;case SpeedMedium :_gbcd .SpdAttr =_cbe .ST_TransitionSpeedMed ;
-case SpeedSlow :_gbcd .SpdAttr =_cbe .ST_TransitionSpeedSlow ;default:return nil ,_eg .Errorf ("\u0070\u0072\u0065\u0073\u0065n\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0075\u006e\u006b\u006e\u006fw\u006e\u0020\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0070\u0065\u0065\u0064\u0020\u0025\u0064",_gdaab .Speed );
-};if _gdaab .DisableAdvanceOnClick {_gbcd .AdvClickAttr =_e .Bool (false );};if _gdaab .AdvanceAfter < 0{return nil ,_ag .New ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073\u0069t\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020n\u0065\u0067\u0061\u0074\u0069v\u0065");
-};if _gdaab .AdvanceAfter !=0&&!_gdaab .AutoAdvance {return nil ,_ag .New ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073\u0069t\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0041\u0075\u0074o\u0041\u0064\u0076\u0061\u006ec\u0065");
-};if _gdaab .AutoAdvance {_cggb :=_gdaab .AdvanceAfter .Round (_ab .Millisecond )/_ab .Millisecond ;if _cggb > _db .MaxUint32 {return nil ,_ag .New ("\u0070\u0072\u0065\u0073\u0065n\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073i\u0074\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u0069\u0073\u0020\u0074\u006f\u006f\u0020\u006c\u0061\u0072\u0067e");
-};_gbcd .AdvTmAttr =_e .Uint32 (uint32 (_cggb ));};if _gdaab .ThroughBlack &&_gdaab .Type !=TransitionCut &&_gdaab .Type !=TransitionFade {return nil ,_eg .Errorf ("\u0070r\u0065\u0073\u0065\u006e\u0074\u0061\u0074io\u006e\u003a\u0020\u0074\u0068\u0072\u006f\u0075\u0067\u0068\u0020\u0062\u006c\u0061c\u006b\u0020d\u006f\u0065\u0073 \u006e\u006f\u0074\u0020\u0061\u0070\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065 \u0025\u0076 t\u0072\u0061\u006es\u0069\u0074\u0069\u006f\u006e",_gdaab .Type );
-};if _gdaab .Spokes !=0&&_gdaab .Type !=TransitionWheel {return nil ,_eg .Errorf ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0073p\u006f\u006b\u0065\u0073\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u0061p\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0025v \u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e",_gdaab .Type );
-};_cdef :=_cbe .NewCT_SlideTransitionChoice ();_edeg :=_gdaab .Direction ;_bdab :=_edeg ==DirectionDefault ;switch _gdaab .Type {case TransitionNone :case TransitionCut ,TransitionFade :_eafea :=_cbe .NewCT_OptionalBlackTransition ();if _gdaab .ThroughBlack {_eafea .ThruBlkAttr =_e .Bool (true );
-};if _gdaab .Type ==TransitionCut {_cdef .Cut =_eafea ;}else {_cdef .Fade =_eafea ;};case TransitionBlinds ,TransitionChecker ,TransitionComb ,TransitionRandomBar :_fedef :=_cbe .NewCT_OrientationTransition ();_fedef .DirAttr ,_bdab =_afaaf (_edeg );switch _gdaab .Type {case TransitionBlinds :_cdef .Blinds =_fedef ;
-case TransitionChecker :_cdef .Checker =_fedef ;case TransitionComb :_cdef .Comb =_fedef ;default:_cdef .RandomBar =_fedef ;};case TransitionCover ,TransitionPull :_befgd :=_cbe .NewCT_EightDirectionTransition ();_befgd .DirAttr ,_bdab =_bfce (_edeg );
-if _gdaab .Type ==TransitionCover {_cdef .Cover =_befgd ;}else {_cdef .Pull =_befgd ;};case TransitionPush ,TransitionWipe :_afde :=_cbe .NewCT_SideDirectionTransition ();_afde .DirAttr ,_bdab =_dacf (_edeg );if _gdaab .Type ==TransitionPush {_cdef .Push =_afde ;
-}else {_cdef .Wipe =_afde ;};case TransitionStrips :_cdef .Strips =_cbe .NewCT_CornerDirectionTransition ();_cdef .Strips .DirAttr ,_bdab =_ebce (_edeg );case TransitionSplit :_cdef .Split =_cbe .NewCT_SplitTransition ();_cdef .Split .OrientAttr ,_cdef .Split .DirAttr ,_bdab =_bagdd (_edeg );
-case TransitionWheel :_cdef .Wheel =_cbe .NewCT_WheelTransition ();if _gdaab .Spokes !=0{_cdef .Wheel .SpokesAttr =_e .Uint32 (_gdaab .Spokes );};case TransitionZoom :_cdef .Zoom =_cbe .NewCT_InOutTransition ();_cdef .Zoom .DirAttr ,_bdab =_fadb (_edeg );
-case TransitionCircle ,TransitionDiamond ,TransitionDissolve ,TransitionNewsflash ,TransitionPlus ,TransitionRandom ,TransitionWedge :_fgefb :=_cbe .NewCT_Empty ();switch _gdaab .Type {case TransitionCircle :_cdef .Circle =_fgefb ;case TransitionDiamond :_cdef .Diamond =_fgefb ;
-case TransitionDissolve :_cdef .Dissolve =_fgefb ;case TransitionNewsflash :_cdef .Newsflash =_fgefb ;case TransitionPlus :_cdef .Plus =_fgefb ;case TransitionRandom :_cdef .Random =_fgefb ;default:_cdef .Wedge =_fgefb ;};default:return nil ,_eg .Errorf ("p\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0075\u006e\u006b\u006e\u006fw\u006e\u0020\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069on\u0020\u0074\u0079p\u0065 \u0025\u0064",_gdaab .Type );
-};if !_bdab {return nil ,_eg .Errorf ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0064\u0069\u0072\u0065ct\u0069o\u006e\u0020\u0025\u0076\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006ft\u0020\u0061\u0070\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0025\u0076\u0020t\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e",_edeg ,_gdaab .Type );
-};if _gdaab .Type !=TransitionNone {_gbcd .SlideTransitionChoice =_cdef ;};return _gbcd ,nil ;};
+DisableAdvanceOnClick bool ;};
+
+// Hyperlink returns the text box's click link, if it has one.
+func (_ggcg TextBox )Hyperlink ()(_c .Hyperlink ,bool ){return _cfg (_ggcg .existingNonVisualProps ())};type layoutCopyKey struct{_dadf uint64 ;_efge [_gd .Size ]byte ;};func (_adff *partCopier )nextChartNumber ()int {return len (_adff ._ggfc ._gfgc )+len (_adff ._bce )+1};
+type jumpHolder struct{_fegc _bf .Relationships ;_ecg *_ca .CT_GroupShape ;_bfdeb []*_fc .CT_TextListStyle ;};func (_efee *Presentation )registerNumberedPart (_bcegb *_ac .DecodeMap ,_fgaaf ,_fbeg string ,_dbcg *_dbga .Relationship ,_gbbe _ac .Target ,_adbd interface{},_ecbcb *[]int ,_caad *[]_bf .Relationships )bool {_egef ,_ggge ,_gbge :=_efee .numberedPart (_bcegb ,_fgaaf ,_fbeg ,_dbcg ,_gbbe ,*_ecbcb );
+if !_gbge ||!_bcegb .AddTarget (_egef ,_adbd ,_fgaaf ,uint32 (_ggge )){return false ;};*_ecbcb =append (*_ecbcb ,_ggge );_beee :=_bf .NewRelationships ();_bcegb .AddTarget (_efee .relsEntry (_egef ),_beee .X (),_fgaaf ,0);*_caad =append (*_caad ,_beee );
+_efee .recordNumberedPart (_bcegb ,_fgaaf ,_egef ,_ggge );_dbcg .TargetAttr =_ea .RelativeFilename (_ea .DocTypePresentation ,_gbbe .Typ ,_fgaaf ,_ggge );return true ;};func (_dbbbc *Presentation )nextSlidePartNumber ()int {_egdg :=max (_dbbbc ._fdfb ,_dbbbc ._gbda [_ea .SlideType ]);
+for _ ,_agbe :=range _dbbbc ._cadaf {if _agbe > _egdg {_egdg =_agbe ;};};for {_egdg ++;_cdac :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_egdg );if !_dbbbc .isExtraFile (_cdac )&&!_dbbbc .isExtraFile (_ac .RelationsPathFor (_cdac )){return _egdg ;
+};};};func _egfe (_fbgf *_ca .CT_OptionalBlackTransition )bool {return _fbgf .ThruBlkAttr !=nil &&*_fbgf .ThruBlkAttr ;};func (_geg TextBox )nonVisualProps ()*_fc .CT_NonVisualDrawingProps {if _geg ._dfdf ==nil {return nil ;};if _geg ._dfdf .NvSpPr ==nil {_geg ._dfdf .NvSpPr =_ca .NewCT_ShapeNonVisual ();
+};if _geg ._dfdf .NvSpPr .CNvPr ==nil {_geg ._dfdf .NvSpPr .CNvPr =_fc .NewCT_NonVisualDrawingProps ();};return _geg ._dfdf .NvSpPr .CNvPr ;};
 
 // SaveWithOptions writes the presentation, encrypting it with agile AES when
 // opts.Password is set. Only agile encryption is written. The password is the
 // only secret; no key is stored by the library.
-func (_egd *Presentation )SaveWithOptions (w _ge .Writer ,opts *_gc .SaveOptions )error {if opts ==nil ||opts .Password ==""{return _egd .save (w ,false );};var _aaf _fa .Buffer ;if _cdbg :=_egd .save (&_aaf ,false );_cdbg !=nil {return _cdbg ;};_cfab ,_fcgb ,_eea :=_cb .Encrypt (_aaf .Bytes (),opts .Password ,opts .Encryption );
-if _eea !=nil {return _eea ;};return _bff .Write (w ,[]_bff .NamedStream {{Name :"\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f",Data :_cfab },{Name :"\u0045\u006ec\u0072\u0079\u0070t\u0065\u0064\u0050\u0061\u0063\u006b\u0061\u0067\u0065",Data :_fcgb }});
+func (_fbd *Presentation )SaveWithOptions (w _ge .Writer ,opts *_cef .SaveOptions )error {if opts ==nil ||opts .Password ==""{return _fbd .save (w ,false );};var _afc _bad .Buffer ;if _fac :=_fbd .save (&_afc ,false );_fac !=nil {return _fac ;};_bgef ,_eddg ,_eddb :=_fg .Encrypt (_afc .Bytes (),opts .Password ,opts .Encryption );
+if _eddb !=nil {return _eddb ;};return _fa .Write (w ,[]_fa .NamedStream {{Name :"\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f",Data :_bgef },{Name :"\u0045\u006ec\u0072\u0079\u0070t\u0065\u0064\u0050\u0061\u0063\u006b\u0061\u0067\u0065",Data :_eddg }});
+};func _cgggf (_cadd *_ea .XSDAny )*_ea .XSDAny {for _ ,_begf :=range _cadd .Nodes {if _begf .XMLName .Local =="\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e"&&(_begf .XMLName .Space ==_cadfc ||_begf .XMLName .Space ==_dffa ){return _begf ;
+};};return nil ;};func (_bebbb *Slide )getSlideRels ()_bf .Relationships {if _bebbb ._gfeda ==nil {return _bf .Relationships {};};if _cceb :=_bebbb ._gfeda .slidePosition (*_bebbb );_cceb >=0&&_cceb < len (_bebbb ._gfeda ._befg ){return _bebbb ._gfeda ._befg [_cceb ];
+};return _bf .Relationships {};};
+
+// Read reads a document from an io.Reader.
+func Read (r _ge .ReaderAt ,size int64 )(*Presentation ,error ){const _aabe ="\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e:\u0052\u0065\u0061\u0064";if !_fe .GetLicenseKey ().IsLicensed ()&&!_agbeb {_dbg .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
+_dbg .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
+return nil ,_ab .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_bfcgg :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _cgaea ,_afcfe :=r .(*_efb .File );
+_afcfe {_bfcgg =_cgaea .Name ();};if _gfdbc :=_abe .Check (r );_gfdbc !=nil {return nil ,_gfdbc ;};_dbabd :=_edbgg ();_cabd ,_ddgc :=_fe .GenRefId ("\u0070\u0072");if _ddgc !=nil {_bd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_ddgc );
+return nil ,_ddgc ;};_dbabd ._ffac =_cabd ;if _fefbf :=_fe .Track (_dbabd ._ffac ,_aabe ,_bfcgg );_fefbf !=nil {_bd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_fefbf );return nil ,_fefbf ;};_ccagf ,_ddgc :=_dga .TempDir ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078");
+if _ddgc !=nil {return nil ,_ddgc ;};_dbabd .TmpPath =_ccagf ;_cfge ,_ddgc :=_g .NewReader (r ,size );if _ddgc !=nil {return nil ,_dbg .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073",_ddgc );};_fgdaa :=[]*_g .File {};
+_fgdaa =append (_fgdaa ,_cfge .File ...);_dbabd .CustomProperties =_bf .NewCustomProperties ();_dbabd ._faegb =_bbda (_fgdaa );_dbabd ._fdga ,_dbabd ._gbda =_cbbc (_fgdaa ,_dbabd ._faegb );defer func (){_dbabd ._faegb =nil }();_adac :=_ac .DecodeMap {};
+_adac .SetOnNewRelationshipFunc (_dbabd .onNewRelationship );_adac .AddTarget (_ea .ContentTypesFilename ,_dbabd .ContentTypes .X (),"",0);_adac .AddTarget (_ea .BaseRelsFilename ,_dbabd .Rels .X (),"",0);if _dgdaf :=_adac .Decode (_fgdaa );_dgdaf !=nil {return nil ,_dgdaf ;
+};_be .AdoptUnreferenced (&_dbabd .DocBase ,_ea .DocTypePresentation ,&_adac ,_fgdaa );_dbabd .alignSlidesWithIdList ();_dbabd .alignMastersWithIdList ();_dbabd .sortLayouts ();_dbabd .promoteMasterTheme ();if _bdde :=_dbabd .adoptUnreferencedParts (_fgdaa );
+_bdde !=nil {return nil ,_bdde ;};for _ ,_dffab :=range _fgdaa {if _dffab ==nil {continue ;};if _bfgc :=_dbabd .AddExtraFileFromZip (_dffab );_bfgc !=nil {return nil ,_bfgc ;};};_dbabd .ensurePropertiesParts ();return _dbabd ,nil ;};func (_gfcg *partCopier )srcChart (_dfgd string )int {for _cgb :=range _gfcg ._bed ._gfgc {if _adb (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ChartType ,_cgb +1))==_dfgd {return _cgb ;
+};};return -1;};func (_bda *partCopier )copyContentType (_bcae ,_ccbc string ){if _bggf ,_dgfe :=_fbfa (_bda ._bed .ContentTypes ,_bcae );_dgfe {_bda ._cfc =append (_bda ._cfc ,[2]string {_ccbc ,_bggf });return ;};_agd :=_b .ToLower (_b .TrimPrefix (_dg .Ext (_ccbc ),"\u002e"));
+_ggce ,_deef :=_ccfg (_bda ._bed .ContentTypes ,_agd );if !_deef {return ;};_edea ,_deef :=_ccfg (_bda ._ggfc .ContentTypes ,_agd );for _ ,_gceg :=range _bda ._faef {if _gceg [0]==_agd {_edea ,_deef =_gceg [1],true ;};};switch {case !_deef :_bda ._faef =append (_bda ._faef ,[2]string {_agd ,_ggce });
+case _edea !=_ggce :_bda ._cfc =append (_bda ._cfc ,[2]string {_ccbc ,_ggce });};};const _dab float64 =500000;func (_fcc Image )nonVisualProps ()*_fc .CT_NonVisualDrawingProps {if _fcc ._add ==nil {return nil ;};if _fcc ._add .NvPicPr ==nil {_fcc ._add .NvPicPr =_ca .NewCT_PictureNonVisual ();
+};if _fcc ._add .NvPicPr .CNvPr ==nil {_fcc ._add .NvPicPr .CNvPr =_fc .NewCT_NonVisualDrawingProps ();};return _fcc ._add .NvPicPr .CNvPr ;};func _ddg (_bcbf *_fc .CT_NonVisualDrawingProps ,_abd func (**_fc .CT_Hyperlink )){if _bcbf ==nil {return ;};_abd (&_bcbf .HlinkClick );
+_abd (&_bcbf .HlinkHover );};func (_ded Image )existingNonVisualProps ()*_fc .CT_NonVisualDrawingProps {if _ded ._add ==nil ||_ded ._add .NvPicPr ==nil {return nil ;};return _ded ._add .NvPicPr .CNvPr ;};const (SpeedFast TransitionSpeed =iota ;SpeedMedium ;
+SpeedSlow ;);func _cegae (_egbag _ca .ST_TransitionSideDirectionType )TransitionDirection {switch _egbag {case _ca .ST_TransitionSideDirectionTypeR :return DirectionRight ;case _ca .ST_TransitionSideDirectionTypeU :return DirectionUp ;case _ca .ST_TransitionSideDirectionTypeD :return DirectionDown ;
+};return DirectionLeft ;};
+
+// ExtractText returns text from a slide as a SlideText object.
+func (_fgdc *Slide )ExtractText ()*SlideText {_agf :=_aef (_fgdc ._gfeda ,_fgdc ._bace .CSld .SpTree .GroupShapeChoice ,[]rectangle {},[]*TextItem {});_eea .Sort (sort2d (_agf ));return &SlideText {Items :_agf };};func _daee (_bdddb *_ca .CT_GroupShape ,_adc func (_fgbg string )(string ,bool )){_eff (_bdddb ,_gde (_adc ));
+};func (_eeag *Presentation )slideListAligned ()bool {if _eeag ._ccfeb .SldIdLst ==nil ||len (_eeag ._ccfeb .SldIdLst .SldId )!=len (_eeag ._degf )||len (_eeag ._cadaf )!=len (_eeag ._degf ){return false ;};for _debe ,_cegg :=range _eeag ._ccfeb .SldIdLst .SldId {_ffccg :=_eeag ._cgdc .GetByRelId (_cegg .RIdAttr );
+if _ffccg .X ()==nil ||_ffccg .Type ()!=_ea .SlideType {return false ;};if _gfbf ,_cbgc :=_cdg (_ffccg );!_cbgc ||_gfbf !=_eeag ._cadaf [_debe ]{return false ;};};return true ;};func _ebaf (_ddd *_fc .CT_TextCharacterProperties ,_eggf func (**_fc .CT_Hyperlink )){if _ddd ==nil {return ;
+};_eggf (&_ddd .HlinkClick );_eggf (&_ddd .HlinkMouseOver );};var _fdbf =[...]string {"\u0064e\u0066\u0061\u0075\u006c\u0074","\u006c\u0065\u0066\u0074","\u0072\u0069\u0067h\u0074","\u0075\u0070","\u0064\u006f\u0077\u006e","\u006ce\u0066\u0074\u002d\u0075\u0070","\u0072\u0069\u0067\u0068\u0074\u002d\u0075\u0070","\u006ce\u0066\u0074\u002d\u0064\u006f\u0077n","\u0072\u0069\u0067\u0068\u0074\u002d\u0064\u006f\u0077\u006e","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c","\u0076\u0065\u0072\u0074\u0069\u0063\u0061\u006c","\u0069\u006e","\u006f\u0075\u0074","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002d\u0069\u006e","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061l\u002d\u006f\u0075\u0074","v\u0065\u0072\u0074\u0069\u0063\u0061\u006c\u002d\u0069\u006e","\u0076\u0065\u0072t\u0069\u0063\u0061\u006c\u002d\u006f\u0075\u0074"};
+
+
+// AddHyperlink adds an external URL relationship to the slide. Runs and
+// shapes of this slide link to it through their SetHyperlink methods; a URL
+// used several times on one slide shares a single relationship.
+func (_fcgf Slide )AddHyperlink (url string )_bf .Hyperlink {_bddd :=_fcgf .getSlideRels ();if _bddd .X ()==nil {return _bf .Hyperlink {};};if _faf ,_fcge :=_edcf (_bddd ,url ,_ea .HyperLinkType );_fcge {return _bf .Hyperlink (_faf );};return _bddd .AddHyperlink (url );
 };
+
+// SetTransition sets the slide's transition, replacing any existing one,
+// including a PowerPoint transition preserved as mc:AlternateContent. A
+// transition sound and extension list on the replaced transition are kept.
+// It returns an error when a direction, spoke count or through-black flag
+// does not apply to the effect, or when AdvanceAfter is set without
+// AutoAdvance, negative or too large.
+func (_cbeff Slide )SetTransition (t Transition )error {_bgbfe ,_ebge :=t .toXML ();if _ebge !=nil {return _ebge ;};_fdcb :=_cbeff ._bace .Transition ;if _fdcb ==nil {_fdcb =_eeadb (_cbeff ._bace .Extra );};if _fdcb !=nil {_bgbfe .SndAc =_fdcb .SndAc ;
+_bgbfe .ExtLst =_fdcb .ExtLst ;};_cbeff ._bace .Transition =_bgbfe ;_cbeff ._bace .Extra =_baace (_cbeff ._bace .Extra );return nil ;};func (_caegg *Presentation )alignMastersWithIdList (){if _caegg ._ccfeb .SldMasterIdLst ==nil {return ;};_cfdeg :=make ([]int ,0,len (_caegg ._dafc ));
+_gbbac :=map[int ]bool {};for _ ,_ddgd :=range _caegg ._ccfeb .SldMasterIdLst .SldMasterId {_cfdc :=_caegg ._cgdc .GetByRelId (_ddgd .RIdAttr );if _cfdc .X ()==nil ||_cfdc .Type ()!=_ea .SlideMasterType {continue ;};_degfa ,_efaad :=_da .StringToNumbers (_cfdc .Target ());
+_aafb :=_ba .Index (_caegg ._afcb ,_degfa );if !_efaad ||_aafb < 0||_gbbac [_aafb ]{continue ;};_gbbac [_aafb ]=true ;_cfdeg =append (_cfdeg ,_aafb );};for _bbc :=range _caegg ._dafc {if !_gbbac [_bbc ]{_cfdeg =append (_cfdeg ,_bbc );};};_bdca :=make ([]*_ca .SldMaster ,len (_cfdeg ));
+_dcba :=make ([]_bf .Relationships ,len (_cfdeg ));_edda :=make ([]int ,len (_cfdeg ));for _faff ,_gfab :=range _cfdeg {_bdca [_faff ],_dcba [_faff ],_edda [_faff ]=_caegg ._dafc [_gfab ],_caegg ._cfcb [_gfab ],_caegg ._afcb [_gfab ];};_caegg ._dafc ,_caegg ._cfcb ,_caegg ._afcb =_bdca ,_dcba ,_edda ;
+};
+
+// GetTableStyleById returns *dml.CT_TableStyle by its style id.
+func (_affge *Presentation )GetTableStyleById (id string )*_fc .CT_TableStyle {_cbda :=_affge ._fbee .TblStyle ();for _ ,_bccdf :=range _cbda {if _bccdf .StyleIdAttr ==id {return _bccdf ;};};return nil ;};func _gdc (_cba int )string {return _dg .Base (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_cba ));
+};func _ccfg (_bgec _bf .ContentTypes ,_aada string )(string ,bool ){for _ ,_ggcd :=range _bgec .X ().TypesChoice {if _ggcd .Default !=nil &&_b .EqualFold (_ggcd .Default .ExtensionAttr ,_aada ){return _ggcd .Default .ContentTypeAttr ,true ;};};return "",false ;
+};func _edcf (_faeg _bf .Relationships ,_gef ,_dgbd string )(_bf .Relationship ,bool ){_daa ,_ :=_da .StringToNumbers (_dg .Base (_gef ));for _ ,_dba :=range _faeg .Relationships (){if _dba .Type ()!=_dgbd {continue ;};if _dba .Target ()==_gef {return _dba ,true ;
+};if _dgbd ==_ea .SlideType {if _dca ,_cce :=_cdg (_dba );_cce &&_dca ==_daa {return _dba ,true ;};};};return _bf .Relationship {},false ;};func _bdf (_abc uint32 )*_ca .ST_TLTime {return &_ca .ST_TLTime {Uint32 :_ea .Uint32 (_abc )}};
+
+// SaveToFile writes the Presentation out to a file.
+func (_bbe *Presentation )SaveToFile (path string )error {return _bbe .SaveToFileWithOptions (path ,nil )};
+
+// NewSlideScreenSizeWithValue returns slide screen size with given width and height.
+// Width and Height value is in EMU units, use our measurement.ToEMU to convert the -
+// width and height value.
+func NewSlideScreenSizeWithValue (width ,height int32 )SlideScreenSize {return SlideScreenSize {width ,height };};func _fgfa (_ccbccc int64 )int32 {if _ccbccc > _db .MaxInt32 {return _db .MaxInt32 ;};if _ccbccc < _db .MinInt32 {return _db .MinInt32 ;};
+return int32 (_ccbccc );};func _eccc (_ceg *_fc .CT_NonVisualDrawingProps ){if _ceg !=nil {_ceg .HlinkClick =nil ;};};
+
+// NotesTextViewPr returns the NotesTextViewPr property.
+func (_edga ViewProperties )NotesTextViewPr ()*_ca .CT_NotesTextViewProperties {return _edga ._gbebf .NotesTextViewPr ;};func (_ebdc *partCopier )writeXML (_baea any )(string ,error ){var _affc _bad .Buffer ;_affc .WriteString (_ac .XMLHeader );if _gcbg :=_ed .NewEncoder (_ac .SelfClosingWriter {W :&_affc }).Encode (_baea );
+_gcbg !=nil {return "",_gcbg ;};return _ebdc .writeFile (_affc .Bytes ());};
+
+// ReadWithOptions reads a presentation, decrypting it first when opts.Password
+// is set. See OpenWithOptions for the supported schemes and errors.
+func ReadWithOptions (r _ge .ReaderAt ,size int64 ,opts *_cef .OpenOptions )(*Presentation ,error ){if opts !=nil &&opts .Password !=""{if _abe .IsCompoundFile (r ){_ebf ,_gdg :=_fg .DecryptFile (r ,opts .Password );if _gdg !=nil {return nil ,_gdg ;};return Read (_bad .NewReader (_ebf ),int64 (len (_ebf )));
+};};return Read (r ,size );};
+
+// NewViewProperties constructs a new ViewProperties.
+func NewViewProperties ()ViewProperties {return ViewProperties {_gbebf :_ca .NewViewPr ()}};
+
+// SetShowJump makes clicking the image navigate the running slide show.
+func (_ggd Image )SetShowJump (j _c .ShowJump )_c .Hyperlink {_acbg :=_eccb (_ggd .nonVisualProps ());_acbg .SetShowJump (j );return _acbg ;};func _cegea (_eafb ,_dee *Presentation )*partCopier {return &partCopier {_ggfc :_eafb ,_bed :_dee ,_fdb :map[string ]string {},_fca :_eafb .nextImageNumber ()};
+};func _gebff (_gcfcc _bf .Relationships ,_cfcgb string ,_deea []int )int {for _ ,_eeed :=range _gcfcc .Relationships (){if _eeed .Type ()!=_cfcgb {continue ;};if _bcdf ,_bcfdf :=_da .StringToNumbers (_eeed .Target ());_bcfdf {return _ba .Index (_deea ,_bcdf );
+};return -1;};return -1;};
+
+// SlideViewPr returns the SlideViewPr property.
+func (_egab ViewProperties )SlideViewPr ()*_ca .CT_SlideViewProperties {return _egab ._gbebf .SlideViewPr ;};func _afedfc (_ddce TransitionDirection )(_ca .ST_TransitionCornerDirectionType ,bool ){switch _ddce {case DirectionDefault :return _ca .ST_TransitionCornerDirectionTypeUnset ,true ;
+case DirectionLeftUp :return _ca .ST_TransitionCornerDirectionTypeLu ,true ;case DirectionRightUp :return _ca .ST_TransitionCornerDirectionTypeRu ,true ;case DirectionLeftDown :return _ca .ST_TransitionCornerDirectionTypeLd ,true ;case DirectionRightDown :return _ca .ST_TransitionCornerDirectionTypeRd ,true ;
+};return _ca .ST_TransitionCornerDirectionTypeUnset ,false ;};
+
+// ShowCommentsAttr returns the WebPr property.
+func (_gaag ViewProperties )ShowCommentsAttr ()*bool {return _gaag ._gbebf .ShowCommentsAttr };func _baebf (_degd *_ca .CT_GroupShape ){_degd .NvGrpSpPr .CNvPr .IdAttr =1;_degd .GrpSpPr .Xfrm =_fc .NewCT_GroupTransform2D ();_degd .GrpSpPr .Xfrm .Off =_fc .NewCT_Point2D ();
+_degd .GrpSpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_ea .Int64 (0);_degd .GrpSpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_ea .Int64 (0);_degd .GrpSpPr .Xfrm .Ext =_fc .NewCT_PositiveSize2D ();_degd .GrpSpPr .Xfrm .Ext .CxAttr =0;_degd .GrpSpPr .Xfrm .Ext .CyAttr =0;
+_degd .GrpSpPr .Xfrm .ChOff =_degd .GrpSpPr .Xfrm .Off ;_degd .GrpSpPr .Xfrm .ChExt =_degd .GrpSpPr .Xfrm .Ext ;};func _gde (_febb func (_bada string )(string ,bool ))func (**_fc .CT_Hyperlink ){return func (_dce **_fc .CT_Hyperlink ){_ddc :=*_dce ;if _ddc ==nil {return ;
+};if _ddc .IdAttr !=nil &&*_ddc .IdAttr !=""{_baff ,_gdaf :=_febb (*_ddc .IdAttr );if !_gdaf {*_dce =nil ;return ;};if _baff !=*_ddc .IdAttr {_ddc .IdAttr =_ea .String (_baff );};};if _ddc .Snd !=nil &&_ddc .Snd .EmbedAttr !=""{if _acff ,_efag :=_febb (_ddc .Snd .EmbedAttr );
+_efag {_ddc .Snd .EmbedAttr =_acff ;}else {_ddc .Snd =nil ;};};};};
+
+// Close closes the presentation, removing any temporary files that might have been
+// created when opening a document.
+func (_abbb *Presentation )Close ()error {return _abbb ._dfbf .Close (&_abbb .TmpPath )};
+
+// ExtractText returns text from a presentation as a PresentationText object.
+func (_gfed *Presentation )ExtractText ()*PresentationText {_ccd :=[]*SlideText {};for _ ,_ggc :=range _gfed .Slides (){_cac :=_ggc .ExtractText ();if _cac !=nil {_ccd =append (_ccd ,_cac );};};return &PresentationText {Slides :_ccd };};
+
+// SlideText is an array of extracted text items which has some methods for representing extracted text from a slide.
+type SlideText struct{Items []*TextItem ;};func _ccg ()*_ca .ST_TLTime {return &_ca .ST_TLTime {ST_TLTimeIndefinite :_ca .ST_TLTimeIndefiniteIndefinite };};func (_dedc *Presentation )relsEntry (_ecge string )string {_dggb :=_ac .RelationsPathFor (_ecge );
+if _fafae :=_dedc ._faegb [_adb (_dggb )];_fafae !=""{return _fafae ;};return _dggb ;};
+
+// AnimationSequence is the main click-driven animation sequence of a slide.
+type AnimationSequence struct{_edc Slide ;_gfc *_ca .CT_TLTimeNodeSequence ;};
 
 // OpenWithOptions opens a presentation from a file, decrypting it first when
 // opts.Password is set. UniOffice reads agile and standard AES encryption;
 // RC4/CryptoAPI encryption returns unioffice.ErrUnsupportedEncryption, and a
 // wrong password returns unioffice.ErrIncorrectPassword. The password is the
 // only secret; no key is stored by the library.
-func OpenWithOptions (filename string ,opts *_gc .OpenOptions )(*Presentation ,error ){_cfa ,_bac :=_eb .Open (filename );if _bac !=nil {return nil ,_eg .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_bac );
-};defer _cfa .Close ();_cca ,_bac :=_eb .Stat (filename );if _bac !=nil {return nil ,_eg .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_bac );};return ReadWithOptions (_cfa ,_cca .Size (),opts );
+func OpenWithOptions (filename string ,opts *_cef .OpenOptions )(*Presentation ,error ){_fdc ,_bge :=_efb .Open (filename );if _bge !=nil {return nil ,_dbg .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_bge );
+};defer _fdc .Close ();_agc ,_bge :=_efb .Stat (filename );if _bge !=nil {return nil ,_dbg .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_bge );};return ReadWithOptions (_fdc ,_agc .Size (),opts );
 };
 
-// SlideSize returns presentation slide size.
-func (_gdd *Presentation )SlideSize ()SlideSize {if _gdd ._aeb .SldSz ==nil {_gdd ._aeb .SldSz =_cbe .NewCT_SlideSize ();};return SlideSize {_gdd ._aeb .SldSz ,_gdd };};var _afcfe =[...]string {"\u0064e\u0066\u0061\u0075\u006c\u0074","\u006c\u0065\u0066\u0074","\u0072\u0069\u0067h\u0074","\u0075\u0070","\u0064\u006f\u0077\u006e","\u006ce\u0066\u0074\u002d\u0075\u0070","\u0072\u0069\u0067\u0068\u0074\u002d\u0075\u0070","\u006ce\u0066\u0074\u002d\u0064\u006f\u0077n","\u0072\u0069\u0067\u0068\u0074\u002d\u0064\u006f\u0077\u006e","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c","\u0076\u0065\u0072\u0074\u0069\u0063\u0061\u006c","\u0069\u006e","\u006f\u0075\u0074","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c\u002d\u0069\u006e","\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061l\u002d\u006f\u0075\u0074","v\u0065\u0072\u0074\u0069\u0063\u0061\u006c\u002d\u0069\u006e","\u0076\u0065\u0072t\u0069\u0063\u0061\u006c\u002d\u006f\u0075\u0074"};
+// Slides returns the slides in the presentation.
+func (_fcbc *Presentation )Slides ()[]Slide {_defa :=[]Slide {};for _dbge ,_bfgbb :=range _fcbc ._degf {var _cbdf *_ca .CT_SlideIdListEntry ;if _fcbc ._ccfeb .SldIdLst !=nil &&_dbge < len (_fcbc ._ccfeb .SldIdLst .SldId ){_cbdf =_fcbc ._ccfeb .SldIdLst .SldId [_dbge ];
+};_defa =append (_defa ,Slide {_cbdf ,_bfgbb ,_fcbc });};return _defa ;};
 
+// Tables returns all of the tables within a given slide.
+func (_ebdcc Slide )Tables ()[]*_bf .Table {_dbgee :=[]*_bf .Table {};_fgfg :=_ebdcc .X ().CSld ;if _abbgg :=_fgfg .SpTree ;_abbgg !=nil {for _ ,_ceaba :=range _abbgg .GroupShapeChoice {if _ceaba .GraphicFrame !=nil &&_ceaba .GraphicFrame .Graphic !=nil &&_ceaba .GraphicFrame .Graphic .GraphicData !=nil {for _ ,_efae :=range _ceaba .GraphicFrame .Graphic .GraphicData .Any {if _dfef ,_effb :=_efae .(*_fc .Tbl );
+_effb {_accc :=_bf .NewTableFromTbl (_dfef ,_ceaba .GraphicFrame .Xfrm );_dbgee =append (_dbgee ,_accc );};};};};};return _dbgee ;};
+
+// Open opens and reads a document from a file (.pptx).
+func Open (filename string )(*Presentation ,error ){return OpenWithOptions (filename ,nil )};func (_dbbg *Presentation )slidePartNumber (_edfd Slide )(int ,bool ){if _gfac :=_dbbg .slidePosition (_edfd );_gfac >=0&&_gfac < len (_dbbg ._cadaf ){return _dbbg ._cadaf [_gfac ],true ;
+};return 0,false ;};
+
+// AddImageToRels adds an image relationship to a slide without putting image on the slide.
+func (_fcbfc Slide )AddImageToRels (img _bf .ImageRef )string {_addfd :=0;for _fafc ,_gdegf :=range _fcbfc ._gfeda .Images {if _gdegf ==img {_addfd =_fafc +1;break ;};};var _bceab string ;for _aafe ,_agbb :=range _fcbfc ._gfeda .Slides (){if _agbb ._bace ==_fcbfc ._bace {_aged :=img .Target ();
+if _aged ==""{_aged =_ea .RelativeImageFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .ImageType ,_addfd ,img .Format ());};_efeb :=_fcbfc ._gfeda ._befg [_aafe ].AddRelationship (_aged ,_ea .ImageType );_bceab =_efeb .ID ();};};return _bceab ;
+};
+
+// Remove removes a placeholder from a presentation.
+func (_bcgfe PlaceHolder )Remove ()error {for _daf ,_gceb :=range _bcgfe ._begb .CSld .SpTree .GroupShapeChoice {if _gceb .Sp !=nil &&_gceb .Sp ==_bcgfe ._cega {copy (_bcgfe ._begb .CSld .SpTree .GroupShapeChoice [_daf :],_bcgfe ._begb .CSld .SpTree .GroupShapeChoice [_daf +1:]);
+_bcgfe ._begb .CSld .SpTree .GroupShapeChoice =_bcgfe ._begb .CSld .SpTree .GroupShapeChoice [0:len (_bcgfe ._begb .CSld .SpTree .GroupShapeChoice )-1];return nil ;};};return _ab .New ("\u0070\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065r\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064\u0020\u0069\u006e\u0020\u0073\u006c\u0069\u0064\u0065");
+};func _aggd (_eaf ,_gadd _bf .Relationships ,_age string ){if _gadd .X ()==nil {return ;};for _ ,_egf :=range _gadd .X ().Relationship {if _egf .TypeAttr ==_age {continue ;};_afe :=*_egf ;_eaf .X ().Relationship =append (_eaf .X ().Relationship ,&_afe );
+};};func _adb (_abgfe string )string {return _b .ToLower (_b .TrimPrefix (_dg .Clean (_abgfe ),"\u002f"))};
+
+// Save writes the presentation out to a writer in the Zip package format.
+// It puts chart data labels in schema order in place, so it must not run
+// concurrently with other use of the presentation.
+func (_gcbf *Presentation )Save (w _ge .Writer )error {return _gcbf .SaveWithOptions (w ,nil )};
+
+// SorterViewPr returns the SorterViewPr property.
+func (_cgfa ViewProperties )SorterViewPr ()*_ca .CT_SlideSorterViewProperties {return _cgfa ._gbebf .SorterViewPr ;};func _acgf (_fcbge TransitionDirection )(_ca .ST_Direction ,bool ){switch _fcbge {case DirectionDefault :return _ca .ST_DirectionUnset ,true ;
+case DirectionHorizontal :return _ca .ST_DirectionHorz ,true ;case DirectionVertical :return _ca .ST_DirectionVert ,true ;};return _ca .ST_DirectionUnset ,false ;};
+
+// X returns the inner wrapped XML type.
+func (_egbg PlaceHolder )X ()*_ca .CT_Shape {return _egbg ._cega };
+
+// AddImage adds an image to the document package, returning a reference that
+// can be used to add the image to a run and place it in the document contents.
+func (_eecgf *Presentation )AddImage (i _bf .Image )(_bf .ImageRef ,error ){_becga :=_bf .MakeImageRef (i ,&_eecgf .DocBase ,_eecgf ._cgdc );if i .Data ==nil &&i .Path ==""{return _becga ,_ab .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068");
+};if i .Format ==""{return _becga ,_ab .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");};if i .Size .X ==0||i .Size .Y ==0{return _becga ,_ab .New ("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065");
+};if i .Path !=""{if _bcce :=_eecgf ._dfbf .Add (i .Path );_bcce !=nil {return _becga ,_bcce ;};};_becga .SetTarget (_ea .RelativeImageFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .ImageType ,_eecgf .nextImageNumber (),i .Format ));_eecgf .Images =append (_eecgf .Images ,_becga );
+_eecgf .ContentTypes .SetImageDefaults (i .Format );return _becga ,nil ;};func (_acbgc *Presentation )retargetSharedNotes (_cfd int ){_deec ,_gcaa :=_acbgc .notesAt (_cfd );if !_gcaa ||_deec >=len (_acbgc ._dggf )||_cfd >=len (_acbgc ._cadaf ){return ;
+};_ffeb :=_acbgc .otherNotesOwner (_cfd ,_deec );if _ffeb < 0||_ffeb >=len (_acbgc ._cadaf ){return ;};_cecb :=_acbgc ._dggf [_deec ];var _fgba _bf .Relationship ;for _ ,_gbgd :=range _cecb .Relationships (){_bcba ,_baga :=_cdg (_gbgd );if !_baga ||_gbgd .Type ()!=_ea .SlideType {continue ;
+};if _bcba ==_acbgc ._cadaf [_ffeb ]{return ;};if _bcba ==_acbgc ._cadaf [_cfd ]&&_fgba .X ()==nil {_fgba =_gbgd ;};};if _fgba .X ()==nil {return ;};var _fdd *_ca .CT_GroupShape ;if _deec < len (_acbgc ._cabg )&&_acbgc ._cabg [_deec ]!=nil &&_acbgc ._cabg [_deec ].CSld !=nil {_fdd =_acbgc ._cabg [_deec ].CSld .SpTree ;
+};if _efga (_fdd )[_fgba .ID ()]{_dfac :=_cecb .AddRelationship (_fgba .Target (),_ea .SlideType );_daee (_fdd ,func (_ffgf string )(string ,bool ){if _ffgf ==_fgba .ID (){return _dfac .ID (),true ;};return _ffgf ,true ;});};_fgba .SetTarget (_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .NotesSlideType ,_ea .SlideType ,_acbgc ._cadaf [_ffeb ]));
+};type rectangle struct{_dfg int64 ;_adf int64 ;_eee int64 ;_cca int64 ;};
+
+// GetImageByRelID returns an ImageRef with the associated relation ID in the
+// document.
+func (_afdg *Presentation )GetImageByRelID (relID string )(_bf .ImageRef ,bool ){for _ ,_ccbbe :=range _afdg .Images {if _ccbbe .RelID ()==relID {return _ccbbe ,true ;};};return _bf .ImageRef {},false ;};
+
+// SaveToFileAsTemplate writes the Presentation out to a file as a template.
+func (_ccbcc *Presentation )SaveToFileAsTemplate (path string )error {return _ccbcc .saveToFile (path ,true );};var _caabg =[...]string {"\u006e\u006f\u006e\u0065","\u0063\u0075\u0074","\u0066\u0061\u0064\u0065","\u0062\u006c\u0069\u006e\u0064\u0073","\u0063h\u0065\u0063\u006b\u0065\u0072","\u0063\u006f\u006d\u0062","\u0072a\u006e\u0064\u006f\u006d\u0042\u0061r","\u0063\u006f\u0076e\u0072","\u0070\u0075\u006c\u006c","\u0070\u0075\u0073\u0068","\u0077\u0069\u0070\u0065","\u0073\u0074\u0072\u0069\u0070\u0073","\u0073\u0070\u006ci\u0074","\u0077\u0068\u0065e\u006c","\u007a\u006f\u006f\u006d","\u0063\u0069\u0072\u0063\u006c\u0065","\u0064i\u0061\u006d\u006f\u006e\u0064","\u0064\u0069\u0073\u0073\u006f\u006c\u0076\u0065","\u006ee\u0077\u0073\u0066\u006c\u0061\u0073h","\u0070\u006c\u0075\u0073","\u0072\u0061\u006e\u0064\u006f\u006d","\u0077\u0065\u0064g\u0065"};
+func (_fdag *slideRelHomer )namesType (_geac *_ea .XSDAny ,_afedf string )bool {for _ ,_cdcce :=range _acada (_geac ,nil ){if _eagd :=_baac (_fdag ._dafb ,_cdcce );_eagd !=nil &&_eagd .TypeAttr ==_afedf {return true ;};};return false ;};type sort2d []*TextItem ;
+func _gfa (_bfg *_ca .CT_TimeNodeList )func ()uint32 {_aaca :=_ffde (_bfg )+1;return func ()uint32 {_badg :=_aaca ;_aaca ++;return _badg };};
+
+// GetLayoutByName retrieves a slide layout given a layout name.
+func (_fgdee *Presentation )GetLayoutByName (name string )(SlideLayout ,error ){for _ ,_cccg :=range _fgdee ._efgcg {if _cccg .CSld .NameAttr !=nil &&name ==*_cccg .CSld .NameAttr {return SlideLayout {_cccg },nil ;};};return SlideLayout {},_ab .New ("\u0075\u006eab\u006c\u0065\u0020t\u006f\u0020\u0066\u0069nd \u006cay\u006f\u0075\u0074\u0020\u0077\u0069\u0074h \u0074\u0068\u0061\u0074\u0020\u006e\u0061m\u0065");
+};var _eeac =_ga .MustCompile ("\u003c\u005b^\u003c\u003e\u005d\u002a\u005c\u0062\u0064\u0061\u0074\u0061\u004d\u006f\u0064\u0065\u006c\u0045\u0078\u0074\u005cb\u005b\u005e\u003c\u003e\u005d\u002a\\\u0062\u0072\u0065\u006c\u0049\u0064\u005c\u0073\u002a\u003d\u005c\u0073\u002a\u0028?\u003a\u0022(\u005b\u005e\u0022\u005d*\u0029\u0022\u007c\u0027\u0028[\u005e\u0027\u005d\u002a\u0029\u0027\u0029");
+func (_ece *partCopier )copyExtraFile (_fdbg string ,_fec _bf .ExtraFile )(string ,bool ,error ){_dgga :=_ece .freeName (_fdbg );_ece ._fdb [_adb (_fdbg )]=_dgga ;_ece .copyContentType (_fdbg ,_dgga );_edfdd ,_bbf :=_ece ._bed .extraFile (_ac .RelationsPathFor (_fdbg ));
+_ffgd :=_dbga .NewRelationships ();if _bbf {_ccce ,_ddcg :=_dga .Open (_edfdd .StoragePath );if _ddcg !=nil {return "",false ,_ddcg ;};_ddcg =_ed .NewDecoder (_ccce ).Decode (_ffgd );_ccce .Close ();if _ddcg !=nil {return "",false ,_ddcg ;};};_bfgb :=map[string ]bool {};
+if _ece ._bed !=_ece ._ggfc {for _ ,_bcgf :=range _ffgd .Relationship {switch _bcgf .TypeAttr {case _ea .SlideType ,_ea .SlideLayoutType ,_ea .SlideMasterType :_bfgb [_bcgf .IdAttr ]=true ;};};};var _bceg string ;var _cab error ;_cefb :=false ;if len (_bfgb )> 0{_bceg ,_cefb ,_cab =_ece .copyWithout (_fec .StoragePath ,_bfgb );
+};if _cab ==nil &&!_cefb {_bceg ,_cab =_ece .copyFile (_fec .StoragePath );};if _cab !=nil {return "",false ,_cab ;};if _cefb {_ffgd .Relationship =_ba .DeleteFunc (_ffgd .Relationship ,func (_bedd *_dbga .Relationship )bool {return _bfgb [_bedd .IdAttr ]});
+};_ece ._egb =append (_ece ._egb ,_bf .ExtraFile {ZipPath :_dgga ,StoragePath :_bceg });if !_bbf {return _dgga ,true ,nil ;};if _faced :=_ece .copyRels (_ffgd ,_fdbg ,_dgga );_faced !=nil {return "",false ,_faced ;};if _bceg ,_cab =_ece .writeXML (_ffgd );
+_cab !=nil {return "",false ,_cab ;};_ece ._egb =append (_ece ._egb ,_bf .ExtraFile {ZipPath :_ac .RelationsPathFor (_dgga ),StoragePath :_bceg });return _dgga ,true ,nil ;};
+
+// PrnPr returns the PrnPr property.
+func (_cbec PresentationProperties )PrnPr ()*_ca .CT_PrintProperties {return _cbec ._eeeb .PrnPr };
+
+// PlaceHolder is a place holder from a slide.
+type PlaceHolder struct{_cega *_ca .CT_Shape ;_begb *_ca .Sld ;};
+
+// AddDefaultSlideWithLayout tries to replicate what PowerPoint does when
+// inserting a slide with a new style by clearing placeholder content and removing
+// some placeholders.  Use AddSlideWithLayout if you need more control.
+func (_fegcd *Presentation )AddDefaultSlideWithLayout (l SlideLayout )(Slide ,error ){_ffdef ,_cfed :=_fegcd .AddSlideWithLayout (l );for _ ,_cegfe :=range _ffdef .PlaceHolders (){_cegfe .Clear ();switch _cegfe .Type (){case _ca .ST_PlaceholderTypeFtr ,_ca .ST_PlaceholderTypeDt ,_ca .ST_PlaceholderTypeSldNum :if _bbdd :=_cegfe .Remove ();
+_bbdd !=nil {return Slide {},_bbdd ;};};};return _ffdef ,_cfed ;};
+
+// AddParagraph adds a new paragraph to the notes body placeholder.
+func (_ddeb Notes )AddParagraph ()_c .Paragraph {_afedb :=_c .MakeParagraph (_fc .NewCT_TextParagraph ());if _eaae :=_ddeb .bodyShape ();_eaae !=nil {_cbcbf :=_fggg (_eaae );_cbcbf .P =append (_cbcbf .P ,_afedb .X ());};return _afedb ;};func (_ggdb *partCopier )copyWithout (_eaee string ,_ecf map[string ]bool )(string ,bool ,error ){_daeb ,_efe :=_dga .Open (_eaee );
+if _efe !=nil {return "",false ,_efe ;};_gdb ,_efe :=_ge .ReadAll (_daeb );_daeb .Close ();if _efe !=nil {return "",false ,_efe ;};var _abg _bad .Buffer ;_fbgc :=_ed .NewDecoder (_bad .NewReader (_gdb ));var _ebb ,_ccfd int64 ;_aebg :=0;_daed ,_gacc :=map[string ]bool {},map[string ]bool {};
+for {_aagd :=_fbgc .InputOffset ();_ddcb ,_aade :=_fbgc .Token ();if _aade ==_ge .EOF {break ;};if _aade !=nil {return "",false ,nil ;};switch _cgac :=_ddcb .(type ){case _ed .StartElement :if _aebg > 0{_aebg ++;}else if _ba .ContainsFunc (_cgac .Attr ,func (_eeb _ed .Attr )bool {return _eeb .Name .Space ==_fbbeb &&_ecf [_eeb .Value ]}){_ccfd ,_aebg =_aagd ,1;
+};for _ ,_gdfb :=range _cgac .Attr {switch {case _aebg ==0:_gacc [_gdfb .Value ]=true ;case _gdfb .Name .Space ==_fbbeb :_daed [_gdfb .Value ]=true ;};};case _ed .EndElement :if _aebg > 0{_aebg --;if _aebg ==0{_abg .Write (_gdb [_ebb :_ccfd ]);_ebb =_fbgc .InputOffset ();
+};};};};_abg .Write (_gdb [_ebb :]);for _abbf :=range _daed {if !_gacc [_abbf ]{_ecf [_abbf ]=true ;};};_fece ,_efe :=_ggdb .writeFile (_abg .Bytes ());return _fece ,_efe ==nil ,_efe ;};
+
+// NewSlideScreenSize returns slide screen size with default MS PowerPoint slide screen size 16x9.
+func NewSlideScreenSize ()SlideScreenSize {return NewSlideScreenSizeWithValue (SlideScreenSize16x9 [0],SlideScreenSize16x9 [1]);};
+
+// String returns a readable name for the direction.
+func (_ecdcg TransitionDirection )String ()string {if int (_ecdcg )< len (_fdbf ){return _fdbf [_ecdcg ];};return _dbg .Sprintf ("\u0054\u0072\u0061ns\u0069\u0074\u0069\u006f\u006e\u0044\u0069\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u0028\u0025\u0064\u0029",byte (_ecdcg ));
+};func (_becgg *Presentation )jumpHolders ()[]jumpHolder {var _ddfa []jumpHolder ;_dedb :=func (_cfgd []_bf .Relationships ,_feba int ,_baeb *_ca .CT_CommonSlideData ,_cccc ...*_fc .CT_TextListStyle ){if _feba >=len (_cfgd )||_cfgd [_feba ].X ()==nil {return ;
+};_cgd :=jumpHolder {_fegc :_cfgd [_feba ],_bfdeb :_cccc };if _baeb !=nil {_cgd ._ecg =_baeb .SpTree ;};_ddfa =append (_ddfa ,_cgd );};for _bag ,_daac :=range _becgg ._degf {if _daac !=nil {_dedb (_becgg ._befg ,_bag ,_daac .CSld );};};for _ffbb ,_cgf :=range _becgg ._cabg {if _cgf !=nil {_dedb (_becgg ._dggf ,_ffbb ,_cgf .CSld );
+};};for _ceca ,_cbd :=range _becgg ._efgcg {_dedb (_becgg ._bfc ,_ceca ,_cbd .CSld );};for _gad ,_ccdd :=range _becgg ._dafc {if _ccdd ==nil {continue ;};if _dcg :=_ccdd .TxStyles ;_dcg !=nil {_dedb (_becgg ._cfcb ,_gad ,_ccdd .CSld ,_dcg .TitleStyle ,_dcg .BodyStyle ,_dcg .OtherStyle );
+}else {_dedb (_becgg ._cfcb ,_gad ,_ccdd .CSld );};};for _deg ,_cege :=range _becgg ._afcbe {if _cege !=nil {_dedb (_becgg ._fabc ,_deg ,_cege .CSld ,_cege .NotesStyle );};};for _aace ,_eggc :=range _becgg ._cadg {if _eggc !=nil {_dedb (_becgg ._gcga ,_aace ,_eggc .CSld );
+};};return _ddfa ;};func _dbbb (_cfacb *_ca .CT_GroupShape ,_abbg uint32 ,_bgac string ,_cagg _ca .ST_PlaceholderType ,_aec *uint32 ,_babf bool )*_ca .CT_Shape {_bbb :=_ca .NewCT_GroupShapeChoice ();_cfacb .GroupShapeChoice =append (_cfacb .GroupShapeChoice ,_bbb );
+_deag :=_ca .NewCT_Shape ();_bbb .Sp =_deag ;_deag .NvSpPr .CNvPr .IdAttr =_abbg ;_deag .NvSpPr .CNvPr .NameAttr =_bgac ;_deag .NvSpPr .NvPr .Ph =_ca .NewCT_Placeholder ();_deag .NvSpPr .NvPr .Ph .TypeAttr =_cagg ;_deag .NvSpPr .NvPr .Ph .IdxAttr =_aec ;
+_deag .SpPr =_fc .NewCT_ShapeProperties ();if _babf {_deag .TxBody =_gbbcd ();_fbdc :=_fc .NewCT_TextParagraph ();_fbdc .EndParaRPr =_fc .NewCT_TextCharacterProperties ();_c .MakeRunProperties (_fbdc .EndParaRPr ).SetLanguage ("\u0065\u006e\u002dU\u0053");
+_deag .TxBody .P =[]*_fc .CT_TextParagraph {_fbdc };};return _deag ;};func (_dfa *partCopier )partTaken (_dfce string )bool {if _dfa ._ggfc .isExtraFile (_dfce )||_dfa ._ggfc .isExtraFile (_ac .RelationsPathFor (_dfce )){return true ;};for _ ,_acaf :=range _dfa ._egb {if _adb (_acaf .ZipPath )==_adb (_dfce ){return true ;
+};};for _agef :=range len (_dfa ._ggfc ._gfgc )+len (_dfa ._bce ){if _adb (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ChartType ,_agef +1))==_adb (_dfce ){return true ;};};for _ ,_bcfd :=range _dfa ._ggfc .Images {if _adb ("\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f"+_dg .Base (_bcfd .Target ()))==_adb (_dfce ){return true ;
+};};for _ ,_ggfb :=range _dfa ._ffe {if _adb ("\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f"+_dg .Base (_ggfb .Target ()))==_adb (_dfce ){return true ;};};return false ;};
+
+// OpenTemplate opens a template file.
+func OpenTemplate (fn string )(*Presentation ,error ){_dfcg ,_feef :=Open (fn );if _feef !=nil {return nil ,_feef ;};return _dfcg ,nil ;};
+
+// ExtLst returns the ExtLst property.
+func (_bfcfc ViewProperties )ExtLst ()*_ca .CT_ExtensionList {return _bfcfc ._gbebf .ExtLst };
+
+// SlideLayouts returns the slide layouts defined in the presentation.
+func (_ebee *Presentation )SlideLayouts ()[]SlideLayout {_dggd :=[]SlideLayout {};for _ ,_ccfec :=range _ebee ._efgcg {if _ccfec .CSld .NameAttr ==nil {continue ;};_dggd =append (_dggd ,SlideLayout {_ccfec });};return _dggd ;};const (DirectionDefault TransitionDirection =iota ;
+DirectionLeft ;DirectionRight ;DirectionUp ;DirectionDown ;DirectionLeftUp ;DirectionRightUp ;DirectionLeftDown ;DirectionRightDown ;DirectionHorizontal ;DirectionVertical ;DirectionIn ;DirectionOut ;DirectionHorizontalIn ;DirectionHorizontalOut ;DirectionVerticalIn ;
+DirectionVerticalOut ;);func _ff (_bef *_ca .CT_SlideTiming ,_cc uint32 )bool {if _bef .BldLst ==nil {return false ;};for _ ,_bga :=range _bef .BldLst .BuildListChoice {if _bga .BldP !=nil &&_bga .BldP .SpidAttr ==_cc {return true ;};};return false ;};
+func _afaa (_cedac _ca .ST_TransitionCornerDirectionType )TransitionDirection {switch _cedac {case _ca .ST_TransitionCornerDirectionTypeRu :return DirectionRightUp ;case _ca .ST_TransitionCornerDirectionTypeLd :return DirectionLeftDown ;case _ca .ST_TransitionCornerDirectionTypeRd :return DirectionRightDown ;
+};return DirectionLeftUp ;};
+
+// EntranceEffect selects an entrance animation preset.
+type EntranceEffect byte ;
+
+// LastViewAttr returns the LastViewAttr property.
+func (_dcfe ViewProperties )LastViewAttr ()_ca .ST_ViewType {return _dcfe ._gbebf .LastViewAttr };
+
+// GetTextBoxes returns a list of all text boxes from a slide.
+func (_bgbc Slide )GetTextBoxes ()[]*TextBox {_aafbc :=[]*TextBox {};_baccd :=_bgbc ._bace .CSld .SpTree .GroupShapeChoice ;for _ ,_fcce :=range _baccd {if _fcce .Sp !=nil &&_fcce .Sp .NvSpPr .CNvSpPr .TxBoxAttr !=nil &&*_fcce .Sp .NvSpPr .CNvSpPr .TxBoxAttr {_aafbc =append (_aafbc ,&TextBox {_fcce .Sp });
+};};return _aafbc ;};
+
+// SlideMaster is the slide master for a presentation.
+type SlideMaster struct{_aecf *Presentation ;_fbcec _bf .Relationships ;_beccb *_ca .SldMaster ;};
+
+// Properties returns the properties of the TextBox.
+func (_agce TextBox )Properties ()_c .ShapeProperties {if _agce ._dfdf .SpPr ==nil {_agce ._dfdf .SpPr =_fc .NewCT_ShapeProperties ();};return _c .MakeShapeProperties (_agce ._dfdf .SpPr );};
+
+// GetSlideLayout returns a slide layout related to the slide.
+func (_bdfe *Slide )GetSlideLayout ()*_ca .SldLayout {if _bfac :=_bdfe .layoutIndex ();_bfac >=0{return _bdfe ._gfeda ._efgcg [_bfac ];};return nil ;};func _ebfba (_beag *_ca .CT_GroupShape )uint32 {if _beag ==nil {return 2;};_ebfcc :=_edeg (_beag );if _ebfcc < 1{_ebfcc =1;
+};return _ebfcc +1;};func (_gcc *Presentation )nextSlideID ()uint32 {_fgfb :=uint32 (256);for _ ,_fgdgc :=range _gcc ._ccfeb .SldIdLst .SldId {if _fgdgc .IdAttr >=_fgfb {_fgfb =_fgdgc .IdAttr +1;};};return _fgfb ;};func _fd (_bc *_ca .CT_SlideTiming ,_fce uint32 ){if _bc .BldLst ==nil {_bc .BldLst =_ca .NewCT_BuildList ();
+};_beab :=_ca .NewCT_TLBuildParagraph ();_beab .SpidAttr =_fce ;_beab .GrpIdAttr =0;_fcg :=_ca .NewCT_BuildListChoice ();_fcg .BldP =_beab ;_bc .BldLst .BuildListChoice =append (_bc .BldLst .BuildListChoice ,_fcg );};
+
+// Slide represents a slide of a presentation.
+type Slide struct{_abed *_ca .CT_SlideIdListEntry ;_bace *_ca .Sld ;_gfeda *Presentation ;};func (_dfea *slideRelHomer )rehomesAll (_dfge *_ea .XSDAny )bool {_fcea :=_acada (_dfge ,nil );for _ ,_cfeb :=range _fcea {if !_dfea .canRehome (_cfeb ){return false ;
+};};for _ ,_debaf :=range _fcea {_dfea .rehome (_debaf );};return true ;};
+
+// Themes returns an array of presentation themes.
+func (_adbe *Presentation )Themes ()[]*_fc .Theme {return _adbe ._cdca };
+
+// ValidateWithPath validates the slide passing path informaton for a better
+// error message.
+func (_cbbce Slide )ValidateWithPath (path string )error {if _daff :=_cbbce ._bace .ValidateWithPath (path );_daff !=nil {return _daff ;};for _ ,_ggdc :=range _cbbce ._bace .CSld .SpTree .GroupShapeChoice {if _ggdc .Sp !=nil &&_ggdc .Sp .TxBody !=nil {if len (_ggdc .Sp .TxBody .P )==0{return _ab .New (path +"\u0020\u003a \u0073\u006c\u0069\u0064\u0065 \u0073\u0068\u0061\u0070\u0065 \u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0074\u0078\u0062\u006f\u0064\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0020\u0070\u0061\u0072\u0061\u0067\u0072\u0061\u0070\u0068\u0073");
+};};};return nil ;};func _dabef (_fcee *_ca .CT_SlideTransition )Transition {_dcdf :=Transition {};switch _fcee .SpdAttr {case _ca .ST_TransitionSpeedSlow :_dcdf .Speed =SpeedSlow ;case _ca .ST_TransitionSpeedMed :_dcdf .Speed =SpeedMedium ;default:_dcdf .Speed =SpeedFast ;
+};if _fcee .AdvClickAttr !=nil &&!*_fcee .AdvClickAttr {_dcdf .DisableAdvanceOnClick =true ;};if _fcee .AdvTmAttr !=nil {_dcdf .AutoAdvance =true ;_dcdf .AdvanceAfter =_ee .Duration (*_fcee .AdvTmAttr )*_ee .Millisecond ;};_ceagc :=_fcee .SlideTransitionChoice ;
+if _ceagc ==nil {return _dcdf ;};switch {case _ceagc .Cut !=nil :_dcdf .Type ,_dcdf .ThroughBlack =TransitionCut ,_egfe (_ceagc .Cut );case _ceagc .Fade !=nil :_dcdf .Type ,_dcdf .ThroughBlack =TransitionFade ,_egfe (_ceagc .Fade );case _ceagc .Blinds !=nil :_dcdf .Type ,_dcdf .Direction =TransitionBlinds ,_dcaa (_ceagc .Blinds .DirAttr );
+case _ceagc .Checker !=nil :_dcdf .Type ,_dcdf .Direction =TransitionChecker ,_dcaa (_ceagc .Checker .DirAttr );case _ceagc .Comb !=nil :_dcdf .Type ,_dcdf .Direction =TransitionComb ,_dcaa (_ceagc .Comb .DirAttr );case _ceagc .RandomBar !=nil :_dcdf .Type ,_dcdf .Direction =TransitionRandomBar ,_dcaa (_ceagc .RandomBar .DirAttr );
+case _ceagc .Cover !=nil :_dcdf .Type ,_dcdf .Direction =TransitionCover ,_ccgf (_ceagc .Cover .DirAttr );case _ceagc .Pull !=nil :_dcdf .Type ,_dcdf .Direction =TransitionPull ,_ccgf (_ceagc .Pull .DirAttr );case _ceagc .Push !=nil :_dcdf .Type ,_dcdf .Direction =TransitionPush ,_cegae (_ceagc .Push .DirAttr );
+case _ceagc .Wipe !=nil :_dcdf .Type ,_dcdf .Direction =TransitionWipe ,_cegae (_ceagc .Wipe .DirAttr );case _ceagc .Strips !=nil :_dcdf .Type ,_dcdf .Direction =TransitionStrips ,_afaa (_ceagc .Strips .DirAttr );case _ceagc .Split !=nil :_dcdf .Type ,_dcdf .Direction =TransitionSplit ,_gafe (_ceagc .Split .OrientAttr ,_ceagc .Split .DirAttr );
+case _ceagc .Wheel !=nil :_dcdf .Type ,_dcdf .Spokes =TransitionWheel ,4;if _ceagc .Wheel .SpokesAttr !=nil {_dcdf .Spokes =*_ceagc .Wheel .SpokesAttr ;};case _ceagc .Zoom !=nil :_dcdf .Type ,_dcdf .Direction =TransitionZoom ,_dggc (_ceagc .Zoom .DirAttr );
+case _ceagc .Circle !=nil :_dcdf .Type =TransitionCircle ;case _ceagc .Diamond !=nil :_dcdf .Type =TransitionDiamond ;case _ceagc .Dissolve !=nil :_dcdf .Type =TransitionDissolve ;case _ceagc .Newsflash !=nil :_dcdf .Type =TransitionNewsflash ;case _ceagc .Plus !=nil :_dcdf .Type =TransitionPlus ;
+case _ceagc .Random !=nil :_dcdf .Type =TransitionRandom ;case _ceagc .Wedge !=nil :_dcdf .Type =TransitionWedge ;};return _dcdf ;};
+
+// Type returns the placeholder type
+func (_gacb PlaceHolder )Type ()_ca .ST_PlaceholderType {return _gacb ._cega .NvSpPr .NvPr .Ph .TypeAttr };
+
+// ClearAll completely clears a placeholder. To be useable, at least one
+// paragraph must be added after ClearAll via AddParagraph.
+func (_facg PlaceHolder )ClearAll (){_facg ._cega .SpPr =_fc .NewCT_ShapeProperties ();_facg ._cega .TxBody =_gbbcd ();};func _gab (_dfc Slide ,_bae *_fc .CT_NonVisualDrawingProps )uint32 {if _bae .IdAttr ==0{_bae .IdAttr =_ebfba (_dfc ._bace .CSld .SpTree );
+};return _bae .IdAttr ;};var _ffded =_ga .MustCompile ("\u005e\u0028\u002e\u002a?)\u0028\u005c\u0064\u002a\u0029\u0028\u005c\u002e\u005b\u005e\u002e\u005d\u002a\u0029?\u0024");
+
+// AddTable adds a new table to a placeholder.
+func (_eafaf PlaceHolder )AddTable ()*_bf .Table {_eafaf .Clear ();_adae :=_ca .NewCT_GroupShapeChoice ();_eafaf ._begb .CSld .SpTree .GroupShapeChoice =append (_eafaf ._begb .CSld .SpTree .GroupShapeChoice ,_adae );_acd :=_ca .NewCT_GraphicalObjectFrame ();
+_adae .GraphicFrame =_acd ;_acd .NvGraphicFramePr .CNvPr .IdAttr =_ebfba (_eafaf ._begb .CSld .SpTree );_acd .Xfrm .Off =_fc .NewCT_Point2D ();_bbg :=int64 (1);_acd .Xfrm .Off .XAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_bbg };_acd .Xfrm .Off .YAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_bbg };
+_faebe :=_acd .Graphic .CT_GraphicalObject .GraphicData ;_faebe .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065";
+_gfee :=_bf .NewTableWithXfrm (_acd .Xfrm );_faebe .Any =append (_faebe .Any ,_gfee .X ());return _gfee ;};
+
+// SlideLayouts returns a slice of all layouts in SlideMaster.
+func (_ceeg SlideMaster )SlideLayouts ()[]SlideLayout {_aefa :=[]SlideLayout {};if _ceeg ._beccb .SldLayoutIdLst ==nil {return _aefa ;};for _ ,_gagc :=range _ceeg ._beccb .SldLayoutIdLst .SldLayoutId {_fcgbd :=_ceeg ._fbcec .GetTargetByRelIdAndType (_gagc .RIdAttr ,_ea .SlideLayoutType );
+if _fgcd :=_ceeg ._aecf .layoutIndex (_fcgbd );_fgcd >=0{_aefa =append (_aefa ,SlideLayout {_ceeg ._aecf ._efgcg [_fgcd ]});};};return _aefa ;};
+
+// SetOffsetX sets horizontal offset of text box in distance units (see measurement package).
+func (_eceg TextBox )SetOffsetX (offX float64 ){_gffc :=_eceg .getOff ();_cgga :=_bg .ToEMU (offX );_gffc .XAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_cgga };};
+
+// Presentation is the a presentation base document.
+type Presentation struct{_bf .DocBase ;_ccfeb *_ca .Presentation ;_cgdc _bf .Relationships ;_degf []*_ca .Sld ;_befg []_bf .Relationships ;_cadaf []int ;_dafc []*_ca .SldMaster ;_cfcb []_bf .Relationships ;_afcb []int ;_efgcg []*_ca .SldLayout ;_bfc []_bf .Relationships ;
+_edbg []int ;_cdca []*_fc .Theme ;_effg []_bf .Relationships ;_gfgb []int ;_fbee _bf .TableStyles ;_efbaa PresentationProperties ;_afde ViewProperties ;_adgdc []*_fc .CT_Hyperlink ;_gfgc []*chart ;_ebe []_bf .Relationships ;_cadg []*_ca .HandoutMaster ;
+_fdf []int ;_gcga []_bf .Relationships ;_afcbe []*_ca .NotesMaster ;_ecdf []int ;_fabc []_bf .Relationships ;_cabg []*_ca .Notes ;_dggf []_bf .Relationships ;_bcc []int ;_gcgce []*_ea .XSDAny ;_ggcgg []int ;_eaef []_bf .Relationships ;_faegb map[string ]string ;
+_fdga map[string ]map[int ]bool ;_gbda map[string ]int ;_fdfb int ;_gebc uint64 ;_def map[layoutCopyKey ]*_ca .SldLayout ;_dfbf _ce .Registered ;_ffac string ;};
+
+// GetTheme returns the theme of the slide's master, or the first theme when
+// the master names none.
+func (_gbbfg *Slide )GetTheme ()*_fc .Theme {return _gbbfg ._gfeda .masterTheme (_gbbfg .masterIndex (_gbbfg .layoutIndex ()));};func _eff (_eeea *_ca .CT_GroupShape ,_fgbf func (**_fc .CT_Hyperlink )){if _eeea ==nil {return ;};if _eeea .NvGrpSpPr !=nil {_ddg (_eeea .NvGrpSpPr .CNvPr ,_fgbf );
+};for _ ,_dcea :=range _eeea .GroupShapeChoice {switch {case _dcea .Sp !=nil :if _dcea .Sp .NvSpPr !=nil {_ddg (_dcea .Sp .NvSpPr .CNvPr ,_fgbf );};_abdb (_dcea .Sp .TxBody ,_fgbf );case _dcea .Pic !=nil :if _dcea .Pic .NvPicPr !=nil {_ddg (_dcea .Pic .NvPicPr .CNvPr ,_fgbf );
+};case _dcea .GrpSp !=nil :_eff (_dcea .GrpSp ,_fgbf );case _dcea .CxnSp !=nil :if _dcea .CxnSp .NvCxnSpPr !=nil {_ddg (_dcea .CxnSp .NvCxnSpPr .CNvPr ,_fgbf );};case _dcea .GraphicFrame !=nil :if _dcea .GraphicFrame .NvGraphicFramePr !=nil {_ddg (_dcea .GraphicFrame .NvGraphicFramePr .CNvPr ,_fgbf );
+};if _dcea .GraphicFrame .Graphic ==nil ||_dcea .GraphicFrame .Graphic .GraphicData ==nil {continue ;};for _ ,_aeebg :=range _dcea .GraphicFrame .Graphic .GraphicData .Any {_agfg ,_dgc :=_aeebg .(*_fc .Tbl );if !_dgc {continue ;};for _ ,_cdb :=range _agfg .Tr {for _ ,_aed :=range _cdb .Tc {_abdb (_aed .TxBody ,_fgbf );
+};};};};};};
+
+// Size returns slide size value as SlideScreenSize.
+func (_gbfe SlideSize )Size ()SlideScreenSize {return SlideScreenSize {_gbfe ._egbc .CxAttr ,_gbfe ._egbc .CyAttr };};
+
+// Presentation returns a slide's presentation.
+func (_eeca Slide )Presentation ()*Presentation {return _eeca ._gfeda };
+
+// RemoveSlide removes a slide from a presentation. Links that jump to the
+// slide are unlinked; see Slide.AddSlideJump.
+func (_fcgfb *Presentation )RemoveSlide (s Slide )error {_aceb :=false ;_agfgc :=0;for _dbaf ,_cbce :=range _fcgfb ._degf {if _cbce ==s ._bace {_bdfc :=_fcgfb ._ccfeb .SldIdLst !=nil &&_dbaf < len (_fcgfb ._ccfeb .SldIdLst .SldId );if _bdfc {if _fcgfb ._ccfeb .SldIdLst .SldId [_dbaf ]!=s ._abed {return _ab .New ("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074");
+};}else if s ._abed !=nil {return _ab .New ("i\u006e\u0063\u006f\u006e\u0073\u0069s\u0074\u0065\u006e\u0063\u0079\u0020i\u006e\u0020\u0073\u006c\u0069\u0064\u0065s\u0020\u0061\u006e\u0064\u0020\u0049\u0044\u0020\u006c\u0069s\u0074");};_fcgfb .retargetSharedNotes (_dbaf );
+_fcgfb .removeNotesAt (_dbaf );if _bdfc &&s ._abed .RIdAttr !=""{if _ffeda :=_fcgfb ._cgdc .GetByRelId (s ._abed .RIdAttr );_ffeda .X ()!=nil {_fcgfb ._cgdc .Remove (_ffeda );};};for _ ,_cfcdd :=range _fcgfb ._cgdc .Relationships (){if _fada ,_cfdab :=_cdg (_cfcdd );
+_cfdab &&_fada ==_fcgfb ._cadaf [_dbaf ]&&_cfcdd .Type ()==_ea .SlideType {_fcgfb ._cgdc .Remove (_cfcdd );};};copy (_fcgfb ._degf [_dbaf :],_fcgfb ._degf [_dbaf +1:]);_fcgfb ._degf =_fcgfb ._degf [0:len (_fcgfb ._degf )-1];copy (_fcgfb ._befg [_dbaf :],_fcgfb ._befg [_dbaf +1:]);
+_fcgfb ._befg =_fcgfb ._befg [0:len (_fcgfb ._befg )-1];if _bdfc {copy (_fcgfb ._ccfeb .SldIdLst .SldId [_dbaf :],_fcgfb ._ccfeb .SldIdLst .SldId [_dbaf +1:]);_fcgfb ._ccfeb .SldIdLst .SldId =_fcgfb ._ccfeb .SldIdLst .SldId [0:len (_fcgfb ._ccfeb .SldIdLst .SldId )-1];
+};_agfgc =_fcgfb ._cadaf [_dbaf ];copy (_fcgfb ._cadaf [_dbaf :],_fcgfb ._cadaf [_dbaf +1:]);_fcgfb ._cadaf =_fcgfb ._cadaf [0:len (_fcgfb ._cadaf )-1];_aceb =true ;break ;};};if !_aceb {return _ab .New ("u\u006ea\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0073li\u0064\u0065");
+};_fcgfb .dropSlideJumps (_agfgc );if _agfgc > _fcgfb ._fdfb {_fcgfb ._fdfb =_agfgc ;};_fcgfb .ContentTypes .RemoveOverride (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_agfgc ));return nil ;};func _bba (_cd uint32 ,_ec func ()uint32 )*_ca .CT_TimeNodeListChoice {_ae :=_ca .NewCT_TLSetBehavior ();
+_ae .CBhvr .CTn .IdAttr =_ea .Uint32 (_ec ());_ae .CBhvr .CTn .DurAttr =_bdf (1);_ae .CBhvr .CTn .FillAttr =_ca .ST_TLTimeNodeFillTypeHold ;_ae .CBhvr .CTn .StCondLst =_ecc (_bdf (0));_ae .CBhvr .TgtEl =_ag (_cd );_ae .CBhvr .AttrNameLst =_ca .NewCT_TLBehaviorAttributeNameList ();
+_ae .CBhvr .AttrNameLst .AttrName =[]string {"\u0073\u0074y\u006c\u0065\u002ev\u0069\u0073\u0069\u0062\u0069\u006c\u0069\u0074\u0079"};_ae .To =_fcga ("\u0076i\u0073\u0069\u0062\u006c\u0065");_fag :=_ca .NewCT_TimeNodeListChoice ();_fag .Set =_ae ;return _fag ;
+};func _abac (_cda *Presentation ,_acf *_ca .CT_Shape ,_eab *_ca .CT_GraphicalObjectFrame ,_gda *TableInfo ,_geeb *_fc .CT_Transform2D ,_ccf int ,_cec []rectangle ,_aff []*_fc .CT_TextParagraph )[]*TextItem {_gdga :=[]*TextItem {};var _cag ,_bfgf ,_cada ,_bfde ,_bgg ,_ead int64 ;
+_dcc :=_geeb ==nil ;_fba :=0;for _ ,_dff :=range _aff {for _ ,_gca :=range _dff .EG_TextRun {if _eadf :=_gca .TextRunChoice .R ;_eadf !=nil {if !_dcc {if _geeb .Off !=nil {if _gdd :=_geeb .Ext ;_gdd !=nil {_bgg ,_ead =_gdd .CxAttr ,_gdd .CyAttr ;};if _bee :=_geeb .Off .XAttr .ST_CoordinateUnqualified ;
+_bee !=nil {_cag =*_bee ;_bfgf =_cag +_bgg ;_dcc =true ;};if _ccb :=_geeb .Off .YAttr .ST_CoordinateUnqualified ;_ccb !=nil {_cada =*_ccb ;_bfde =_cada +_ead ;_dcc =true ;};};};_aeg :=append ([]rectangle {},_cec ...);_aeg =append (_aeg ,rectangle {_dfg :_cag ,_eee :_bfgf ,_adf :_cada ,_cca :_bfde });
+_gdga =append (_gdga ,&TextItem {Presentation :_cda ,Shape :_acf ,GraphicFrame :_eab ,TableInfo :_gda ,Paragraph :_dff ,Run :_eadf ,Text :_eadf .T ,_bab :_aeg ,_gfe :_ccf ,_adg :_fba });_fba ++;};};};return _gdga ;};
+
+// Transition returns the slide's transition. ok is false when the slide has
+// none. A transition stored as mc:AlternateContent is read from its
+// mc:Fallback, so an extension effect such as morph is reported as its
+// fallback effect and the p14 duration is not reported.
+func (_cfcea Slide )Transition ()(_debc Transition ,_dgbe bool ){_bccef :=_cfcea ._bace .Transition ;if _bccef ==nil {_bccef =_eeadb (_cfcea ._bace .Extra );};if _bccef ==nil {return Transition {},false ;};return _dabef (_bccef ),true ;};
+
+// OutlineViewPr returns the OutlineViewPr property.
+func (_acce ViewProperties )OutlineViewPr ()*_ca .CT_OutlineViewProperties {return _acce ._gbebf .OutlineViewPr ;};
+
+// SetText replaces the notes content with a single paragraph of plain text.
+func (_bgeb Notes )SetText (text string ){_baed :=_bgeb .bodyShape ();if _baed ==nil {return ;};_baed .TxBody =_gbbcd ();_bgeb .AddParagraph ().AddRun ().SetText (text );};func (_ceff *slideRelHomer )rehome (_afab string )(string ,bool ){if _abdbc ,_gege :=_ceff ._caaga [_afab ];
+_gege {return _abdbc ._fccd ,_abdbc ._bdgg ;};var _fccgc relHome ;if _ebabg :=_baac (_ceff ._dafb ,_afab );_ebabg !=nil {if _bdef ,_ecef :=_ceff .place (_ebabg );_ecef {_eabb :=_ceff ._gaa .AddRelationshipAvoiding (_bdef ,_ebabg .TypeAttr ,_ceff ._abbff );
+_eabb .X ().TargetModeAttr =_ebabg .TargetModeAttr ;_fccgc =relHome {_eabb .ID (),true };};};_ceff ._caaga [_afab ]=_fccgc ;return _fccgc ._fccd ,_fccgc ._bdgg ;};
+
+// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc. depending on what theme is used in the presentation.
+func (_eda *Presentation )GetColorBySchemeColor (schClr _fc .ST_SchemeColorVal )*_fc .CT_Color {if len (_eda ._dafc )==0||len (_eda ._cdca )==0{return nil ;};return _gefc (_eda ._dafc [0].ClrMap ,_eda ._cdca [0],schClr );};func _cfg (_ebab *_fc .CT_NonVisualDrawingProps )(_c .Hyperlink ,bool ){if _ebab ==nil ||_ebab .HlinkClick ==nil {return _c .Hyperlink {},false ;
+};return _c .MakeHyperlink (_ebab .HlinkClick ),true ;};
+
+// Height returns slide screen size height in EMU units.
+func (_gfgbg *SlideScreenSize )Height ()int32 {return _gfgbg [1]};
+
+// TableInfo is used for keep information about a table, a row and a cell where the text is located.
+type TableInfo struct{Table *_fc .CT_Table ;Row *_fc .CT_TableRow ;Cell *_fc .CT_TableCell ;RowIndex int ;ColIndex int ;};func (_ceced *Presentation )save (_adagg _ge .Writer ,_gadg bool )error {const _bgff ="\u0050\u0072\u0065\u0073en\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0070\u002e\u0053\u0061\u0076\u0065";
+if _afdd :=_ceced ._ccfeb .Validate ();_afdd !=nil {_bd .Log .Debug ("\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0065\u0072\u0072\u006fr\u0020i\u006e\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u003a\u0020\u0025\u0073",_afdd );
+};if !_fe .GetLicenseKey ().IsLicensed ()&&!_agbeb {_dbg .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");_dbg .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
+return _ab .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_badad :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _afff ,_gcgcee :=_adagg .(*_efb .File );
+_gcgcee {_badad =_afff .Name ();};if len (_ceced ._ffac )==0{_dadd ,_eedg :=_fe .GenRefId ("\u0070\u0077");if _eedg !=nil {_bd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_eedg );return _eedg ;};_ceced ._ffac =_dadd ;};if _fcd :=_fe .Track (_ceced ._ffac ,_bgff ,_badad );
+_fcd !=nil {_bd .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_fcd );return _fcd ;};if _gadg {_ceced .ContentTypes .RemoveOverride ("\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+_ceced .ContentTypes .EnsureOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+}else {_ceced .ContentTypes .RemoveOverride ("\u0061\u0070pl\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066ic\u0065\u0064o\u0063u\u006d\u0065\u006e\u0074\u002e\u0070r\u0065\u0073\u0065n\u0074\u0061t\u0069\u006f\u006e\u006d\u006c\u002e\u0074\u0065\u006d\u0070\u006c\u0061\u0074\u0065.\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+_ceced .ContentTypes .EnsureOverride ("/\u0070\u0070\u0074\u002fpr\u0065s\u0065\u006e\u0074\u0061\u0074i\u006f\u006e\u002e\u0078\u006d\u006c","\u0061\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0076\u006e\u0064\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002d\u006ff\u0066\u0069\u0063\u0065\u0064\u006f\u0063\u0075\u006de\u006e\u0074\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002e\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+};_bdgd :=_ea .DocTypePresentation ;_ceced .ensurePropertiesParts ();_edbf :=_ac .NewWriter (_adagg );defer func (){_ =_edbf .Close ()}();if _gdbc :=_edbf .WriteXML (_ea .BaseRelsFilename ,_ceced .Rels .X ());_gdbc !=nil {return _gdbc ;};if _fadg :=_edbf .WriteXMLByType (_bdgd ,_ea .ExtendedPropertiesType ,_ceced .AppProperties .X ());
+_fadg !=nil {return _fadg ;};if _faebf :=_edbf .WriteXMLByType (_bdgd ,_ea .CorePropertiesType ,_ceced .CoreProperties .X ());_faebf !=nil {return _faebf ;};if _egcbe :=_edbf .WriteXMLByType (_bdgd ,_ea .PresentationPropertiesType ,_ceced ._efbaa .X ());
+_egcbe !=nil {return _egcbe ;};if _ffag :=_edbf .WriteXMLByType (_bdgd ,_ea .ViewPropertiesType ,_ceced ._afde .X ());_ffag !=nil {return _ffag ;};if _feeg :=_edbf .WriteXMLByType (_bdgd ,_ea .TableStylesType ,_ceced ._fbee .X ());_feeg !=nil {return _feeg ;
+};for _cdcae ,_acea :=range _ceced ._gcgce {_dbgf :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .CustomXMLType ,_ceced ._ggcgg [_cdcae ]);if _eagcd :=_edbf .WriteXML (_dbgf ,_acea );_eagcd !=nil {return _eagcd ;};if !_ceced ._eaef [_cdcae ].IsEmpty (){if _eceaa :=_edbf .WriteXML (_ac .RelationsPathFor (_dbgf ),_ceced ._eaef [_cdcae ].X ());
+_eceaa !=nil {return _eceaa ;};};};if _ceced .CustomProperties .X ()!=nil {if _dbad :=_edbf .WriteXMLByType (_bdgd ,_ea .CustomPropertiesType ,_ceced .CustomProperties .X ());_dbad !=nil {return _dbad ;};};if _ceced .Thumbnail !=nil {_gcgca ,_fdbgc :=_edbf .Create ("\u0064\u006f\u0063Pr\u006f\u0070\u0073\u002f\u0074\u0068\u0075\u006d\u0062\u006e\u0061\u0069\u006c\u002e\u006a\u0070\u0065\u0067");
+if _fdbgc !=nil {return _fdbgc ;};if _bdcdd :=_d .Encode (_gcgca ,_ceced .Thumbnail ,nil );_bdcdd !=nil {return _bdcdd ;};};_fafe :=_ea .AbsoluteFilename (_bdgd ,_ea .OfficeDocumentType ,0);if _bfcb :=_edbf .WriteXML (_fafe ,_ceced ._ccfeb );_bfcb !=nil {return _bfcb ;
+};if _edeaf :=_edbf .WriteXML (_ac .RelationsPathFor (_fafe ),_ceced ._cgdc .X ());_edeaf !=nil {return _edeaf ;};for _fegad ,_efbab :=range _ceced ._degf {if _efbab ==nil {continue ;};_eaaedf :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ceced ._cadaf [_fegad ]);
+if _bbfed :=_edbf .WriteXML (_eaaedf ,_efbab );_bbfed !=nil {return _bbfed ;};if !_ceced ._befg [_fegad ].IsEmpty (){_acda :=_ac .RelationsPathFor (_eaaedf );if _cfcg :=_edbf .WriteXML (_acda ,_ceced ._befg [_fegad ].X ());_cfcg !=nil {return _cfcg ;};
+};};for _gdfa ,_baebb :=range _ceced ._dafc {if _baebb ==nil {continue ;};_ecdc :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideMasterType ,_ceced ._afcb [_gdfa ]);if _fccdd :=_edbf .WriteXML (_ecdc ,_baebb );_fccdd !=nil {return _fccdd ;};
+if !_ceced ._cfcb [_gdfa ].IsEmpty (){_gebce :=_ac .RelationsPathFor (_ecdc );if _bgbaa :=_edbf .WriteXML (_gebce ,_ceced ._cfcb [_gdfa ].X ());_bgbaa !=nil {return _bgbaa ;};};};for _ccaefb ,_bagdf :=range _ceced ._efgcg {_aadda :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideLayoutType ,_ceced ._edbg [_ccaefb ]);
+if _daag :=_edbf .WriteXML (_aadda ,_bagdf );_daag !=nil {return _daag ;};if !_ceced ._bfc [_ccaefb ].IsEmpty (){_aacgg :=_ac .RelationsPathFor (_aadda );if _gfdgg :=_edbf .WriteXML (_aacgg ,_ceced ._bfc [_ccaefb ].X ());_gfdgg !=nil {return _gfdgg ;};
+};};for _afag ,_addfb :=range _ceced ._cdca {if _addfb ==nil {continue ;};_edg :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ThemeType ,_ceced ._gfgb [_afag ]);if _cdcf :=_edbf .WriteXML (_edg ,_addfb );_cdcf !=nil {return _cdcf ;};if !_ceced ._effg [_afag ].IsEmpty (){_ecead :=_ac .RelationsPathFor (_edg );
+if _fagc :=_edbf .WriteXML (_ecead ,_ceced ._effg [_afag ].X ());_fagc !=nil {return _fagc ;};};};for _cfae ,_fegca :=range _ceced ._gfgc {_dbb .SortDataLabels (_fegca .X ());_defg :=_ea .AbsoluteFilename (_bdgd ,_ea .ChartType ,_cfae +1);if _bddf :=_edbf .WriteXML (_defg ,_fegca .X ());
+_bddf !=nil {return _bddf ;};_ceced .ContentTypes .EnsureOverride ("\u002f"+_defg ,_ea .ChartContentType );if !_ceced ._ebe [_cfae ].IsEmpty (){if _ddacf :=_edbf .WriteXML (_ac .RelationsPathFor (_defg ),_ceced ._ebe [_cfae ].X ());_ddacf !=nil {return _ddacf ;
+};};};for _baedf ,_ceed :=range _ceced ._cadg {_fcfg :=_ea .AbsoluteFilename (_bdgd ,_ea .HandoutMasterType ,_ceced ._fdf [_baedf ]);if _gfedg :=_edbf .WriteXML (_fcfg ,_ceed );_gfedg !=nil {return _gfedg ;};if !_ceced ._gcga [_baedf ].IsEmpty (){if _cdbb :=_edbf .WriteXML (_ac .RelationsPathFor (_fcfg ),_ceced ._gcga [_baedf ].X ());
+_cdbb !=nil {return _cdbb ;};};};for _gfec ,_egdb :=range _ceced ._afcbe {if _egdb ==nil {continue ;};_fead :=_ea .AbsoluteFilename (_bdgd ,_ea .NotesMasterType ,_ceced ._ecdf [_gfec ]);if _ebda :=_edbf .WriteXML (_fead ,_egdb );_ebda !=nil {return _ebda ;
+};if _gfec < len (_ceced ._fabc )&&!_ceced ._fabc [_gfec ].IsEmpty (){_fgbd :=_ac .RelationsPathFor (_fead );if _aedef :=_edbf .WriteXML (_fgbd ,_ceced ._fabc [_gfec ].X ());_aedef !=nil {return _aedef ;};};};for _ccfb ,_bfgfb :=range _ceced ._cabg {if _bfgfb ==nil {continue ;
+};_gdbe :=_ea .AbsoluteFilename (_bdgd ,_ea .NotesSlideType ,_ceced ._bcc [_ccfb ]);if _fcbg :=_edbf .WriteXML (_gdbe ,_bfgfb );_fcbg !=nil {return _fcbg ;};if _ccfb < len (_ceced ._dggf )&&!_ceced ._dggf [_ccfb ].IsEmpty (){_dbgfa :=_ac .RelationsPathFor (_gdbe );
+if _cbfb :=_edbf .WriteXML (_dbgfa ,_ceced ._dggf [_ccfb ].X ());_cbfb !=nil {return _cbfb ;};};};_ceced .ContentTypes .SetImageDefaults ("");_dbeg :=make ([]string ,0,len (_ceced .Images ));for _cfab ,_dbac :=range _ceced .Images {_ffae :=_cfab +1;if _bcbb ,_bcag :=_eebg (_dbac .Target ());
+_bcag &&_ffae !=_bcbb {_ffae =_bcbb ;};_cbcd ,_feca :=_bf .AddImageToWriter (_edbf ,_dbac ,_ffae ,_ea .DocTypePresentation );if _feca !=nil {return _feca ;};_ceced .ContentTypes .EnsureImageContentType (_cbcd ,_dbac .ContentType ());_dbeg =append (_dbeg ,_cbcd );
+};_ceced .DropStaleMediaOverrides ("\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f",_dbeg );if _aaec :=_edbf .WriteXML (_ea .ContentTypesFilename ,_ceced .ContentTypes .X ());_aaec !=nil {return _aaec ;};if _dagc :=_ceced .WriteExtraFilesTo (_edbf );
+_dagc !=nil {return _dagc ;};return _edbf .Close ();};func (_efbc Slide )hyperlinkRelationship (_dgaf _c .Hyperlink )_bf .Relationship {_dbdb :=_efbc .getSlideRels ();if _dgaf .RelID ()==""||_dbdb .X ()==nil {return _bf .Relationship {};};return _dbdb .GetByRelId (_dgaf .RelID ());
+};
+
+// TransitionSpeed is the playback speed of a transition effect.
+type TransitionSpeed byte ;func (_gedg *partCopier )nextChartName ()string {return _ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ChartType ,_gedg .nextChartNumber ());};func _abef (_bfdb *_ca .CT_TimeNodeList )*_ca .CT_TLTimeNodeSequence {var _fad *_ca .CT_TLTimeNodeSequence ;
+_aea (_bfdb ,func (_fbf *_ca .CT_TimeNodeListChoice ){if _fad ==nil &&_fbf .Seq !=nil &&_fbf .Seq .CTn !=nil &&_fbf .Seq .CTn .NodeTypeAttr ==_ca .ST_TLTimeNodeTypeMainSeq {_fad =_fbf .Seq ;};});return _fad ;};
+
+// SetHeight sets height of slide screen size with given value in EMU units.
+func (_abgdc *SlideScreenSize )SetHeight (val int32 ){_abgdc [1]=val };func _af (_cbc _ca .ST_TLTriggerEvent )*_ca .CT_TLTimeConditionList {_edf :=_ecc (_bdf (0));_fgd :=_edf .Cond [0];_fgd .EvtAttr =_cbc ;_fgd .TLTimeConditionChoice =_ca .NewCT_TLTimeConditionChoice ();
+_fgd .TLTimeConditionChoice .TgtEl =_ca .NewCT_TLTimeTargetElement ();_fgd .TLTimeConditionChoice .TgtEl .TLTimeTargetElementChoice .SldTgt =_ca .NewCT_Empty ();return _edf ;};func (_cadfd *Presentation )ensurePropertiesParts (){_abab :=_ea .DocTypePresentation ;
+for _ ,_gbfcf :=range []struct{_agecc ,_dbfe string }{{_ea .PresentationPropertiesType ,_ea .PresentationPropertiesContentType },{_ea .ViewPropertiesType ,_ea .ViewPropertiesContentType },{_ea .TableStylesType ,_ea .TableStylesContentType }}{if _cadfd ._cgdc .FindRIDForN (0,_gbfcf ._agecc )==""{_cadfd ._cgdc .AddAutoRelationship (_abab ,_ea .OfficeDocumentType ,0,_gbfcf ._agecc );
+};_cadfd .ContentTypes .EnsureOverride ("\u002f"+_ea .AbsoluteFilename (_abab ,_gbfcf ._agecc ,0),_gbfcf ._dbfe );};};var _fcab _a .Uint64 ;
+
+// X returns the inner wrapped XML type.
+func (_ccaea Notes )X ()*_ca .Notes {return _ccaea ._ggea };
+
+// GetImageByTarget returns an ImageRef with the given target in the
+// document.
+func (_gbbf *Presentation )GetImageByTarget (target string )(_bf .ImageRef ,bool ){for _ ,_gede :=range _gbbf .Images {if _gede .Target ()==target {return _gede ,true ;};};return _bf .ImageRef {},false ;};func (_faaf TextBox )getOff ()*_fc .CT_Point2D {if _faaf ._dfdf .SpPr ==nil {_faaf ._dfdf .SpPr =_fc .NewCT_ShapeProperties ();
+};if _faaf ._dfdf .SpPr .Xfrm ==nil {_faaf ._dfdf .SpPr .Xfrm =_fc .NewCT_Transform2D ();};if _faaf ._dfdf .SpPr .Xfrm .Off ==nil {_faaf ._dfdf .SpPr .Xfrm .Off =_fc .NewCT_Point2D ();};return _faaf ._dfdf .SpPr .Xfrm .Off ;};func (_aaac *slideRelHomer )shares (_bece *_dbga .Relationship )bool {if _bece .TargetModeAttr ==_dbga .ST_TargetModeExternal {return true ;
+};if !_aaac ._gefd {return false ;};_eagf :=_edcfa (_aaac ._cbfc ,_bece .TargetAttr );return _bece .TypeAttr ==_ea .HyperLinkType ||_bece .TypeAttr ==_ea .SlideType ||_dg .Dir (_adb (_eagf ))=="\u0070p\u0074\u002f\u006d\u0065\u0064\u0069a"||!_aaac ._fdbc .copyable (_eagf );
+};func _aea (_efg *_ca .CT_TimeNodeList ,_ad func (*_ca .CT_TimeNodeListChoice )){if _efg ==nil {return ;};for _ ,_de :=range _efg .TimeNodeListChoice {_ad (_de );if _gee :=_ddf (_de );_gee !=nil {_aea (_gee .ChildTnLst ,_ad );_aea (_gee .SubTnLst ,_ad );
+};};};func (_fbdf *Presentation )saveToFile (_dfbc string ,_gaab bool )error {_ccbb ,_aacac :=_efb .Create (_dfbc );if _aacac !=nil {return _aacac ;};if _ebec :=_fbdf .save (_ccbb ,_gaab );_ebec !=nil {_ =_ccbb .Close ();return _ebec ;};return _ccbb .Close ();
+};var _agbeb =false ;func _ffd (_beabe *_ca .CT_TLTimeNodeParallel )*_ca .CT_TimeNodeList {_cad :=_ca .NewCT_TimeNodeListChoice ();_cad .Par =_beabe ;_df :=_ca .NewCT_TimeNodeList ();_df .TimeNodeListChoice =append (_df .TimeNodeListChoice ,_cad );return _df ;
+};func (_dage *Presentation )isExtraFile (_defe string )bool {for _ ,_fdbb :=range _dage .ExtraFiles {if _adb (_fdbb .ZipPath )==_adb (_defe ){return true ;};};return false ;};func (_fcgeg *partCopier )copyFile (_ecb string )(string ,error ){_aegg ,_eac :=_ce .TempDir (&_fcgeg ._ggfc .TmpPath ,"\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078");
+if _eac !=nil {return "",_eac ;};_caeg ,_eac :=_dga .CopyFile (_ecb ,_aegg );if _eac !=nil {return "",_eac ;};_fcgeg ._faa =append (_fcgeg ._faa ,_caeg );return _caeg ,nil ;};func (_decf *Slide )schemeSources ()(*_fc .CT_ColorMapping ,*_fc .Theme ){_gafg :=_decf .layoutIndex ();
+_cfcdg :=_decf .masterIndex (_gafg );_eagb :=_decf ._gfeda .masterTheme (_cfcdg );if _cfcdg < 0||_eagb ==nil {return nil ,nil ;};_fafb :=_decf ._gfeda ._dafc [_cfcdg ].ClrMap ;if _gafg >=0{_fafb =_gcegd (_fafb ,_decf ._gfeda ._efgcg [_gafg ].ClrMapOvr );
+};return _gcegd (_fafb ,_decf ._bace .ClrMapOvr ),_eagb ;};
+
+// GetNotes returns the speaker notes of the slide, if any.
+func (_cfce Slide )GetNotes ()(Notes ,bool ){if _aagf ,_ccfdc :=_cfce ._gfeda .notesAt (_cfce ._gfeda .slidePosition (_cfce ));_ccfdc {return Notes {_cfce ._gfeda ._cabg [_aagf ]},true ;};return Notes {},false ;};func _afge (_aagag []*_ca .CT_GroupShapeChoice )[]*_ca .CT_GroupShapeChoice {var _fdfga []*_ca .CT_GroupShapeChoice ;
+for _ ,_cfcbe :=range _aagag {if _cfcbe .Pic ==nil {_fdfga =append (_fdfga ,_cfcbe );};};return _fdfga ;};func _ddf (_efa *_ca .CT_TimeNodeListChoice )*_ca .CT_TLCommonTimeNodeData {switch {case _efa .Par !=nil :return _efa .Par .CTn ;case _efa .Seq !=nil :return _efa .Seq .CTn ;
+case _efa .Excl !=nil :return _efa .Excl .CTn ;case _efa .Anim !=nil &&_efa .Anim .CBhvr !=nil :return _efa .Anim .CBhvr .CTn ;case _efa .AnimClr !=nil &&_efa .AnimClr .CBhvr !=nil :return _efa .AnimClr .CBhvr .CTn ;case _efa .AnimEffect !=nil &&_efa .AnimEffect .CBhvr !=nil :return _efa .AnimEffect .CBhvr .CTn ;
+case _efa .AnimMotion !=nil &&_efa .AnimMotion .CBhvr !=nil :return _efa .AnimMotion .CBhvr .CTn ;case _efa .AnimRot !=nil &&_efa .AnimRot .CBhvr !=nil :return _efa .AnimRot .CBhvr .CTn ;case _efa .AnimScale !=nil &&_efa .AnimScale .CBhvr !=nil :return _efa .AnimScale .CBhvr .CTn ;
+case _efa .Cmd !=nil &&_efa .Cmd .CBhvr !=nil :return _efa .Cmd .CBhvr .CTn ;case _efa .Set !=nil &&_efa .Set .CBhvr !=nil :return _efa .Set .CBhvr .CTn ;case _efa .Audio !=nil &&_efa .Audio .CMediaNode !=nil :return _efa .Audio .CMediaNode .CTn ;case _efa .Video !=nil &&_efa .Video .CMediaNode !=nil :return _efa .Video .CMediaNode .CTn ;
+};return nil ;};
+
+// X returns the inner wrapped XML type.
+func (_baadc SlideLayout )X ()*_ca .SldLayout {return _baadc ._fbfcd };
+
+// AddSlideWithLayout adds a new slide with content copied from a layout.  Normally you should
+// use AddDefaultSlideWithLayout as it will do some post processing similar to PowerPoint to
+// clear place holder text, etc.
+func (_badbc *Presentation )AddSlideWithLayout (l SlideLayout )(Slide ,error ){_cfde :=_ca .NewCT_SlideIdListEntry ();_cfde .IdAttr =_badbc .nextSlideID ();_badbc ._ccfeb .SldIdLst .SldId =append (_badbc ._ccfeb .SldIdLst .SldId ,_cfde );_fdce :=_ca .NewSld ();
+_bdbc :=_bad .Buffer {};_eebc :=_ed .NewEncoder (&_bdbc );_gdegb :=_ed .StartElement {Name :_ed .Name {Local :"\u0073\u006c\u0069d\u0065"}};_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078\u006d\u006cn\u0073"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"});
+_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0061"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065m\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006cf\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067m\u006c\u002f\u0032\u0030\u0030\u0036\u002f\u006d\u0061\u0069\u006e"});
+_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0070"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e"});
+_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0072"},Value :"\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073"});
+_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078\u006d\u006c\u006e\u0073\u003a\u0073\u0068"},Value :"\u0068\u0074\u0074\u0070\u003a/\u002f\u0073\u0063\u0068\u0065m\u0061s\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067/\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002f\u0073\u0068\u0061\u0072e\u0064\u0054\u0079\u0070\u0065\u0073"});
+_gdegb .Attr =append (_gdegb .Attr ,_ed .Attr {Name :_ed .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0078\u006dl"},Value :"\u0068\u0074tp\u003a\u002f\u002fw\u0077\u0077\u002e\u00773.o\u0072g/\u0058\u004d\u004c\u002f\u0031\u0039\u00398/\u006e\u0061\u006d\u0065\u0073\u0070\u0061c\u0065"});
+if _eafe :=l ._fbfcd .CSld .MarshalXML (_eebc ,_gdegb );_eafe !=nil {return Slide {},_eafe ;};if _fgae :=_eebc .Flush ();_fgae !=nil {return Slide {},_fgae ;};_bcac :=_ed .NewDecoder (&_bdbc );_fdce .CSld =_ca .NewCT_CommonSlideData ();if _egda :=_bcac .Decode (_fdce .CSld );
+_egda !=nil {return Slide {},_egda ;};_fdce .CSld .NameAttr =nil ;_fdce .CSld .SpTree .GroupShapeChoice =_afge (_fdce .CSld .SpTree .GroupShapeChoice );_bdcd :=make ([]*_ca .CT_GroupShapeChoice ,0);for _ ,_eaag :=range _fdce .CSld .SpTree .GroupShapeChoice {if _deae :=_eaag .Sp ;
+_deae !=nil {if _bbgd :=_deae .NvSpPr ;_bbgd !=nil {if _abgf :=_bbgd .NvPr ;_abgf !=nil {if _decdd :=_abgf .Ph ;_decdd !=nil {_bdcd =append (_bdcd ,_eaag );};};};};};_fdce .CSld .SpTree .GroupShapeChoice =_bdcd ;_badbc ._degf =append (_badbc ._degf ,_fdce );
+_badbc ._cadaf =append (_badbc ._cadaf ,_badbc .nextSlidePartNumber ());_fbde :=_badbc ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,_badbc ._cadaf [len (_badbc ._cadaf )-1],_ea .SlideType );_cfde .RIdAttr =_fbde .ID ();
+_aaf :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_badbc ._cadaf [len (_badbc ._cadaf )-1]);_badbc .ContentTypes .AddOverride (_aaf ,_ea .SlideContentType );_gdaa :=_bf .NewRelationships ();_badbc ._befg =append (_badbc ._befg ,_gdaa );
+for _afedg ,_cedg :=range _badbc ._efgcg {if _cedg ==l .X (){_aggd (_gdaa ,_badbc ._bfc [_afedg ],_ea .SlideMasterType );_gdaa .AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideType ,_badbc ._edbg [_afedg ],_ea .SlideLayoutType );};};_acee :=Slide {_cfde ,_fdce ,_badbc };
+return _acee ,nil ;};func (_ggcea *Presentation )slidePosition (_bdbd Slide )int {for _gdcb ,_gbg :=range _ggcea ._degf {if _gbg ==_bdbd ._bace {return _gdcb ;};};return -1;};const (EntranceAppear EntranceEffect =iota ;EntranceFlyIn ;EntranceFade ;);
+
+// SetHyperlink makes clicking anywhere on the text box follow link, which
+// must come from the slide that holds the text box.
+func (_dccb TextBox )SetHyperlink (link _bf .Hyperlink )_c .Hyperlink {return _bcd (_dccb .nonVisualProps (),link );};func _acada (_gaac *_ea .XSDAny ,_efcd []string )[]string {for _ ,_cggg :=range _gaac .Attrs {if _ceda (_cggg .Name )&&_cggg .Value !=""{_efcd =append (_efcd ,_cggg .Value );
+};};for _ ,_ecda :=range _gaac .Nodes {_efcd =_acada (_ecda ,_efcd );};return _efcd ;};
+
+// X returns the inner wrapped XML type.
+func (_eagc *Presentation )X ()*_ca .Presentation {return _eagc ._ccfeb };func _efgc ()*_ca .Notes {_gbgf :=_ca .NewNotes ();_cade :=_gbgf .CSld .SpTree ;_baebf (_cade );_dbbb (_cade ,2,"\u0053l\u0069\u0064\u0065\u0020I\u006d\u0061\u0067\u0065\u0020P\u006ca\u0063e\u0068\u006f\u006c\u0064\u0065\u0072\u00201",_ca .ST_PlaceholderTypeSldImg ,nil ,false );
+_dbbb (_cade ,3,"\u004e\u006f\u0074\u0065s \u0050\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065\u0072\u0020\u0032",_ca .ST_PlaceholderTypeBody ,_ea .Uint32 (1),true );_gbgf .ClrMapOvr =_fc .NewCT_ColorMappingOverride ();_gbgf .ClrMapOvr .ColorMappingOverrideChoice .MasterClrMapping =_fc .NewCT_EmptyElement ();
+return _gbgf ;};
+
+// NotesSize returns the notes page size in EMU, or a zero size when unset.
+// The schema allows int64 extents but PowerPoint caps pages at 56in, far
+// inside int32, so out-of-range values saturate rather than wrap.
+func (_eade *Presentation )NotesSize ()SlideScreenSize {if _eade ._ccfeb .NotesSz ==nil {return SlideScreenSize {};};return SlideScreenSize {_fgfa (_eade ._ccfeb .NotesSz .CxAttr ),_fgfa (_eade ._ccfeb .NotesSz .CyAttr )};};func (_fdca *Presentation )masterTheme (_bcca int )*_fc .Theme {if len (_fdca ._cdca )==0{return nil ;
+};if _bcca >=0{if _bbcf :=_gebff (_fdca ._cfcb [_bcca ],_ea .ThemeType ,_fdca ._gfgb );_bbcf >=0{return _fdca ._cdca [_bbcf ];};};return _fdca ._cdca [0];};func (_gbee *Presentation )extraFile (_agde string )(_bf .ExtraFile ,bool ){for _ ,_dge :=range _gbee .ExtraFiles {if _adb (_dge .ZipPath )==_adb (_agde ){return _dge ,true ;
+};};return _bf .ExtraFile {},false ;};func _dd (_feg uint32 ,_ged EntranceEffect ,_gg func ()uint32 )*_ca .CT_TimeNodeListChoice {_bfd ,_bec :=_eb (_ged );_ceb :=_gg ();_gfcb :=_gg ();_fae :=_ca .NewCT_TLTimeNodeParallel ();_fae .CTn .IdAttr =_ea .Uint32 (_gg ());
+_fae .CTn .PresetIDAttr =_ea .Int32 (_bfd );_fae .CTn .PresetClassAttr =_ca .ST_TLTimeNodePresetClassTypeEntr ;_fae .CTn .PresetSubtypeAttr =_ea .Int32 (_bec );_fae .CTn .FillAttr =_ca .ST_TLTimeNodeFillTypeHold ;_fae .CTn .GrpIdAttr =_ea .Uint32 (0);_fae .CTn .NodeTypeAttr =_ca .ST_TLTimeNodeTypeClickEffect ;
+_fae .CTn .StCondLst =_ecc (_bdf (0));_fae .CTn .ChildTnLst =_ca .NewCT_TimeNodeList ();_fae .CTn .ChildTnLst .TimeNodeListChoice =_aa (_feg ,_ged ,_gg );_ddb :=_ca .NewCT_TLTimeNodeParallel ();_ddb .CTn .IdAttr =_ea .Uint32 (_gfcb );_ddb .CTn .FillAttr =_ca .ST_TLTimeNodeFillTypeHold ;
+_ddb .CTn .StCondLst =_ecc (_bdf (0));_ddb .CTn .ChildTnLst =_ffd (_fae );_bea :=_ca .NewCT_TLTimeNodeParallel ();_bea .CTn .IdAttr =_ea .Uint32 (_ceb );_bea .CTn .FillAttr =_ca .ST_TLTimeNodeFillTypeHold ;_bea .CTn .StCondLst =_ecc (_ccg ());_bea .CTn .ChildTnLst =_ffd (_ddb );
+_bb :=_ca .NewCT_TimeNodeListChoice ();_bb .Par =_bea ;return _bb ;};
+
+// Charts return the array of presentation charts.
+func (_efda *Presentation )Charts ()[]_gc .ChartSpace {_ffca :=make ([]_gc .ChartSpace ,0);for _ ,_ebbe :=range _efda ._gfgc {_ffca =append (_ffca ,*_ebbe .X ());};return _ffca ;};func _dcaa (_gegd _ca .ST_Direction )TransitionDirection {if _gegd ==_ca .ST_DirectionVert {return DirectionVertical ;
+};return DirectionHorizontal ;};func (_ffeag *Slide )getSlideLayoutRels ()_bf .Relationships {if _bcfa :=_ffeag .layoutIndex ();_bcfa >=0{return _ffeag ._gfeda ._bfc [_bcfa ];};return _bf .Relationships {};};var _aeeb =_ga .MustCompile ("\u005c\u0062\u0072:[\u0041\u002d\u005a\u0061\u002d\u007a\u005d\u002b\u003d\u0022\u0028\u005b\u005e\u0022\u005d\u002b\u0029\u0022");
+func _eebg (_cbfg string )(int ,bool ){_gbcc :=_dg .Base (_cbfg );return _da .StringToNumbers (_b .TrimSuffix (_gbcc ,_dg .Ext (_gbcc )));};func (_ecac *Presentation )defaultLayoutIndex ()int {for _ecdg :=len (_ecac ._efgcg )-1;_ecdg >=0;_ecdg --{_bgfg :=false ;
+for _ ,_dcbg :=range _ecac ._def {if _dcbg ==_ecac ._efgcg [_ecdg ]{_bgfg =true ;break ;};};if !_bgfg {return _ecdg ;};};return len (_ecac ._efgcg )-1;};
+
+// Hyperlink returns the image's click link, if it has one.
+func (_gba Image )Hyperlink ()(_c .Hyperlink ,bool ){return _cfg (_gba .existingNonVisualProps ())};func (_facd *Presentation )adoptUnreferencedParts (_ffee []*_g .File )error {_bgee :=_ea .DocTypePresentation ;_dbbaa :=[]struct{_edbc string ;_adad interface{};
+_cdgfb func ();}{{_ea .PresentationPropertiesType ,_facd ._efbaa .X (),func (){_facd ._efbaa =NewPresentationProperties ()}},{_ea .ViewPropertiesType ,_facd ._afde .X (),func (){_facd ._afde =NewViewProperties ()}},{_ea .TableStylesType ,_facd ._fbee .X (),func (){_facd ._fbee =_bf .NewTableStyles ()}}};
+for _ ,_aaef :=range _dbbaa {if _facd ._cgdc .FindRIDForN (0,_aaef ._edbc )!=""{continue ;};_efed :=_ea .AbsoluteFilename (_bgee ,_aaef ._edbc ,0);for _bfbg ,_cgce :=range _ffee {if _cgce ==nil ||!_b .EqualFold (_cgce .Name ,_efed ){continue ;};if _fddf :=_ac .Decode (_cgce ,_aaef ._adad );
+_fddf !=nil {_bd .Log .Debug ("\u0069\u0067\u006e\u006fr\u0069\u006e\u0067\u0020\u0075\u006e\u0072\u0065\u0066\u0065r\u0065n\u0063\u0065\u0064\u0020\u0025\u0073\u003a \u0025\u0073",_cgce .Name ,_fddf );_aaef ._cdgfb ();break ;};_ffee [_bfbg ]=nil ;_bd .Log .Debug ("\u0061\u0064\u006f\u0070t\u0065\u0064\u0020\u0075\u006e\u0072\u0065\u0066\u0065\u0072e\u006ec\u0065\u0064\u0020\u0070\u0061\u0072\u0074 \u0025\u0073",_cgce .Name );
+break ;};};return nil ;};func _baac (_fgc _bf .Relationships ,_dfgdd string )*_dbga .Relationship {if _fgc .X ()==nil ||_dfgdd ==""{return nil ;};for _ ,_cbdc :=range _fgc .X ().Relationship {if _cbdc .IdAttr ==_dfgdd {return _cbdc ;};};return nil ;};func _cdg (_bca _bf .Relationship )(int ,bool ){return _da .StringToNumbers (_dg .Base (_bca .Target ()))};
+
+
+// Images returns the images referenced by the slide, in relationship order.
+// Images that come only from the slide layout or master are not included.
+func (_cadgc *Slide )Images ()[]_bf .ImageRef {_babcg :=_cadgc .getSlideRels ();if (_babcg ==_bf .Relationships {}){return nil ;};var _gdea []_bf .ImageRef ;for _ ,_eadaa :=range _babcg .Relationships (){if _eadaa .Type ()!=_ea .ImageType {continue ;};
+for _ ,_fffc :=range _cadgc ._gfeda .Images {if _fffc .Target ()==_eadaa .Target (){_gdea =append (_gdea ,_fffc );break ;};};};return _gdea ;};func (_affa jumpHolder )remapHyperlinkRefs (_ebfg func (_eccbf string )(string ,bool )){_caag :=_gde (_ebfg );
+_eff (_affa ._ecg ,_caag );for _ ,_ccbd :=range _affa ._bfdeb {_deaf (_ccbd ,_caag );};};
+
+// WebPr returns the WebPr property.
+func (_dgadc PresentationProperties )WebPr ()*_ca .CT_WebProperties {return _dgadc ._eeeb .WebPr };func _ccgf (_acec *_ca .ST_TransitionEightDirectionType )TransitionDirection {if _acec ==nil {return DirectionLeft ;};if _acec .ST_TransitionCornerDirectionType !=_ca .ST_TransitionCornerDirectionTypeUnset {return _afaa (_acec .ST_TransitionCornerDirectionType );
+};return _cegae (_acec .ST_TransitionSideDirectionType );};func _eb (_gfd EntranceEffect )(int32 ,int32 ){switch _gfd {case EntranceFlyIn :return 2,4;case EntranceFade :return 10,0;default:return 1,0;};};func (_cfac *partCopier )commit (){_cfac ._ggfc .ExtraFiles =append (_cfac ._ggfc .ExtraFiles ,_cfac ._egb ...);
+for _ ,_decd :=range _cfac ._cfc {_cfac ._ggfc .ContentTypes .AddOverride (_decd [0],_decd [1]);};for _ ,_afgf :=range _cfac ._faef {_cfac ._ggfc .ContentTypes .AddDefault (_afgf [0],_afgf [1]);};_cfac ._ggfc .Images =append (_cfac ._ggfc .Images ,_cfac ._ffe ...);
+_cfac ._ggfc ._gfgc =append (_cfac ._ggfc ._gfgc ,_cfac ._bce ...);_cfac ._ggfc ._ebe =append (_cfac ._ggfc ._ebe ,_cfac ._gec ...);};
+
+// X returns the inner wrapped XML type.
+func (_cb AnimationSequence )X ()*_ca .CT_TLTimeNodeSequence {return _cb ._gfc };func (_dgdc *Presentation )promoteMasterTheme (){if len (_dgdc ._gfgb )< 2||len (_dgdc ._cfcb )==0{return ;};for _ ,_fbcf :=range _dgdc ._cgdc .X ().Relationship {if _bcbab ,_cgdff :=_da .StringToNumbers (_fbcf .TargetAttr );
+_cgdff &&_fbcf .TypeAttr ==_ea .ThemeType &&_bcbab ==_dgdc ._gfgb [0]{return ;};};for _ ,_dadg :=range _dgdc ._cfcb [0].X ().Relationship {if _dadg .TypeAttr !=_ea .ThemeType {continue ;};_aggda ,_ebeca :=_da .StringToNumbers (_dadg .TargetAttr );if !_ebeca {return ;
+};_cbfa :=_ba .Index (_dgdc ._gfgb ,_aggda );if _cbfa <=0{return ;};_fgg ,_eeda ,_eecg :=_dgdc ._cdca [_cbfa ],_dgdc ._gfgb [_cbfa ],_dgdc ._effg [_cbfa ];_dgdc ._cdca =_ba .Insert (_ba .Delete (_dgdc ._cdca ,_cbfa ,_cbfa +1),0,_fgg );_dgdc ._gfgb =_ba .Insert (_ba .Delete (_dgdc ._gfgb ,_cbfa ,_cbfa +1),0,_eeda );
+_dgdc ._effg =_ba .Insert (_ba .Delete (_dgdc ._effg ,_cbfa ,_cbfa +1),0,_eecg );return ;};};func (_bfecd *Presentation )addLayoutFromSlide (_fdfg Slide ,_fcba []byte ,_cfaa *partCopier )(*_ca .SldLayout ,error ){_afcc :=_ca .NewSldLayout ();if _gffg :=_ed .Unmarshal (_fcba ,_afcc );
+_gffg !=nil {return nil ,_gffg ;};_febf :=len (_bfecd ._dafc )> 0&&len (_bfecd ._cfcb )> 0;var _bafee uint32 ;var _fdae map[string ]bool ;var _aadd string ;if _febf {_aadd =_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .SlideLayoutType ,_ea .SlideMasterType ,_bfecd ._afcb [0]);
+var _fddg error ;if _bafee ,_fddg =_bfecd .nextSlideLayoutListID ();_fddg !=nil {return nil ,_fddg ;};_fbdeb ,_fddg :=_ed .Marshal (_bfecd ._dafc [0]);if _fddg !=nil {return nil ,_fddg ;};_fdae =_gcf (_fbdeb );};_eagfc :=_bfecd ._gbda [_ea .SlideLayoutType ]+1;
+if len (_bfecd ._edbg )> 0{_eagfc =max (_eagfc ,_ba .Max (_bfecd ._edbg )+1);};for {_cdae :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideLayoutType ,_eagfc );if !_bfecd .isExtraFile (_cdae )&&!_bfecd .isExtraFile (_ac .RelationsPathFor (_cdae )){break ;
+};_eagfc ++;};_bebb :=_bf .NewRelationships ();_aggd (_bebb ,_fdfg .getSlideLayoutRels (),"");_ccad :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideLayoutType ,_eagfc );if _geea :=_cfaa .copyRels (_bebb .X (),_ccad ,_ccad ,_ea .SlideType ,_ea .SlideMasterType ,_ea .HyperLinkType );
+_geea !=nil {return nil ,_geea ;};_bfecd ._efgcg =append (_bfecd ._efgcg ,_afcc );_bfecd ._edbg =append (_bfecd ._edbg ,_eagfc );_bbab :=map[string ]bool {};_dgda :=false ;for _ ,_acde :=range _bebb .Relationships (){switch _acde .Type (){case _ea .SlideType :_bbab [_acde .ID ()]=true ;
+_bebb .Remove (_acde );case _ea .SlideMasterType :if _febf &&!_dgda {_acde .SetTarget (_aadd );_dgda =true ;}else {_bebb .Remove (_acde );};};};if _febf &&!_dgda {_bebb .AddRelationshipAvoiding (_aadd ,_ea .SlideMasterType ,_gcf (_fcba ));};if _afcc .CSld !=nil {_daee (_afcc .CSld .SpTree ,func (_febd string )(string ,bool ){return _febd ,!_bbab [_febd ]});
+_cabc (_afcc .CSld .SpTree );};_bfecd ._bfc =append (_bfecd ._bfc ,_bebb );if _febf {_gdcc :=_bfecd ._cfcb [0].AddRelationshipAvoiding (_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .SlideMasterType ,_ea .SlideLayoutType ,_eagfc ),_ea .SlideLayoutType ,_fdae );
+_fbgg :=_ca .NewCT_SlideLayoutIdListEntry ();_fbgg .IdAttr =_ea .Uint32 (_bafee );_fbgg .RIdAttr =_gdcc .ID ();if _bfecd ._dafc [0].SldLayoutIdLst ==nil {_bfecd ._dafc [0].SldLayoutIdLst =_ca .NewCT_SlideLayoutIdList ();};_bfecd ._dafc [0].SldLayoutIdLst .SldLayoutId =append (_bfecd ._dafc [0].SldLayoutIdLst .SldLayoutId ,_fbgg );
+};_bfecd .ContentTypes .AddOverride (_ccad ,_ea .SlideLayoutContentType );return _afcc ,nil ;};
+
+// GetPlaceholderByIndex returns a placeholder given its index.  If there are multiplace
+// placeholders of the same index, this method returns the first one.  You must use the
+// PlaceHolders() method to access the others.
+func (_gagfe Slide )GetPlaceholderByIndex (idx uint32 )(PlaceHolder ,error ){for _ ,_acgc :=range _gagfe ._bace .CSld .SpTree .GroupShapeChoice {if _acgc .Sp !=nil &&_acgc .Sp .NvSpPr !=nil &&_acgc .Sp .NvSpPr .NvPr !=nil &&_acgc .Sp .NvSpPr .NvPr .Ph !=nil {if (idx ==0&&_acgc .Sp .NvSpPr .NvPr .Ph .IdxAttr ==nil )||(_acgc .Sp .NvSpPr .NvPr .Ph .IdxAttr !=nil &&*_acgc .Sp .NvSpPr .NvPr .Ph .IdxAttr ==idx ){return PlaceHolder {_acgc .Sp ,_gagfe ._bace },nil ;
+};};};return PlaceHolder {},_ab .New ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072");};
+
+// GridSpacing returns the GridSpacing property.
+func (_fcedg ViewProperties )GridSpacing ()*_fc .CT_PositiveSize2D {return _fcedg ._gbebf .GridSpacing };func _dggc (_dfdfa _ca .ST_TransitionInOutDirectionType )TransitionDirection {if _dfdfa ==_ca .ST_TransitionInOutDirectionTypeIn {return DirectionIn ;
+};return DirectionOut ;};
+
+// SetNotesSize sets the notes page size in EMU.
+func (_bffe *Presentation )SetNotesSize (sz SlideScreenSize ){if _bffe ._ccfeb .NotesSz ==nil {_bffe ._ccfeb .NotesSz =_fc .NewCT_PositiveSize2D ();};_bffe ._ccfeb .NotesSz .CxAttr =int64 (sz [0]);_bffe ._ccfeb .NotesSz .CyAttr =int64 (sz [1]);};func _afbd (_agcc []byte ,_cecc func (_dabd string )string )([]byte ,error ){_dddc :=_ed .NewDecoder (_bad .NewReader (_agcc ));
+var _aced _bad .Buffer ;_cbb :=0;for {_cgbg :=int (_dddc .InputOffset ());_bfaa ,_bafg :=_dddc .Token ();if _bafg ==_ge .EOF {break ;};if _bafg !=nil {return nil ,_bafg ;};_edcfb ,_fbgb :=_bfaa .(_ed .StartElement );if !_fbgb {continue ;};_ebfb :=_dbbd .FindAllSubmatchIndex (_agcc [_cgbg :int (_dddc .InputOffset ())],-1);
+if len (_ebfb )!=len (_edcfb .Attr ){return nil ,_dbg .Errorf ("\u0063\u0061\u006e\u006e\u006ft\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0074\u0068\u0065\u0020\u0061\u0074t\u0072\u0069\u0062\u0075\u0074\u0065\u0073\u0020\u006f\u0066\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0025\u0073",_edcfb .Name .Local );
+};for _feceg ,_fea :=range _edcfb .Attr {if !_ceda (_fea .Name ){continue ;};_gecb ,_aede :=_cgbg +_ebfb [_feceg ][4]+1,_cgbg +_ebfb [_feceg ][5]-1;_aced .Write (_agcc [_cbb :_gecb ]);if _bgeca :=_ed .EscapeText (&_aced ,[]byte (_cecc (_fea .Value )));
+_bgeca !=nil {return nil ,_bgeca ;};_cbb =_aede ;};};_aced .Write (_agcc [_cbb :]);return _aced .Bytes (),nil ;};func (_agga *chart )RelId ()string {return _agga ._dgb };
+
+// Notes represents the speaker notes attached to a slide.
+type Notes struct{_ggea *_ca .Notes };var (SlideScreenSize16x9 =SlideScreenSize {12192000,6858000};SlideScreenSize4x3 =SlideScreenSize {9144000,6858000};SlideScreenSizeA4 =SlideScreenSize {9906000,6858000};SlideScreenSizeNotesPortrait =SlideScreenSize {6858000,9144000};
+);func (_cgeb *partCopier )copyChart (_ebcc string ,_abcg int )(string ,bool ,error ){_bdfa :=_cgeb .nextChartNumber ();_gdeg :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ChartType ,_bdfa );if _cgeb .partTaken (_gdeg ){return "",false ,_dbg .Errorf ("\u0063\u0068\u0061\u0072t \u0070\u0061\u0072\u0074\u0020\u0025\u0073\u0020\u0069\u0073\u0020\u0074\u0061\u006be\u006e",_gdeg );
+};_cgeb ._fdb [_ebcc ]=_gdeg ;_gea ,_fceb :=_ed .Marshal (_cgeb ._bed ._gfgc [_abcg ]._cdc );if _fceb !=nil {return "",false ,_fceb ;};_afgg :=_gc .NewChartSpace ();if _ebae :=_ed .Unmarshal (_gea ,_afgg );_ebae !=nil {return "",false ,_ebae ;};_afed :=_bf .NewRelationships ();
+_aggd (_afed ,_cgeb ._bed ._ebe [_abcg ],"");if _gbfc :=_cgeb .copyRels (_afed .X (),_ebcc ,_gdeg );_gbfc !=nil {return "",false ,_gbfc ;};_cgeb ._bce =append (_cgeb ._bce ,&chart {_cdc :_afgg ,_bdgf :_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .ChartType ,_bdfa )});
+_cgeb ._gec =append (_cgeb ._gec ,_afed );return _gdeg ,true ,nil ;};func (_acba *Presentation )ensureNotesMaster (){if len (_acba ._afcbe )> 0{return ;};_fcgb :=_ca .NewNotesMaster ();_fcgb .ClrMap .Bg1Attr =_fc .ST_ColorSchemeIndexLt1 ;_fcgb .ClrMap .Bg2Attr =_fc .ST_ColorSchemeIndexLt2 ;
+_fcgb .ClrMap .Tx1Attr =_fc .ST_ColorSchemeIndexDk1 ;_fcgb .ClrMap .Tx2Attr =_fc .ST_ColorSchemeIndexDk2 ;_fcgb .ClrMap .Accent1Attr =_fc .ST_ColorSchemeIndexAccent1 ;_fcgb .ClrMap .Accent2Attr =_fc .ST_ColorSchemeIndexAccent2 ;_fcgb .ClrMap .Accent3Attr =_fc .ST_ColorSchemeIndexAccent3 ;
+_fcgb .ClrMap .Accent4Attr =_fc .ST_ColorSchemeIndexAccent4 ;_fcgb .ClrMap .Accent5Attr =_fc .ST_ColorSchemeIndexAccent5 ;_fcgb .ClrMap .Accent6Attr =_fc .ST_ColorSchemeIndexAccent6 ;_fcgb .ClrMap .HlinkAttr =_fc .ST_ColorSchemeIndexHlink ;_fcgb .ClrMap .FolHlinkAttr =_fc .ST_ColorSchemeIndexFolHlink ;
+_ccef :=_fcgb .CSld .SpTree ;_baebf (_ccef );_ebfga :=_dbbb (_ccef ,2,"\u0053l\u0069\u0064\u0065\u0020I\u006d\u0061\u0067\u0065\u0020P\u006ca\u0063e\u0068\u006f\u006c\u0064\u0065\u0072\u00201",_ca .ST_PlaceholderTypeSldImg ,_ea .Uint32 (2),false );_afdc (_ebfga ,685800,1143000,5486400,3086100);
+_ebbc :=_dbbb (_ccef ,3,"\u004e\u006f\u0074\u0065s \u0050\u006c\u0061\u0063\u0065\u0068\u006f\u006c\u0064\u0065\u0072\u0020\u0032",_ca .ST_PlaceholderTypeBody ,_ea .Uint32 (3),true );_ebbc .NvSpPr .NvPr .Ph .SzAttr =_ca .ST_PlaceholderSizeQuarter ;_afdc (_ebbc ,685800,4400550,5486400,3600450);
+_fcgb .NotesStyle =_fc .NewCT_TextListStyle ();_eggg :=_fc .NewCT_TextParagraphProperties ();_gbde :=_c .MakeParagraphProperties (_eggg );_gbde .SetLeftMargin (0);_gbde .SetAlign (_fc .ST_TextAlignTypeL );_eggg .DefRPr =_fc .NewCT_TextCharacterProperties ();
+_gacca :=_c .MakeRunProperties (_eggg .DefRPr );_gacca .SetSize (12*_bg .Point );_gacca .SetKerning (12*_bg .Point );_fcgb .NotesStyle .Lvl1pPr =_eggg ;_acba ._afcbe =append (_acba ._afcbe ,_fcgb );_acba ._ecdf =append (_acba ._ecdf ,1);_bcaeb :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .NotesMasterType ,1);
+_acba .ContentTypes .AddOverride (_bcaeb ,_ea .NotesMasterContentType );_bdgfg :=1;for _ ,_bdfd :=range _acba ._gfgb {if _bdfd >=_bdgfg {_bdgfg =_bdfd +1;};};_acba ._cdca =append (_acba ._cdca ,_ebac ());_acba ._gfgb =append (_acba ._gfgb ,_bdgfg );_acba ._effg =append (_acba ._effg ,_bf .NewRelationships ());
+_eafa :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .ThemeType ,_bdgfg );_acba .ContentTypes .AddOverride (_eafa ,_ea .ThemeContentType );_gcgd :=_bf .NewRelationships ();_gcgd .AddAutoRelationship (_ea .DocTypePresentation ,_ea .NotesMasterType ,_bdgfg ,_ea .ThemeType );
+_acba ._fabc =append (_acba ._fabc ,_gcgd );_ebba :=_acba ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,1,_ea .NotesMasterType );if _acba ._ccfeb .NotesMasterIdLst ==nil {_acba ._ccfeb .NotesMasterIdLst =_ca .NewCT_NotesMasterIdList ();
+};_bdgfe :=_ca .NewCT_NotesMasterIdListEntry ();_bdgfe .IdAttr =_ebba .ID ();_acba ._ccfeb .NotesMasterIdLst .NotesMasterId =_bdgfe ;};
+
+// String returns the effect's OOXML element name, or "none".
+func (_cafbd TransitionType )String ()string {if int (_cafbd )< len (_caabg ){return _caabg [_cafbd ];};return _dbg .Sprintf ("\u0054r\u0061n\u0073\u0069\u0074\u0069\u006fn\u0054\u0079p\u0065\u0028\u0025\u0064\u0029",byte (_cafbd ));};
+
+// Name returns the name of the slide layout.
+func (_cdcaa SlideLayout )Name ()string {if _cdcaa ._fbfcd .CSld !=nil &&_cdcaa ._fbfcd .CSld .NameAttr !=nil {return *_cdcaa ._fbfcd .CSld .NameAttr ;};return "";};
+
+// SetType sets the slide size type attribute, e.g. pml.ST_SlideSizeTypeA4.
+// Passing pml.ST_SlideSizeTypeUnset removes the attribute, which is what
+// PowerPoint writes for its widescreen default.
+func (_aecb SlideSize )SetType (t _ca .ST_SlideSizeType ){_aecb ._egbc .TypeAttr =t };
+
+// AddParagraph adds a paragraph to the text box
+func (_edgb TextBox )AddParagraph ()_c .Paragraph {_bead :=_fc .NewCT_TextParagraph ();_gbbc :=_fggg (_edgb ._dfdf );_gbbc .P =append (_gbbc .P ,_bead );return _c .MakeParagraph (_bead );};func _gefc (_cgcb *_fc .CT_ColorMapping ,_aecc *_fc .Theme ,_bfef _fc .ST_SchemeColorVal )*_fc .CT_Color {if _aecc ==nil ||_aecc .ThemeElements ==nil ||_aecc .ThemeElements .ClrScheme ==nil {return nil ;
+};if _cgcb ==nil {_cgcb =&_fc .CT_ColorMapping {};};var _fddd _fc .ST_ColorSchemeIndex ;switch _bfef {case _fc .ST_SchemeColorValBg1 :_fddd =_cgcb .Bg1Attr ;case _fc .ST_SchemeColorValBg2 :_fddd =_cgcb .Bg2Attr ;case _fc .ST_SchemeColorValTx1 :_fddd =_cgcb .Tx1Attr ;
+case _fc .ST_SchemeColorValTx2 :_fddd =_cgcb .Tx2Attr ;case _fc .ST_SchemeColorValAccent1 :_fddd =_cgcb .Accent1Attr ;case _fc .ST_SchemeColorValAccent2 :_fddd =_cgcb .Accent2Attr ;case _fc .ST_SchemeColorValAccent3 :_fddd =_cgcb .Accent3Attr ;case _fc .ST_SchemeColorValAccent4 :_fddd =_cgcb .Accent4Attr ;
+case _fc .ST_SchemeColorValAccent5 :_fddd =_cgcb .Accent5Attr ;case _fc .ST_SchemeColorValAccent6 :_fddd =_cgcb .Accent6Attr ;case _fc .ST_SchemeColorValHlink :_fddd =_cgcb .HlinkAttr ;case _fc .ST_SchemeColorValFolHlink :_fddd =_cgcb .FolHlinkAttr ;case _fc .ST_SchemeColorValDk1 :_fddd =_fc .ST_ColorSchemeIndexDk1 ;
+case _fc .ST_SchemeColorValDk2 :_fddd =_fc .ST_ColorSchemeIndexDk2 ;case _fc .ST_SchemeColorValLt1 :_fddd =_fc .ST_ColorSchemeIndexLt1 ;case _fc .ST_SchemeColorValLt2 :_fddd =_fc .ST_ColorSchemeIndexLt2 ;};_beba :=_aecc .ThemeElements .ClrScheme ;switch _fddd {case _fc .ST_ColorSchemeIndexDk1 :return _beba .Dk1 ;
+case _fc .ST_ColorSchemeIndexDk2 :return _beba .Dk2 ;case _fc .ST_ColorSchemeIndexLt1 :return _beba .Lt1 ;case _fc .ST_ColorSchemeIndexLt2 :return _beba .Lt2 ;case _fc .ST_ColorSchemeIndexAccent1 :return _beba .Accent1 ;case _fc .ST_ColorSchemeIndexAccent2 :return _beba .Accent2 ;
+case _fc .ST_ColorSchemeIndexAccent3 :return _beba .Accent3 ;case _fc .ST_ColorSchemeIndexAccent4 :return _beba .Accent4 ;case _fc .ST_ColorSchemeIndexAccent5 :return _beba .Accent5 ;case _fc .ST_ColorSchemeIndexAccent6 :return _beba .Accent6 ;case _fc .ST_ColorSchemeIndexHlink :return _beba .Hlink ;
+case _fc .ST_ColorSchemeIndexFolHlink :return _beba .FolHlink ;};return nil ;};
+
+// SetShowJump makes clicking the text box navigate the running slide show.
+func (_efc TextBox )SetShowJump (j _c .ShowJump )_c .Hyperlink {_gbc :=_eccb (_efc .nonVisualProps ());_gbc .SetShowJump (j );return _gbc ;};
+
+// Image is an image within a slide.
+type Image struct{_add *_ca .CT_Picture };
 
 // GetPlaceholder returns a placeholder given its type.  If there are multiplace
 // placeholders of the same type, this method returns the first one.  You must use the
 // PlaceHolders() method to access the others.
-func (_ceecc Slide )GetPlaceholder (t _cbe .ST_PlaceholderType )(PlaceHolder ,error ){for _ ,_edag :=range _ceecc ._dddg .CSld .SpTree .GroupShapeChoice {if _edag .Sp !=nil &&_edag .Sp .NvSpPr !=nil &&_edag .Sp .NvSpPr .NvPr !=nil &&_edag .Sp .NvSpPr .NvPr .Ph !=nil {if _edag .Sp .NvSpPr .NvPr .Ph .TypeAttr ==t {return PlaceHolder {_edag .Sp ,_ceecc ._dddg },nil ;
-};};};return PlaceHolder {},_ag .New ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072");};func (_feed TextBox )existingNonVisualProps ()*_af .CT_NonVisualDrawingProps {if _feed ._fcgeab ==nil ||_feed ._fcgeab .NvSpPr ==nil {return nil ;
-};return _feed ._fcgeab .NvSpPr .CNvPr ;};
+func (_bbcb Slide )GetPlaceholder (t _ca .ST_PlaceholderType )(PlaceHolder ,error ){for _ ,_fadbg :=range _bbcb ._bace .CSld .SpTree .GroupShapeChoice {if _fadbg .Sp !=nil &&_fadbg .Sp .NvSpPr !=nil &&_fadbg .Sp .NvSpPr .NvPr !=nil &&_fadbg .Sp .NvSpPr .NvPr .Ph !=nil {if _fadbg .Sp .NvSpPr .NvPr .Ph .TypeAttr ==t {return PlaceHolder {_fadbg .Sp ,_bbcb ._bace },nil ;
+};};};return PlaceHolder {},_ab .New ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066i\u006e\u0064\u0020\u0070\u006c\u0061\u0063\u0065\u0068\u006fl\u0064\u0065\u0072");};
 
-// GetTextBoxes returns a list of all text boxes from a slide.
-func (_ebbg Slide )GetTextBoxes ()[]*TextBox {_eead :=[]*TextBox {};_dbbe :=_ebbg ._dddg .CSld .SpTree .GroupShapeChoice ;for _ ,_adcf :=range _dbbe {if _adcf .Sp !=nil &&_adcf .Sp .NvSpPr .CNvSpPr .TxBoxAttr !=nil &&*_adcf .Sp .NvSpPr .CNvSpPr .TxBoxAttr {_eead =append (_eead ,&TextBox {_adcf .Sp });
-};};return _eead ;};const (DirectionDefault TransitionDirection =iota ;DirectionLeft ;DirectionRight ;DirectionUp ;DirectionDown ;DirectionLeftUp ;DirectionRightUp ;DirectionLeftDown ;DirectionRightDown ;DirectionHorizontal ;DirectionVertical ;DirectionIn ;
-DirectionOut ;DirectionHorizontalIn ;DirectionHorizontalOut ;DirectionVerticalIn ;DirectionVerticalOut ;);
+// Clear clears the placeholder contents and adds a single empty paragraph.  The
+// empty paragrah is required by PowerPoint or it will report the file as being
+// invalid.
+func (_ecbc PlaceHolder )Clear (){_ecbc .ClearAll ();_adgd :=_fc .NewCT_TextParagraph ();_ecbc ._cega .TxBody .P =[]*_fc .CT_TextParagraph {_adgd };_adgd .EndParaRPr =_fc .NewCT_TextCharacterProperties ();_c .MakeRunProperties (_adgd .EndParaRPr ).SetLanguage ("\u0065\u006e\u002dU\u0053");
+};const (TransitionNone TransitionType =iota ;TransitionCut ;TransitionFade ;TransitionBlinds ;TransitionChecker ;TransitionComb ;TransitionRandomBar ;TransitionCover ;TransitionPull ;TransitionPush ;TransitionWipe ;TransitionStrips ;TransitionSplit ;TransitionWheel ;
+TransitionZoom ;TransitionCircle ;TransitionDiamond ;TransitionDissolve ;TransitionNewsflash ;TransitionPlus ;TransitionRandom ;TransitionWedge ;);func _bcd (_ced *_fc .CT_NonVisualDrawingProps ,_gce _bf .Hyperlink )_c .Hyperlink {if _ced ==nil ||_bf .Relationship (_gce ).X ()==nil {return _c .Hyperlink {};
+};_dgafc :=_eccb (_ced );_dgafc .SetTarget (_gce );return _dgafc ;};
+
+// NormalViewPr returns the NormalViewPr property.
+func (_bceb ViewProperties )NormalViewPr ()*_ca .CT_NormalViewProperties {return _bceb ._gbebf .NormalViewPr ;};func _fggg (_dffd *_ca .CT_Shape )*_fc .CT_TextBody {if _dffd .TxBody ==nil {_dffd .TxBody =_gbbcd ();};return _dffd .TxBody ;};
+
+// CopySlide copies slide s, from this or another presentation, and inserts
+// it as the last slide.
+//
+// Every relationship the slide's XML names by ID is re-homed in the copy.
+// Media, hyperlink targets and slide jumps within the presentation are
+// shared with the slide; charts, embeddings, tags and the other parts the
+// copy refers to are copied with new part numbers, as is every part when the
+// slide comes from another presentation, so each such copy adds its own copy
+// of the slide's media. When no chart part name is free for a chart's copy,
+// a copy within the presentation shares the chart and a copy from another
+// presentation fails, leaving this presentation as it was.
+//
+// The slide's relationships to SmartArt drawings, which the diagrams' data
+// parts name, keep their IDs in the copy. Modern comments are not copied.
+//
+// A hyperlink or click sound whose target cannot be copied is removed, as is
+// a preserved unknown element; any other reference to such a target is left
+// empty. Relationships no ID in the slide's XML names, such as notes, are
+// not copied.
+func (_ceac *Presentation )CopySlide (s Slide )(Slide ,error ){_gdab :=s .GetSlideLayout ();if _gdab ==nil {return Slide {},_ab .New ("\u0073\u006c\u0069\u0064e \u0068\u0061\u0073\u0020\u006e\u006f\u0020\u006c\u0061\u0079\u006f\u0075\u0074");};_fcecf :=-1;
+if s ._gfeda !=nil {_fcecf =s ._gfeda .slidePosition (s );};if _fcecf < 0||_fcecf >=len (s ._gfeda ._cadaf ){return Slide {},_ab .New ("\u0073\u006c\u0069\u0064\u0065\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0069\u006e \u0069t\u0073\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e");
+};var _ebg layoutCopyKey ;var _cegf []byte ;_gdac :=!_ba .Contains (_ceac ._efgcg ,_gdab );if _gdac {var _bfcg error ;if _ebg ,_cegf ,_bfcg =_gega (s ,_gdab );_bfcg !=nil {return Slide {},_bfcg ;};if _gfgbd ,_cdcc :=_ceac ._def [_ebg ];_cdcc {_gdab ,_gdac =_gfgbd ,false ;
+};};_deeg ,_fgda :=_ed .Marshal (s ._bace );if _fgda !=nil {return Slide {},_fgda ;};_ccdb :=_ca .NewSld ();if _edfdf :=_ed .Unmarshal (_deeg ,_ccdb );_edfdf !=nil {return Slide {},_edfdf ;};_ffdf :=_ceac .nextSlidePartNumber ();_ecbg :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ffdf );
+_cbcg :=_bf .NewRelationships ();_eecd :=_cegea (_ceac ,s ._gfeda );_aecg :=_ceac .TmpPath ;_fbbe :=func (_fge error )(Slide ,error ){_ce .Restore (&_ceac .TmpPath ,_aecg ,_eecd ._faa );return Slide {},_fge };_cedd :=slideRelHomer {_dafb :s .getSlideRels (),_cbfc :_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,s ._gfeda ._cadaf [_fcecf ]),_gaa :_cbcg ,_fdcc :_ecbg ,_fdbc :_eecd ,_gefd :s ._gfeda ==_ceac ,_caaga :map[string ]relHome {},_abbff :map[string ]bool {}};
+_cebf :=map[string ]bool {};if _ ,_cafe :=_afbd (_deeg ,func (_fgfe string )string {_cebf [_fgfe ]=true ;return _fgfe });_cafe !=nil {return _fbbe (_cafe );};for _ ,_adag :=range _cedd ._dafb .Relationships (){if _adag .Type ()==_cgeba &&_cebf [_adag .ID ()]{for _ ,_acdb :=range s ._gfeda .diagramDrawingRefs (_edcfa (_cedd ._cbfc ,_adag .Target ())){_cedd ._abbff [_acdb ]=true ;
+};};};for _ ,_cbef :=range _cedd ._dafb .Relationships (){if _cbef .Type ()==_eecf &&_cedd ._abbff [_cbef .ID ()]{_cedd .carry (_cbef .X ());};};_ddebg :=_cbcg .AddRelationshipAvoiding ("",_ea .SlideLayoutType ,_cedd ._abbff );if s ._gfeda !=_ceac {_cabc (_ccdb .CSld .SpTree );
+};_daee (_ccdb .CSld .SpTree ,func (_bac string )(string ,bool ){_ ,_gdaab :=_cedd .rehome (_bac );return _bac ,_gdaab });_ccdb .Extra =_ba .DeleteFunc (_ccdb .Extra ,func (_adfc _ea .Any )bool {_ceab ,_cffg :=_adfc .(*_ea .XSDAny );return _cffg &&!_cedd .rehomesAll (_ceab );
+});if _ccdb .ExtLst !=nil {_ccdb .ExtLst .Ext =_ba .DeleteFunc (_ccdb .ExtLst .Ext ,func (_dbce *_ca .CT_Extension )bool {return _ba .ContainsFunc (_dbce .Any ,func (_dabe _ea .Any )bool {_afeg ,_fgee :=_dabe .(*_ea .XSDAny );return _fgee &&_cedd .namesType (_afeg ,_eaac );
+});});};if _cedd ._cadf !=nil {return _fbbe (_cedd ._cadf );};if _deeg ,_fgda =_ed .Marshal (_ccdb );_fgda !=nil {return _fbbe (_fgda );};if _deeg ,_fgda =_afbd (_deeg ,func (_bfdc string )string {_adca ,_ :=_cedd .rehome (_bfdc );return _adca });_fgda !=nil {return _fbbe (_fgda );
+};if _cedd ._cadf !=nil {return _fbbe (_cedd ._cadf );};_ccdb =_ca .NewSld ();if _fccge :=_ed .Unmarshal (_deeg ,_ccdb );_fccge !=nil {return _fbbe (_fccge );};if _gdac {if _gdab ,_fgda =_ceac .addLayoutFromSlide (s ,_cegf ,_eecd );_fgda !=nil {return _fbbe (_fgda );
+};if _ceac ._def ==nil {_ceac ._def =map[layoutCopyKey ]*_ca .SldLayout {};};_ceac ._def [_ebg ]=_gdab ;};_eecd .commit ();_ddebg .SetTarget (_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .SlideLayoutType ,_ceac ._edbg [_ba .Index (_ceac ._efgcg ,_gdab )]));
+_dfad :=_ca .NewCT_SlideIdListEntry ();_dfad .IdAttr =_ceac .nextSlideID ();_ceac ._ccfeb .SldIdLst .SldId =append (_ceac ._ccfeb .SldIdLst .SldId ,_dfad );_ceac ._degf =append (_ceac ._degf ,_ccdb );_ceac ._cadaf =append (_ceac ._cadaf ,_ffdf );_ceac ._befg =append (_ceac ._befg ,_cbcg );
+_gbbg :=_ceac ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,_ffdf ,_ea .SlideType );_dfad .RIdAttr =_gbbg .ID ();_ceac .ContentTypes .AddOverride (_ecbg ,_ea .SlideContentType );return Slide {_dfad ,_ccdb ,_ceac },nil ;
+};func _ag (_eca uint32 )*_ca .CT_TLTimeTargetElement {_agg :=_ca .NewCT_TLTimeTargetElement ();_agg .TLTimeTargetElementChoice .SpTgt =_ca .NewCT_TLShapeTargetElement ();_agg .TLTimeTargetElementChoice .SpTgt .SpidAttr =_eca ;return _agg ;};
+
+// Less is for implementing sorting of two locations. Symbols share the same location if they are in the same paragraph or table. One location is 'less' than another first by y coordinate, if y coordinates are equal or differ by less than yEpsilon, then x coordinates are compared, then if they are also equal, indexes of locations in the table are compared, then positions of locations in a paragraph.
+func (_cgae sort2d )Less (i ,j int )bool {_gfg ,_caecc :=_cgae [i ],_cgae [j ];_ggf ,_dgg :=_gfg ._bab ,_caecc ._bab ;_fagd ,_bdd :=len (_ggf )-1,len (_dgg )-1;_dda ,_fcb :=0,0;for {_agbf ,_abb ,_bggc ,_gae ,_fga ,_cbg ,_faeb ,_dffb :=_ggf [_dda ]._adf ,_dgg [_fcb ]._adf ,_ggf [_dda ]._cca ,_dgg [_fcb ]._cca ,_ggf [_dda ]._dfg ,_dgg [_fcb ]._dfg ,_ggf [_dda ]._eee ,_dgg [_fcb ]._eee ;
+if _agbf ==_abb ||((_db .Abs (float64 (_agbf )-float64 (_abb ))< _dab )&&((_agbf >=_abb &&_agbf <=_gae )||(_abb >=_agbf &&_abb <=_bggc ))&&(_faeb < _cbg ||_fga > _dffb )){if _fga ==_cbg {if _dda < _fagd &&_fcb < _bdd {_dda ++;_fcb ++;continue ;};if _dda >=_fagd &&_fcb >=_bdd {break ;
+};return _dda >=_fagd ;}else {return _fga < _cbg ;};}else {return _agbf < _abb ;};};_eadg ,_ega ,_bfa ,_baec :=_gfg ._gfe ,_caecc ._gfe ,_gfg ._adg ,_caecc ._adg ;if _eadg ==_ega {return _bfa <=_baec ;};return _eadg < _ega ;};func _aa (_badc uint32 ,_fb EntranceEffect ,_cge func ()uint32 )[]*_ca .CT_TimeNodeListChoice {switch _fb {case EntranceFade :return []*_ca .CT_TimeNodeListChoice {_bba (_badc ,_cge ),_aba (_badc ,_cge )};
+case EntranceFlyIn :return []*_ca .CT_TimeNodeListChoice {_bba (_badc ,_cge ),_dbc (_badc ,"\u0070\u0070\u0074_\u0078","\u0023\u0070\u0070\u0074\u005f\u0078","\u0023\u0070\u0070\u0074\u005f\u0078",_cge ),_dbc (_badc ,"\u0070\u0070\u0074_\u0079","\u0031\u002b\u0023\u0070\u0070\u0074\u005f\u0068\u002f\u0032","\u0023\u0070\u0070\u0074\u005f\u0079",_cge )};
+default:return []*_ca .CT_TimeNodeListChoice {_bba (_badc ,_cge )};};};type slideRelHomer struct{_dafb ,_gaa _bf .Relationships ;_cbfc ,_fdcc string ;_fdbc *partCopier ;_gefd bool ;_caaga map[string ]relHome ;_abbff map[string ]bool ;_cadf error ;};
+
+// AddTable adds an empty table to a slide.
+func (_cgcg Slide )AddTable ()*_bf .Table {_cfgdf :=_ca .NewCT_GroupShapeChoice ();_cgcg ._bace .CSld .SpTree .GroupShapeChoice =append (_cgcg ._bace .CSld .SpTree .GroupShapeChoice ,_cfgdf );_adab :=_ca .NewCT_GraphicalObjectFrame ();_cfgdf .GraphicFrame =_adab ;
+_adab .NvGraphicFramePr .CNvPr .IdAttr =_ebfba (_cgcg ._bace .CSld .SpTree );_adab .Xfrm .Off =_fc .NewCT_Point2D ();_cgbc :=int64 (1);_adab .Xfrm .Off .XAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_cgbc };_adab .Xfrm .Off .YAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_cgbc };
+_egcdb :=_adab .Graphic .CT_GraphicalObject .GraphicData ;_egcdb .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0074\u0061\u0062\u006c\u0065";
+_fdfe :=_bf .NewTableWithXfrm (_adab .Xfrm );_egcdb .Any =append (_egcdb .Any ,_fdfe .X ());return _fdfe ;};
+
+// SlideMasters returns the slide masters defined in the presentation.
+func (_bbeg *Presentation )SlideMasters ()[]SlideMaster {_cgfd :=[]SlideMaster {};for _fabef ,_fgfbe :=range _bbeg ._dafc {if _fabef < len (_bbeg ._cfcb ){_cgfd =append (_cgfd ,SlideMaster {_bbeg ,_bbeg ._cfcb [_fabef ],_fgfbe });};};return _cgfd ;};
+
+// Text returns the notes text with paragraphs separated by line breaks.
+func (_edfa Notes )Text ()string {_gbba :=_edfa .bodyShape ();if _gbba ==nil ||_gbba .TxBody ==nil {return "";};_aaae :=[]string {};for _ ,_bafa :=range _gbba .TxBody .P {_fbc :=_b .Builder {};for _ ,_efba :=range _bafa .EG_TextRun {if _bgge :=_efba .TextRunChoice .R ;
+_bgge !=nil {_fbc .WriteString (_bgge .T );};};_aaae =append (_aaae ,_fbc .String ());};return _b .Join (_aaae ,"\u000a");};
+
+// ClearHyperlink removes the text box's click link.
+func (_eba TextBox )ClearHyperlink (){_eccc (_eba .existingNonVisualProps ())};type relHome struct{_fccd string ;_bdgg bool ;};func (_acccb *Slide )masterIndex (_bbdf int )int {if len (_acccb ._gfeda ._dafc )==0{return -1;};if _bbdf >=0{if _efbb :=_gebff (_acccb ._gfeda ._bfc [_bbdf ],_ea .SlideMasterType ,_acccb ._gfeda ._afcb );
+_efbb >=0{return _efbb ;};};return 0;};
+
+// X returns the inner wrapped XML type.
+func (_efcdc ViewProperties )X ()*_ca .ViewPr {return _efcdc ._gbebf };
+
+// AddImage adds an image textbox to a slide.
+func (_bfbdf Slide )AddImage (img _bf .ImageRef )Image {_cfabe :=_ca .NewCT_GroupShapeChoice ();_bfbdf ._bace .CSld .SpTree .GroupShapeChoice =append (_bfbdf ._bace .CSld .SpTree .GroupShapeChoice ,_cfabe );_agee :=_ca .NewCT_Picture ();_cfabe .Pic =_agee ;
+_agee .NvPicPr .CNvPr .IdAttr =_ebfba (_bfbdf ._bace .CSld .SpTree );_agee .NvPicPr .CNvPicPr =_fc .NewCT_NonVisualPictureProperties ();_agee .NvPicPr .CNvPicPr .PicLocks =_fc .NewCT_PictureLocking ();_agee .NvPicPr .CNvPicPr .PicLocks .NoChangeAspectAttr =_ea .Bool (true );
+_agee .BlipFill =_fc .NewCT_BlipFillProperties ();_agee .BlipFill .Blip =_fc .NewCT_Blip ();_bgbf :=_bfbdf .AddImageToRels (img );_agee .BlipFill .Blip .EmbedAttr =_ea .String (_bgbf );_agee .BlipFill .FillModePropertiesChoice .Stretch =_fc .NewCT_StretchInfoProperties ();
+_agee .BlipFill .FillModePropertiesChoice .Stretch .FillRect =_fc .NewCT_RelativeRect ();_agee .SpPr =_fc .NewCT_ShapeProperties ();_agee .SpPr .GeometryChoice .PrstGeom =_fc .NewCT_PresetGeometry2D ();_agee .SpPr .GeometryChoice .PrstGeom .PrstAttr =_fc .ST_ShapeTypeRect ;
+_eef :=Image {_agee };_eeacb :=img .Size ();_eef .Properties ().SetWidth (_bg .Distance (_eeacb .X )*_bg .Pixel72 );_eef .Properties ().SetHeight (_bg .Distance (_eeacb .Y )*_bg .Pixel72 );_eef .Properties ().SetPosition (0,0);return _eef ;};var _gga =map[SlideScreenSize ]_ca .ST_SlideSizeType {SlideScreenSize4x3 :_ca .ST_SlideSizeTypeScreen4x3 ,SlideScreenSizeA4 :_ca .ST_SlideSizeTypeA4 };
+
+
+// SetWidth sets width of slide screen size with given value in EMU units.
+func (_gbcd *SlideScreenSize )SetWidth (val int32 ){_gbcd [0]=val };func (_dbeb *Presentation )diagramDrawingRefs (_aae string )[]string {_dgef ,_cfca :=_dbeb .extraFile (_aae );if !_cfca {return nil ;};_ebfa ,_caac :=_dga .Open (_dgef .StoragePath );if _caac !=nil {return nil ;
+};defer _ebfa .Close ();_ddac ,_caac :=_ge .ReadAll (_ebfa );if _caac !=nil {return nil ;};return _fee (_ddac );};func _gega (_gddb Slide ,_bcg *_ca .SldLayout )(layoutCopyKey ,[]byte ,error ){if _gddb ._gfeda ==nil {return layoutCopyKey {},nil ,_ab .New ("\u0073l\u0069\u0064\u0065\u0020h\u0061\u0073\u0020\u006e\u006f \u0070r\u0065s\u0065\u006e\u0074\u0061\u0074\u0069\u006fn");
+};_dcf ,_abee :=_ed .Marshal (_bcg );if _abee !=nil {return layoutCopyKey {},nil ,_abee ;};_efca :=_gd .New ();_efca .Write (_dcf );if _dffe :=_gddb .getSlideLayoutRels ();_dffe .X ()!=nil {_gdgb ,_gcad :=_ed .Marshal (_dffe .X ());if _gcad !=nil {return layoutCopyKey {},nil ,_gcad ;
+};_efca .Write (_gdgb );};_fadd :=layoutCopyKey {_dadf :_gddb ._gfeda ._gebc };copy (_fadd ._efge [:],_efca .Sum (nil ));return _fadd ,_dcf ,nil ;};
+
+// PresentationProperties contains document specific properties.
+type PresentationProperties struct{_eeeb *_ca .PresentationPr };
+
+// HyperlinkURL returns the URL of an external link on the slide.
+func (_aag Slide )HyperlinkURL (h _c .Hyperlink )(string ,bool ){_ffc :=_aag .hyperlinkRelationship (h );if _ffc .X ()==nil ||_ffc .Type ()!=_ea .HyperLinkType {return "",false ;};return _ffc .Target (),true ;};
+
+// Hidden returns true if the slide is skipped during the slide show.
+func (_fbfb Slide )Hidden ()bool {return _fbfb ._bace .ShowAttr !=nil &&!*_fbfb ._bace .ShowAttr };
+
+// AddParagraph adds a new paragraph to a placeholder.
+func (_ecea PlaceHolder )AddParagraph ()_c .Paragraph {_eecb :=_c .MakeParagraph (_fc .NewCT_TextParagraph ());_cdbg :=_fggg (_ecea ._cega );_cdbg .P =append (_cdbg .P ,_eecb .X ());return _eecb ;};func (_cedc Notes )bodyShape ()*_ca .CT_Shape {if _cedc ._ggea ==nil {return nil ;
+};for _ ,_dcgb :=range _cedc ._ggea .CSld .SpTree .GroupShapeChoice {if _dcgb .Sp !=nil &&_dcgb .Sp .NvSpPr !=nil &&_dcgb .Sp .NvSpPr .NvPr !=nil &&_dcgb .Sp .NvSpPr .NvPr .Ph !=nil &&_dcgb .Sp .NvSpPr .NvPr .Ph .TypeAttr ==_ca .ST_PlaceholderTypeBody {return _dcgb .Sp ;
+};};return nil ;};
+
+// NewPresentationProperties constructs a new PresentationProperties.
+func NewPresentationProperties ()PresentationProperties {return PresentationProperties {_eeeb :_ca .NewPresentationPr ()};};func (_bged *Presentation )Validate ()error {if _fcgde :=_bged ._ccfeb .Validate ();_fcgde !=nil {return _fcgde ;};for _eabd ,_dgefd :=range _bged .Slides (){if _eeaa :=_dgefd .ValidateWithPath (_dbg .Sprintf ("\u0053l\u0069\u0064\u0065\u005b\u0025\u0064]",_eabd ));
+_eeaa !=nil {return _eeaa ;};};for _cegff ,_ceaa :=range _bged ._dafc {if _aeaf :=_ceaa .ValidateWithPath (_dbg .Sprintf ("\u0053l\u0069d\u0065\u004d\u0061\u0073\u0074\u0065\u0072\u005b\u0025\u0064\u005d",_cegff ));_aeaf !=nil {return _aeaf ;};};for _abgd ,_gdfg :=range _bged ._efgcg {if _bfda :=_gdfg .ValidateWithPath (_dbg .Sprintf ("\u0053l\u0069d\u0065\u004c\u0061\u0079\u006f\u0075\u0074\u005b\u0025\u0064\u005d",_abgd ));
+_bfda !=nil {return _bfda ;};};return nil ;};func (_beed *partCopier )copyPart (_fbg string )(string ,bool ,error ){_deba :=_adb (_fbg );if _fafa ,_dcdg :=_beed ._fdb [_deba ];_dcdg {return _fafa ,true ,nil ;};if _bfec ,_bafe :=_beed ._bed .extraFile (_fbg );
+_bafe {return _beed .copyExtraFile (_fbg ,_bfec );};if _cgg :=_beed .srcChart (_deba );_cgg >=0{return _beed .copyChart (_deba ,_cgg );};if _fefb ,_bagf :=_beed .srcImage (_fbg );_bagf {return _beed .copyImage (_deba ,_fefb );};return "",false ,nil ;};
+func _dde (_adaf ,_bfbd string )string {_ddga :=_b .Split (_dg .Dir (_adaf ),"\u002f");_bbfc :=_b .Split (_bfbd ,"\u002f");_gge :=0;for _gge < len (_ddga )&&_gge < len (_bbfc )-1&&_ddga [_gge ]==_bbfc [_gge ]{_gge ++;};return _b .Repeat ("\u002e\u002e\u002f",len (_ddga )-_gge )+_b .Join (_bbfc [_gge :],"\u002f");
+};func (_efgb *Presentation )dropSlideJumps (_eae int ){for _ ,_ccee :=range _efgb .jumpHolders (){_ceee :=map[string ]bool {};for _ ,_gag :=range _ccee ._fegc .Relationships (){if _aaga ,_fed :=_cdg (_gag );_fed &&_aaga ==_eae &&_gag .Type ()==_ea .SlideType {_ceee [_gag .ID ()]=true ;
+_ccee ._fegc .Remove (_gag );};};if len (_ceee )==0{continue ;};_ccee .remapHyperlinkRefs (func (_dgaa string )(string ,bool ){return _dgaa ,!_ceee [_dgaa ]});};};func _aba (_fef uint32 ,_aac func ()uint32 )*_ca .CT_TimeNodeListChoice {_dac :=_ca .NewCT_TLAnimateEffectBehavior ();
+_dac .TransitionAttr =_ca .ST_TLAnimateEffectTransitionIn ;_dac .FilterAttr =_ea .String ("\u0066\u0061\u0064\u0065");_dac .CBhvr .CTn .IdAttr =_ea .Uint32 (_aac ());_dac .CBhvr .CTn .DurAttr =_bdf (500);_dac .CBhvr .TgtEl =_ag (_fef );_efd :=_ca .NewCT_TimeNodeListChoice ();
+_efd .AnimEffect =_dac ;return _efd ;};const (_fbbeb ="\u0068\u0074\u0074\u0070\u003a\u002f/\u0073\u0063\u0068\u0065\u006da\u0073\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066\u006f\u0072m\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069c\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073h\u0069\u0070\u0073";
+_aeae ="\u0068\u0074\u0074\u0070\u003a\u002f\u002fp\u0075\u0072\u006c.\u006f\u0063\u006cc\u002e\u006fr\u0067\u002f\u006f\u006f\u0078\u006dl\u002fof\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073";
+_cdcg ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006d\u0061\u0072\u006b\u0075\u0070\u002d\u0063\u006f\u006d\u0070\u0061\u0074\u0069\u0062\u0069\u006ci\u0074\u0079\u002f\u0032\u00300\u0036";
+_cadfc ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078m\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073\u002eo\u0072\u0067\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069o\u006e\u006d\u006c\u002f\u0032\u00300\u0036\u002f\u006da\u0069\u006e";
+_dffa ="\u0068\u0074t\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0063\u006c\u0063\u002e\u006f\u0072\u0067\u002f\u006f\u006f\u0078\u006d\u006c\u002f\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u006d\u006c\u002f\u006d\u0061\u0069\u006e";
+);func _eccb (_bgcc *_fc .CT_NonVisualDrawingProps )_c .Hyperlink {if _bgcc ==nil {return _c .Hyperlink {};};if _bgcc .HlinkClick ==nil {_bgcc .HlinkClick =_fc .NewCT_Hyperlink ();};return _c .MakeHyperlink (_bgcc .HlinkClick );};func _edbgg ()*Presentation {_gbgb :=&Presentation {_ccfeb :_ca .NewPresentation (),_gebc :_fcab .Add (1)};
+_gbgb ._ccfeb .SldIdLst =_ca .NewCT_SlideIdList ();_gbgb ._ccfeb .ConformanceAttr =_gf .ST_ConformanceClassTransitional ;_gbgb .AppProperties =_bf .NewAppProperties ();_gbgb .CoreProperties =_bf .NewCoreProperties ();_gbgb ._fbee =_bf .NewTableStyles ();
+_gbgb .ContentTypes =_bf .NewContentTypes ();_gbgb .Rels =_bf .NewRelationships ();_gbgb ._cgdc =_bf .NewRelationships ();_gbgb ._efbaa =NewPresentationProperties ();_gbgb ._afde =NewViewProperties ();return _gbgb ;};func (_eada *Presentation )nextSlideLayoutListID ()(uint32 ,error ){_dcag :=map[uint32 ]bool {};
+_abaf :=uint64 (2147483647);_aegb :=func (_agdf *uint32 ){if _agdf !=nil {_dcag [*_agdf ]=true ;_abaf =max (_abaf ,uint64 (*_agdf ));};};if _eada ._ccfeb .SldMasterIdLst !=nil {for _ ,_babd :=range _eada ._ccfeb .SldMasterIdLst .SldMasterId {_aegb (_babd .IdAttr );
+};};for _ ,_agbc :=range _eada ._dafc {if _agbc .SldLayoutIdLst !=nil {for _ ,_afeee :=range _agbc .SldLayoutIdLst .SldLayoutId {_aegb (_afeee .IdAttr );};};};if _abaf +2<=_db .MaxUint32 {return uint32 (_abaf +2),nil ;};for _babb :=uint64 (2147483648);
+_babb <=_db .MaxUint32 ;_babb ++{if !_dcag [uint32 (_babb )]{return uint32 (_babb ),nil ;};};return 0,_ab .New ("\u006e\u006f\u0020fr\u0065\u0065\u0020\u0073\u006c\u0069\u0064\u0065\u0020\u006c\u0061\u0079\u006f\u0075\u0074\u0020\u0069\u0064");};
+
+// Type returns the type of the slide layout.
+func (_gcfa SlideLayout )Type ()_ca .ST_SlideLayoutType {return _gcfa ._fbfcd .TypeAttr };func (_dddb *Presentation )removeNotesAt (_aebd int ){_abbd ,_aebgg :=_dddb .notesAt (_aebd );if !_aebgg {return ;};if _dddb .otherNotesOwner (_aebd ,_abbd )>=0{return ;
+};_eccd :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .NotesSlideType ,_dddb ._bcc [_abbd ]);_dddb .ContentTypes .RemoveOverride (_eccd );copy (_dddb ._cabg [_abbd :],_dddb ._cabg [_abbd +1:]);_dddb ._cabg =_dddb ._cabg [:len (_dddb ._cabg )-1];
+copy (_dddb ._bcc [_abbd :],_dddb ._bcc [_abbd +1:]);_dddb ._bcc =_dddb ._bcc [:len (_dddb ._bcc )-1];copy (_dddb ._dggf [_abbd :],_dddb ._dggf [_abbd +1:]);_dddb ._dggf =_dddb ._dggf [:len (_dddb ._dggf )-1];};
+
+// ClearHyperlink removes the image's click link.
+func (_cbca Image )ClearHyperlink (){_eccc (_cbca .existingNonVisualProps ())};func (_eega sort2d )Swap (i ,j int ){_eega [i ],_eega [j ]=_eega [j ],_eega [i ]};
+
+// Index returns the placeholder index
+func (_cafb PlaceHolder )Index ()uint32 {if _cafb ._cega .NvSpPr .NvPr .Ph .IdxAttr ==nil {return 0;};return *_cafb ._cega .NvSpPr .NvPr .Ph .IdxAttr ;};func _daeec (_bdfb TransitionDirection )(_ca .ST_TransitionSideDirectionType ,bool ){switch _bdfb {case DirectionDefault :return _ca .ST_TransitionSideDirectionTypeUnset ,true ;
+case DirectionLeft :return _ca .ST_TransitionSideDirectionTypeL ,true ;case DirectionRight :return _ca .ST_TransitionSideDirectionTypeR ,true ;case DirectionUp :return _ca .ST_TransitionSideDirectionTypeU ,true ;case DirectionDown :return _ca .ST_TransitionSideDirectionTypeD ,true ;
+};return _ca .ST_TransitionSideDirectionTypeUnset ,false ;};
+
+// Text returns text from a presentation as one string separated with line breaks.
+func (_cdcd *PresentationText )Text ()string {_fda :=_bad .NewBuffer ([]byte {});for _ ,_eggd :=range _cdcd .Slides {_fda .WriteString (_eggd .Text ());};return _fda .String ();};func _deaf (_dfbg *_fc .CT_TextListStyle ,_adcd func (**_fc .CT_Hyperlink )){if _dfbg ==nil {return ;
+};for _ ,_edcc :=range []*_fc .CT_TextParagraphProperties {_dfbg .DefPPr ,_dfbg .Lvl1pPr ,_dfbg .Lvl2pPr ,_dfbg .Lvl3pPr ,_dfbg .Lvl4pPr ,_dfbg .Lvl5pPr ,_dfbg .Lvl6pPr ,_dfbg .Lvl7pPr ,_dfbg .Lvl8pPr ,_dfbg .Lvl9pPr }{if _edcc !=nil {_ebaf (_edcc .DefRPr ,_adcd );
+};};};func (_beaa *Presentation )nextImageNumber ()int {_ffafg :=len (_beaa .Images )+1;for _ ,_dabdc :=range _beaa .Images {if _ddbc ,_fdfgc :=_eebg (_dabdc .Target ());_fdfgc &&_ddbc >=_ffafg {_ffafg =_ddbc +1;};};for _ ,_cdcdg :=range _beaa .ExtraFiles {_ccba :=_adb (_cdcdg .ZipPath );
+if _dg .Dir (_ccba )!="\u0070p\u0074\u002f\u006d\u0065\u0064\u0069a"||!_b .HasPrefix (_dg .Base (_ccba ),"\u0069\u006d\u0061g\u0065"){continue ;};if _bade ,_daaf :=_eebg (_ccba );_daaf &&_bade >=_ffafg {_ffafg =_bade +1;};};return _ffafg ;};func (_cfa *chart )Target ()string {return _cfa ._bdgf };
+
+
+// SaveToFileWithOptions writes the presentation to a file, encrypting it when
+// opts.Password is set.
+func (_aeb *Presentation )SaveToFileWithOptions (path string ,opts *_cef .SaveOptions )error {_cff ,_gb :=_efb .Create (path );if _gb !=nil {return _gb ;};if _gbb :=_aeb .SaveWithOptions (_cff ,opts );_gbb !=nil {_ =_cff .Close ();return _gbb ;};return _cff .Close ();
+};
+
+// AddSlide adds a new slide to the presentation, using the last slide layout
+// of the presentation's own; layouts that CopySlide brought in from another
+// presentation since it was created or opened are used only when every layout
+// was brought in that way, and then the last one is. A presentation without
+// slide layouts gets a slide without a layout relationship, which PowerPoint
+// repairs on open.
+func (_ggdf *Presentation )AddSlide ()Slide {_ggga :=_ca .NewCT_SlideIdListEntry ();_ggga .IdAttr =_ggdf .nextSlideID ();_ggdf ._ccfeb .SldIdLst .SldId =append (_ggdf ._ccfeb .SldIdLst .SldId ,_ggga );_aacd :=_ca .NewSld ();_aacd .CSld .SpTree .NvGrpSpPr .CNvPr .IdAttr =1;
+_aacd .CSld .SpTree .GrpSpPr .Xfrm =_fc .NewCT_GroupTransform2D ();_aacd .CSld .SpTree .GrpSpPr .Xfrm .Off =_fc .NewCT_Point2D ();_aacd .CSld .SpTree .GrpSpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_ea .Int64 (0);_aacd .CSld .SpTree .GrpSpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_ea .Int64 (0);
+_aacd .CSld .SpTree .GrpSpPr .Xfrm .Ext =_fc .NewCT_PositiveSize2D ();_aacd .CSld .SpTree .GrpSpPr .Xfrm .Ext .CxAttr =int64 (0*_bg .Point );_aacd .CSld .SpTree .GrpSpPr .Xfrm .Ext .CyAttr =int64 (0*_bg .Point );_aacd .CSld .SpTree .GrpSpPr .Xfrm .ChOff =_aacd .CSld .SpTree .GrpSpPr .Xfrm .Off ;
+_aacd .CSld .SpTree .GrpSpPr .Xfrm .ChExt =_aacd .CSld .SpTree .GrpSpPr .Xfrm .Ext ;_ggdf ._degf =append (_ggdf ._degf ,_aacd );_ggdf ._cadaf =append (_ggdf ._cadaf ,_ggdf .nextSlidePartNumber ());_eeae :=_ggdf ._cgdc .AddAutoRelationship (_ea .DocTypePresentation ,_ea .OfficeDocumentType ,_ggdf ._cadaf [len (_ggdf ._cadaf )-1],_ea .SlideType );
+_ggga .RIdAttr =_eeae .ID ();_gadf :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ggdf ._cadaf [len (_ggdf ._cadaf )-1]);_ggdf .ContentTypes .AddOverride (_gadf ,_ea .SlideContentType );_geee :=_bf .NewRelationships ();_ggdf ._befg =append (_ggdf ._befg ,_geee );
+if _aeag :=_ggdf .defaultLayoutIndex ();_aeag >=0{_geee .AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideType ,_ggdf ._edbg [_aeag ],_ea .SlideLayoutType );};return Slide {_ggga ,_aacd ,_ggdf };};func _abdb (_egac *_fc .CT_TextBody ,_gaddc func (**_fc .CT_Hyperlink )){if _egac ==nil {return ;
+};_deaf (_egac .LstStyle ,_gaddc );for _ ,_agcb :=range _egac .P {if _agcb .PPr !=nil {_ebaf (_agcb .PPr .DefRPr ,_gaddc );};for _ ,_dbgd :=range _agcb .EG_TextRun {if _dbgd .TextRunChoice ==nil {continue ;};switch {case _dbgd .TextRunChoice .R !=nil :_ebaf (_dbgd .TextRunChoice .R .RPr ,_gaddc );
+case _dbgd .TextRunChoice .Br !=nil :_ebaf (_dbgd .TextRunChoice .Br .RPr ,_gaddc );case _dbgd .TextRunChoice .Fld !=nil :_ebaf (_dbgd .TextRunChoice .Fld .RPr ,_gaddc );};};_ebaf (_agcb .EndParaRPr ,_gaddc );};};func (_cfda *Presentation )onNewRelationship (_gcfc *_ac .DecodeMap ,_gagf ,_ggbd string ,_eeaaf []*_g .File ,_deggd *_dbga .Relationship ,_cbbg _ac .Target )error {_dcca :=_ea .DocTypePresentation ;
+switch _ggbd {case _ea .OfficeDocumentType :_cfda ._ccfeb =_ca .NewPresentation ();_gcfc .AddTarget (_gagf ,_cfda ._ccfeb ,_ggbd ,0);_gcfc .AddTarget (_ac .RelationsPathFor (_gagf ),_cfda ._cgdc .X (),_ggbd ,0);_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);
+case _ea .CorePropertiesType ,_ea .CorePropertiesAltType :_gcfc .AddTarget (_gagf ,_cfda .CoreProperties .X (),_ea .CorePropertiesType ,0);_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ea .CorePropertiesType ,0);case _ea .CustomPropertiesType :_gcfc .AddTarget (_gagf ,_cfda .CustomProperties .X (),_ggbd ,0);
+_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);case _ea .PresentationPropertiesType :_gcfc .AddTarget (_gagf ,_cfda ._efbaa .X (),_ggbd ,0);_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);case _ea .ViewPropertiesType :_gcfc .AddTarget (_gagf ,_cfda ._afde .X (),_ggbd ,0);
+_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);case _ea .TableStylesType :_gcfc .AddTarget (_gagf ,_cfda ._fbee .X (),_ggbd ,0);_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);case _ea .HyperLinkType :_gddf :=_fc .NewCT_Hyperlink ();
+_edba :=uint32 (len (_cfda ._adgdc ));_gcfc .AddTarget (_gagf ,_gddf ,_ggbd ,_edba );_cfda ._adgdc =append (_cfda ._adgdc ,_gddf );case _ea .CustomXMLType :_baecg :=&_ea .XSDAny {};if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_baecg ,&_cfda ._ggcgg ,&_cfda ._eaef ){_cfda ._gcgce =append (_cfda ._gcgce ,_baecg );
+};case _ea .ChartType :_gagf =_dg .Clean (_gagf );if _bfaf :=_gcfc .IndexFor (_gagf );_bfaf > 0{_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,_bfaf );return nil ;};_dfeg :=chart {_cdc :_gc .NewChartSpace ()};_eabbe :=uint32 (len (_cfda ._gfgc ));
+_gcfc .AddTarget (_gagf ,_dfeg ._cdc ,_ggbd ,_eabbe );_cfda ._gfgc =append (_cfda ._gfgc ,&_dfeg );_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,len (_cfda ._gfgc ));_dfeg ._bdgf =_deggd .TargetAttr ;_gcfc .RecordIndex (_gagf ,len (_cfda ._gfgc ));
+_cfda .ContentTypes .TakeOverride (_gagf );_dbab :=_bf .NewRelationships ();_gcfc .AddTarget (_ac .RelationsPathFor (_gagf ),_dbab .X (),_ggbd ,_eabbe );_cfda ._ebe =append (_cfda ._ebe ,_dbab );case _ea .HandoutMasterType :_cadc :=_ca .NewHandoutMaster ();
+if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_cadc ,&_cfda ._fdf ,&_cfda ._gcga ){_cfda ._cadg =append (_cfda ._cadg ,_cadc );};case _ea .NotesMasterType :_cacc :=_ca .NewNotesMaster ();if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_cacc ,&_cfda ._ecdf ,&_cfda ._fabc ){_cfda ._afcbe =append (_cfda ._afcbe ,_cacc );
+};case _ea .NotesSlideType :if _dcad ,_babc :=_da .StringToNumbers (_gagf );_babc {_geab :=_ca .NewNotes ();if !_gcfc .AddTarget (_gagf ,_geab ,_ggbd ,uint32 (_dcad )){return nil ;};_cfda ._cabg =append (_cfda ._cabg ,_geab );_cfda ._bcc =append (_cfda ._bcc ,_dcad );
+_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,_dcad );_ffea :=_bf .NewRelationships ();_gcfc .AddTarget (_ac .RelationsPathFor (_gagf ),_ffea .X (),_ggbd ,0);_cfda ._dggf =append (_cfda ._dggf ,_ffea );};case _ea .ExtendedPropertiesType :_gcfc .AddTarget (_gagf ,_cfda .AppProperties .X (),_ggbd ,0);
+_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,0);case _ea .SlideType :if _cbbg .Typ !=_ea .OfficeDocumentType {return nil ;};if _dggdd ,_agbd :=_da .StringToNumbers (_gagf );_agbd {_ccbf :=_ca .NewSld ();if _ba .Contains (_cfda ._cadaf ,_dggdd )||!_gcfc .AddTarget (_gagf ,_ccbf ,_ggbd ,uint32 (_dggdd )){return nil ;
+};_cfda ._degf =append (_cfda ._degf ,_ccbf );_cfda ._cadaf =append (_cfda ._cadaf ,_dggdd );_deggd .TargetAttr =_ea .RelativeFilename (_dcca ,_cbbg .Typ ,_ggbd ,_dggdd );_ecdff :=_bf .NewRelationships ();_gcfc .AddTarget (_ac .RelationsPathFor (_gagf ),_ecdff .X (),_ggbd ,0);
+_cfda ._befg =append (_cfda ._befg ,_ecdff );};case _ea .SlideMasterType :_gdec :=_ca .NewSldMaster ();if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_gdec ,&_cfda ._afcb ,&_cfda ._cfcb ){_cfda ._dafc =append (_cfda ._dafc ,_gdec );
+};case _ea .SlideLayoutType :_cfdag :=_ca .NewSldLayout ();if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_cfdag ,&_cfda ._edbg ,&_cfda ._bfc ){_cfda ._efgcg =append (_cfda ._efgcg ,_cfdag );};case _ea .ThumbnailType :for _edgf ,_gcde :=range _eeaaf {if _gcde ==nil {continue ;
+};if _gcde .Name ==_gagf {_bfcf ,_deee :=_gcde .Open ();if _deee !=nil {return _dbg .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_deee );};if _cfda .Thumbnail ,_ ,_deee =_ef .Decode (_bfcf );
+_deee !=nil {return _dbg .Errorf ("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073",_deee );};if _gbbdd :=_bfcf .Close ();_gbbdd !=nil {return _dbg .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0063l\u006f\u0073\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_gbbdd );
+};_eeaaf [_edgf ]=nil ;};};case _ea .ThemeType :_agae :=_fc .NewTheme ();if _cfda .registerNumberedPart (_gcfc ,_ggbd ,_gagf ,_deggd ,_cbbg ,_agae ,&_cfda ._gfgb ,&_cfda ._effg ){_cfda ._cdca =append (_cfda ._cdca ,_agae );};case _ea .ImageType :if _deggd .TargetModeAttr ==_dbga .ST_TargetModeExternal {return nil ;
+};_gagf =_dg .Clean (_gagf );if _bega ,_adbde :=_gcfc .TargetFor (_gagf );_adbde {_deggd .TargetAttr =_bega ;return nil ;};_abefd :="";for _bacc ,_afddf :=range _eeaaf {if _afddf ==nil {continue ;};if _afddf .Name ==_gagf {_fcbag ,_ddee :=_ac .ExtractToDiskTmp (_afddf ,_cfda .TmpPath );
+if _ddee !=nil {return _ddee ;};_dacca ,_ddee :=_bf .ImageFromStorage (_fcbag );if _ddee !=nil {return _ddee ;};_cccea :=_b .ToLower (_b .TrimPrefix (_dg .Ext (_gagf ),"\u002e"));_eagdb :=_bf .ImageContentType (_cccea )==_bf .ImageContentType (_dacca .Format );
+if _eagdb {_dacca .Format =_cccea ;};_abefd =_b .ToLower (_dacca .Format );_bcbe :=_bf .MakeImageRef (_dacca ,&_cfda .DocBase ,_cfda ._cgdc );if _gbeb ,_dgea :=_cfda .ContentTypes .TakeOverride (_gagf );_dgea &&_eagdb {_bcbe .SetContentType (_gbeb );};
+_cfda .Images =append (_cfda .Images ,_bcbe );_eeaaf [_bacc ]=nil ;_gcab :=len (_cfda .Images );if _cfdf ,_eebab :=_da .StringToNumbers (_gagf );_eebab {_gcab =_cfdf ;};_gcfc .RecordIndex (_gagf ,_gcab );break ;};};if _abefd ==""{return nil ;};_gfdb :=_gcfc .IndexFor (_gagf );
+_deggd .TargetAttr =_ea .RelativeImageFilename (_dcca ,_cbbg .Typ ,_ggbd ,_gfdb ,_abefd );_gcfc .RecordTarget (_gagf ,_deggd .TargetAttr );_gcbd :=_ea .AbsoluteImageFilename (_dcca ,_gfdb ,_abefd );_cfda .Images [len (_cfda .Images )-1].SetTarget ("\u002e\u002e\u002f"+_gcbd [len ("\u0070\u0070\u0074\u002f"):]);
+default:_bd .Log .Debug ("\u0075\u006e\u0073\u0075\u0070p\u006f\u0072\u0074\u0065\u0064\u0020\u0072\u0065\u006c\u0061\u0074\u0069\u006fn\u0073\u0068\u0069\u0070\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u0074\u0067\u0074\u003a\u0020\u0025\u0073",_ggbd ,_gagf );
+};return nil ;};func _cabc (_cefe *_ca .CT_GroupShape ){_eff (_cefe ,func (_ccec **_fc .CT_Hyperlink ){_fdba :=*_ccec ;if _fdba ==nil ||(_fdba .IdAttr !=nil &&*_fdba .IdAttr !=""){return ;};if _ ,_eddd :=_c .MakeHyperlink (_fdba ).ShowJump ();!_eddd {*_ccec =nil ;
+};});};type partCopier struct{_ggfc ,_bed *Presentation ;_fdb map[string ]string ;_egb []_bf .ExtraFile ;_cfc [][2]string ;_faef [][2]string ;_ffe []_bf .ImageRef ;_fca int ;_bce []*chart ;_gec []_bf .Relationships ;_faa []string ;};func _bdga (_aggc ,_ddag string )string {return _aggc +"\u0020"+_adb (_ddag )};
+func _edcfa (_afac ,_gaf string )string {if _b .HasPrefix (_gaf ,"\u002f"){return _b .TrimPrefix (_dg .Clean (_gaf ),"\u002f");};return _dg .Join (_dg .Dir (_afac ),_gaf );};
+
+// SlideSize returns presentation slide size.
+func (_ggee *Presentation )SlideSize ()SlideSize {if _ggee ._ccfeb .SldSz ==nil {_ggee ._ccfeb .SldSz =_ca .NewCT_SlideSize ();};return SlideSize {_ggee ._ccfeb .SldSz ,_ggee };};func _eeadb (_abdc []_ea .Any )*_ca .CT_SlideTransition {for _ ,_dfcd :=range _abdc {_gdef :=_dcfgc (_dfcd );
+if _gdef ==nil {continue ;};var _bacb *_ea .XSDAny ;for _ ,_bceeb :=range _gdef .Nodes {if _gfad :=_cgggf (_bceeb );_gfad !=nil &&(_bacb ==nil ||_dfbd (_bceeb ,"\u0046\u0061\u006c\u006c\u0062\u0061\u0063\u006b")){_bacb =_gfad ;};};_ceedd ,_cgec :=_ed .Marshal (_bacb );
+if _cgec !=nil {continue ;};_eggfe :=_ca .NewCT_SlideTransition ();if _gffcb :=_ed .Unmarshal (_ceedd ,_eggfe );_gffcb !=nil {continue ;};return _eggfe ;};return nil ;};func _gafe (_eced _ca .ST_Direction ,_ggbf _ca .ST_TransitionInOutDirectionType )TransitionDirection {_gcfd :=_ggbf ==_ca .ST_TransitionInOutDirectionTypeIn ;
+if _eced ==_ca .ST_DirectionVert {if _gcfd {return DirectionVerticalIn ;};return DirectionVerticalOut ;};if _gcfd {return DirectionHorizontalIn ;};return DirectionHorizontalOut ;};var _dbbd =_ga .MustCompile ("\u0028\u005b\u005e\u005c\u0073\u003d\u003c\u003e\u002f\u0022\u0027\u005d\u002b\u0029\u005c\u0073\u002a\u003d\u005c\u0073\u002a\u0028\u0022\u005b^\u0022\u005d\u002a\u0022\u007c'\u005b\u005e'\u005d\u002a\u0027\u0029");
+func _gcegd (_aecce *_fc .CT_ColorMapping ,_gbbdc *_fc .CT_ColorMappingOverride )*_fc .CT_ColorMapping {if _gbbdc ==nil ||_gbbdc .ColorMappingOverrideChoice ==nil ||_gbbdc .ColorMappingOverrideChoice .OverrideClrMapping ==nil {return _aecce ;};_cbfag :=_gbbdc .ColorMappingOverrideChoice .OverrideClrMapping ;
+var _ggdba _fc .CT_ColorMapping ;if _aecce !=nil {_ggdba =*_aecce ;};_gcgg :=func (_dgee *_fc .ST_ColorSchemeIndex ,_dbfa _fc .ST_ColorSchemeIndex ){if _dbfa !=_fc .ST_ColorSchemeIndexUnset {*_dgee =_dbfa ;};};_gcgg (&_ggdba .Bg1Attr ,_cbfag .Bg1Attr );
+_gcgg (&_ggdba .Tx1Attr ,_cbfag .Tx1Attr );_gcgg (&_ggdba .Bg2Attr ,_cbfag .Bg2Attr );_gcgg (&_ggdba .Tx2Attr ,_cbfag .Tx2Attr );_gcgg (&_ggdba .Accent1Attr ,_cbfag .Accent1Attr );_gcgg (&_ggdba .Accent2Attr ,_cbfag .Accent2Attr );_gcgg (&_ggdba .Accent3Attr ,_cbfag .Accent3Attr );
+_gcgg (&_ggdba .Accent4Attr ,_cbfag .Accent4Attr );_gcgg (&_ggdba .Accent5Attr ,_cbfag .Accent5Attr );_gcgg (&_ggdba .Accent6Attr ,_cbfag .Accent6Attr );_gcgg (&_ggdba .HlinkAttr ,_cbfag .HlinkAttr );_gcgg (&_ggdba .FolHlinkAttr ,_cbfag .FolHlinkAttr );
+return &_ggdba ;};
+
+// EnsureNotes returns the speaker notes of the slide, creating the notes
+// slide part (and a notes master, if the presentation has none) on demand.
+// If the slide does not belong to the presentation (e.g. a stale handle
+// after RemoveSlide), the returned Notes is a no-op zero value.
+func (_gabg Slide )EnsureNotes ()Notes {if _fega ,_fbef :=_gabg .GetNotes ();_fbef {return _fega ;};_bbde :=_gabg ._gfeda ;_ggg :=_bbde .slidePosition (_gabg );if _ggg ==-1||_ggg >=len (_bbde ._befg ){return Notes {};};_bbde .ensureNotesMaster ();_dadc :=_efgc ();
+_ddcbd :=1;for _ ,_afga :=range _bbde ._bcc {if _afga >=_ddcbd {_ddcbd =_afga +1;};};_bbde ._cabg =append (_bbde ._cabg ,_dadc );_bbde ._bcc =append (_bbde ._bcc ,_ddcbd );_fffd :=_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ea .NotesSlideType ,_ddcbd );
+_bbde .ContentTypes .AddOverride (_fffd ,_ea .NotesSlideContentType );_bbde ._befg [_ggg ].AddAutoRelationship (_ea .DocTypePresentation ,_ea .SlideType ,_ddcbd ,_ea .NotesSlideType );_bgcd :=_bf .NewRelationships ();_bgcd .AddAutoRelationship (_ea .DocTypePresentation ,_ea .NotesSlideType ,_bbde ._cadaf [_ggg ],_ea .SlideType );
+_bgcd .AddAutoRelationship (_ea .DocTypePresentation ,_ea .NotesSlideType ,_bbde ._ecdf [0],_ea .NotesMasterType );_bbde ._dggf =append (_bbde ._dggf ,_bgcd );return Notes {_dadc };};
+
+// HtmlPubPr returns the HtmlPubPr property.
+func (_gcdd PresentationProperties )HtmlPubPr ()*_ca .CT_HtmlPublishProperties {return _gcdd ._eeeb .HtmlPubPr ;};
+
+// SetText sets the text of a placeholder for the initial paragraph. This is a
+// shortcut method that is useful for things like titles which only contain a
+// single paragraph.
+func (_cfdg PlaceHolder )SetText (text string ){_cfdg .Clear ();_dffea :=_fc .NewEG_TextRun ();_dffea .TextRunChoice .R =_fc .NewCT_RegularTextRun ();_dffea .TextRunChoice .R .T =text ;if len (_cfdg ._cega .TxBody .P )==0{_cfdg ._cega .TxBody .P =append (_cfdg ._cega .TxBody .P ,_fc .NewCT_TextParagraph ());
+};_cfdg ._cega .TxBody .P [0].EG_TextRun =nil ;_cfdg ._cega .TxBody .P [0].EG_TextRun =append (_cfdg ._cega .TxBody .P [0].EG_TextRun ,_dffea );};
+
+// X returns the inner wrapped XML type.
+func (_cfe PresentationProperties )X ()*_ca .PresentationPr {return _cfe ._eeeb };
+
+// AddTextBox adds an empty textbox to a slide.
+func (_abbbg Slide )AddTextBox ()TextBox {_dcdgb :=_ca .NewCT_GroupShapeChoice ();_abbbg ._bace .CSld .SpTree .GroupShapeChoice =append (_abbbg ._bace .CSld .SpTree .GroupShapeChoice ,_dcdgb );_eacfg :=_ca .NewCT_Shape ();_dcdgb .Sp =_eacfg ;_eacfg .SpPr =_fc .NewCT_ShapeProperties ();
+_eacfg .SpPr .Xfrm =_fc .NewCT_Transform2D ();_eacfg .SpPr .GeometryChoice .PrstGeom =_fc .NewCT_PresetGeometry2D ();_eacfg .SpPr .GeometryChoice .PrstGeom .PrstAttr =_fc .ST_ShapeTypeRect ;_eacfg .NvSpPr =_ca .NewCT_ShapeNonVisual ();_eacfg .NvSpPr .CNvPr .IdAttr =_ebfba (_abbbg ._bace .CSld .SpTree );
+_eacfg .NvSpPr .CNvSpPr =_fc .NewCT_NonVisualDrawingShapeProps ();_gadge :=true ;_eacfg .NvSpPr .CNvSpPr .TxBoxAttr =&_gadge ;_eacfg .TxBody =_fc .NewCT_TextBody ();_eacfg .TxBody .BodyPr =_fc .NewCT_TextBodyProperties ();_eacfg .TxBody .BodyPr .WrapAttr =_fc .ST_TextWrappingTypeSquare ;
+_eacfg .TxBody .BodyPr .TextAutofitChoice .SpAutoFit =_fc .NewCT_TextShapeAutofit ();_bcge :=TextBox {_eacfg };_bcge .Properties ().SetWidth (3*_bg .Inch );_bcge .Properties ().SetHeight (1*_bg .Inch );_bcge .Properties ().SetPosition (0,0);return _bcge ;
+};func _dcfgc (_deagd _ea .Any )*_ea .XSDAny {_dace ,_dgdcg :=_deagd .(*_ea .XSDAny );if !_dgdcg ||!_dfbd (_dace ,"\u0041\u006ct\u0065\u0072\u006ea\u0074\u0065\u0043\u006f\u006e\u0074\u0065\u006e\u0074"){return nil ;};for _ ,_ebgd :=range _dace .Nodes {if (_dfbd (_ebgd ,"\u0043\u0068\u006f\u0069\u0063\u0065")||_dfbd (_ebgd ,"\u0046\u0061\u006c\u006c\u0062\u0061\u0063\u006b"))&&_cgggf (_ebgd )!=nil {return _dace ;
+};};return nil ;};func _gbbcd ()*_fc .CT_TextBody {_cfgbb :=_fc .NewCT_TextBody ();_cfgbb .LstStyle =_fc .NewCT_TextListStyle ();return _cfgbb ;};
+
+// SetHyperlink makes clicking the image follow link, which must come from
+// the slide that holds the image.
+func (_fgf Image )SetHyperlink (link _bf .Hyperlink )_c .Hyperlink {return _bcd (_fgf .nonVisualProps (),link );};func _fcga (_fab string )*_ca .CT_TLAnimVariant {_feb :=_ca .NewCT_TLAnimVariant ();_feb .TLAnimVariantChoice .StrVal =_ca .NewCT_TLAnimVariantStringVal ();
+_feb .TLAnimVariantChoice .StrVal .ValAttr =_fab ;return _feb ;};type chart struct{_cdc *_gc .ChartSpace ;_dgb string ;_bdgf string ;};
+
+// NotesViewPr returns the NotesViewPr property.
+func (_ddage ViewProperties )NotesViewPr ()*_ca .CT_NotesViewProperties {return _ddage ._gbebf .NotesViewPr ;};
+
+// MoveSlide moves a slide with given number to position targetPos within a presentation.
+// The slide keeps its part, so links and notes that refer to it still find it.
+func (_bebg *Presentation )MoveSlide (slideNumber ,targetPos int )error {if slideNumber < 0||slideNumber >=len (_bebg ._degf ){return _ab .New ("\u0073\u006c\u0069\u0064eN\u0075\u006d\u0062\u0065\u0072\u0020\u0069\u0073\u0020\u0069\u006e\u0076\u0061\u006ci\u0064");
+};if targetPos < 0||targetPos >=len (_bebg ._degf ){return _ab .New ("t\u0061r\u0067\u0065\u0074\u0050\u006f\u0073\u0020\u0069s\u0020\u0069\u006e\u0076al\u0069\u0064");};if slideNumber ==targetPos {return nil ;};if !_bebg .slideListAligned (){return _ab .New ("\u0073\u006c\u0069d\u0065\u0020\u006c\u0069\u0073\u0074\u0020\u0061\u006e\u0064\u0020\u0073\u006c\u0069\u0064\u0065\u0020\u0070\u0061\u0072\u0074\u0073\u0020\u0061\u0072\u0065\u0020\u006f\u0075t\u0020\u006f\u0066\u0020\u0073\u0074\u0065\u0070");
+};_aebdg :=_bebg ._degf [slideNumber ];_bebg ._degf =_ba .Insert (_ba .Delete (_bebg ._degf ,slideNumber ,slideNumber +1),targetPos ,_aebdg );_gbga :=_bebg ._befg [slideNumber ];_bebg ._befg =_ba .Insert (_ba .Delete (_bebg ._befg ,slideNumber ,slideNumber +1),targetPos ,_gbga );
+_edfb :=_bebg ._cadaf [slideNumber ];_bebg ._cadaf =_ba .Insert (_ba .Delete (_bebg ._cadaf ,slideNumber ,slideNumber +1),targetPos ,_edfb );_fgde :=_bebg ._ccfeb .SldIdLst ;_fedd :=_fgde .SldId [slideNumber ];_fgde .SldId =_ba .Insert (_ba .Delete (_fgde .SldId ,slideNumber ,slideNumber +1),targetPos ,_fedd );
+return nil ;};
+
+// SlideScreenSize represents the slide screen size as a 2 element array
+// representing the width and height in EMU units.
+type SlideScreenSize [2]int32 ;
+
+// ExtLst returns the ExtLst property.
+func (_bbge PresentationProperties )ExtLst ()*_ca .CT_ExtensionList {return _bbge ._eeeb .ExtLst };
+
+// Paragraphs returns the paragraphs of the notes body placeholder.
+func (_cgab Notes )Paragraphs ()[]_c .Paragraph {_gbcf :=[]_c .Paragraph {};_aeda :=_cgab .bodyShape ();if _aeda ==nil ||_aeda .TxBody ==nil {return _gbcf ;};for _ ,_cgc :=range _aeda .TxBody .P {_gbcf =append (_gbcf ,_c .MakeParagraph (_cgc ));};return _gbcf ;
+};
+
+// SetTextAnchor controls the text anchoring
+func (_dgdd TextBox )SetTextAnchor (a _fc .ST_TextAnchoringType ){_bacf :=_fggg (_dgdd ._dfdf );if _bacf .BodyPr ==nil {_bacf .BodyPr =_fc .NewCT_TextBodyProperties ();};_bacf .BodyPr .AnchorAttr =a ;};func _ffde (_faee *_ca .CT_TimeNodeList )uint32 {var _acc uint32 ;
+_aea (_faee ,func (_dgf *_ca .CT_TimeNodeListChoice ){if _ebc :=_ddf (_dgf );_ebc !=nil &&_ebc .IdAttr !=nil &&*_ebc .IdAttr > _acc {_acc =*_ebc .IdAttr ;};});return _acc ;};func _egfc (_ecaca TransitionDirection )(_ca .ST_TransitionInOutDirectionType ,bool ){switch _ecaca {case DirectionDefault :return _ca .ST_TransitionInOutDirectionTypeUnset ,true ;
+case DirectionIn :return _ca .ST_TransitionInOutDirectionTypeIn ,true ;case DirectionOut :return _ca .ST_TransitionInOutDirectionTypeOut ,true ;};return _ca .ST_TransitionInOutDirectionTypeUnset ,false ;};
+
+// SetOffsetY sets vertical offset of text box in distance units (see measurement package).
+func (_bgda TextBox )SetOffsetY (offY float64 ){_edcgc :=_bgda .getOff ();_cebdb :=_bg .ToEMU (offY );_edcgc .YAttr =_fc .ST_Coordinate {ST_CoordinateUnqualified :&_cebdb };};func _fbfa (_acag _bf .ContentTypes ,_acagg string )(string ,bool ){for _ ,_becc :=range _acag .X ().TypesChoice {if _becc .Override !=nil &&_adb (_becc .Override .PartNameAttr )==_adb (_acagg ){return _becc .Override .ContentTypeAttr ,true ;
+};};return "",false ;};func _cbbc (_dada []*_g .File ,_cebb map[string ]string )(map[string ]map[int ]bool ,map[string ]int ){_ggbc ,_efdda :=map[string ]map[int ]bool {},map[string ]int {};for _ ,_bddcc :=range _dada {if !_b .HasSuffix (_bddcc .Name ,"\u002e\u0072\u0065l\u0073"){continue ;
+};_fdge :=_dbga .NewRelationships ();if _ffebd :=_ac .Decode (_bddcc ,_fdge );_ffebd !=nil {continue ;};_ddaab :=_dg .Dir (_dg .Dir (_bddcc .Name ));for _ ,_aadf :=range _fdge .Relationship {if _aadf .TargetModeAttr ==_dbga .ST_TargetModeExternal {continue ;
+};_ffdd :=_dg .Join (_ddaab ,_aadf .TargetAttr );if _b .HasPrefix (_aadf .TargetAttr ,"\u002f"){_ffdd =_dg .Clean (_b .TrimPrefix (_aadf .TargetAttr ,"\u002f"));};if _cebb [_adb (_ffdd )]!=""{continue ;};_bfecb ,_egdga :=_da .StringToNumbers (_dg .Base (_ffdd ));
+if !_egdga ||_adb (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_aadf .TypeAttr ,_bfecb ))!=_adb (_ffdd ){continue ;};if _ggbc [_aadf .TypeAttr ]==nil {_ggbc [_aadf .TypeAttr ]=map[int ]bool {};};_ggbc [_aadf .TypeAttr ][_bfecb ]=true ;_efdda [_aadf .TypeAttr ]=max (_efdda [_aadf .TypeAttr ],_bfecb );
+};};return _ggbc ,_efdda ;};
+
+// GetLayoutImageByRelID returns an ImageRef with the associated relation ID in the
+// slide layout.
+func (_cdd *Slide )GetLayoutImageByRelID (relID string )(_bf .ImageRef ,bool ){_ggfa :=_cdd .getSlideLayoutRels ();if (_ggfa ==_bf .Relationships {}){return _bf .ImageRef {},false ;};_gdabg :=_ggfa .GetTargetByRelId (relID );for _ ,_dfd :=range _cdd ._gfeda .Images {if _dfd .Target ()==_gdabg {return _dfd ,true ;
+};};return _bf .ImageRef {},false ;};
+
+// GetColorBySchemeColor returns *dml.CT_Color mapped to scheme colors like dk1, lt1 etc.
+// through the color map and theme of the slide's own master, layout and slide.
+func (_deeaf *Slide )GetColorBySchemeColor (schClr _fc .ST_SchemeColorVal )*_fc .CT_Color {_gaeg ,_fdddc :=_deeaf .schemeSources ();return _gefc (_gaeg ,_fdddc ,schClr );};
+
+// GetImageByRelID returns an ImageRef with the associated relation ID in the
+// slide.
+func (_fdfbg *Slide )GetImageByRelID (relID string )(_bf .ImageRef ,bool ){_ddge :=_fdfbg .getSlideRels ();if (_ddge ==_bf .Relationships {}){return _bf .ImageRef {},false ;};_ebbcc :=_ddge .GetTargetByRelId (relID );for _ ,_cgffb :=range _fdfbg ._gfeda .Images {if _cgffb .Target ()==_ebbcc {return _cgffb ,true ;
+};};return _bf .ImageRef {},false ;};func (_fdgb Transition )toXML ()(*_ca .CT_SlideTransition ,error ){_gaff :=_ca .NewCT_SlideTransition ();switch _fdgb .Speed {case SpeedFast :_gaff .SpdAttr =_ca .ST_TransitionSpeedUnset ;case SpeedMedium :_gaff .SpdAttr =_ca .ST_TransitionSpeedMed ;
+case SpeedSlow :_gaff .SpdAttr =_ca .ST_TransitionSpeedSlow ;default:return nil ,_dbg .Errorf ("\u0070\u0072\u0065\u0073\u0065n\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0075\u006e\u006b\u006e\u006fw\u006e\u0020\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e\u0020\u0073\u0070\u0065\u0065\u0064\u0020\u0025\u0064",_fdgb .Speed );
+};if _fdgb .DisableAdvanceOnClick {_gaff .AdvClickAttr =_ea .Bool (false );};if _fdgb .AdvanceAfter < 0{return nil ,_ab .New ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073\u0069t\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020n\u0065\u0067\u0061\u0074\u0069v\u0065");
+};if _fdgb .AdvanceAfter !=0&&!_fdgb .AutoAdvance {return nil ,_ab .New ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073\u0069t\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0041\u0075\u0074o\u0041\u0064\u0076\u0061\u006ec\u0065");
+};if _fdgb .AutoAdvance {_ecaa :=_fdgb .AdvanceAfter .Round (_ee .Millisecond )/_ee .Millisecond ;if _ecaa > _db .MaxUint32 {return nil ,_ab .New ("\u0070\u0072\u0065\u0073\u0065n\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0074\u0072\u0061\u006e\u0073i\u0074\u0069\u006f\u006e\u0020\u0061\u0064\u0076\u0061\u006e\u0063\u0065\u0020\u0064\u0065\u006c\u0061\u0079\u0020\u0069\u0073\u0020\u0074\u006f\u006f\u0020\u006c\u0061\u0072\u0067e");
+};_gaff .AdvTmAttr =_ea .Uint32 (uint32 (_ecaa ));};if _fdgb .ThroughBlack &&_fdgb .Type !=TransitionCut &&_fdgb .Type !=TransitionFade {return nil ,_dbg .Errorf ("\u0070r\u0065\u0073\u0065\u006e\u0074\u0061\u0074io\u006e\u003a\u0020\u0074\u0068\u0072\u006f\u0075\u0067\u0068\u0020\u0062\u006c\u0061c\u006b\u0020d\u006f\u0065\u0073 \u006e\u006f\u0074\u0020\u0061\u0070\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065 \u0025\u0076 t\u0072\u0061\u006es\u0069\u0074\u0069\u006f\u006e",_fdgb .Type );
+};if _fdgb .Spokes !=0&&_fdgb .Type !=TransitionWheel {return nil ,_dbg .Errorf ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0073p\u006f\u006b\u0065\u0073\u0020\u0064\u006f\u0020\u006e\u006f\u0074\u0020\u0061p\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0025v \u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e",_fdgb .Type );
+};_bfga :=_ca .NewCT_SlideTransitionChoice ();_fcag :=_fdgb .Direction ;_ebcce :=_fcag ==DirectionDefault ;switch _fdgb .Type {case TransitionNone :case TransitionCut ,TransitionFade :_ebbf :=_ca .NewCT_OptionalBlackTransition ();if _fdgb .ThroughBlack {_ebbf .ThruBlkAttr =_ea .Bool (true );
+};if _fdgb .Type ==TransitionCut {_bfga .Cut =_ebbf ;}else {_bfga .Fade =_ebbf ;};case TransitionBlinds ,TransitionChecker ,TransitionComb ,TransitionRandomBar :_ggcc :=_ca .NewCT_OrientationTransition ();_ggcc .DirAttr ,_ebcce =_acgf (_fcag );switch _fdgb .Type {case TransitionBlinds :_bfga .Blinds =_ggcc ;
+case TransitionChecker :_bfga .Checker =_ggcc ;case TransitionComb :_bfga .Comb =_ggcc ;default:_bfga .RandomBar =_ggcc ;};case TransitionCover ,TransitionPull :_gead :=_ca .NewCT_EightDirectionTransition ();_gead .DirAttr ,_ebcce =_gbfd (_fcag );if _fdgb .Type ==TransitionCover {_bfga .Cover =_gead ;
+}else {_bfga .Pull =_gead ;};case TransitionPush ,TransitionWipe :_efcde :=_ca .NewCT_SideDirectionTransition ();_efcde .DirAttr ,_ebcce =_daeec (_fcag );if _fdgb .Type ==TransitionPush {_bfga .Push =_efcde ;}else {_bfga .Wipe =_efcde ;};case TransitionStrips :_bfga .Strips =_ca .NewCT_CornerDirectionTransition ();
+_bfga .Strips .DirAttr ,_ebcce =_afedfc (_fcag );case TransitionSplit :_bfga .Split =_ca .NewCT_SplitTransition ();_bfga .Split .OrientAttr ,_bfga .Split .DirAttr ,_ebcce =_dcfb (_fcag );case TransitionWheel :_bfga .Wheel =_ca .NewCT_WheelTransition ();
+if _fdgb .Spokes !=0{_bfga .Wheel .SpokesAttr =_ea .Uint32 (_fdgb .Spokes );};case TransitionZoom :_bfga .Zoom =_ca .NewCT_InOutTransition ();_bfga .Zoom .DirAttr ,_ebcce =_egfc (_fcag );case TransitionCircle ,TransitionDiamond ,TransitionDissolve ,TransitionNewsflash ,TransitionPlus ,TransitionRandom ,TransitionWedge :_aeab :=_ca .NewCT_Empty ();
+switch _fdgb .Type {case TransitionCircle :_bfga .Circle =_aeab ;case TransitionDiamond :_bfga .Diamond =_aeab ;case TransitionDissolve :_bfga .Dissolve =_aeab ;case TransitionNewsflash :_bfga .Newsflash =_aeab ;case TransitionPlus :_bfga .Plus =_aeab ;
+case TransitionRandom :_bfga .Random =_aeab ;default:_bfga .Wedge =_aeab ;};default:return nil ,_dbg .Errorf ("p\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0075\u006e\u006b\u006e\u006fw\u006e\u0020\u0074\u0072\u0061\u006e\u0073\u0069\u0074\u0069on\u0020\u0074\u0079p\u0065 \u0025\u0064",_fdgb .Type );
+};if !_ebcce {return nil ,_dbg .Errorf ("\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0064\u0069\u0072\u0065ct\u0069o\u006e\u0020\u0025\u0076\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006ft\u0020\u0061\u0070\u0070\u006c\u0079\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0025\u0076\u0020t\u0072\u0061\u006e\u0073\u0069\u0074\u0069\u006f\u006e",_fcag ,_fdgb .Type );
+};if _fdgb .Type !=TransitionNone {_gaff .SlideTransitionChoice =_bfga ;};return _gaff ,nil ;};
+
+// RemoveTransition removes the slide's transition, including a PowerPoint
+// transition preserved as mc:AlternateContent.
+func (_bdcc Slide )RemoveTransition (){_bdcc ._bace .Transition =nil ;_bdcc ._bace .Extra =_baace (_bdcc ._bace .Extra );};
+
+// ShowPr returns the ShowPr property.
+func (_ggca PresentationProperties )ShowPr ()*_ca .CT_ShowProperties {return _ggca ._eeeb .ShowPr };func _efga (_aacf *_ca .CT_GroupShape )map[string ]bool {_cgdf :=map[string ]bool {};_eff (_aacf ,func (_ddad **_fc .CT_Hyperlink ){if _aca :=*_ddad ;_aca !=nil &&_aca .IdAttr !=nil &&*_aca .IdAttr !=""{_cgdf [*_aca .IdAttr ]=true ;
+};});return _cgdf ;};
+
+// GetChartSpaceByRelId returns a *crt.ChartSpace with the associated relation ID in the
+// slide.
+func (_bcbd *Slide )GetChartSpaceByRelId (relId string )*_gc .ChartSpace {_bgag :=_bcbd .getSlideRels ();if (_bgag ==_bf .Relationships {}){return nil ;};_ddcgc :=_bgag .GetTargetByRelId (relId );for _ ,_gcaed :=range _bcbd ._gfeda ._gfgc {if _ddcgc ==_gcaed .Target (){return _gcaed ._cdc ;
+};};return nil ;};
+
+// X returns TextBox's underlying *pml.CT_Shape.
+func (_eaba TextBox )X ()*_ca .CT_Shape {return _eaba ._dfdf };
+
+// TextBox is a text box within a slide.
+type TextBox struct{_dfdf *_ca .CT_Shape };
+
+// X returns the inner wrapped XML type.
+func (_edccg SlideMaster )X ()*_ca .SldMaster {return _edccg ._beccb };func _aef (_caec *Presentation ,_ccc []*_ca .CT_GroupShapeChoice ,_gbd []rectangle ,_ggcf []*TextItem )[]*TextItem {for _ ,_ffb :=range _ccc {_aab :=append ([]rectangle {},_gbd ...);
+if _ffb .Sp !=nil &&_ffb .Sp .TxBody !=nil {_ggcf =append (_ggcf ,_abac (_caec ,_ffb .Sp ,nil ,nil ,_ffb .Sp .SpPr .Xfrm ,0,_gbd ,_ffb .Sp .TxBody .P )...);};if _ffb .GraphicFrame !=nil &&_ffb .GraphicFrame .Graphic !=nil &&_ffb .GraphicFrame .Graphic .GraphicData !=nil {_dacf :=_ffb .GraphicFrame .Xfrm ;
+for _ ,_agfe :=range _ffb .GraphicFrame .Graphic .GraphicData .Any {if _gfb ,_becg :=_agfe .(*_fc .Tbl );_becg {_dag :=&_gfb .CT_Table ;_cebd :=0;for _geda ,_bcb :=range _gfb .Tr {for _eaa ,_ccae :=range _bcb .Tc {_eeg :=&TableInfo {Table :_dag ,Row :_bcb ,Cell :_ccae ,RowIndex :_geda ,ColIndex :_eaa };
+var _gbf []*_fc .CT_TextParagraph ;if _ccae .TxBody !=nil {_gbf =_ccae .TxBody .P ;};_ggcf =append (_ggcf ,_abac (_caec ,nil ,_ffb .GraphicFrame ,_eeg ,_dacf ,_cebd ,_gbd ,_gbf )...);_cebd ++;};};};};};if _ffb .GrpSp !=nil {if _ffb .GrpSp .GrpSpPr !=nil &&_ffb .GrpSp .GrpSpPr .Xfrm !=nil {_eec :=_ffb .GrpSp .GrpSpPr .Xfrm ;
+var _dfb ,_gcge int64 ;if _eec .Off !=nil {_dbd ,_caf :=_eec .Off .XAttr .ST_CoordinateUnqualified ,_eec .Off .YAttr .ST_CoordinateUnqualified ;if _dbd !=nil &&_caf !=nil {if _dea :=_eec .Ext ;_dea !=nil {_dfb ,_gcge =_dea .CxAttr ,_dea .CyAttr ;};_aab =append (_aab ,rectangle {_dfg :*_dbd ,_adf :*_caf ,_eee :*_dbd +_dfb ,_cca :*_caf +_gcge });
+};};};_ggcf =_aef (_caec ,_ffb .GrpSp .GroupShapeChoice ,_aab ,_ggcf );};};return _ggcf ;};func (_fafd *Presentation )layoutIndex (_eddbe string )int {_aadb ,_gccb :=_da .StringToNumbers (_eddbe );if !_gccb {return -1;};_ffeg :=_ba .Index (_fafd ._edbg ,_aadb );
+if _ffeg < 0||_eddbe !=_ea .RelativeFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .SlideLayoutType ,_aadb ){return -1;};return _ffeg ;};
+
+// SlideLayout is a layout from which slides can be created.
+type SlideLayout struct{_fbfcd *_ca .SldLayout };
+
+// Sid returns the sid of slide
+func (_bagg Slide )Sid ()*_ca .CT_SlideIdListEntry {return _bagg ._abed };func (_deed *slideRelHomer )carry (_dbbe *_dbga .Relationship ){_cebc ,_fafg :=_deed .place (_dbbe );if _fafg {_cceg :=_dbga .NewRelationship ();_cceg .IdAttr ,_cceg .TypeAttr ,_cceg .TargetAttr ,_cceg .TargetModeAttr =_dbbe .IdAttr ,_dbbe .TypeAttr ,_cebc ,_dbbe .TargetModeAttr ;
+_deed ._gaa .X ().Relationship =append (_deed ._gaa .X ().Relationship ,_cceg );};_deed ._caaga [_dbbe .IdAttr ]=relHome {_dbbe .IdAttr ,_fafg };};func (_fefg *Presentation )recordNumberedPart (_bcad *_ac .DecodeMap ,_ddfg ,_geae string ,_bccfg int ){_bcad .RecordIndex (_bdga (_ddfg ,_geae ),_bccfg );
+_gfcc :="\u002f"+_ea .AbsoluteFilename (_ea .DocTypePresentation ,_ddfg ,_bccfg );if "\u002f"+_geae ==_gfcc {return ;};if _befcb ,_cacd :=_fefg .takeOverrides (_geae );_cacd {_fefg .takeOverrides (_gfcc );_fefg .ContentTypes .AddOverride (_gfcc ,_befcb );
+};};func _baace (_fbgfe []_ea .Any )[]_ea .Any {var _acca []_ea .Any ;for _ ,_accd :=range _fbgfe {if _dcfgc (_accd )==nil {_acca =append (_acca ,_accd );};};return _acca ;};func _afdc (_dffbd *_ca .CT_Shape ,_gcdb ,_caab ,_cfbg ,_dgad int64 ){_dffbd .SpPr .Xfrm =_fc .NewCT_Transform2D ();
+_dffbd .SpPr .Xfrm .Off =_fc .NewCT_Point2D ();_dffbd .SpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_ea .Int64 (_gcdb );_dffbd .SpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_ea .Int64 (_caab );_dffbd .SpPr .Xfrm .Ext =_fc .NewCT_PositiveSize2D ();
+_dffbd .SpPr .Xfrm .Ext .CxAttr =_cfbg ;_dffbd .SpPr .Xfrm .Ext .CyAttr =_dgad ;_dffbd .SpPr .GeometryChoice .PrstGeom =_fc .NewCT_PresetGeometry2D ();_dffbd .SpPr .GeometryChoice .PrstGeom .PrstAttr =_fc .ST_ShapeTypeRect ;};
+
+// AddOnClickEntrance appends a click-triggered entrance animation step for
+// the shape to the main sequence and registers the matching build entry.
+// A shape's entrance is set once; a repeat call for a shape that already has
+// an entrance in this sequence is ignored, since a shape can only enter once.
+// The target must be a shape on this sequence's slide.
+func (_efbe AnimationSequence )AddOnClickEntrance (target AnimationTarget ,effect EntranceEffect ){if _efbe ._gfc ==nil ||target ==nil {return ;};_cga :=target .nonVisualProps ();if _cga ==nil {return ;};_eg :=_gab (_efbe ._edc ,_cga );_geb :=_efbe ._edc ._bace .Timing ;
+if _ff (_geb ,_eg ){return ;};_dbe :=_gfa (_geb .TnLst );if _efbe ._gfc .CTn .ChildTnLst ==nil {_efbe ._gfc .CTn .ChildTnLst =_ca .NewCT_TimeNodeList ();};_efbe ._gfc .CTn .ChildTnLst .TimeNodeListChoice =append (_efbe ._gfc .CTn .ChildTnLst .TimeNodeListChoice ,_dd (_eg ,effect ,_dbe ));
+_fd (_geb ,_eg );};func _cf (_dacb *_ca .CT_TimeNodeList )*_ca .CT_TLCommonTimeNodeData {var _dcd *_ca .CT_TLCommonTimeNodeData ;_aea (_dacb ,func (_fcec *_ca .CT_TimeNodeListChoice ){if _dcd ==nil &&_fcec .Par !=nil &&_fcec .Par .CTn !=nil &&_fcec .Par .CTn .NodeTypeAttr ==_ca .ST_TLTimeNodeTypeTmRoot {_dcd =_fcec .Par .CTn ;
+};});return _dcd ;};
+
+// ViewProperties contains presentation specific properties.
+type ViewProperties struct{_gbebf *_ca .ViewPr };func (_aaa *partCopier )writeFile (_cde []byte )(string ,error ){_gdag ,_addf :=_ce .TempDir (&_aaa ._ggfc .TmpPath ,"\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0070\u0070\u0074\u0078");if _addf !=nil {return "",_addf ;
+};_gecc ,_addf :=_dga .TempFile (_gdag ,"\u0070\u0061\u0072\u0074");if _addf !=nil {return "",_addf ;};_aaa ._faa =append (_aaa ._faa ,_gecc .Name ());if _ ,_dgfg :=_gecc .Write (_cde );_dgfg !=nil {_gecc .Close ();return "",_dgfg ;};return _gecc .Name (),_gecc .Close ();
+};func (_ccdc *partCopier )copyRels (_fcgd *_dbga .Relationships ,_fff ,_cgda string ,_eag ...string )error {for _ ,_afg :=range _fcgd .Relationship {if _afg .TargetModeAttr ==_dbga .ST_TargetModeExternal ||_ba .Contains (_eag ,_afg .TypeAttr ){continue ;
+};_bfb :=_edcfa (_fff ,_afg .TargetAttr );if _ccdc ._bed ==_ccdc ._ggfc &&_dg .Dir (_adb (_bfb ))=="\u0070p\u0074\u002f\u006d\u0065\u0064\u0069a"{_afg .TargetAttr =_dde (_cgda ,_bfb );continue ;};_dcga ,_afb ,_fbb :=_ccdc .copyPart (_bfb );if _fbb !=nil {return _fbb ;
+};if _afb {_afg .TargetAttr =_dde (_cgda ,_dcga );};};return nil ;};
+
+// SetHidden controls whether the slide is skipped during the slide show.
+// Unhiding removes the attribute, matching what PowerPoint writes.
+func (_ddadb Slide )SetHidden (hidden bool ){if hidden {_ddadb ._bace .ShowAttr =_ea .Bool (false );}else {_ddadb ._bace .ShowAttr =nil ;};};func (_ccfe TextBox )existingNonVisualProps ()*_fc .CT_NonVisualDrawingProps {if _ccfe ._dfdf ==nil ||_ccfe ._dfdf .NvSpPr ==nil {return nil ;
+};return _ccfe ._dfdf .NvSpPr .CNvPr ;};func (_bdgb *partCopier )taken (_ceeb string )bool {if _ ,_fdg :=_fbfa (_bdgb ._ggfc .ContentTypes ,_ceeb );_fdg {return true ;};return _bdgb .partTaken (_ceeb );};
+
+// AnimationTarget is a slide shape that can be animated, e.g. TextBox or Image.
+type AnimationTarget interface{nonVisualProps ()*_fc .CT_NonVisualDrawingProps ;};func _ebac ()*_fc .Theme {_afcf :=_fc .NewTheme ();_afcf .NameAttr =_ea .String ("\u0075n\u0069o\u0066\u0066\u0069\u0063\u0065\u0020\u0054\u0068\u0065\u006d\u0065");_afcf .ThemeElements .ClrScheme .NameAttr ="\u004f\u0066\u0066\u0069\u0063\u0065";
+_afcf .ThemeElements .ClrScheme .Dk1 .SysClr =_fc .NewCT_SystemColor ();_afcf .ThemeElements .ClrScheme .Dk1 .SysClr .LastClrAttr =_ea .String ("\u0030\u0030\u0030\u0030\u0030\u0030");_afcf .ThemeElements .ClrScheme .Dk1 .SysClr .ValAttr =_fc .ST_SystemColorValWindowText ;
+_afcf .ThemeElements .ClrScheme .Lt1 .SysClr =_fc .NewCT_SystemColor ();_afcf .ThemeElements .ClrScheme .Lt1 .SysClr .LastClrAttr =_ea .String ("\u0066\u0066\u0066\u0066\u0066\u0066");_afcf .ThemeElements .ClrScheme .Lt1 .SysClr .ValAttr =_fc .ST_SystemColorValWindow ;
+_afcf .ThemeElements .ClrScheme .Dk2 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Dk2 .SrgbClr .ValAttr ="\u0034\u0034\u0035\u0034\u0036\u0061";_afcf .ThemeElements .ClrScheme .Lt2 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Lt2 .SrgbClr .ValAttr ="\u0065\u0037\u0065\u0037\u0065\u0036";
+_afcf .ThemeElements .ClrScheme .Accent1 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent1 .SrgbClr .ValAttr ="\u0034\u0034\u0037\u0032\u0063\u0034";_afcf .ThemeElements .ClrScheme .Accent2 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent2 .SrgbClr .ValAttr ="\u0065\u0064\u0037\u0064\u0033\u0031";
+_afcf .ThemeElements .ClrScheme .Accent3 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent3 .SrgbClr .ValAttr ="\u0061\u0035\u0061\u0035\u0061\u0035";_afcf .ThemeElements .ClrScheme .Accent4 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent4 .SrgbClr .ValAttr ="\u0066\u0066\u0063\u0030\u0030\u0030";
+_afcf .ThemeElements .ClrScheme .Accent5 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent5 .SrgbClr .ValAttr ="\u0035\u0062\u0039\u0062\u0064\u0035";_afcf .ThemeElements .ClrScheme .Accent6 .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Accent6 .SrgbClr .ValAttr ="\u0037\u0030\u0061\u0064\u0034\u0037";
+_afcf .ThemeElements .ClrScheme .Hlink .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .Hlink .SrgbClr .ValAttr ="\u0030\u0035\u0036\u0033\u0063\u0031";_afcf .ThemeElements .ClrScheme .FolHlink .SrgbClr =_fc .NewCT_SRgbColor ();_afcf .ThemeElements .ClrScheme .FolHlink .SrgbClr .ValAttr ="\u0039\u0035\u0034\u0066\u0037\u0032";
+_afcf .ThemeElements .FontScheme .NameAttr ="\u004f\u0066\u0066\u0069\u0063\u0065";_afcf .ThemeElements .FontScheme .MajorFont .Latin .TypefaceAttr ="\u0043\u0061\u006c\u0069\u0062\u0072\u0069\u0020\u004c\u0069\u0067\u0068\u0074";_afcf .ThemeElements .FontScheme .MinorFont .Latin .TypefaceAttr ="\u0043a\u006c\u0069\u0062\u0072\u0069";
+_afcf .ThemeElements .FmtScheme .NameAttr =_ea .String ("\u004f\u0066\u0066\u0069\u0063\u0065");_dfee :=_fc .NewEG_FillProperties ();_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_dfee );
+_dfee .FillPropertiesChoice .SolidFill =&_fc .CT_SolidColorFillProperties {SchemeClr :&_fc .CT_SchemeColor {ValAttr :_fc .ST_SchemeColorValPhClr }};_dfee =_fc .NewEG_FillProperties ();_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_dfee );
+_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .FillStyleLst .EG_FillProperties ,_dfee );_dfee .FillPropertiesChoice .GradFill =&_fc .CT_GradientFillProperties {RotWithShapeAttr :_ea .Bool (true ),GsLst :&_fc .CT_GradientStopList {},ShadePropertiesChoice :&_fc .EG_ShadePropertiesChoice {Lin :&_fc .CT_LinearShadeProperties {}}};
+_dfee .FillPropertiesChoice .GradFill .ShadePropertiesChoice .Lin .AngAttr =_ea .Int32 (5400000);_dfee .FillPropertiesChoice .GradFill .ShadePropertiesChoice .Lin .ScaledAttr =_ea .Bool (false );_cbgf :=_fc .NewCT_GradientStop ();_cbgf .PosAttr .ST_PositiveFixedPercentageDecimal =_ea .Int32 (0);
+_cbgf .SchemeClr =&_fc .CT_SchemeColor {ValAttr :_fc .ST_SchemeColorValPhClr };_dfee .FillPropertiesChoice .GradFill .GsLst .Gs =append (_dfee .FillPropertiesChoice .GradFill .GsLst .Gs ,_cbgf );_cbgf =_fc .NewCT_GradientStop ();_cbgf .PosAttr .ST_PositiveFixedPercentageDecimal =_ea .Int32 (50000);
+_cbgf .SchemeClr =&_fc .CT_SchemeColor {ValAttr :_fc .ST_SchemeColorValPhClr };_dfee .FillPropertiesChoice .GradFill .GsLst .Gs =append (_dfee .FillPropertiesChoice .GradFill .GsLst .Gs ,_cbgf );_afcf .ThemeElements .FmtScheme .LnStyleLst =_fc .NewCT_LineStyleList ();
+for _fabe :=0;_fabe < 3;_fabe ++{_dgd :=_fc .NewCT_LineProperties ();_dgd .WAttr =_ea .Int32 (int32 (6350*(_fabe +1)));_dgd .CapAttr =_fc .ST_LineCapFlat ;_dgd .CmpdAttr =_fc .ST_CompoundLineSng ;_dgd .AlgnAttr =_fc .ST_PenAlignmentCtr ;_afcf .ThemeElements .FmtScheme .LnStyleLst .Ln =append (_afcf .ThemeElements .FmtScheme .LnStyleLst .Ln ,_dgd );
+};_afcf .ThemeElements .FmtScheme .EffectStyleLst =_fc .NewCT_EffectStyleList ();for _dfed :=0;_dfed < 3;_dfed ++{_ddaa :=_fc .NewCT_EffectStyleItem ();_ddaa .EffectPropertiesChoice .EffectLst =_fc .NewCT_EffectList ();_afcf .ThemeElements .FmtScheme .EffectStyleLst .EffectStyle =append (_afcf .ThemeElements .FmtScheme .EffectStyleLst .EffectStyle ,_ddaa );
+};_acbf :=_fc .NewEG_FillProperties ();_acbf .FillPropertiesChoice .SolidFill =&_fc .CT_SolidColorFillProperties {SchemeClr :&_fc .CT_SchemeColor {ValAttr :_fc .ST_SchemeColorValPhClr }};_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_acbf );
+_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_acbf );_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties =append (_afcf .ThemeElements .FmtScheme .BgFillStyleLst .EG_FillProperties ,_dfee );
+return _afcf ;};func (_dgcg *Presentation )takeOverrides (_ecfa string )(string ,bool ){if !_b .HasPrefix (_ecfa ,"\u002f"){_ecfa ="\u002f"+_ecfa ;};_afbb :=_dgcg .ContentTypes .X ();_aga ,_bfaaf :="",false ;_bacd :=_afbb .TypesChoice [:0];for _ ,_gagd :=range _afbb .TypesChoice {if _gagd .Override !=nil &&_b .EqualFold (_gagd .Override .PartNameAttr ,_ecfa ){if !_bfaaf {_aga ,_bfaaf =_gagd .Override .ContentTypeAttr ,true ;
+};continue ;};_bacd =append (_bacd ,_gagd );};_afbb .TypesChoice =_bacd ;return _aga ,_bfaaf ;};func (_cece *partCopier )copyImage (_adgf string ,_caca _bf .ImageRef )(string ,bool ,error ){_afcd :=_bf .Image {Format :_caca .Format (),Size :_caca .Size (),Data :_caca .Data ()};
+if _caca .Path ()!=""{_fegf ,_gcfe :=_cece .copyFile (_caca .Path ());if _gcfe !=nil {return "",false ,_gcfe ;};_afcd =_bf .Image {Path :_fegf ,Format :_caca .Format (),Size :_caca .Size ()};};_gcb :=_bf .MakeImageRef (_afcd ,&_cece ._ggfc .DocBase ,_cece ._ggfc ._cgdc );
+if _fgaa :=_caca .ContentType ();_fgaa !=""{_gcb .SetContentType (_fgaa );};_dec :=func ()string {return _ea .RelativeImageFilename (_ea .DocTypePresentation ,_ea .SlideType ,_ea .ImageType ,_cece ._fca ,_caca .Format ());};for _cece .taken ("\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f"+_dg .Base (_dec ())){_cece ._fca ++;
+};_gcb .SetTarget (_dec ());_cece ._fca ++;_cece ._ffe =append (_cece ._ffe ,_gcb );_gbe :="\u0070\u0070\u0074\u002f\u006d\u0065\u0064\u0069\u0061\u002f"+_dg .Base (_gcb .Target ());_cece ._fdb [_adgf ]=_gbe ;return _gbe ,true ,nil ;};func _fee (_fedf []byte )[]string {var _acad []string ;
+for _ ,_gbbd :=range _eeac .FindAllSubmatch (_fedf ,-1){_acad =append (_acad ,string (_gbbd [1])+string (_gbbd [2]));};return _acad ;};
+
+// Animations returns the slide's main animation sequence, creating the timing
+// scaffold if the slide has none yet. It is safe to call more than once: every
+// handle shares the slide's single main sequence, and id allocation is reseeded
+// from the committed tree on each append so concurrent handles cannot collide.
+func (_ede Slide )Animations ()AnimationSequence {if _ede ._bace .Timing ==nil {_ede ._bace .Timing =_ca .NewCT_SlideTiming ();};_cg :=_ede ._bace .Timing ;if _cg .TnLst ==nil {_cg .TnLst =_ca .NewCT_TimeNodeList ();};_dad :=_abef (_cg .TnLst );if _dad ==nil {_dad =_aad (_cg .TnLst );
+};return AnimationSequence {_edc :_ede ,_gfc :_dad };};
 
 // TransitionType selects the effect played when a slide show reaches a slide.
-type TransitionType byte ;
+type TransitionType byte ;func (_beea *Presentation )numberedPart (_addff *_ac .DecodeMap ,_gfea ,_dcbb string ,_cdba *_dbga .Relationship ,_ebbg _ac .Target ,_bgae []int )(string ,int ,bool ){_edde ,_fegg :=_da .StringToNumbers (_dcbb );if !_fegg {return "",0,false ;
+};_bbbe :=_adb (_dcbb );if _fbdcb :=_addff .IndexFor (_bdga (_gfea ,_dcbb ));_fbdcb > 0{_cdba .TargetAttr =_ea .RelativeFilename (_ea .DocTypePresentation ,_ebbg .Typ ,_gfea ,_fbdcb );return "",0,false ;};_ddca :=_beea ._faegb [_bbbe ];if _ddca ==""{return "",0,false ;
+};_bccd :=func (_dafa int )bool {_efea :=_adb (_ea .AbsoluteFilename (_ea .DocTypePresentation ,_gfea ,_dafa ));return _ba .Contains (_bgae ,_dafa )||_beea ._fdga [_gfea ][_dafa ]||(_efea !=_bbbe &&_beea ._faegb [_efea ]!="");};if _edde <=0||_bccd (_edde ){_edde =_beea ._gbda [_gfea ]+1;
+if len (_bgae )> 0{_edde =max (_edde ,_ba .Max (_bgae )+1);};for _bccd (_edde ){_edde ++;};};return _ddca ,_edde ,true ;};func (_faaa *Presentation )sortLayouts (){_effe :=make ([]int ,len (_faaa ._efgcg ));for _efbf :=range _effe {_effe [_efbf ]=_efbf ;
+};_ba .SortFunc (_effe ,func (_aeea ,_baab int )int {return _faaa ._edbg [_aeea ]-_faaa ._edbg [_baab ]});_fbca ,_gafb ,_gdaca :=make ([]*_ca .SldLayout ,0,len (_effe )),make ([]_bf .Relationships ,0,len (_effe )),make ([]int ,0,len (_effe ));for _ ,_edfc :=range _effe {_fbca =append (_fbca ,_faaa ._efgcg [_edfc ]);
+_gafb =append (_gafb ,_faaa ._bfc [_edfc ]);_gdaca =append (_gdaca ,_faaa ._edbg [_edfc ]);};_faaa ._efgcg ,_faaa ._bfc ,_faaa ._edbg =_fbca ,_gafb ,_gdaca ;};func _aad (_gfdg *_ca .CT_TimeNodeList )*_ca .CT_TLTimeNodeSequence {_gdf :=_gfa (_gfdg );_bfe :=_cf (_gfdg );
+if _bfe ==nil {_dc :=_ca .NewCT_TLTimeNodeParallel ();_dc .CTn .IdAttr =_ea .Uint32 (_gdf ());_dc .CTn .DurAttr =_ccg ();_dc .CTn .RestartAttr =_ca .ST_TLTimeNodeRestartTypeNever ;_dc .CTn .NodeTypeAttr =_ca .ST_TLTimeNodeTypeTmRoot ;_dc .CTn .ChildTnLst =_ca .NewCT_TimeNodeList ();
+_bfe =_dc .CTn ;_fccg :=_ca .NewCT_TimeNodeListChoice ();_fccg .Par =_dc ;_gfdg .TimeNodeListChoice =append (_gfdg .TimeNodeListChoice ,_fccg );};if _bfe .ChildTnLst ==nil {_bfe .ChildTnLst =_ca .NewCT_TimeNodeList ();};_fagf :=_ca .NewCT_TLTimeNodeSequence ();
+_fagf .ConcurrentAttr =_ea .Bool (true );_fagf .NextAcAttr =_ca .ST_TLNextActionTypeSeek ;_fagf .CTn .IdAttr =_ea .Uint32 (_gdf ());_fagf .CTn .DurAttr =_ccg ();_fagf .CTn .NodeTypeAttr =_ca .ST_TLTimeNodeTypeMainSeq ;_fagf .PrevCondLst =_af (_ca .ST_TLTriggerEventOnPrev );
+_fagf .NextCondLst =_af (_ca .ST_TLTriggerEventOnNext );_agb :=_ca .NewCT_TimeNodeListChoice ();_agb .Seq =_fagf ;_bfe .ChildTnLst .TimeNodeListChoice =append (_bfe .ChildTnLst .TimeNodeListChoice ,_agb );return _fagf ;};func (_beb *partCopier )freeName (_ffcc string )string {_eecc :=_ffded .FindStringSubmatch (_dg .Base (_ffcc ));
+for _ecd :=1;;_ecd ++{_edb :=_dg .Join (_dg .Dir (_ffcc ),_eecc [1]+_f .Itoa (_ecd )+_eecc [3]);if !_beb .taken (_edb ){return _edb ;};};};func (_gcaf *slideRelHomer )place (_eadgf *_dbga .Relationship )(string ,bool ){if _gcaf .shares (_eadgf ){return _eadgf .TargetAttr ,true ;
+};_ggb ,_ecae ,_bbaf :=_gcaf ._fdbc .copyPart (_edcfa (_gcaf ._cbfc ,_eadgf .TargetAttr ));if _bbaf !=nil {if _gcaf ._cadf ==nil {_gcaf ._cadf =_bbaf ;};return "",false ;};return _dde (_gcaf ._fdcc ,_ggb ),_ecae ;};func _gcgc (_ebd int32 ,_gcd string )*_ca .CT_TLTimeAnimateValue {_bdg :=_ca .NewCT_TLTimeAnimateValue ();
+_bdg .TmAttr =&_ca .ST_TLTimeAnimateValueTime {ST_PositiveFixedPercentage :&_fc .ST_PositiveFixedPercentage {ST_PositiveFixedPercentageDecimal :_ea .Int32 (_ebd )}};_bdg .Val =_fcga (_gcd );return _bdg ;};
+
+// X returns the inner wrapped XML type.
+func (_bgfa SlideSize )X ()*_ca .CT_SlideSize {return _bgfa ._egbc };
+
+// X returns the inner wrapped XML type.
+func (_cfbb Slide )X ()*_ca .Sld {return _cfbb ._bace };func (_bdc *partCopier )copyable (_affg string )bool {_dddd :=_adb (_affg );if _ ,_gage :=_bdc ._fdb [_dddd ];_gage {return true ;};if _ ,_dgce :=_bdc ._bed .extraFile (_affg );_dgce {return true ;
+};if _bdc .srcChart (_dddd )>=0{return !_bdc .partTaken (_bdc .nextChartName ());};_ ,_afd :=_bdc .srcImage (_affg );return _afd ;};
+
+// TextItem is used for keeping text with references to a paragraph and run, a shape or a table, a row and a cell where it is located.
+type TextItem struct{Text string ;Presentation *Presentation ;Shape *_ca .CT_Shape ;GraphicFrame *_ca .CT_GraphicalObjectFrame ;Paragraph *_fc .CT_TextParagraph ;Run *_fc .CT_RegularTextRun ;TableInfo *TableInfo ;_bab []rectangle ;_gfe int ;_adg int ;};
+
+
+// SaveAsTemplate writes the presentation out to a writer in the Zip package format as a template
+func (_bcea *Presentation )SaveAsTemplate (w _ge .Writer )error {return _bcea .save (w ,true )};
+
+// SetSize sets the slide size, take argument of SlideScreenSize. When the
+// dimensions change, the size type is set if they exactly match a known
+// PowerPoint preset and cleared otherwise, so a stale type never describes
+// the wrong dimensions. Setting the current dimensions again keeps whatever
+// type the deck already carries; use SetType to override either way.
+func (_badgf SlideSize )SetSize (sz SlideScreenSize ){if sz ==_badgf .Size (){return ;};_badgf ._egbc .CxAttr =sz [0];_badgf ._egbc .CyAttr =sz [1];_badgf ._egbc .TypeAttr =_gga [sz ];};func (_fcf *slideRelHomer )canRehome (_bbgdc string )bool {if _geace ,_cbee :=_fcf ._caaga [_bbgdc ];
+_cbee {return _geace ._bdgg ;};_faefg :=_baac (_fcf ._dafb ,_bbgdc );return _faefg !=nil &&(_fcf .shares (_faefg )||_fcf ._fdbc .copyable (_edcfa (_fcf ._cbfc ,_faefg .TargetAttr )));};func _dbc (_edd uint32 ,_fcca ,_egg ,_caa string ,_bff func ()uint32 )*_ca .CT_TimeNodeListChoice {_fefe :=_ca .NewCT_TLAnimateBehavior ();
+_fefe .CalcmodeAttr =_ca .ST_TLAnimateBehaviorCalcModeLin ;_fefe .ValueTypeAttr =_ca .ST_TLAnimateBehaviorValueTypeNum ;_fefe .CBhvr .AdditiveAttr =_ca .ST_TLBehaviorAdditiveTypeBase ;_fefe .CBhvr .CTn .IdAttr =_ea .Uint32 (_bff ());_fefe .CBhvr .CTn .DurAttr =_bdf (500);
+_fefe .CBhvr .CTn .FillAttr =_ca .ST_TLTimeNodeFillTypeHold ;_fefe .CBhvr .TgtEl =_ag (_edd );_fefe .CBhvr .AttrNameLst =_ca .NewCT_TLBehaviorAttributeNameList ();_fefe .CBhvr .AttrNameLst .AttrName =[]string {_fcca };_fefe .TavLst =_ca .NewCT_TLTimeAnimateValueList ();
+_fefe .TavLst .Tav =append (_fefe .TavLst .Tav ,_gcgc (0,_egg ),_gcgc (100000,_caa ));_gcg :=_ca .NewCT_TimeNodeListChoice ();_gcg .Anim =_fefe ;return _gcg ;};
+
+// Width returns slide screen size width in EMU units.
+func (_eabf *SlideScreenSize )Width ()int32 {return _eabf [0]};
+
+// Properties returns the properties of the TextBox.
+func (_bde Image )Properties ()_c .ShapeProperties {if _bde ._add .SpPr ==nil {_bde ._add .SpPr =_fc .NewCT_ShapeProperties ();};return _c .MakeShapeProperties (_bde ._add .SpPr );};func _ceda (_bagd _ed .Name )bool {return _bagd .Space ==_fbbeb ||_bagd .Space ==_aeae };
+func _dfbd (_gcgb *_ea .XSDAny ,_befgb string )bool {return _gcgb .XMLName .Space ==_cdcg &&_gcgb .XMLName .Local ==_befgb ;};
+
+// HyperlinkSlide returns the slide a slide-jump link on the slide points at.
+func (_gac Slide )HyperlinkSlide (h _c .Hyperlink )(Slide ,bool ){_baa :=_gac .hyperlinkRelationship (h );if _baa .X ()==nil ||_baa .Type ()!=_ea .SlideType {return Slide {},false ;};_baad ,_cfb :=_cdg (_baa );if !_cfb {return Slide {},false ;};for _egc ,_acb :=range _gac ._gfeda ._cadaf {if _acb ==_baad &&_egc < len (_gac ._gfeda ._degf ){return _gac ._gfeda .Slides ()[_egc ],true ;
+};};return Slide {},false ;};func _gbfd (_gdbef TransitionDirection )(*_ca .ST_TransitionEightDirectionType ,bool ){if _gdbef ==DirectionDefault {return nil ,true ;};_gecg :=&_ca .ST_TransitionEightDirectionType {};var _dadde bool ;if _gecg .ST_TransitionSideDirectionType ,_dadde =_daeec (_gdbef );
+_dadde {return _gecg ,true ;};if _gecg .ST_TransitionCornerDirectionType ,_dadde =_afedfc (_gdbef );_dadde {return _gecg ,true ;};return nil ,false ;};
+
+// Type returns the slide size type attribute, or pml.ST_SlideSizeTypeUnset
+// when the size has no preset type.
+func (_dcfg SlideSize )Type ()_ca .ST_SlideSizeType {return _dcfg ._egbc .TypeAttr };

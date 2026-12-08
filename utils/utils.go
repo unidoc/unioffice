@@ -9,11 +9,11 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package utils ;import (_d "bytes";_fe "github.com/unidoc/unioffice/v2/document";_c "github.com/unidoc/unioffice/v2/document/convert";_g "github.com/unidoc/unipdf/v5/model";);
+package utils ;import (_ba "bytes";_f "github.com/unidoc/unioffice/v2/document";_g "github.com/unidoc/unioffice/v2/document/convert";_a "github.com/unidoc/unipdf/v5/model";);
 
 // GetNumPages will try to get actual document page count by converting the document to a PDF first
 // and then get the actual page count from the PDF result.
 //
 // WARNING: This method is currently in experimental state as the PDF result might have incorrect page count.
-func GetNumPages (d *_fe .Document )(int ,error ){var _a _d .Buffer ;_b :=_c .ConvertToPdf (d );if _df :=_b .Write (&_a );_df !=nil {return 0,_df ;};_e ,_ac :=_g .NewPdfReader (_d .NewReader (_a .Bytes ()));if _ac !=nil {return 0,_ac ;};_gd ,_ac :=_e .GetNumPages ();
-if _ac !=nil {return 0,_ac ;};return _gd ,nil ;};
+func GetNumPages (d *_f .Document )(int ,error ){var _gd _ba .Buffer ;_ab :=_g .ConvertToPdf (d );if _d :=_ab .Write (&_gd );_d !=nil {return 0,_d ;};_ga ,_e :=_a .NewPdfReader (_ba .NewReader (_gd .Bytes ()));if _e !=nil {return 0,_e ;};_fd ,_e :=_ga .GetNumPages ();
+if _e !=nil {return 0,_e ;};return _fd ,nil ;};

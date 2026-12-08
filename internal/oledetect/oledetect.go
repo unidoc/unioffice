@@ -9,6 +9,6 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package oledetect ;import (_gc "bytes";_b "github.com/unidoc/unioffice/v2";_gce "github.com/unidoc/unioffice/v2/internal/mscfb";_e "io";);func Check (r _e .ReaderAt )error {_ed :=make ([]byte ,len (_ef ));if _gca ,_ :=r .ReadAt (_ed ,0);_gca < len (_ef )||!_gc .Equal (_ed ,_ef ){return nil ;
-};_a ,_ea :=_gce .New (r );if _ea !=nil {return _b .ErrLegacyBinaryFormat ;};for _ ,_da :=range _a .File {if _da .Name =="\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f"{return _b .ErrEncryptedDocument ;};};return _b .ErrLegacyBinaryFormat ;
-};var _ef =[]byte {0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1};func IsCompoundFile (r _e .ReaderAt )bool {_bb :=make ([]byte ,len (_ef ));_d ,_ :=r .ReadAt (_bb ,0);return _d ==len (_ef )&&_gc .Equal (_bb ,_ef );};
+package oledetect ;import (_d "bytes";_c "github.com/unidoc/unioffice/v2";_g "github.com/unidoc/unioffice/v2/internal/mscfb";_f "io";);func IsCompoundFile (r _f .ReaderAt )bool {_ga :=make ([]byte ,len (_ec ));_gag ,_ :=r .ReadAt (_ga ,0);return _gag ==len (_ec )&&_d .Equal (_ga ,_ec );
+};var _ec =[]byte {0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1};func Check (r _f .ReaderAt )error {_ca :=make ([]byte ,len (_ec ));if _ecg ,_ :=r .ReadAt (_ca ,0);_ecg < len (_ec )||!_d .Equal (_ca ,_ec ){return nil ;};_gg ,_cg :=_g .New (r );if _cg !=nil {return _c .ErrLegacyBinaryFormat ;
+};for _ ,_db :=range _gg .File {if _db .Name =="\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f"{return _c .ErrEncryptedDocument ;};};return _c .ErrLegacyBinaryFormat ;};
