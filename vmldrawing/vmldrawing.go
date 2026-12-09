@@ -9,128 +9,129 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package vmldrawing ;import (_d "encoding/xml";_g "fmt";_df "github.com/unidoc/unioffice/v2";_ae "github.com/unidoc/unioffice/v2/common/logger";_dd "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";_ba "github.com/unidoc/unioffice/v2/schema/urn/schemas_microsoft_com/office/excel";
-_c "github.com/unidoc/unioffice/v2/schema/urn/schemas_microsoft_com/vml";_b "strconv";_a "strings";);
-
-// Width return width of shape.
-func (_eg *ShapeStyle )Width ()float64 {return _eg ._cd };
-
-// SetHeight set height of shape.
-func (_caa *ShapeStyle )SetHeight (height float64 ){_caa ._dge =height };func NewContainer ()*Container {return &Container {}};
-
-// NewShapeStyle accept value of string style attribute in v:shape and format it to generate ShapeStyle.
-func NewShapeStyle (style string )ShapeStyle {_bge :=ShapeStyle {_cd :0,_dge :0};_fd :=_a .Split (style ,"\u003b");for _ ,_ac :=range _fd {_ced :=_a .Split (_ac ,"\u003a");if len (_ced )!=2{continue ;};var _aea error ;switch _ced [0]{case "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e":_bge ._bg =_ced [1];
-break ;case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070":_bge ._ca ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "m\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074":_bge ._fe ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);
-break ;case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0062\u006f\u0074\u0074\u006f\u006d":_bge ._ea ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "\u006d\u0061\u0072g\u0069\u006e\u002d\u0072\u0069\u0067\u0068\u0074":_bge ._ce ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);
-break ;case "\u0074\u006f\u0070":_bge ._fac ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "\u006c\u0065\u0066\u0074":_bge ._cf ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "\u0062\u006f\u0074\u0074\u006f\u006d":_bge ._bbf ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);
-break ;case "\u0072\u0069\u0067h\u0074":_bge ._ebe ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "\u0077\u0069\u0064t\u0068":_bge ._cd ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);break ;case "\u0068\u0065\u0069\u0067\u0068\u0074":_bge ._dge ,_aea =_b .ParseFloat (_a .ReplaceAll (_ced [1],"\u0070\u0074",""),64);
-break ;case "\u007a-\u0069\u006e\u0064\u0065\u0078":_bge ._gd ,_aea =_b .ParseInt (_ced [1],10,64);break ;case "\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c":_bge ._cdf =_ced [1];
-break ;case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006fr\u0069z\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":_bge ._ec =_ced [1];break ;case "m\u0073\u006f\u002d\u0070os\u0069t\u0069\u006f\u006e\u002d\u0076e\u0072\u0074\u0069\u0063\u0061\u006c":_bge ._dfd =_ced [1];
-break ;case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e\u002d\u0076\u0065\u0072\u0074\u0069c\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":_bge ._fbc =_ced [1];break ;};if _aea !=nil {_ae .Log .Debug ("\u0055n\u0061\u0062l\u0065\u0020\u0074o\u0020\u0070\u0061\u0072\u0073\u0065\u0020s\u0074\u0079\u006c\u0065\u0020\u0061t\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u003a\u0020\u0025\u0073 \u0076\u0061\u006c\u0075\u0065\u003a\u0020\u0025\u0076",_ced [0],_ced [1]);
-};};return _bge ;};
-
-// SetWidth set width of shape.
-func (_cb *ShapeStyle )SetWidth (width float64 ){_cb ._cd =width };
-
-// SetFontSize sets text's fontSize.
-func (_dga *TextpathStyle )SetFontSize (fontSize int64 ){_dga ._fad =fontSize };
+package vmldrawing ;import (_a "encoding/xml";_f "fmt";_ag "github.com/unidoc/unioffice/v2";_db "github.com/unidoc/unioffice/v2/common/logger";_b "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";_dd "github.com/unidoc/unioffice/v2/schema/urn/schemas_microsoft_com/office/excel";
+_c "github.com/unidoc/unioffice/v2/schema/urn/schemas_microsoft_com/vml";_e "strconv";_ff "strings";);
 
 // Height return height of shape.
-func (_ead *ShapeStyle )Height ()float64 {return _ead ._dge };
+func (_afc *ShapeStyle )Height ()float64 {return _afc ._dbf };
 
-// MSOPositionHorizontalRelative get `mso-position-horizontal-relative` attribute of shape style.
-func (_fbd *ShapeStyle )MSOPositionHorizontalRelative ()string {return _fbd ._ec };func (_fb *Container )MarshalXML (e *_d .Encoder ,start _d .StartElement )error {start .Attr =append (start .Attr ,_d .Attr {Name :_d .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0076"},Value :"\u0075\u0072n\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d:v\u006d\u006c"});
-start .Attr =append (start .Attr ,_d .Attr {Name :_d .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u006f"},Value :"\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006di\u0063\u0072\u006f\u0073\u006f\u0066t\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u006ff\u0066\u0069\u0063\u0065"});
-start .Attr =append (start .Attr ,_d .Attr {Name :_d .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0078"},Value :"\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"});
-start .Name .Local ="\u0078\u006d\u006c";if _gf :=e .EncodeToken (start );_gf !=nil {return _gf ;};if _fb .Layout !=nil {_bf :=_d .StartElement {Name :_d .Name {Local :"\u006f\u003a\u0073\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074"}};if _fa :=e .EncodeElement (_fb .Layout ,_bf );
-_fa !=nil {return _fa ;};};if _fb .ShapeType !=nil {_bbg :=_d .StartElement {Name :_d .Name {Local :"v\u003a\u0073\u0068\u0061\u0070\u0065\u0074\u0079\u0070\u0065"}};if _gg :=e .EncodeElement (_fb .ShapeType ,_bbg );_gg !=nil {return _gg ;};};for _ ,_bed :=range _fb .Shape {_bba :=_d .StartElement {Name :_d .Name {Local :"\u0076:\u0073\u0068\u0061\u0070\u0065"}};
-if _bff :=e .EncodeElement (_bed ,_bba );_bff !=nil {return _bff ;};};return e .EncodeToken (_d .EndElement {Name :start .Name });};
+// IsBold returns true if text is bold.
+func (_gddd *TextpathStyle )IsBold ()bool {return _gddd ._cff };func (_bb *Container )UnmarshalXML (d *_a .Decoder ,start _a .StartElement )error {_bb .Shape =nil ;_eg :for {_agb ,_df :=d .Token ();if _df !=nil {return _df ;};switch _afb :=_agb .(type ){case _a .StartElement :switch _afb .Name .Local {case "s\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074":_bb .Layout =_c .NewOfcShapelayout ();
+if _bd :=d .DecodeElement (_bb .Layout ,&_afb );_bd !=nil {return _bd ;};case "\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e":_bb .ShapeType =_c .NewShapetype ();if _ga :=d .DecodeElement (_bb .ShapeType ,&_afb );_ga !=nil {return _ga ;};case "\u0073\u0068\u0061p\u0065":_edc :=_c .NewShape ();
+if _cae :=d .DecodeElement (_edc ,&_afb );_cae !=nil {return _cae ;};_bb .Shape =append (_bb .Shape ,_edc );};case _a .EndElement :break _eg ;};};return nil ;};
 
-// MSOPositionVerticalRelative get `mso-position-vertical-relative` attribute of shape style.
-func (_gdb *ShapeStyle )MSOPositionVerticalRelative ()string {return _gdb ._fbc };
-
-// FontSize returns fontSize of the text.
-func (_de *TextpathStyle )FontSize ()int64 {return _de ._fad };
+// Margins get margin top, left, bottom, and right of shape style.
+func (_ggg *ShapeStyle )Margins ()(float64 ,float64 ,float64 ,float64 ){return _ggg ._edd ,_ggg ._cf ,_ggg ._gf ,_ggg ._dbc ;};func NewContainer ()*Container {return &Container {}};
 
 // CreateFormula creates F element for typeFormulas.
-func CreateFormula (s string )*_c .CT_F {_bgee :=_c .NewCT_F ();_bgee .EqnAttr =&s ;return _bgee };type Container struct{Layout *_c .OfcShapelayout ;ShapeType *_c .Shapetype ;Shape []*_c .Shape ;};const (ShapeStylePositionAbsolute ="\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065";
-ShapeStylePositionRelative ="\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065";);
+func CreateFormula (s string )*_c .CT_F {_be :=_c .NewCT_F ();_be .EqnAttr =&s ;return _be };const (ShapeStylePositionAbsolute ="\u0061\u0062\u0073\u006f\u006c\u0075\u0074\u0065";ShapeStylePositionRelative ="\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065";
+);
+
+// SetHeight set height of shape.
+func (_ebf *ShapeStyle )SetHeight (height float64 ){_ebf ._dbf =height };
+
+// Right get right attribute of shape style.
+func (_gga *ShapeStyle )Right ()float64 {return _gga ._de };
+
+// ShapeStyle is style attribute of v:shape element.
+type ShapeStyle struct{_aef string ;_edd float64 ;_cf float64 ;_gf float64 ;_dbc float64 ;_aga float64 ;_gd float64 ;_bg float64 ;_de float64 ;_dfa float64 ;_dbf float64 ;_fb int64 ;_ded string ;_ea string ;_bda string ;_ab string ;};
+
+// SetWidth set width of shape.
+func (_eed *ShapeStyle )SetWidth (width float64 ){_eed ._dfa =width };
+
+// IsItalic returns true if text is italic.
+func (_cab *TextpathStyle )IsItalic ()bool {return _cab ._ad };
+
+// NewShapeStyle accept value of string style attribute in v:shape and format it to generate ShapeStyle.
+func NewShapeStyle (style string )ShapeStyle {_ebd :=ShapeStyle {_dfa :0,_dbf :0};_cdg :=_ff .Split (style ,"\u003b");for _ ,_fac :=range _cdg {_bde :=_ff .Split (_fac ,"\u003a");if len (_bde )!=2{continue ;};var _ge error ;switch _bde [0]{case "\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e":_ebd ._aef =_bde [1];
+break ;case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006f\u0070":_ebd ._edd ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "m\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074":_ebd ._cf ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);
+break ;case "\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0062\u006f\u0074\u0074\u006f\u006d":_ebd ._gf ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "\u006d\u0061\u0072g\u0069\u006e\u002d\u0072\u0069\u0067\u0068\u0074":_ebd ._dbc ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);
+break ;case "\u0074\u006f\u0070":_ebd ._aga ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "\u006c\u0065\u0066\u0074":_ebd ._gd ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "\u0062\u006f\u0074\u0074\u006f\u006d":_ebd ._bg ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);
+break ;case "\u0072\u0069\u0067h\u0074":_ebd ._de ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "\u0077\u0069\u0064t\u0068":_ebd ._dfa ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);break ;case "\u0068\u0065\u0069\u0067\u0068\u0074":_ebd ._dbf ,_ge =_e .ParseFloat (_ff .ReplaceAll (_bde [1],"\u0070\u0074",""),64);
+break ;case "\u007a-\u0069\u006e\u0064\u0065\u0078":_ebd ._fb ,_ge =_e .ParseInt (_bde [1],10,64);break ;case "\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069\u007a\u006f\u006e\u0074\u0061\u006c":_ebd ._ded =_bde [1];
+break ;case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0068\u006fr\u0069z\u006f\u006e\u0074\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":_ebd ._ea =_bde [1];break ;case "m\u0073\u006f\u002d\u0070os\u0069t\u0069\u006f\u006e\u002d\u0076e\u0072\u0074\u0069\u0063\u0061\u006c":_ebd ._bda =_bde [1];
+break ;case "\u006d\u0073\u006f\u002d\u0070\u006f\u0073\u0069\u0074\u0069o\u006e\u002d\u0076\u0065\u0072\u0074\u0069c\u0061\u006c\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065":_ebd ._ab =_bde [1];break ;};if _ge !=nil {_db .Log .Debug ("\u0055n\u0061\u0062l\u0065\u0020\u0074o\u0020\u0070\u0061\u0072\u0073\u0065\u0020s\u0074\u0079\u006c\u0065\u0020\u0061t\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u003a\u0020\u0025\u0073 \u0076\u0061\u006c\u0075\u0065\u003a\u0020\u0025\u0076",_bde [0],_bde [1]);
+};};return _ebd ;};
+
+// Width return width of shape.
+func (_cc *ShapeStyle )Width ()float64 {return _cc ._dfa };
+
+// ToString generate string of TextpathStyle.
+func (_bba *TextpathStyle )String ()string {_eeg :="";_eeg +=_f .Sprintf ("\u0066o\u006et\u002d\u0066\u0061\u006d\u0069\u006c\u0079\u003a\u0025\u0073\u003b",_bba ._aa );_eeg +=_f .Sprintf ("\u0066o\u006et\u002d\u0073\u0069\u007a\u0065\u003a\u0025\u0064\u0070\u0074\u003b",_bba ._aaf );
+if _bba ._ad {_eeg +="\u0066o\u006et\u002d\u0073\u0074\u0079\u006ce\u003a\u0069t\u0061\u006c\u0069\u0063\u003b";};if _bba ._cff {_eeg +="\u0066\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003ab\u006f\u006c\u0064\u003b";};return _eeg ;};
+
+
+// SetItalic sets text to italic.
+func (_ba *TextpathStyle )SetItalic (italic bool ){_ba ._ad =italic };
+
+// Left get left attribute of shape style.
+func (_ce *ShapeStyle )Left ()float64 {return _ce ._gd };
 
 // Bottom get bottom attribute of shape style.
-func (_ga *ShapeStyle )Bottom ()float64 {return _ga ._bbf };
+func (_bcb *ShapeStyle )Bottom ()float64 {return _bcb ._bg };
+
+// ToString formatting ShapeStyle to string.
+func (_ccg *ShapeStyle )String ()string {_ffc :="";_ffc +=_f .Sprintf ("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0025\u0073\u003b",_ccg ._aef );_ffc +=_f .Sprintf ("\u006da\u0072g\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0025\u0064\u003b",int64 (_ccg ._cf ));
+_ffc +=_f .Sprintf ("\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006fp\u003a\u0025\u0064\u003b",int64 (_ccg ._edd ));_ffc +=_f .Sprintf ("w\u0069\u0064\u0074\u0068\u003a\u0025\u0064\u0070\u0074\u003b",int64 (_ccg ._dfa ));_ffc +=_f .Sprintf ("\u0068\u0065\u0069g\u0068\u0074\u003a\u0025\u0064\u0070\u0074\u003b",int64 (_ccg ._dbf ));
+_ffc +=_f .Sprintf ("z\u002d\u0069\u006e\u0064\u0065\u0078\u003a\u0025\u0064\u003b",_ccg ._fb );_ffc +=_f .Sprintf ("m\u0073\u006f\u002d\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069z\u006f\u006e\u0074a\u006c:\u0025\u0073\u003b",_ccg ._ded );
+_ffc +=_f .Sprintf ("\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-ho\u0072iz\u006f\u006e\u0074\u0061\u006c\u002d\u0072el\u0061\u0074\u0069\u0076\u0065\u003a\u0025s\u003b",_ccg ._ea );_ffc +=_f .Sprintf ("\u006ds\u006f\u002d\u0070\u006fs\u0069\u0074\u0069\u006f\u006e-\u0076e\u0072t\u0069\u0063\u0061\u006c\u003a\u0025\u0073;",_ccg ._bda );
+_ffc +=_f .Sprintf ("\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076e\u0072t\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065\u003a\u0025\u0073\u003b",_ccg ._ab );return _ffc ;};func (_ed *Container )MarshalXML (e *_a .Encoder ,start _a .StartElement )error {start .Attr =append (start .Attr ,_a .Attr {Name :_a .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0076"},Value :"\u0075\u0072n\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006f\u006d:v\u006d\u006c"});
+start .Attr =append (start .Attr ,_a .Attr {Name :_a .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u006f"},Value :"\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006di\u0063\u0072\u006f\u0073\u006f\u0066t\u002d\u0063\u006f\u006d\u003a\u006f\u0066\u0066\u0069\u0063\u0065\u003a\u006ff\u0066\u0069\u0063\u0065"});
+start .Attr =append (start .Attr ,_a .Attr {Name :_a .Name {Local :"\u0078m\u006c\u006e\u0073\u003a\u0078"},Value :"\u0075\u0072\u006e\u003a\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002d\u006d\u0069\u0063\u0072\u006f\u0073\u006f\u0066\u0074\u002d\u0063\u006fm\u003a\u006f\u0066\u0066\u0069c\u0065\u003ae\u0078\u0063\u0065\u006c"});
+start .Name .Local ="\u0078\u006d\u006c";if _ffg :=e .EncodeToken (start );_ffg !=nil {return _ffg ;};if _ed .Layout !=nil {_agd :=_a .StartElement {Name :_a .Name {Local :"\u006f\u003a\u0073\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074"}};
+if _ffd :=e .EncodeElement (_ed .Layout ,_agd );_ffd !=nil {return _ffd ;};};if _ed .ShapeType !=nil {_af :=_a .StartElement {Name :_a .Name {Local :"v\u003a\u0073\u0068\u0061\u0070\u0065\u0074\u0079\u0070\u0065"}};if _dbg :=e .EncodeElement (_ed .ShapeType ,_af );
+_dbg !=nil {return _dbg ;};};for _ ,_caa :=range _ed .Shape {_ae :=_a .StartElement {Name :_a .Name {Local :"\u0076:\u0073\u0068\u0061\u0070\u0065"}};if _bc :=e .EncodeElement (_caa ,_ae );_bc !=nil {return _bc ;};};return e .EncodeToken (_a .EndElement {Name :start .Name });
+};
+
+// FontFamily returns fontFamily of the text.
+func (_bdae *TextpathStyle )FontFamily ()string {return _bdae ._aa };
 
 // NewCommentShape creates a new comment shape for a given cell index.  The
 // indices here are zero based.
-func NewCommentShape (col ,row int64 )*_c .Shape {_be :=_c .NewShape ();_be .IdAttr =_df .String (_g .Sprintf ("\u0063\u0073\u005f\u0025\u0064\u005f\u0025\u0064",col ,row ));_be .TypeAttr =_df .String ("\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032");
-_be .StyleAttr =_df .String ("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006cu\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074:\u0038\u0030\u0070\u0074;\u006d\u0061\u0072\u0067\u0069n-\u0074o\u0070\u003a\u0032pt\u003b\u0077\u0069\u0064\u0074\u0068\u003a1\u0030\u0034\u0070\u0074\u003b\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0037\u0036\u0070\u0074\u003b\u007a\u002d\u0069\u006e\u0064\u0065x\u003a\u0031\u003bv\u0069\u0073\u0069\u0062\u0069\u006c\u0069t\u0079\u003a\u0068\u0069\u0064\u0064\u0065\u006e");
-_be .FillcolorAttr =_df .String ("\u0023f\u0062\u0066\u0036\u0064\u0036");_be .StrokecolorAttr =_df .String ("\u0023e\u0064\u0065\u0061\u0061\u0031");_bd :=_c .NewFill ();_bd .Color2Attr =_df .String ("\u0023f\u0062\u0066\u0065\u0038\u0032");_bd .AngleAttr =_df .Float64 (-180);
-_bd .TypeAttr =_c .ST_FillTypeGradient ;_bd .Fill =_c .NewOfcFill ();_bd .Fill .ExtAttr =_c .ST_ExtView ;_bd .Fill .TypeAttr =_c .OfcST_FillTypeGradientUnscaled ;_be .ShapeChoice =append (_be .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Fill :_bd }});
-_dg :=_c .NewShadow ();_dg .OnAttr =_dd .ST_TrueFalseT ;_dg .ObscuredAttr =_dd .ST_TrueFalseT ;_be .ShapeChoice =append (_be .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Shadow :_dg }});_bb :=_c .NewPath ();_bb .ConnecttypeAttr =_c .OfcST_ConnectTypeNone ;
-_be .ShapeChoice =append (_be .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Path :_bb }});_aa :=_c .NewTextbox ();_aa .StyleAttr =_df .String ("\u006d\u0073\u006f\u002ddi\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u002d\u0061\u006c\u0074\u003a\u0061\u0075t\u006f");
-_be .ShapeChoice =append (_be .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Textbox :_aa }});_e :=_ba .NewClientData ();_e .ObjectTypeAttr =_ba .ST_ObjectTypeNote ;_e .ClientDataChoice =[]*_ba .CT_ClientDataChoice {{MoveWithCells :_dd .ST_TrueFalseBlankT },{SizeWithCells :_dd .ST_TrueFalseBlankT },{Anchor :_df .String ("\u0031,\u0020\u0031\u0035\u002c\u0020\u0030\u002c\u0020\u0032\u002c\u00202\u002c\u0020\u0035\u0034\u002c\u0020\u0035\u002c\u0020\u0033")},{AutoFill :_dd .ST_TrueFalseBlankFalse },{Row :_df .Int64 (row )},{Column :_df .Int64 (col )}};
-_be .ShapeChoice =append (_be .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {ClientData :_e }});return _be ;};
-
-// NewCommentDrawing constructs a new comment drawing.
-func NewCommentDrawing ()*Container {_ad :=NewContainer ();_ad .Layout =_c .NewOfcShapelayout ();_ad .Layout .ExtAttr =_c .ST_ExtEdit ;_ad .Layout .Idmap =_c .NewOfcCT_IdMap ();_ad .Layout .Idmap .DataAttr =_df .String ("\u0031");_ad .Layout .Idmap .ExtAttr =_c .ST_ExtEdit ;
-_ad .ShapeType =_c .NewShapetype ();_ad .ShapeType .IdAttr =_df .String ("_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032");_ad .ShapeType .CoordsizeAttr =_df .String ("2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030");_ad .ShapeType .SptAttr =_df .Float32 (202);
-_ad .ShapeType .PathAttr =_df .String ("\u006d\u0030\u002c0l\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u00321\u00360\u0030,\u00321\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u0030\u0078\u0065");_gb :=_c .NewEG_ShapeElements ();_ad .ShapeType .EG_ShapeElements =append (_ad .ShapeType .EG_ShapeElements ,_gb );
-_gb .ShapeElementsChoice .Path =_c .NewPath ();_gb .ShapeElementsChoice .Path .GradientshapeokAttr =_dd .ST_TrueFalseT ;_gb .ShapeElementsChoice .Path .ConnecttypeAttr =_c .OfcST_ConnectTypeRect ;return _ad ;};
-
-// ToString formatting ShapeStyle to string.
-func (_fg *ShapeStyle )String ()string {_ceb :="";_ceb +=_g .Sprintf ("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0025\u0073\u003b",_fg ._bg );_ceb +=_g .Sprintf ("\u006da\u0072g\u0069\u006e\u002d\u006c\u0065\u0066\u0074\u003a\u0025\u0064\u003b",int64 (_fg ._fe ));
-_ceb +=_g .Sprintf ("\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u0074\u006fp\u003a\u0025\u0064\u003b",int64 (_fg ._ca ));_ceb +=_g .Sprintf ("w\u0069\u0064\u0074\u0068\u003a\u0025\u0064\u0070\u0074\u003b",int64 (_fg ._cd ));_ceb +=_g .Sprintf ("\u0068\u0065\u0069g\u0068\u0074\u003a\u0025\u0064\u0070\u0074\u003b",int64 (_fg ._dge ));
-_ceb +=_g .Sprintf ("z\u002d\u0069\u006e\u0064\u0065\u0078\u003a\u0025\u0064\u003b",_fg ._gd );_ceb +=_g .Sprintf ("m\u0073\u006f\u002d\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u002d\u0068\u006f\u0072\u0069z\u006f\u006e\u0074a\u006c:\u0025\u0073\u003b",_fg ._cdf );
-_ceb +=_g .Sprintf ("\u006d\u0073o-\u0070\u006f\u0073i\u0074\u0069\u006f\u006e-ho\u0072iz\u006f\u006e\u0074\u0061\u006c\u002d\u0072el\u0061\u0074\u0069\u0076\u0065\u003a\u0025s\u003b",_fg ._ec );_ceb +=_g .Sprintf ("\u006ds\u006f\u002d\u0070\u006fs\u0069\u0074\u0069\u006f\u006e-\u0076e\u0072t\u0069\u0063\u0061\u006c\u003a\u0025\u0073;",_fg ._dfd );
-_ceb +=_g .Sprintf ("\u006d\u0073\u006f-p\u006f\u0073\u0069\u0074\u0069\u006f\u006e\u002d\u0076e\u0072t\u0069c\u0061l\u002d\u0072\u0065\u006c\u0061\u0074\u0069\u0076\u0065\u003a\u0025\u0073\u003b",_fg ._fbc );return _ceb ;};
-
-// TextpathStyle is style attribute of element v:textpath.
-type TextpathStyle struct{_gc string ;_fad int64 ;_ab bool ;_gda bool ;};
+func NewCommentShape (col ,row int64 )*_c .Shape {_fa :=_c .NewShape ();_fa .IdAttr =_ag .String (_f .Sprintf ("\u0063\u0073\u005f\u0025\u0064\u005f\u0025\u0064",col ,row ));_fa .TypeAttr =_ag .String ("\u0023\u005f\u00780\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032");
+_fa .StyleAttr =_ag .String ("\u0070\u006f\u0073i\u0074\u0069\u006f\u006e\u003a\u0061\u0062\u0073\u006f\u006cu\u0074\u0065\u003b\u006d\u0061\u0072\u0067\u0069\u006e\u002d\u006c\u0065\u0066\u0074:\u0038\u0030\u0070\u0074;\u006d\u0061\u0072\u0067\u0069n-\u0074o\u0070\u003a\u0032pt\u003b\u0077\u0069\u0064\u0074\u0068\u003a1\u0030\u0034\u0070\u0074\u003b\u0068\u0065\u0069\u0067\u0068\u0074\u003a\u0037\u0036\u0070\u0074\u003b\u007a\u002d\u0069\u006e\u0064\u0065x\u003a\u0031\u003bv\u0069\u0073\u0069\u0062\u0069\u006c\u0069t\u0079\u003a\u0068\u0069\u0064\u0064\u0065\u006e");
+_fa .FillcolorAttr =_ag .String ("\u0023f\u0062\u0066\u0036\u0064\u0036");_fa .StrokecolorAttr =_ag .String ("\u0023e\u0064\u0065\u0061\u0061\u0031");_cd :=_c .NewFill ();_cd .Color2Attr =_ag .String ("\u0023f\u0062\u0066\u0065\u0038\u0032");_cd .AngleAttr =_ag .Float64 (-180);
+_cd .TypeAttr =_c .ST_FillTypeGradient ;_cd .Fill =_c .NewOfcFill ();_cd .Fill .ExtAttr =_c .ST_ExtView ;_cd .Fill .TypeAttr =_c .OfcST_FillTypeGradientUnscaled ;_fa .ShapeChoice =append (_fa .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Fill :_cd }});
+_gg :=_c .NewShadow ();_gg .OnAttr =_b .ST_TrueFalseT ;_gg .ObscuredAttr =_b .ST_TrueFalseT ;_fa .ShapeChoice =append (_fa .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Shadow :_gg }});_ca :=_c .NewPath ();_ca .ConnecttypeAttr =_c .OfcST_ConnectTypeNone ;
+_fa .ShapeChoice =append (_fa .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Path :_ca }});_ef :=_c .NewTextbox ();_ef .StyleAttr =_ag .String ("\u006d\u0073\u006f\u002ddi\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u002d\u0061\u006c\u0074\u003a\u0061\u0075t\u006f");
+_fa .ShapeChoice =append (_fa .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {Textbox :_ef }});_eb :=_dd .NewClientData ();_eb .ObjectTypeAttr =_dd .ST_ObjectTypeNote ;_eb .ClientDataChoice =[]*_dd .CT_ClientDataChoice {{MoveWithCells :_b .ST_TrueFalseBlankT },{SizeWithCells :_b .ST_TrueFalseBlankT },{Anchor :_ag .String ("\u0031,\u0020\u0031\u0035\u002c\u0020\u0030\u002c\u0020\u0032\u002c\u00202\u002c\u0020\u0035\u0034\u002c\u0020\u0035\u002c\u0020\u0033")},{AutoFill :_b .ST_TrueFalseBlankFalse },{Row :_ag .Int64 (row )},{Column :_ag .Int64 (col )}};
+_fa .ShapeChoice =append (_fa .ShapeChoice ,&_c .CT_ShapeChoice {ShapeElementsChoice :&_c .EG_ShapeElementsChoice {ClientData :_eb }});return _fa ;};
 
 // NewTextpathStyle accept value of string style attribute of element v:textpath and format it to generate TextpathStyle.
-func NewTextpathStyle (style string )TextpathStyle {_fce :=TextpathStyle {_gc :"\u0022C\u0061\u006c\u0069\u0062\u0072\u0069\"",_fad :44,_ab :false ,_gda :false };_ddg :=_a .Split (style ,"\u003b");for _ ,_fbe :=range _ddg {_cg :=_a .Split (_fbe ,"\u003a");
-if len (_cg )!=2{continue ;};switch _cg [0]{case "f\u006f\u006e\u0074\u002d\u0066\u0061\u006d\u0069\u006c\u0079":_fce ._gc =_cg [1];break ;case "\u0066o\u006e\u0074\u002d\u0073\u0069\u007ae":_fce ._fad ,_ =_b .ParseInt (_a .ReplaceAll (_cg [1],"\u0070\u0074",""),10,64);
-break ;case "f\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074":_fce ._ab =_cg [1]=="\u0062\u006f\u006c\u0064";break ;case "\u0066\u006f\u006e\u0074\u002d\u0073\u0074\u0079\u006c\u0065":_fce ._gda =_cg [1]=="\u0069\u0074\u0061\u006c\u0069\u0063";
-break ;};};return _fce ;};
+func NewTextpathStyle (style string )TextpathStyle {_dc :=TextpathStyle {_aa :"\u0022C\u0061\u006c\u0069\u0062\u0072\u0069\"",_aaf :44,_cff :false ,_ad :false };_deb :=_ff .Split (style ,"\u003b");for _ ,_bf :=range _deb {_gdd :=_ff .Split (_bf ,"\u003a");
+if len (_gdd )!=2{continue ;};switch _gdd [0]{case "f\u006f\u006e\u0074\u002d\u0066\u0061\u006d\u0069\u006c\u0079":_dc ._aa =_gdd [1];break ;case "\u0066o\u006e\u0074\u002d\u0073\u0069\u007ae":_dc ._aaf ,_ =_e .ParseInt (_ff .ReplaceAll (_gdd [1],"\u0070\u0074",""),10,64);
+break ;case "f\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074":_dc ._cff =_gdd [1]=="\u0062\u006f\u006c\u0064";break ;case "\u0066\u006f\u006e\u0074\u002d\u0073\u0074\u0079\u006c\u0065":_dc ._ad =_gdd [1]=="\u0069\u0074\u0061\u006c\u0069\u0063";
+break ;};};return _dc ;};
 
-// FontFamily returns fontFamily of the text.
-func (_fcea *TextpathStyle )FontFamily ()string {return _fcea ._gc };
-
-// ShapeStyle is style attribute of v:shape element.
-type ShapeStyle struct{_bg string ;_ca float64 ;_fe float64 ;_ea float64 ;_ce float64 ;_fac float64 ;_cf float64 ;_bbf float64 ;_ebe float64 ;_cd float64 ;_dge float64 ;_gd int64 ;_cdf string ;_ec string ;_dfd string ;_fbc string ;};
-
-// SetBold sets text to bold.
-func (_egd *TextpathStyle )SetBold (bold bool ){_egd ._ab =bold };
-
-// Left get left attribute of shape style.
-func (_fda *ShapeStyle )Left ()float64 {return _fda ._cf };
+// MSOPositionHorizontalRelative get `mso-position-horizontal-relative` attribute of shape style.
+func (_bgf *ShapeStyle )MSOPositionHorizontalRelative ()string {return _bgf ._ea };
 
 // Top get top attribute of shape style.
-func (_cfc *ShapeStyle )Top ()float64 {return _cfc ._fac };
+func (_ebe *ShapeStyle )Top ()float64 {return _ebe ._aga };
 
-// SetFontFamily sets text's fontFamily.
-func (_bgf *TextpathStyle )SetFontFamily (fontFamily string ){_bgf ._gc =fontFamily };
+// FontSize returns fontSize of the text.
+func (_gac *TextpathStyle )FontSize ()int64 {return _gac ._aaf };
 
-// ToString generate string of TextpathStyle.
-func (_bfg *TextpathStyle )String ()string {_agc :="";_agc +=_g .Sprintf ("\u0066o\u006et\u002d\u0066\u0061\u006d\u0069\u006c\u0079\u003a\u0025\u0073\u003b",_bfg ._gc );_agc +=_g .Sprintf ("\u0066o\u006et\u002d\u0073\u0069\u007a\u0065\u003a\u0025\u0064\u0070\u0074\u003b",_bfg ._fad );
-if _bfg ._gda {_agc +="\u0066o\u006et\u002d\u0073\u0074\u0079\u006ce\u003a\u0069t\u0061\u006c\u0069\u0063\u003b";};if _bfg ._ab {_agc +="\u0066\u006f\u006e\u0074\u002d\u0077\u0065\u0069\u0067\u0068\u0074\u003ab\u006f\u006c\u0064\u003b";};return _agc ;};
+// SetBold sets text to bold.
+func (_afd *TextpathStyle )SetBold (bold bool ){_afd ._cff =bold };type Container struct{Layout *_c .OfcShapelayout ;ShapeType *_c .Shapetype ;Shape []*_c .Shape ;};
 
-
-// IsBold returns true if text is bold.
-func (_ag *TextpathStyle )IsBold ()bool {return _ag ._ab };
-
-// IsItalic returns true if text is italic.
-func (_bdea *TextpathStyle )IsItalic ()bool {return _bdea ._gda };func (_bde *Container )UnmarshalXML (d *_d .Decoder ,start _d .StartElement )error {_bde .Shape =nil ;_faa :for {_ggd ,_bbd :=d .Token ();if _bbd !=nil {return _bbd ;};switch _ed :=_ggd .(type ){case _d .StartElement :switch _ed .Name .Local {case "s\u0068\u0061\u0070\u0065\u006c\u0061\u0079\u006f\u0075\u0074":_bde .Layout =_c .NewOfcShapelayout ();
-if _ddd :=d .DecodeElement (_bde .Layout ,&_ed );_ddd !=nil {return _ddd ;};case "\u0073h\u0061\u0070\u0065\u0074\u0079\u0070e":_bde .ShapeType =_c .NewShapetype ();if _bag :=d .DecodeElement (_bde .ShapeType ,&_ed );_bag !=nil {return _bag ;};case "\u0073\u0068\u0061p\u0065":_eb :=_c .NewShape ();
-if _fc :=d .DecodeElement (_eb ,&_ed );_fc !=nil {return _fc ;};_bde .Shape =append (_bde .Shape ,_eb );};case _d .EndElement :break _faa ;};};return nil ;};
-
-// Margins get margin top, left, bottom, and right of shape style.
-func (_cdc *ShapeStyle )Margins ()(float64 ,float64 ,float64 ,float64 ){return _cdc ._ca ,_cdc ._fe ,_cdc ._ea ,_cdc ._ce ;};
-
-// SetItalic sets text to italic.
-func (_gfd *TextpathStyle )SetItalic (italic bool ){_gfd ._gda =italic };
+// SetFontSize sets text's fontSize.
+func (_cdgf *TextpathStyle )SetFontSize (fontSize int64 ){_cdgf ._aaf =fontSize };
 
 // Position get position attribute of shape style.
-func (_eag *ShapeStyle )Position ()string {return _eag ._bg };
+func (_aeg *ShapeStyle )Position ()string {return _aeg ._aef };
 
-// Right get right attribute of shape style.
-func (_bc *ShapeStyle )Right ()float64 {return _bc ._ebe };
+// MSOPositionVerticalRelative get `mso-position-vertical-relative` attribute of shape style.
+func (_dbfd *ShapeStyle )MSOPositionVerticalRelative ()string {return _dbfd ._ab };
+
+// NewCommentDrawing constructs a new comment drawing.
+func NewCommentDrawing ()*Container {_g :=NewContainer ();_g .Layout =_c .NewOfcShapelayout ();_g .Layout .ExtAttr =_c .ST_ExtEdit ;_g .Layout .Idmap =_c .NewOfcCT_IdMap ();_g .Layout .Idmap .DataAttr =_ag .String ("\u0031");_g .Layout .Idmap .ExtAttr =_c .ST_ExtEdit ;
+_g .ShapeType =_c .NewShapetype ();_g .ShapeType .IdAttr =_ag .String ("_\u0078\u0030\u0030\u0030\u0030\u005f\u0074\u0032\u0030\u0032");_g .ShapeType .CoordsizeAttr =_ag .String ("2\u0031\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030");_g .ShapeType .SptAttr =_ag .Float32 (202);
+_g .ShapeType .PathAttr =_ag .String ("\u006d\u0030\u002c0l\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u00321\u00360\u0030,\u00321\u0036\u0030\u0030\u002c\u0032\u0031\u0036\u0030\u0030\u002c\u0030\u0078\u0065");_fc :=_c .NewEG_ShapeElements ();_g .ShapeType .EG_ShapeElements =append (_g .ShapeType .EG_ShapeElements ,_fc );
+_fc .ShapeElementsChoice .Path =_c .NewPath ();_fc .ShapeElementsChoice .Path .GradientshapeokAttr =_b .ST_TrueFalseT ;_fc .ShapeElementsChoice .Path .ConnecttypeAttr =_c .OfcST_ConnectTypeRect ;return _g ;};
+
+// TextpathStyle is style attribute of element v:textpath.
+type TextpathStyle struct{_aa string ;_aaf int64 ;_cff bool ;_ad bool ;};
+
+// SetFontFamily sets text's fontFamily.
+func (_gaa *TextpathStyle )SetFontFamily (fontFamily string ){_gaa ._aa =fontFamily };

@@ -9,63 +9,62 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package reference ;import (_b "errors";_dg "fmt";_de "github.com/unidoc/unioffice/v2/spreadsheet/update";_f "regexp";_a "strconv";_c "strings";);
+package reference ;import (_c "errors";_ca "fmt";_a "github.com/unidoc/unioffice/v2/spreadsheet/update";_e "regexp";_b "strconv";_ec "strings";);
 
-// ParseCellReference parses a cell reference of the form 'A10' and splits it
-// into column/row segments.
-func ParseCellReference (s string )(CellReference ,error ){s =_c .TrimSpace (s );if len (s )< 2{return CellReference {},_b .New ("\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066e\u0072\u0065\u006ece\u0020\u006d\u0075\u0073\u0074\u0020h\u0061\u0076\u0065\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077o\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0073");
-};_g :=CellReference {};_ga ,_gf ,_df :=_eg (s );if _df !=nil {return CellReference {},_df ;};if _ga !=""{_g .SheetName =_ga ;};if _gf !=""&&_gf [0]=='$'{_g .AbsoluteColumn =true ;_gf =_gf [1:];};_gc :=-1;_fe :for _deg :=0;_deg < len (_gf );_deg ++{switch {case _gf [_deg ]>='0'&&_gf [_deg ]<='9'||_gf [_deg ]=='$':_gc =_deg ;
-break _fe ;};};switch _gc {case 0:return CellReference {},_dg .Errorf ("\u006e\u006f\u0020\u006cet\u0074\u0065\u0072\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0069\u006e\u0020%\u0073",_gf );case -1:return CellReference {},_dg .Errorf ("\u006eo\u0020d\u0069\u0067\u0069\u0074\u0073\u0020\u0069\u006e\u0020\u0025\u0073",_gf );
-};_g .Column =_gf [0:_gc ];if _gf [_gc ]=='$'{_g .AbsoluteRow =true ;_gc ++;};_g .ColumnIdx =ColumnToIndex (_g .Column );_ad ,_df :=_a .ParseUint (_gf [_gc :],10,32);if _df !=nil {return CellReference {},_dg .Errorf ("e\u0072\u0072\u006f\u0072 p\u0061r\u0073\u0069\u006e\u0067\u0020r\u006f\u0077\u003a\u0020\u0025\u0073",_df );
-};if _ad ==0{return CellReference {},_dg .Errorf ("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0072\u006f\u0077\u003a \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0030");};_g .RowIdx =uint32 (_ad );
-return _g ,nil ;};
+// ColumnToIndex maps a column to a zero based index (e.g. A = 0, B = 1, AA = 26)
+func ColumnToIndex (col string )uint32 {col =_ec .ToUpper (col );_ef :=uint32 (0);for _ ,_cag :=range col {_ef *=26;_ef +=uint32 (_cag -'A'+1);};return _ef -1;};
+
+// Update updates reference to point one of the neighboring columns with respect to the update type after removing a row/column.
+func (_ac *ColumnReference )Update (updateType _a .UpdateAction )*ColumnReference {switch updateType {case _a .UpdateActionRemoveColumn :_fg :=_ac ;_fg .ColumnIdx =_ac .ColumnIdx -1;_fg .Column =IndexToColumn (_fg .ColumnIdx );return _fg ;default:return _ac ;
+};};
+
+// String returns a string representation of CellReference.
+func (_bb CellReference )String ()string {_ce :=make ([]byte ,0,4);if _bb .AbsoluteColumn {_ce =append (_ce ,'$');};_ce =append (_ce ,_bb .Column ...);if _bb .AbsoluteRow {_ce =append (_ce ,'$');};_ce =_b .AppendInt (_ce ,int64 (_bb .RowIdx ),10);return string (_ce );
+};
+
+// CellReference is a parsed reference to a cell.  Input is of the form 'A1',
+// '$C$2', etc.
+type CellReference struct{RowIdx uint32 ;ColumnIdx uint32 ;Column string ;AbsoluteColumn bool ;AbsoluteRow bool ;SheetName string ;};
+
+// ParseColumnReference parses a column reference of the form 'Sheet1!A' and splits it
+// into sheet name and column segments.
+func ParseColumnReference (s string )(ColumnReference ,error ){s =_ec .TrimSpace (s );if len (s )< 1{return ColumnReference {},_c .New ("\u0063\u006f\u006c\u0075\u006d\u006e \u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0063\u0068a\u0072a\u0063\u0074\u0065\u0072");
+};_dd :=ColumnReference {};_cg ,_df ,_ed :=_be (s );if _ed !=nil {return ColumnReference {},_ed ;};if _cg !=""{_dd .SheetName =_cg ;};if _df [0]=='$'{_dd .AbsoluteColumn =true ;_df =_df [1:];};if !_bgb .MatchString (_df ){return ColumnReference {},_c .New ("\u0063\u006f\u006c\u0075\u006dn\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0041\u0020\u0061\u006e\u0064\u0020\u005a\u005a");
+};_dd .Column =_df ;_dd .ColumnIdx =ColumnToIndex (_dd .Column );return _dd ,nil ;};
+
+// Update updates reference to point one of the neighboring cells with respect to the update type after removing a row/column.
+func (_caa *CellReference )Update (updateType _a .UpdateAction )*CellReference {switch updateType {case _a .UpdateActionRemoveColumn :_cd :=_caa ;_cd .ColumnIdx =_caa .ColumnIdx -1;_cd .Column =IndexToColumn (_cd .ColumnIdx );return _cd ;default:return _caa ;
+};};
+
+// String returns a string representation of ColumnReference.
+func (_fc ColumnReference )String ()string {_dc :=make ([]byte ,0,4);if _fc .AbsoluteColumn {_dc =append (_dc ,'$');};_dc =append (_dc ,_fc .Column ...);return string (_dc );};
 
 // ColumnReference is a parsed reference to a column.  Input is of the form 'A',
 // '$C', etc.
 type ColumnReference struct{ColumnIdx uint32 ;Column string ;AbsoluteColumn bool ;SheetName string ;};
 
-// Update updates reference to point one of the neighboring columns with respect to the update type after removing a row/column.
-func (_ag *ColumnReference )Update (updateType _de .UpdateAction )*ColumnReference {switch updateType {case _de .UpdateActionRemoveColumn :_ac :=_ag ;_ac .ColumnIdx =_ag .ColumnIdx -1;_ac .Column =IndexToColumn (_ac .ColumnIdx );return _ac ;default:return _ag ;
-};};
-
-// Update updates reference to point one of the neighboring cells with respect to the update type after removing a row/column.
-func (_ed *CellReference )Update (updateType _de .UpdateAction )*CellReference {switch updateType {case _de .UpdateActionRemoveColumn :_eda :=_ed ;_eda .ColumnIdx =_ed .ColumnIdx -1;_eda .Column =IndexToColumn (_eda .ColumnIdx );return _eda ;default:return _ed ;
-};};func _eg (_ca string )(string ,string ,error ){_agc :="";_fa :=_c .LastIndex (_ca ,"\u0021");if _fa > -1{_agc =_ca [:_fa ];_ca =_ca [_fa +1:];if _agc ==""{return "","",_b .New ("\u0049n\u0076a\u006c\u0069\u0064\u0020\u0073h\u0065\u0065t\u0020\u006e\u0061\u006d\u0065");
-};};return _agc ,_ca ,nil ;};
-
 // ParseRangeReference splits a range reference of the form "A1:B5" into its
 // components.
-func ParseRangeReference (s string )(_fae ,_edd CellReference ,_gcc error ){_ee ,_agf ,_gcc :=_eg (s );if _gcc !=nil {return CellReference {},CellReference {},_gcc ;};_ce :=_c .Split (_agf ,"\u003a");if len (_ce )!=2{return CellReference {},CellReference {},_b .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074");
-};if _ee !=""{_ce [0]=_ee +"\u0021"+_ce [0];_ce [1]=_ee +"\u0021"+_ce [1];};_eb ,_gcc :=ParseCellReference (_ce [0]);if _gcc !=nil {return CellReference {},CellReference {},_gcc ;};_gg ,_gcc :=ParseCellReference (_ce [1]);if _gcc !=nil {return CellReference {},CellReference {},_gcc ;
-};return _eb ,_gg ,nil ;};
+func ParseRangeReference (s string )(_bab ,_fb CellReference ,_bf error ){_eff ,_gf ,_bf :=_be (s );if _bf !=nil {return CellReference {},CellReference {},_bf ;};_cb :=_ec .Split (_gf ,"\u003a");if len (_cb )!=2{return CellReference {},CellReference {},_c .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074");
+};if _eff !=""{_cb [0]=_eff +"\u0021"+_cb [0];_cb [1]=_eff +"\u0021"+_cb [1];};_fa ,_bf :=ParseCellReference (_cb [0]);if _bf !=nil {return CellReference {},CellReference {},_bf ;};_caab ,_bf :=ParseCellReference (_cb [1]);if _bf !=nil {return CellReference {},CellReference {},_bf ;
+};return _fa ,_caab ,nil ;};
 
 // IndexToColumn maps a column number to a column name (e.g. 0 = A, 1 = B, 26 = AA)
-func IndexToColumn (col uint32 )string {var _ada [64+1]byte ;_acd :=len (_ada );_bc :=col ;const _gb =26;for _bc >=_gb {_acd --;_dc :=_bc /_gb ;_ada [_acd ]=byte ('A'+uint (_bc -_dc *_gb ));_bc =_dc -1;};_acd --;_ada [_acd ]=byte ('A'+uint (_bc ));return string (_ada [_acd :]);
-};
-
-// ParseColumnReference parses a column reference of the form 'Sheet1!A' and splits it
-// into sheet name and column segments.
-func ParseColumnReference (s string )(ColumnReference ,error ){s =_c .TrimSpace (s );if len (s )< 1{return ColumnReference {},_b .New ("\u0063\u006f\u006c\u0075\u006d\u006e \u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065\u0020a\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0063\u0068a\u0072a\u0063\u0074\u0065\u0072");
-};_cf :=ColumnReference {};_db ,_fd ,_fc :=_eg (s );if _fc !=nil {return ColumnReference {},_fc ;};if _db !=""{_cf .SheetName =_db ;};if _fd [0]=='$'{_cf .AbsoluteColumn =true ;_fd =_fd [1:];};if !_fg .MatchString (_fd ){return ColumnReference {},_b .New ("\u0063\u006f\u006c\u0075\u006dn\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0062\u0065\u0074\u0077\u0065\u0065\u006e\u0020\u0041\u0020\u0061\u006e\u0064\u0020\u005a\u005a");
-};_cf .Column =_fd ;_cf .ColumnIdx =ColumnToIndex (_cf .Column );return _cf ,nil ;};
+func IndexToColumn (col uint32 )string {var _ggb [64+1]byte ;_ceg :=len (_ggb );_ad :=col ;const _fe =26;for _ad >=_fe {_ceg --;_dfg :=_ad /_fe ;_ggb [_ceg ]=byte ('A'+uint (_ad -_dfg *_fe ));_ad =_dfg -1;};_ceg --;_ggb [_ceg ]=byte ('A'+uint (_ad ));return string (_ggb [_ceg :]);
+};func _be (_edc string )(string ,string ,error ){_ba :="";_bef :=_ec .LastIndex (_edc ,"\u0021");if _bef > -1{_ba =_edc [:_bef ];_edc =_edc [_bef +1:];if _ba ==""{return "","",_c .New ("\u0049n\u0076a\u006c\u0069\u0064\u0020\u0073h\u0065\u0065t\u0020\u006e\u0061\u006d\u0065");
+};};return _ba ,_edc ,nil ;};
 
 // ParseColumnRangeReference splits a range reference of the form "A:B" into its
 // components.
-func ParseColumnRangeReference (s string )(_dfb ,_gcg ColumnReference ,_cg error ){_acf :="";_cb :=_c .Split (s ,"\u0021");if len (_cb )==2{_acf =_cb [0];s =_cb [1];};_egg :=_c .Split (s ,"\u003a");if len (_egg )!=2{return ColumnReference {},ColumnReference {},_b .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074");
-};if _acf !=""{_egg [0]=_acf +"\u0021"+_egg [0];_egg [1]=_acf +"\u0021"+_egg [1];};_fce ,_cg :=ParseColumnReference (_egg [0]);if _cg !=nil {return ColumnReference {},ColumnReference {},_cg ;};_bb ,_cg :=ParseColumnReference (_egg [1]);if _cg !=nil {return ColumnReference {},ColumnReference {},_cg ;
-};return _fce ,_bb ,nil ;};
+func ParseColumnRangeReference (s string )(_aa ,_eab ColumnReference ,_gd error ){_ecc :="";_dfgg :=_ec .Split (s ,"\u0021");if len (_dfgg )==2{_ecc =_dfgg [0];s =_dfgg [1];};_cef :=_ec .Split (s ,"\u003a");if len (_cef )!=2{return ColumnReference {},ColumnReference {},_c .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006eg\u0065\u0020\u0066\u006frm\u0061\u0074");
+};if _ecc !=""{_cef [0]=_ecc +"\u0021"+_cef [0];_cef [1]=_ecc +"\u0021"+_cef [1];};_fba ,_gd :=ParseColumnReference (_cef [0]);if _gd !=nil {return ColumnReference {},ColumnReference {},_gd ;};_db ,_gd :=ParseColumnReference (_cef [1]);if _gd !=nil {return ColumnReference {},ColumnReference {},_gd ;
+};return _fba ,_db ,nil ;};
 
-// String returns a string representation of ColumnReference.
-func (_bd ColumnReference )String ()string {_ge :=make ([]byte ,0,4);if _bd .AbsoluteColumn {_ge =append (_ge ,'$');};_ge =append (_ge ,_bd .Column ...);return string (_ge );};
-
-// CellReference is a parsed reference to a cell.  Input is of the form 'A1',
-// '$C$2', etc.
-type CellReference struct{RowIdx uint32 ;ColumnIdx uint32 ;Column string ;AbsoluteColumn bool ;AbsoluteRow bool ;SheetName string ;};var _fg =_f .MustCompile ("^\u005b\u0061\u002d\u007aA-\u005a]\u0028\u005b\u0061\u002d\u007aA\u002d\u005a\u005d\u003f\u0029\u0024");
-
-
-// String returns a string representation of CellReference.
-func (_fb CellReference )String ()string {_e :=make ([]byte ,0,4);if _fb .AbsoluteColumn {_e =append (_e ,'$');};_e =append (_e ,_fb .Column ...);if _fb .AbsoluteRow {_e =append (_e ,'$');};_e =_a .AppendInt (_e ,int64 (_fb .RowIdx ),10);return string (_e );
-};
-
-// ColumnToIndex maps a column to a zero based index (e.g. A = 0, B = 1, AA = 26)
-func ColumnToIndex (col string )uint32 {col =_c .ToUpper (col );_dfc :=uint32 (0);for _ ,_bda :=range col {_dfc *=26;_dfc +=uint32 (_bda -'A'+1);};return _dfc -1;};
+// ParseCellReference parses a cell reference of the form 'A10' and splits it
+// into column/row segments.
+func ParseCellReference (s string )(CellReference ,error ){s =_ec .TrimSpace (s );if len (s )< 2{return CellReference {},_c .New ("\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066e\u0072\u0065\u006ece\u0020\u006d\u0075\u0073\u0074\u0020h\u0061\u0076\u0065\u0020\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077o\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0073");
+};_cab :=CellReference {};_bbg ,_g ,_gg :=_be (s );if _gg !=nil {return CellReference {},_gg ;};if _bbg !=""{_cab .SheetName =_bbg ;};if _g !=""&&_g [0]=='$'{_cab .AbsoluteColumn =true ;_g =_g [1:];};_ea :=-1;_bg :for _ab :=0;_ab < len (_g );_ab ++{switch {case _g [_ab ]>='0'&&_g [_ab ]<='9'||_g [_ab ]=='$':_ea =_ab ;
+break _bg ;};};switch _ea {case 0:return CellReference {},_ca .Errorf ("\u006e\u006f\u0020\u006cet\u0074\u0065\u0072\u0020\u0070\u0072\u0065\u0066\u0069\u0078\u0020\u0069\u006e\u0020%\u0073",_g );case -1:return CellReference {},_ca .Errorf ("\u006eo\u0020d\u0069\u0067\u0069\u0074\u0073\u0020\u0069\u006e\u0020\u0025\u0073",_g );
+};_cab .Column =_g [0:_ea ];if _g [_ea ]=='$'{_cab .AbsoluteRow =true ;_ea ++;};_cab .ColumnIdx =ColumnToIndex (_cab .Column );_f ,_gg :=_b .ParseUint (_g [_ea :],10,32);if _gg !=nil {return CellReference {},_ca .Errorf ("e\u0072\u0072\u006f\u0072 p\u0061r\u0073\u0069\u006e\u0067\u0020r\u006f\u0077\u003a\u0020\u0025\u0073",_gg );
+};if _f ==0{return CellReference {},_ca .Errorf ("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073i\u006e\u0067\u0020\u0072\u006f\u0077\u003a \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0030");};_cab .RowIdx =uint32 (_f );
+return _cab ,nil ;};var _bgb =_e .MustCompile ("^\u005b\u0061\u002d\u007aA-\u005a]\u0028\u005b\u0061\u002d\u007aA\u002d\u005a\u005d\u003f\u0029\u0024");

@@ -11,22 +11,25 @@
 
 // Package diskstore implements tempStorage interface
 // by using disk as a storage
-package diskstore ;import (_b "github.com/unidoc/unioffice/v2/common/tempstorage";_f "io/ioutil";_ea "os";_eg "strings";);
-
-// RemoveAll removes all files in the directory
-func (_a diskStorage )RemoveAll (dir string )error {if _eg .HasPrefix (dir ,_ea .TempDir ()){return _ea .RemoveAll (dir );};return nil ;};
-
-// SetAsStorage sets temp storage as a disk storage
-func SetAsStorage (){_be :=diskStorage {};_b .SetAsStorage (&_be )};
+package diskstore ;import (_f "github.com/unidoc/unioffice/v2/common/tempstorage";_a "io/ioutil";_c "os";_ad "strings";);
 
 // Add is not applicable in the diskstore implementation
-func (_d diskStorage )Add (path string )error {return nil };
+func (_fb diskStorage )Add (path string )error {return nil };
+
+// SetAsStorage sets temp storage as a disk storage
+func SetAsStorage (){_ce :=diskStorage {};_f .SetAsStorage (&_ce )};
+
+// Open opens the file at path for reading and writing, or for reading alone
+// when it cannot be opened for writing (a read-only file or file system). A
+// directory is not a storage file.
+func (_cd diskStorage )Open (path string )(_f .File ,error ){_fa ,_e :=_c .OpenFile (path ,_c .O_RDWR ,0644);if _e ==nil {return _fa ,nil ;};_cc ,_bc :=_c .Open (path );if _bc !=nil {return nil ,_e ;};_fc ,_bd :=_cc .Stat ();if _bd !=nil ||_fc .IsDir (){_cc .Close ();
+if _bd !=nil {return nil ,_bd ;};return nil ,_e ;};return _cc ,nil ;};type diskStorage struct{};
+
+// RemoveAll removes all files in the directory
+func (_bf diskStorage )RemoveAll (dir string )error {if _ad .HasPrefix (dir ,_c .TempDir ()){return _c .RemoveAll (dir );};return nil ;};
 
 // TempFile creates a new temp file by calling ioutil TempFile
-func (_ff diskStorage )TempFile (dir ,pattern string )(_b .File ,error ){return _f .TempFile (dir ,pattern );};
-
-// Open opens file from disk according to a path
-func (_egc diskStorage )Open (path string )(_b .File ,error ){return _ea .OpenFile (path ,_ea .O_RDWR ,0644);};type diskStorage struct{};
+func (_ea diskStorage )TempFile (dir ,pattern string )(_f .File ,error ){return _a .TempFile (dir ,pattern );};
 
 // TempFile creates a new temp directory by calling ioutil TempDir
-func (_ba diskStorage )TempDir (pattern string )(string ,error ){return _f .TempDir ("",pattern )};
+func (_cb diskStorage )TempDir (pattern string )(string ,error ){return _a .TempDir ("",pattern )};

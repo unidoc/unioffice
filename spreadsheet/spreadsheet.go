@@ -15,681 +15,152 @@
 // UniDoc End User License Agreement (EULA) that is available at:
 // https://unidoc.io/eula/
 // A trial license code for evaluation can be obtained at https://unidoc.io.
-package spreadsheet ;import (_ge "archive/zip";_ffc "bytes";_b "encoding/base64";_gg "encoding/xml";_fff "errors";_df "fmt";_d "github.com/unidoc/unioffice/v2";_cc "github.com/unidoc/unioffice/v2/chart";_db "github.com/unidoc/unioffice/v2/color";_bef "github.com/unidoc/unioffice/v2/common";
-_aa "github.com/unidoc/unioffice/v2/common/logger";_fdc "github.com/unidoc/unioffice/v2/common/tempstorage";_ggb "github.com/unidoc/unioffice/v2/crypto";_aeg "github.com/unidoc/unioffice/v2/internal/choiceorder";_acc "github.com/unidoc/unioffice/v2/internal/formatutils";
-_be "github.com/unidoc/unioffice/v2/internal/license";_ea "github.com/unidoc/unioffice/v2/internal/mscfb";_gee "github.com/unidoc/unioffice/v2/internal/offcrypto";_cgb "github.com/unidoc/unioffice/v2/internal/oledetect";_bc "github.com/unidoc/unioffice/v2/internal/sheetref";
-_acd "github.com/unidoc/unioffice/v2/measurement";_fa "github.com/unidoc/unioffice/v2/schema/soo/dml";_fcc "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";_fcg "github.com/unidoc/unioffice/v2/schema/soo/dml/spreadsheetDrawing";_fdf "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";
-_da "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_acdd "github.com/unidoc/unioffice/v2/schema/soo/sml";_ba "github.com/unidoc/unioffice/v2/spreadsheet/format";_aeb "github.com/unidoc/unioffice/v2/spreadsheet/formula";_bdd "github.com/unidoc/unioffice/v2/spreadsheet/reference";
-_ce "github.com/unidoc/unioffice/v2/spreadsheet/update";_ga "github.com/unidoc/unioffice/v2/vmldrawing";_cg "github.com/unidoc/unioffice/v2/zippkg";_f "image";_c "image/jpeg";_de "io";_ddd "math";_e "math/big";_ff "os";_g "path";_ab "path/filepath";_dd "reflect";
-_ac "regexp";_fd "sort";_ae "strconv";_fc "strings";_bd "sync";_ffe "time";_af "unicode";);
-
-// X returns the inner wrapped XML type.
-func (_dgga MergedCell )X ()*_acdd .CT_MergeCell {return _dgga ._cgce };
-
-// Cell returns the actual cell behind the merged region
-func (_cagc MergedCell )Cell ()Cell {_babbb :=_cagc .Reference ();if _acab :=_fc .Index (_cagc .Reference (),"\u003a");_acab !=-1{_babbb =_babbb [0:_acab ];return _cagc ._fegg .Cell (_babbb );};return Cell {};};const (SortOrderAscending SortOrder =iota ;
-SortOrderDescending ;);
-
-// X returns the inner wrapped XML type.
-func (_fac DataValidation )X ()*_acdd .CT_DataValidation {return _fac ._fagcf };
-
-// AddHyperlink creates and sets a hyperlink on a cell.
-func (_ggef Cell )AddHyperlink (url string ){if _adgd ,_bdbb :=_ggef .sheetRels ();_bdbb {_ggef .SetHyperlink (_adgd .AddHyperlink (url ));};};
-
-// IsNumber returns true if the cell is a number type cell.
-func (_egc Cell )IsNumber ()bool {switch _egc ._dc .TAttr {case _acdd .ST_CellTypeN :return true ;case _acdd .ST_CellTypeS ,_acdd .ST_CellTypeB :return false ;};return _egc ._dc .V !=nil &&_ba .IsNumber (*_egc ._dc .V );};
-
-// SetPattern sets the pattern of the fill.
-func (_egcgg PatternFill )SetPattern (p _acdd .ST_PatternType ){_egcgg ._cfae .PatternTypeAttr =p };
-
-// LockInsertRows controls whether inserting rows is locked.
-func (_dddb SheetProtection )LockInsertRows (b bool ){_gdd (&_dddb ._bfff .InsertRowsAttr ,b ,true )};
-
-// SetError sets the cell type to error and the value to the given error message.
-func (_gcf Cell )SetError (msg string ){_gcf .clearValue ();_gcf ._dc .V =_d .String (msg );_gcf ._dc .TAttr =_acdd .ST_CellTypeE ;};
-
-// Fonts returns the list of fonts defined in the stylesheet.
-func (_gfgf StyleSheet )Fonts ()[]Font {_eebg :=[]Font {};for _ ,_ccdbd :=range _gfgf ._eebc .Fonts .Font {_eebg =append (_eebg ,Font {_ccdbd ,_gfgf ._eebc });};return _eebg ;};
-
-// CopySheetByName copies the existing sheet with the name `name` and puts its copy with the name `copiedSheetName`.
-func (_gfbee *Workbook )CopySheetByName (name ,copiedSheetName string )(Sheet ,error ){_gacb :=-1;for _gfbag ,_cbfc :=range _gfbee .Sheets (){if name ==_cbfc .Name (){_gacb =_gfbag ;break ;};};if _gacb ==-1{return Sheet {},ErrorNotFound ;};return _gfbee .CopySheet (_gacb ,copiedSheetName );
-};
-
-// IsInsertColumnsLocked reports whether inserting columns is locked (default true).
-func (_dbaf SheetProtection )IsInsertColumnsLocked ()bool {return _cf (_dbaf ._bfff .InsertColumnsAttr ,true );};
-
-// IsInsertHyperlinksLocked reports whether inserting hyperlinks is locked (default true).
-func (_affb SheetProtection )IsInsertHyperlinksLocked ()bool {return _cf (_affb ._bfff .InsertHyperlinksAttr ,true );};
-
-// Close closes the workbook, removing any temporary files that might have been
-// created when opening a document.
-func (_eeefg *Workbook )Close ()error {if _eeefg .TmpPath !=""{return _fdc .RemoveAll (_eeefg .TmpPath );};return nil ;};const (PageOrderDownThenOver PageOrder =iota ;PageOrderOverThenDown ;);
-
-// SetValue sets the first value to be used in the comparison.  For comparisons
-// that need only one value, this is the only value used.  For comparisons like
-// 'between' that require two values, SetValue2 must also be used.
-func (_ecac DataValidationCompare )SetValue (v string ){_ecac ._aaaa .Formula1 =&v };func (_bdfa *evalContext )fillSharedUp (_fbbb sharedAnchor ,_feac uint32 ,_fdg ,_ecc _aeb .Evaluator ,_aafa *_bdd .CellReference ){if !_fbbb ._aaf {return ;};_bdbc :=_bdd .CellReference {ColumnIdx :_fbbb ._cfa ,RowIdx :_fbbb ._caf };
-if _aafa !=nil {_bdbc =*_aafa ;};_begc :=_bdfa .groupKey (_feac );_fcaa :=_bdfa ._fbd .Rows ();_fdea :=[]_bdd .CellReference {};_baec :for _ebc :=_fd .Search (len (_fcaa ),func (_eceg int )bool {return _fcaa [_eceg ].RowNumber ()>=_bdbc .RowIdx });_ebc < len (_fcaa );
-_ebc ++{if _fcaa [_ebc ].RowNumber ()> _fbbb ._eecb .RowIdx {break ;};for _ ,_bgfe :=range _fcaa [_ebc ].ExistingCells (){if _bgfe ._dc !=_fbbb ._beea &&!_bce (_bgfe ._dc ,_feac ){continue ;};_adga ,_fgba :=_bdd .ParseCellReference (_bgfe .Reference ());
-if _fgba !=nil {continue ;};if _ ,_ ,_bcef :=_fbbb .offset (_adga );!_bcef {continue ;};if _gdac (_adga ,_bdbc )||_aafa !=nil &&!_gdac (_bdbc ,_adga ){continue ;};_dgfcf :=_bdfa .cellKey (_adga .ColumnIdx ,_adga .RowIdx );if _ ,_efad :=_fdg .GetFromCache (_dgfcf );
-_efad {break _baec ;};if _ ,_fffg :=_bdfa ._ffae .filled (_begc ,_dgfcf );_fffg {break _baec ;};if !_bdfa ._ffae .has (_dgfcf ){_fdea =append (_fdea ,_adga );};};};for _babd :=len (_fdea )-1;_babd >=0;_babd --{_bba :=_fdea [_babd ];_ggfd :=_bdfa .cellKey (_bba .ColumnIdx ,_bba .RowIdx );
-_cegd ,_fdag ,_ :=_fbbb .offset (_bba );_bdfa ._ffae .enter (_ggfd );_afc :=_fdg .Eval (_bdfa .withOffset (_cegd ,_fdag ),_fbbb ._beea .F .Content );_bdfa ._ffae .leave (_ggfd );_fdg .SetCache (_ggfd ,_afc );if _ecc !=_fdg {_ecc .SetCache (_ggfd ,_afc );
-};if _ ,_fdca :=_fdg .GetFromCache (_ggfd );!_fdca {_bdfa ._ffae .setFilled (_begc ,_ggfd ,_afc );};};};
-
-// ErrorMessage returns the error alert title and body.
-func (_fbe DataValidation )ErrorMessage ()(_bbe ,_acdba string ){return _gga (_fbe ._fagcf .ErrorTitleAttr ),_gga (_fbe ._fagcf .ErrorAttr );};
-
-// GetBorder gets a Border from a cell style.
-func (_geg CellStyle )GetBorder ()*_acdd .CT_Border {if _bcge :=_geg ._ccae .BorderIdAttr ;_bcge !=nil {_cde :=_geg ._dee .StyleSheet .Borders ();if int (*_bcge )< len (_cde ){return _cde [int (*_bcge )].X ();};};return nil ;};
-
-// VerticalCentered returns whether content is centered vertically on the printed page.
-func (_ggdc PrintOptions )VerticalCentered ()bool {_fdef :=_ggdc ._feeb .PrintOptions ;return _fdef !=nil &&_fdef .VerticalCenteredAttr !=nil &&*_fdef .VerticalCenteredAttr ;};
-
-// Offset returns the context's shared formula offset.
-func (_ebgg *evalContext )Offset ()(_edga ,_ggac uint32 ){return _ebgg ._egb ,_ebgg ._dbee };
-
-// SetPaperSize sets the printed paper size.
-func (_gbce PageSetup )SetPaperSize (sz PaperSize ){_gbce .ensure ().PaperSizeAttr =_d .Uint32 (uint32 (sz ));};
-
-// SetRow set the row of the cell marker.
-func (_fgag CellMarker )SetRow (row int32 ){_fgag ._cbec .Row =row };var _deg []string =[]string {"\u007a\u0068\u002dH\u004b","\u007a\u0068\u002dM\u004f","\u007a\u0068\u002dC\u004e","\u007a\u0068\u002dS\u0047","\u007a\u0068\u002dT\u0057","\u006a\u0061\u002dJ\u0050","\u006b\u006f\u002dK\u0052"};
-
-
-// ClearPageBreaks removes all row and column page breaks from the sheet,
-// both manual and automatic.
-func (_gecf *Sheet )ClearPageBreaks (){_gecf ._edcg .RowBreaks =nil ;_gecf ._edcg .ColBreaks =nil };
-
-// X returns the inner wrapped XML type.
-func (_aecg DefinedName )X ()*_acdd .CT_DefinedName {return _aecg ._agdg };
-
-// Font allows editing fonts within a spreadsheet stylesheet.
-type Font struct{_gecc *_acdd .CT_Font ;_bcd *_acdd .StyleSheet ;};
-
-// SetPrintTitleRows repeats the 1-based rows first through last at the top of every printed page.
-func (_gefe *Sheet )SetPrintTitleRows (first ,last uint32 ){_gefe .setPrintTitlesPart (true ,_df .Sprintf ("\u0025\u0073\u0021\u0024\u0025\u0064\u003a\u0024\u0025\u0064",_ecage (_gefe .Name ()),first ,last ));};
-
-// ClearPrintArea removes the print area of the sheet.
-func (_bcbg *Sheet )ClearPrintArea (){if _fcfff ,_bgaaf :=_bcbg .localDefinedName (_bffb );_bgaaf {_bcbg ._ccaaf .RemoveDefinedName (_fcfff );};};
-
-// CellStyles returns the list of defined cell styles
-func (_cdegfe StyleSheet )CellStyles ()[]CellStyle {_aefcc :=[]CellStyle {};for _ ,_bbdfa :=range _cdegfe ._eebc .CellXfs .Xf {_aefcc =append (_aefcc ,CellStyle {_cdegfe ._ebacd ,_bbdfa ,_cdegfe ._eebc .CellXfs });};return _aefcc ;};
-
-// AddNumberFormat adds a new blank number format to the stylesheet.
-func (_cgbag StyleSheet )AddNumberFormat ()NumberFormat {if _cgbag ._eebc .NumFmts ==nil {_cgbag ._eebc .NumFmts =_acdd .NewCT_NumFmts ();};_gbae :=_acdd .NewCT_NumFmt ();_gbae .NumFmtIdAttr =uint32 (200+len (_cgbag ._eebc .NumFmts .NumFmt ));_cgbag ._eebc .NumFmts .NumFmt =append (_cgbag ._eebc .NumFmts .NumFmt ,_gbae );
-_cgbag ._eebc .NumFmts .CountAttr =_d .Uint32 (uint32 (len (_cgbag ._eebc .NumFmts .NumFmt )));return NumberFormat {_cgbag ._ebacd ,_gbae };};
-
-// Prompt returns the input message title and body.
-func (_cgcdb DataValidation )Prompt ()(_bgb ,_dfeg string ){return _gga (_cgcdb ._fagcf .PromptTitleAttr ),_gga (_cgcdb ._fagcf .PromptAttr );};func (_dbed *Sheet )existingRow (_aagb uint32 )(Row ,bool ){_eabge (_dbed ._edcg .SheetData .Row );for _ ,_cefb :=range _dbed ._edcg .SheetData .Row {if *_cefb .RAttr ==_aagb {return Row {_dbed ._ccaaf ,_dbed ,_cefb },true ;
-};};return Row {},false ;};const (DVOpGreater =_acdd .ST_DataValidationOperatorGreaterThanOrEqual ;);
-
-// GetVerticalAlignment sets the vertical alignment of a cell style.
-func (_fdb CellStyle )GetVerticalAlignment ()_acdd .ST_VerticalAlignment {if _fdb ._ccae .Alignment ==nil {return _acdd .ST_VerticalAlignmentUnset ;};return _fdb ._ccae .Alignment .VerticalAttr ;};
-
-// LockScenarios controls whether editing scenarios is locked.
-func (_bbcbb SheetProtection )LockScenarios (b bool ){_gdd (&_bbcbb ._bfff .ScenariosAttr ,b ,false )};func (_adgg *Sheet )setShared (_geed sharedAnchor ,_cbdbd _aeb .Result ,_ddde *evalContext ,_abdeg _aeb .Evaluator ,_ecgf ,_adae bool ){_cddbb :=*_geed ._beea .F .SiAttr ;
-type follower struct{_febaf *_acdd .CT_Cell ;_efag string ;_ecec ,_ecdgf uint32 ;};var _fgfeg []follower ;for _ ,_cbdf :=range _adgg .Rows (){_dadff :=_cbdf .RowNumber ();if _dadff > _geed ._eecb .RowIdx {break ;};if _dadff < _geed ._debd .RowIdx {continue ;
-};for _ ,_ggead :=range _cbdf .ExistingCells (){_geddd :=_ggead .X ();if !_bce (_geddd ,_cddbb ){continue ;};_ebgd ,_gbbaf :=_bdd .ParseCellReference (_ggead .Reference ());if _gbbaf !=nil ||!_geed .inRef (_ebgd ){continue ;};_gfge ,_bged ,_fdcad :=_geed .offset (_ebgd );
-if !_fdcad {_geddd .TAttr =_acdd .ST_CellTypeUnset ;_geddd .V =nil ;continue ;};_fgfeg =append (_fgfeg ,follower {_geddd ,_ddde .cellKey (_ebgd .ColumnIdx ,_ebgd .RowIdx ),_gfge ,_bged });};};for _baag :=range _fgfeg {if _adae {_baag =len (_fgfeg )-1-_baag ;
-};_ggfcd :=_fgfeg [_baag ];var _cbed _aeb .Result ;var _dggg bool ;if _ecgf {_cbed ,_dggg =_abdeg .GetFromCache (_ggfcd ._efag );};if !_dggg {_ecbe :=_ddde ._ffae .enter (_ggfcd ._efag );_cbed =_abdeg .Eval (_ddde .withOffset (_ggfcd ._ecec ,_ggfcd ._ecdgf ),_geed ._beea .F .Content );
-if _ecbe {_ddde ._ffae .leave (_ggfcd ._efag );};_abdeg .SetCache (_ggfcd ._efag ,_cbed );};_dccf (_ggfcd ._febaf ,_cbed );};if _adae &&!_ecgf {_cbdbd =_abdeg .Eval (_ddde ,_geed ._beea .F .Content );_abdeg .SetCache (_ddde .cellKey (_geed ._cfa ,_geed ._caf ),_cbdbd );
-};_dccf (_geed ._beea ,_cbdbd );};
-
-// SetShowInputMessage controls whether the prompt set with SetPrompt is shown.
-// The text is kept either way.
-func (_dacc DataValidation )SetShowInputMessage (show bool ){_dacc ._fagcf .ShowInputMessageAttr =_adf (show );};
-
-// ClearAutoFilter removes the autofilters from the sheet.
-func (_dcab *Sheet )ClearAutoFilter (){_dcab ._edcg .AutoFilter =nil ;_eaeb :="\u0027"+_dcab .Name ()+"\u0027\u0021";for _ ,_bbgfe :=range _dcab ._ccaaf .DefinedNames (){if _bbgfe .Name ()==_gbdg {if _fc .HasPrefix (_bbgfe .Content (),_eaeb ){_dcab ._ccaaf .RemoveDefinedName (_bbgfe );
-break ;};};};};
-
-// SetWidth sets the width of the anchored object.
-func (_dbfb OneCellAnchor )SetWidth (w _acd .Distance ){_dbfb ._bdbd .Ext .CxAttr =int64 (w /_acd .EMU )};func _afce (_bfgdc *_acdd .Worksheet )(*_acdd .Worksheet ,error ){_ececd ,_aafef :=_gg .Marshal (_bfgdc );if _aafef !=nil {return nil ,_df .Errorf ("\u0065r\u0072\u006fr\u0020\u006d\u0061\u0072s\u0068\u0061\u006ci\u006e\u0067\u0020\u0077\u006f\u0072\u006b\u0073\u0068ee\u0074\u0020\u0066o\u0072\u0020d\u0065\u0065\u0070\u0020\u0063\u006fp\u0079\u003a \u0025\u0076",_aafef );
-};_gdgad :=_acdd .NewWorksheet ();if _eged :=_gg .Unmarshal (_ececd ,_gdgad );_eged !=nil {return nil ,_df .Errorf ("\u0065\u0072r\u006f\u0072\u0020\u0075\u006e\u006d\u0061\u0072\u0073\u0068\u0061\u006c\u0069\u006e\u0067\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0020\u0066\u006f\u0072\u0020\u0064\u0065\u0065\u0070\u0020\u0063\u006f\u0070\u0079\u003a\u0020\u0025\u0076",_eged );
-};return _gdgad ,nil ;};
-
-// Name returns the sheet name
-func (_daga Sheet )Name ()string {return _daga ._bacd .NameAttr };
-
-// SetFill applies a fill to a cell style avoiding redundancy. The function checks if the given fill
-// already exists in the saved fills. If found, the existing fill is reused; otherwise,
-// the new fill is added to the saved fills collection. The fill is then applied to the cell style,
-// affecting all styles that reference it by index.
-func (_dfdd CellStyle )SetFill (f Fill ){_ffdg :=f ._aefa .Fill ;for _ ,_dgc :=range _ffdg {if _dd .DeepEqual (_dgc ,f ._cgdf ){f ._cgdf =_dgc ;_dfdd ._ccae .FillIdAttr =_d .Uint32 (f .Index ());_dfdd ._ccae .ApplyFillAttr =_d .Bool (true );return ;};};
-f ._aefa .Fill =append (f ._aefa .Fill ,f ._cgdf );f ._aefa .CountAttr =_d .Uint32 (uint32 (len (f ._aefa .Fill )));_dfdd ._ccae .FillIdAttr =_d .Uint32 (f .Index ());_dfdd ._ccae .ApplyFillAttr =_d .Bool (true );};
-
-// SetRotation configures the cell to be rotated.
-func (_gcba CellStyle )SetRotation (deg uint8 ){if _gcba ._ccae .Alignment ==nil {_gcba ._ccae .Alignment =_acdd .NewCT_CellAlignment ();};_gcba ._ccae .ApplyAlignmentAttr =_d .Bool (true );_gcba ._ccae .Alignment .TextRotationAttr =_d .Uint8 (deg );};
-
-
-// FormulaContext returns a formula evaluation context that can be used to
-// evaluate formaulas.
-func (_dccc *Sheet )FormulaContext ()_aeb .Context {return _abbg (_dccc )};
-
-// Right returns the right page margin in inches.
-func (_gdda PageMargins )Right ()float64 {if _gdda ._gcbe .PageMargins ==nil {return _acgc ;};return _gdda ._gcbe .PageMargins .RightAttr ;};
-
-// SetFormulaArray sets the cell type to formula array, and the raw formula to
-// the given string. This is equivlent to entering a formula and pressing
-// Ctrl+Shift+Enter in Excel.
-func (_fbg Cell )SetFormulaArray (s string ){_cfc :=_aeb .ParseString (s );if _cfc ==nil {return ;};_fbg .clearValue ();_fbg ._dc .TAttr =_acdd .ST_CellTypeStr ;_fbg ._dc .F =_acdd .NewCT_CellFormula ();_fbg ._dc .F .TAttr =_acdd .ST_CellFormulaTypeArray ;
-_fbg ._dc .F .Content =_aeb .AddXlfnPrefix (s );};func (_cdce Font )SetBold (b bool ){if !b {_cdce .removeChoice (_aeg .FontB );return ;};_cdce .setChoice (&_acdd .CT_FontChoice {B :&_acdd .CT_BooleanProperty {}});};
-
-// SetSummaryBelow controls whether summary rows sit below (true, the default)
-// or above (false) their detail rows. It decides which row GroupRows marks as
-// collapsed, so call it before grouping.
-func (_gadd *Sheet )SetSummaryBelow (below bool ){if below &&(_gadd ._edcg .SheetPr ==nil ||_gadd ._edcg .SheetPr .OutlinePr ==nil ){return ;};_gdd (&_gadd .ensureOutlinePr ().SummaryBelowAttr ,below ,true );};
-
-// IsFormatRowsLocked reports whether formatting rows is locked (default true).
-func (_ceaa SheetProtection )IsFormatRowsLocked ()bool {return _cf (_ceaa ._bfff .FormatRowsAttr ,true )};
-
-// LockFormatColumns controls whether formatting columns is locked.
-func (_dcaa SheetProtection )LockFormatColumns (b bool ){_gdd (&_dcaa ._bfff .FormatColumnsAttr ,b ,true )};
-
-// Wrapped returns true if the cell will wrap text.
-func (_bgfd CellStyle )Wrapped ()bool {if _bgfd ._ccae .Alignment ==nil {return false ;};if _bgfd ._ccae .Alignment .WrapTextAttr ==nil {return false ;};return *_bgfd ._ccae .Alignment .WrapTextAttr ;};
-
-// SetProtectedAndHidden sets protected and hidden for given cellStyle
-func (_afg CellStyle )SetProtection (protected bool ,hidden bool ){_afg ._ccae .Protection =&_acdd .CT_CellProtection {LockedAttr :&protected ,HiddenAttr :&hidden };};
-
-// SetHeight sets the height of the anchored object.
-func (_aba OneCellAnchor )SetHeight (h _acd .Distance ){_aba ._bdbd .Ext .CyAttr =int64 (h /_acd .EMU )};
-
-// ShowDropDown reports whether a list validation shows the in-cell dropdown.
-// See SetShowDropDown for the inverted attribute polarity.
-func (_ccee DataValidation )ShowDropDown ()bool {return _ccee ._fagcf .ShowDropDownAttr ==nil ||!*_ccee ._fagcf .ShowDropDownAttr ;};
-
-// SetCollapsed sets the collapsed flag. Excel expects it on the summary column
-// (the column after a collapsed group when SummaryRight is true, before it
-// otherwise), not on the hidden detail columns.
-func (_gbd Column )SetCollapsed (collapsed bool ){_gbd ._gaf .CollapsedAttr =_adf (collapsed )};
-
-// RichText is a container for the rich text within a cell. It's similar to a
-// paragaraph for a document, except a cell can only contain one rich text item.
-type RichText struct{_abgg *_acdd .CT_Rst };
-
-// SetTotalsRowFunction sets the totals-row aggregate function for this column
-// (sum, average, count, etc.). Mutually exclusive with SetTotalsRowLabel.
-func (_eafa TableColumn )SetTotalsRowFunction (fn _acdd .ST_TotalsRowFunction ){_eafa ._cedaf .TotalsRowFunctionAttr =fn ;_eafa ._cedaf .TotalsRowLabelAttr =nil ;};
-
-// ErrorStyle returns the error alert style, DVErrorStyleStop when unset.
-func (_eee DataValidation )ErrorStyle ()DVErrorStyle {if _eee ._fagcf .ErrorStyleAttr ==_acdd .ST_DataValidationErrorStyleUnset {return DVErrorStyleStop ;};return DVErrorStyle (_eee ._fagcf .ErrorStyleAttr );};func (_eegc *Sheet )getAllCellsInFormulaArraysForColumn ()(map[string ]bool ,error ){return _eegc .getAllCellsInFormulaArrays (false );
-};
-
-// Cell creates or returns a cell given a cell reference of the form 'A10'
-func (_becg *Sheet )Cell (cellRef string )Cell {_gfaf ,_dceb :=_bdd .ParseCellReference (cellRef );if _dceb !=nil {_aa .Log .Debug ("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0063e\u006cl\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u0025\u0073",_dceb );
-return _becg .AddRow ().AddCell ();};return _becg .Row (_gfaf .RowIdx ).Cell (_gfaf .Column );};func (_bedce *Sheet )readCell (_acce string )Cell {if _bcfd ,_ggfcc :=_bdd .ParseCellReference (_acce );_ggfcc ==nil {if _dfdaa ,_aefaa :=_bedce .existingCell (_bcfd );
-_aefaa {return _dfdaa ;};};return Cell {_bedce ._ccaaf ,_bedce ,nil ,_acdd .NewCT_Cell ()};};
-
-// SetLocked sets cell locked or not.
-func (_cbb *evalContext )SetLocked (cellRef string ,locked bool ){_cbb ._fbd .Cell (cellRef ).setLocked (locked );};
-
-// RemoveColumn removes column from the sheet and moves all columns to the right of the removed column one step left.
-func (_edbc *Sheet )RemoveColumn (column string )error {_dfdcg (_edbc ._edcg .SheetData .Row );_gaab ,_ddfef :=_edbc .getAllCellsInFormulaArraysForColumn ();if _ddfef !=nil {return _ddfef ;};_efead :=_bdd .ColumnToIndex (column );for _ ,_fbcc :=range _edbc .Rows (){_cagcg :=_df .Sprintf ("\u0025\u0073\u0025\u0064",column ,_fbcc .RowNumber ());
-if _ ,_adce :=_gaab [_cagcg ];_adce {return nil ;};};for _ ,_gafe :=range _edbc .Rows (){_gbgf :=_gafe ._ccfdc .C ;for _bfga ,_bffa :=range _gbgf {_feec ,_bbege :=_bdd .ParseCellReference (*_bffa .RAttr );if _bbege !=nil {return _bbege ;};if _feec .ColumnIdx ==_efead {_gafe ._ccfdc .C =append (_gbgf [:_bfga ],_edbc .slideCellsLeft (_gbgf [_bfga +1:])...);
-break ;}else if _feec .ColumnIdx > _efead {_gafe ._ccfdc .C =append (_gbgf [:_bfga ],_edbc .slideCellsLeft (_gbgf [_bfga :])...);break ;};};};_ddfef =_edbc .updateAfterRemove (_efead ,_ce .UpdateActionRemoveColumn );if _ddfef !=nil {return _ddfef ;};for _ ,_geggd :=range _edbc .Rows (){for _ ,_gfafc :=range _geggd .ExistingCells (){if _ddfaa :=_gfafc .X ().F ;
-_ddfaa !=nil &&_ddfaa .TAttr ==_acdd .ST_CellFormulaTypeShared &&_ddfaa .RefAttr !=nil {if _fegd :=_ddee (*_ddfaa .RefAttr ,_efead ,false );_fegd !=""{_ddfaa .RefAttr =_d .String (_fegd );};};};};_ddfef =_edbc .removeColumnFromNamedRanges (_efead );if _ddfef !=nil {return _ddfef ;
-};_ddfef =_edbc .removeColumnFromMergedCells (_efead );if _ddfef !=nil {return _ddfef ;};for _ ,_bddgf :=range _edbc ._ccaaf .Sheets (){_bddgf .RecalculateFormulas ();};return nil ;};
-
-// SheetView is a view of a sheet. There is typically one per sheet, though more
-// are supported.
-type SheetView struct{_deff *_acdd .CT_SheetView };func _cfeca (_bbagd ,_dffge ,_cdae string )string {_debde :=_dgac (_bbagd );_ecfa :=false ;for _eagbf ,_befd :=range _debde {_bgdc :=_fc .LastIndex (_befd ,"\u0021");if _bgdc < 0||_gefc (_befd [:_bgdc ])!=_dffge {continue ;
-};_caaa :=_ecage (_cdae );if _befd [0]=='\''&&_caaa [0]!='\''{_caaa ="\u0027"+_fc .ReplaceAll (_cdae ,"\u0027","\u0027\u0027")+"\u0027";};_debde [_eagbf ]=_caaa +_befd [_bgdc :];_ecfa =true ;};if !_ecfa {return _bbagd ;};return _fc .Join (_debde ,"\u002c");
-};func (_bfgg PageSetup )setFitToPage (_daaa bool ){if !_daaa {if _bfgg ._fgdb .SheetPr !=nil &&_bfgg ._fgdb .SheetPr .PageSetUpPr !=nil {_bfgg ._fgdb .SheetPr .PageSetUpPr .FitToPageAttr =nil ;};return ;};_efca :=_geeaf (_bfgg ._fgdb );if _efca .PageSetUpPr ==nil {_efca .PageSetUpPr =_acdd .NewCT_PageSetUpPr ();
-};_efca .PageSetUpPr .FitToPageAttr =_d .Bool (true );};
-
-// SetWidth sets the width of the anchored object.
-func (_bea AbsoluteAnchor )SetWidth (w _acd .Distance ){_bea ._aebg .Ext .CxAttr =int64 (w /_acd .EMU )};
-
-// SetHeightCells is a no-op.
-func (_ccec OneCellAnchor )SetHeightCells (int32 ){};
-
-// SetBool sets the cell type to boolean and the value to the given boolean
-// value.
-func (_gdc Cell )SetBool (v bool ){_gdc .clearValue ();_gdc ._dc .V =_d .String (_ae .Itoa (_fed (v )));_gdc ._dc .TAttr =_acdd .ST_CellTypeB ;};func (_cddc DataValidation )clear (){_cddc ._fagcf .Formula1 =_d .String ("\u0030");_cddc ._fagcf .Formula2 =_d .String ("\u0030");
-};
-
-// Comments returns the list of comments for this sheet
-func (_dba Comments )Comments ()[]Comment {_bfa :=[]Comment {};for _ ,_ddff :=range _dba ._afdc .CommentList .Comment {_bfa =append (_bfa ,Comment {_dba ._bde ,_ddff ,_dba ._afdc });};return _bfa ;};
-
-// GetHorizontalAlignment sets the horizontal alignment of a cell style.
-func (_geb CellStyle )GetHorizontalAlignment ()_acdd .ST_HorizontalAlignment {if _geb ._ccae .Alignment ==nil {return _acdd .ST_HorizontalAlignmentUnset ;};return _geb ._ccae .Alignment .HorizontalAttr ;};func (_ddcf *Sheet )localDefinedName (_dfdg string )(DefinedName ,bool ){_aaeg :=_ddcf .sheetIndex ();
-if _aaeg < 0||_ddcf ._ccaaf ._fbcaa .DefinedNames ==nil {return DefinedName {},false ;};for _ ,_cecg :=range _ddcf ._ccaaf ._fbcaa .DefinedNames .DefinedName {if _cecg .NameAttr ==_dfdg &&_cecg .LocalSheetIdAttr !=nil &&*_cecg .LocalSheetIdAttr ==uint32 (_aaeg ){return DefinedName {_cecg },true ;
-};};return DefinedName {},false ;};
-
-// SetZoom controls the zoom level of the sheet and is measured in percent. The
-// default value is 100.
-func (_gbea SheetView )SetZoom (pct uint32 ){_gbea ._deff .ZoomScaleAttr =&pct };
-
-// ExistingCells returns the cells stored in the row in stored order, without
-// creating any missing cells (unlike Cells, which gap-fills the row). A cell
-// stored without a reference gets the one OOXML implies for its position.
-func (_cfde Row )ExistingCells ()[]Cell {_egbb :=[]Cell {};_cfde .resolveImplicitCellRefs ();for _ ,_dgbg :=range _cfde ._ccfdc .C {if _dgbg .RAttr ==nil {continue ;};_egbb =append (_egbb ,Cell {_cfde ._afaa ,_cfde ._edda ,_cfde ._ccfdc ,_dgbg });};return _egbb ;
-};
-
-// GetWidth returns a worksheet's column width in characters, truncated to an
-// integer as CELL("width") reports it. Hidden columns report 0, and columns
-// without a definition or an explicit width report the sheet's default width.
-func (_bedd *evalContext )GetWidth (colIdx int )float64 {colIdx ++;for _ ,_fecdc :=range _bedd ._fbd .X ().Cols {for _ ,_gadb :=range _fecdc .Col {if int (_gadb .MinAttr )> colIdx ||colIdx > int (_gadb .MaxAttr ){continue ;};if _gadb .HiddenAttr !=nil &&*_gadb .HiddenAttr {return 0;
-};if _gadb .WidthAttr !=nil {return float64 (int (*_gadb .WidthAttr ));};return _bedd .defaultColumnWidth ();};};return _bedd .defaultColumnWidth ();};
-
-// Workbook is the top level container item for a set of spreadsheets.
-type Workbook struct{_bef .DocBase ;_fbcaa *_acdd .Workbook ;StyleSheet StyleSheet ;SharedStrings SharedStrings ;_eedea []*_acdd .Comments ;_caffg []*_acdd .Worksheet ;_gada []_bef .Relationships ;_ebced _bef .Relationships ;_cdfc []*_fa .Theme ;_egea []*_fcg .WsDr ;
-_aega []_bef .Relationships ;_aacf []*_ga .Container ;_ebeab []*_fcc .ChartSpace ;_ecaee []_bef .Relationships ;_eace []*_acdd .Table ;_caab string ;_fffge map[string ]*_fcc .ChartSpace ;_feaad string ;};
-
-// LockDeleteRows controls whether deleting rows is locked.
-func (_fbag SheetProtection )LockDeleteRows (b bool ){_gdd (&_fbag ._bfff .DeleteRowsAttr ,b ,true )};
-
-// SetRowOffset sets the row offset of the top-left of the image in fixed units.
-func (_cb AbsoluteAnchor )SetRowOffset (m _acd .Distance ){_cb ._aebg .Pos .YAttr .ST_CoordinateUnqualified =_d .Int64 (int64 (m /_acd .EMU ));};
-
-// Table looks up a table by its display name (preferred) or internal name.
-// The second return is true when a match is found.
-func (_egcce *Workbook )Table (name string )(Table ,bool ){for _ ,_gaag :=range _egcce ._eace {if _gaag .DisplayNameAttr ==name {return Table {_gaag },true ;};};for _ ,_gbgbe :=range _egcce ._eace {if _gbgbe .NameAttr !=nil &&*_gbgbe .NameAttr ==name {return Table {_gbgbe },true ;
-};};return Table {},false ;};func (_efadd *Sheet )recalculate (_aafaa bool ){_bgde :=_aeb .NewEvaluator ();_efdd :=_abbg (_efadd );_efadd .fillSharedGroups (_efdd ,_bgde ,_aafaa );for _ ,_ddddc :=range _efadd .Rows (){for _ ,_gdad :=range _ddddc .ExistingCells (){if _gdad .X ().F !=nil {_egfg :=_gdad .X ().F .Content ;
-if _gdad .X ().F .TAttr ==_acdd .ST_CellFormulaTypeShared &&len (_egfg )==0{continue ;};var _fegfb sharedAnchor ;_eafb :=false ;if _gaae :=_gdad .X ().F ;_gaae .TAttr ==_acdd .ST_CellFormulaTypeShared &&_gaae .SiAttr !=nil {var _ggae bool ;_fegfb ,_ggae =_efdd ._gcc .find (_efadd ,*_gaae .SiAttr );
-_eafb =_ggae &&_fegfb ._beea ==_gdad .X ();};_cgbdf :=_eafb &&_efdd .readsDown (_fegfb );_dcga :=_bgde .Eval (_efdd ,_egfg );if _dcga .Type ==_aeb .ResultTypeError {_aa .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u006c\u0075\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073",_egfg ,_dcga .ErrorMessage );
-};if _efaf :=_gdad .X ().F ;_efaf .TAttr ==_acdd .ST_CellFormulaTypeShared &&_efaf .RefAttr !=nil {if _efaf .SiAttr ==nil {_dccf (_gdad .X (),_dcga );continue ;};if _eafb &&_fegfb ._aaf {_bgde .SetCache (_efdd .cellKey (_fegfb ._cfa ,_fegfb ._caf ),_dcga );
-_efadd .setShared (_fegfb ,_dcga ,_efdd ,_bgde ,_aafaa ,_cgbdf );continue ;}else if _eafb {_aa .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0069\u006e\u0020\u0073\u0068\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065 \u0025\u0073\u0020\u006f\u0066\u0020\u0025\u0073",*_efaf .RefAttr ,_gdad .Reference ());
-};};_gcec :=_dcga .AsString ();_dccf (_gdad .X (),_gcec );if _gdad .X ().F .TAttr ==_acdd .ST_CellFormulaTypeArray {if _gcec .Type ==_aeb .ResultTypeArray {_efadd .setArray (_gdad .Reference (),_gcec );}else if _gcec .Type ==_aeb .ResultTypeList {_efadd .setList (_gdad .Reference (),_gcec );
-};};};};};};type evalContext struct{_fbd *Sheet ;_egb ,_dbee uint32 ;_ffae *inProgress ;_gcc *sharedAnchors ;};
-
-// SetWrapped configures the cell to wrap text.
-func (_dec CellStyle )SetWrapped (b bool ){if _dec ._ccae .Alignment ==nil {_dec ._ccae .Alignment =_acdd .NewCT_CellAlignment ();};if !b {_dec ._ccae .Alignment .WrapTextAttr =nil ;}else {_dec ._ccae .Alignment .WrapTextAttr =_d .Bool (true );_dec ._ccae .ApplyAlignmentAttr =_d .Bool (true );
-};};
-
-// SheetCount returns the number of sheets in the workbook.
-func (_fgcfd Workbook )SheetCount ()int {return len (_fgcfd ._caffg )};const _gbdg ="_\u0078\u006c\u006e\u006d._\u0046i\u006c\u0074\u0065\u0072\u0044a\u0074\u0061\u0062\u0061\u0073\u0065";func (_abaa *Sheet )columnRange (_bbfa ,_ggbb uint32 )[]*_acdd .CT_Col {_abaa .splitColumnBefore (_bbfa );
-_abaa .splitColumnBefore (_ggbb +1);var _ccdeb []*_acdd .CT_Col ;for _ ,_edca :=range _abaa ._edcg .Cols {for _ ,_cfec :=range _edca .Col {if _cfec .MinAttr >=_bbfa &&_cfec .MaxAttr <=_ggbb {_ccdeb =append (_ccdeb ,_cfec );};};};_fd .SliceStable (_ccdeb ,func (_affab ,_ggdgf int )bool {return _ccdeb [_affab ].MinAttr < _ccdeb [_ggdgf ].MinAttr });
-var _febf []*_acdd .CT_Col ;_aede :=func (_gbdc ,_gdcbg uint32 ){_gcfbc :=_acdd .NewCT_Col ();_gcfbc .MinAttr ,_gcfbc .MaxAttr =_gbdc ,_gdcbg ;_febf =append (_febf ,_gcfbc );};_cfaa :=_bbfa ;for _ ,_efcg :=range _ccdeb {if _efcg .MinAttr > _cfaa {_aede (_cfaa ,_efcg .MinAttr -1);
-};if _efcg .MaxAttr +1> _cfaa {_cfaa =_efcg .MaxAttr +1;};};if _cfaa <=_ggbb {_aede (_cfaa ,_ggbb );};if len (_febf )==0{return _ccdeb ;};if len (_abaa ._edcg .Cols )==0{_abaa ._edcg .Cols =append (_abaa ._edcg .Cols ,_acdd .NewCT_Cols ());};_gdgf :=_abaa ._edcg .Cols [0];
-_gdgf .Col =append (_gdgf .Col ,_febf ...);_fd .SliceStable (_gdgf .Col ,func (_bcae ,_fcde int )bool {return _gdgf .Col [_bcae ].MinAttr < _gdgf .Col [_fcde ].MinAttr });_dega :=append (_ccdeb ,_febf ...);_fd .SliceStable (_dega ,func (_cddcg ,_feee int )bool {return _dega [_cddcg ].MinAttr < _dega [_feee ].MinAttr });
-return _dega ;};func _gga (_beaa *string )string {if _beaa ==nil {return "";};return *_beaa ;};func (_cgfe *evalContext )groupCached (_acff sharedAnchor ,_bcgec _bdd .CellReference ,_gcg _aeb .Evaluator ,_gbab bool )bool {if !_acff ._aaf {return false ;
-};_adge ,_gab :=_bcgec .ColumnIdx ,_bcgec .RowIdx ;switch {case _gbab &&_adge > max (_acff ._debd .ColumnIdx ,_acff ._cfa ):_adge --;case _gbab :_adge ,_gab =_acff ._eecb .ColumnIdx ,_gab -1;case _adge < _acff ._eecb .ColumnIdx :_adge ++;default:_adge ,_gab =max (_acff ._debd .ColumnIdx ,_acff ._cfa ),_gab +1;
-};if !_gbab &&_gab > _acff ._eecb .RowIdx {return true ;};_gde :=_cgfe .cellKey (_adge ,_gab );if _ ,_fce :=_gcg .GetFromCache (_gde );_fce {return true ;};_ ,_aabd :=_cgfe ._ffae .filled (_cgfe .groupKey (*_acff ._beea .F .SiAttr ),_gde );return _aabd ;
-};
-
-// SetColor sets teh color of the databar.
-func (_ggfdg DataBarScale )SetColor (c _db .Color ){_ggfdg ._fbga .Color =_acdd .NewCT_Color ();_ggfdg ._fbga .Color .RgbAttr =c .AsRGBAString ();};
-
-// GetFormat sets the number format code.
-func (_fabgd NumberFormat )GetFormat ()string {return _fabgd ._daf .FormatCodeAttr };
-
-// IsSheetLocked returns whether the sheet is locked.
-func (_bgee SheetProtection )IsSheetLocked ()bool {return _bgee ._bfff .SheetAttr !=nil &&*_bgee ._bfff .SheetAttr ;};func (_gabb *evalContext )fillShared (_cbf sharedAnchor ,_eca uint32 ,_eaac ,_bgae _aeb .Evaluator ,_dede *_bdd .CellReference )bool {if !_cbf ._aaf {return true ;
-};_cgad :=_gabb .groupKey (_eca );if !_gabb ._ffae .enter (_cgad ){return false ;};defer _gabb ._ffae .leave (_cgad );for _ ,_adab :=range _gabb ._fbd .Rows (){_bfd :=_adab .RowNumber ();if _dede !=nil &&_bfd > _dede .RowIdx ||_bfd > _cbf ._eecb .RowIdx {return true ;
-};if _bfd < _cbf ._debd .RowIdx {continue ;};for _ ,_cbdd :=range _adab .ExistingCells (){if _cbdd ._dc !=_cbf ._beea &&!_bce (_cbdd ._dc ,_eca ){continue ;};_dgfc ,_abbc :=_bdd .ParseCellReference (_cbdd .Reference ());if _abbc !=nil {continue ;};_cece ,_ccd ,_bcf :=_cbf .offset (_dgfc );
-if !_bcf {continue ;};if _dede !=nil &&_dgfc .RowIdx ==_dede .RowIdx &&_dgfc .ColumnIdx >=_dede .ColumnIdx {return true ;};_dde :=_gabb .cellKey (_dgfc .ColumnIdx ,_dgfc .RowIdx );if _gabb ._ffae .has (_dde ){continue ;};if _ ,_bgcd :=_eaac .GetFromCache (_dde );
-_bgcd {continue ;};_gabb ._ffae .enter (_dde );_fggcb :=_eaac .Eval (_gabb .withOffset (_cece ,_ccd ),_cbf ._beea .F .Content );_gabb ._ffae .leave (_dde );_eaac .SetCache (_dde ,_fggcb );if _bgae !=_eaac {_bgae .SetCache (_dde ,_fggcb );};if _ ,_gbcc :=_eaac .GetFromCache (_dde );
-!_gbcc {_gabb ._ffae .setFilled (_cgad ,_dde ,_fggcb );};if !_gabb ._ffae .has (_cgad ){return false ;};};};return true ;};
-
-// HasFormula returns true if the cell has an asoociated formula.
-func (_fgg Cell )HasFormula ()bool {return _fgg ._dc .F !=nil };
-
-// Row is a row within a spreadsheet.
-type Row struct{_afaa *Workbook ;_edda *Sheet ;_ccfdc *_acdd .CT_Row ;};func (_eaae HeaderFooter )ensure ()*_acdd .CT_HeaderFooter {if _eaae ._geaf .HeaderFooter ==nil {_eaae ._geaf .HeaderFooter =_acdd .NewCT_HeaderFooter ();};return _eaae ._geaf .HeaderFooter ;
-};const _bdegf ="\u0053\u006fr\u0074\u004f\u0072\u0064e\u0072\u0041s\u0063\u0065\u006e\u0064\u0069\u006e\u0067\u0053o\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0044\u0065\u0073\u0063\u0065n\u0064\u0069\u006e\u0067";const (_bgfgg outlineAxis =iota ;_dadca ;
+package spreadsheet ;import (_fa "archive/zip";_ff "bytes";_f "encoding/base64";_bd "encoding/xml";_bg "errors";_gc "fmt";_b "github.com/unidoc/unioffice/v2";_dab "github.com/unidoc/unioffice/v2/chart";_de "github.com/unidoc/unioffice/v2/color";_cc "github.com/unidoc/unioffice/v2/common";
+_gag "github.com/unidoc/unioffice/v2/common/logger";_cg "github.com/unidoc/unioffice/v2/common/tempstorage";_ae "github.com/unidoc/unioffice/v2/crypto";_da "github.com/unidoc/unioffice/v2/internal/choiceorder";_ag "github.com/unidoc/unioffice/v2/internal/docprops";
+_ca "github.com/unidoc/unioffice/v2/internal/docstorage";_bdbg "github.com/unidoc/unioffice/v2/internal/formatutils";_abd "github.com/unidoc/unioffice/v2/internal/license";_ge "github.com/unidoc/unioffice/v2/internal/mscfb";_dfg "github.com/unidoc/unioffice/v2/internal/offcrypto";
+_db "github.com/unidoc/unioffice/v2/internal/oledetect";_ec "github.com/unidoc/unioffice/v2/internal/sheetref";_bdb "github.com/unidoc/unioffice/v2/measurement";_gcf "github.com/unidoc/unioffice/v2/schema/soo/dml";_ccc "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";
+_gce "github.com/unidoc/unioffice/v2/schema/soo/dml/spreadsheetDrawing";_gaf "github.com/unidoc/unioffice/v2/schema/soo/ofc/sharedTypes";_fce "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_bb "github.com/unidoc/unioffice/v2/schema/soo/sml";
+_baf "github.com/unidoc/unioffice/v2/spreadsheet/format";_fbg "github.com/unidoc/unioffice/v2/spreadsheet/formula";_ce "github.com/unidoc/unioffice/v2/spreadsheet/reference";_eg "github.com/unidoc/unioffice/v2/spreadsheet/update";_ea "github.com/unidoc/unioffice/v2/vmldrawing";
+_fcb "github.com/unidoc/unioffice/v2/zippkg";_g "image";_ab "image/jpeg";_dc "io";_aa "math";_e "math/big";_df "net/url";_fe "os";_a "path";_c "path/filepath";_fc "reflect";_bf "regexp";_fb "sort";_bc "strconv";_ga "strings";_ba "sync";_gg "time";_ad "unicode";
 );
 
-// EvenFooterRaw returns the raw &-code even-page footer string.
-func (_fgdc HeaderFooter )EvenFooterRaw ()string {if _gdaa :=_fgdc ._geaf .HeaderFooter ;_gdaa !=nil {return _gdba (_gdaa .EvenFooter );};return "";};
+// EscapeHeaderFooterText escapes literal ampersands in text used within a header/footer section.
+func EscapeHeaderFooterText (s string )string {return _ga .ReplaceAll (s ,"\u0026","\u0026\u0026")};func (_ceeb *Workbook )writeLoadedPartRels (_gcaff *_fcb .Writer ,_aebe string ,_efda _cc .Relationships )error {_abgg :=_fcb .RelationsPathFor (_aebe );
+if _efda .IsEmpty (){_dfggb :=false ;for _ ,_eceeb :=range _ceeb .ExtraFiles {if _ga .EqualFold (_eceeb .ZipPath ,_abgg ){_dfggb =true ;break ;};};if !_dfggb {return nil ;};if _efda .X ()==nil {_efda =_cc .NewRelationships ();};};return _gcaff .WriteXML (_abgg ,_efda .X ());
+};func (_geefg DataValidation )clear (){_geefg ._dgba .Formula1 =_b .String ("\u0030");_geefg ._dgba .Formula2 =_b .String ("\u0030");};
 
-// GetFill gets a Fill from a cell style.
-func (_acac CellStyle )GetFill ()*_acdd .CT_Fill {if _efa :=_acac ._ccae .FillIdAttr ;_efa !=nil {_ggce :=_acac ._dee .StyleSheet .Fills ().X ().Fill ;if int (*_efa )< len (_ggce ){return _ggce [int (*_efa )];};};return nil ;};
+// Hyperlink is a hyperlink attached to a cell. External links reference a
+// worksheet relationship; internal links carry the target location inline.
+type Hyperlink struct{_dadb *_bb .CT_Hyperlink };func (_aebb *evalContext )refsRead (_abca sharedAnchor ,_adgc []_fbg .Reference )(_afea ,_add bool ){_gcbc ,_abdd :=int64 (max (_abca ._efbf .ColumnIdx ,_abca ._abc )),int64 (max (_abca ._efbf .RowIdx ,_abca ._gdad ));
+_decg ,_cgdf :=int64 (_abca ._aabd .ColumnIdx ),int64 (_abca ._aabd .RowIdx );_ebeb ,_acc :=_gcbc +(_decg -_gcbc )/2,_abdd +(_cgdf -_abdd )/2;for _ ,_egdg :=range _adgc {_gcbb :=_egdg .Value ;_cgbff :=_egdg .Type ==_fbg .ReferenceTypeNamedRange ;if _cgbff {_fgded :=_aebb .NamedRange (_gcbb );
+if _fgded .Type ==_fbg .ReferenceTypeInvalid {continue ;};_gcbb =_fgded .Value ;};if _gfda :=_ga .LastIndex (_gcbb ,"\u0021");_gfda >=0{if _ga .Trim (_gcbb [:_gfda ],"\u0027")!=_aebb ._acff .Name (){continue ;};_gcbb =_gcbb [_gfda +1:];};_aegb ,_egg ,_cefad :=_effg (_gcbb );
+if !_cefad &&_cgbff {continue ;};if !_cefad {return true ,true ;};if _cgbff {_aegb ._bgg ,_aegb ._bfeg ,_egg ._bgg ,_egg ._bfeg =true ,true ,true ,true ;};_ecceg ,_caab ,_cefad :=_aegb .reach (_ebeb -int64 (_abca ._abc ),_ebeb ,_gcbc ,_decg );if !_cefad {continue ;
+};_gbgg ,_eed ,_cefad :=_egg .reach (_acc -int64 (_abca ._gdad ),_acc ,_abdd ,_cgdf );if !_cefad {continue ;};_ffaa :=_gbgg <=_acc &&_acc <=_eed ;_afea =_afea ||_gbgg < _acc ||_ffaa &&_ecceg < _ebeb ;_add =_add ||_eed > _acc ||_ffaa &&_caab > _ebeb ;};
+return _afea ,_add ;};
 
-// SetStyle applies a style to a cell avoiding redundancy. The function checks if the given style
-// already exists in the saved styles. If found, the existing style is reused; otherwise,
-// the new style is added to the saved styles collection. The style is then applied to the cell.
-// This style is referenced in the generated XML via CellStyle.Index().
-func (_cbg Cell )SetStyle (cs CellStyle ){_cbg .SetStyleIndex (cs .ensureIndex ())};
+// X returns the inner wrapped XML type.
+func (_cfcg TableColumn )X ()*_bb .CT_TableColumn {return _cfcg ._bece };type groupProbe struct{*evalContext ;_eeadc ,_ebgc ,_ebc _ce .CellReference ;_cbcc ,_aegd bool ;};
 
-// IsEmpty checks if the cell style contains nothing.
-func (_aad CellStyle )IsEmpty ()bool {return _aad ._dee ==nil ||_aad ._ccae ==nil ||_aad ._egd ==nil ||_aad ._egd .Xf ==nil ;};func (_bfgf Cell )isSortBlank ()bool {if _bfgf .X ()==nil {return true ;};if _bfgf .HasFormula (){return false ;};_fggc ,_ :=_bfgf .GetRawValue ();
-return _fggc =="";};
-
-// NumberFormat returns the number format that the cell style uses, or zero if
-// it is not set.
-func (_cbgb CellStyle )NumberFormat ()uint32 {if _cbgb ._ccae .NumFmtIdAttr ==nil {return 0;};return *_cbgb ._ccae .NumFmtIdAttr ;};
-
-// Comparer is used to compare rows based off a column and cells based off of
-// their value.
-type Comparer struct{Order SortOrder ;};
-
-// RemoveSheet removes the sheet with the given index from the workbook.
-func (_bbfg *Workbook )RemoveSheet (ind int )error {if _bbfg .SheetCount ()<=ind {return ErrorNotFound ;};for _ ,_cfdea :=range _bbfg ._ebced .Relationships (){if _cfdea .ID ()==_bbfg ._fbcaa .Sheets .Sheet [ind ].IdAttr {_bbfg ._ebced .Remove (_cfdea );
-break ;};};_bbfg .ContentTypes .RemoveOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .WorksheetContentType ,ind +1));copy (_bbfg ._caffg [ind :],_bbfg ._caffg [ind +1:]);_bbfg ._caffg =_bbfg ._caffg [:len (_bbfg ._caffg )-1];_gcdcf :=_bbfg ._fbcaa .Sheets .Sheet [ind ];
-copy (_bbfg ._fbcaa .Sheets .Sheet [ind :],_bbfg ._fbcaa .Sheets .Sheet [ind +1:]);_bbfg ._fbcaa .Sheets .Sheet =_bbfg ._fbcaa .Sheets .Sheet [:len (_bbfg ._fbcaa .Sheets .Sheet )-1];for _bgbgbc :=range _bbfg ._fbcaa .Sheets .Sheet {if _bbfg ._fbcaa .Sheets .Sheet [_bgbgbc ].SheetIdAttr > _gcdcf .SheetIdAttr {_bbfg ._fbcaa .Sheets .Sheet [_bgbgbc ].SheetIdAttr --;
-};};copy (_bbfg ._gada [ind :],_bbfg ._gada [ind +1:]);_bbfg ._gada =_bbfg ._gada [:len (_bbfg ._gada )-1];copy (_bbfg ._eedea [ind :],_bbfg ._eedea [ind +1:]);_bbfg ._eedea =_bbfg ._eedea [:len (_bbfg ._eedea )-1];if _bbfg ._fbcaa .DefinedNames !=nil {_cbebf :=_bbfg ._fbcaa .DefinedNames .DefinedName ;
-_agaaac :=_cbebf [:0];for _ ,_gecdf :=range _cbebf {if _gecdf .LocalSheetIdAttr !=nil {if *_gecdf .LocalSheetIdAttr ==uint32 (ind ){continue ;};if *_gecdf .LocalSheetIdAttr > uint32 (ind ){*_gecdf .LocalSheetIdAttr --;};};_agaaac =append (_agaaac ,_gecdf );
-};for _gfdd :=len (_agaaac );_gfdd < len (_cbebf );_gfdd ++{_cbebf [_gfdd ]=nil ;};if len (_agaaac )==0{_bbfg ._fbcaa .DefinedNames =nil ;}else {_bbfg ._fbcaa .DefinedNames .DefinedName =_agaaac ;};};return nil ;};func (_bgedc StyleSheet )GetNumberFormat (id uint32 )NumberFormat {if id >=0&&id < 50{return CreateDefaultNumberFormat (StandardFormat (id ));
-};for _ ,_ecdgd :=range _bgedc ._eebc .NumFmts .NumFmt {if _ecdgd .NumFmtIdAttr ==id {return NumberFormat {_bgedc ._ebacd ,_ecdgd };};};return NumberFormat {};};func (_feab *evalContext )shift (_bffc string )string {if _fc .Count (_bffc ,"\u0024")==2{return _bffc ;
-};_gfc ,_deeb :=_bdd .ParseCellReference (_bffc );if _deeb !=nil {return _bffc ;};if !_gfc .AbsoluteColumn {_gfc .ColumnIdx +=_feab ._egb ;_gfc .Column =_bdd .IndexToColumn (_gfc .ColumnIdx );};if !_gfc .AbsoluteRow {_gfc .RowIdx +=_feab ._dbee ;};return _gfc .String ();
+// IsDeleteRowsLocked reports whether deleting rows is locked (default true).
+func (_dgaed SheetProtection )IsDeleteRowsLocked ()bool {return _gf (_dgaed ._ddfdd .DeleteRowsAttr ,true );};func (_efc *evalContext )evalFormula (_ged Cell ,_cebc _ce .CellReference ,_agb _fbg .Evaluator )_fbg .Result {if _aadc :=_ged ._bde .F ;_aadc .TAttr ==_bb .ST_CellFormulaTypeShared &&_aadc .SiAttr !=nil {_ggda ,_ :=_efc ._ffg .find (_efc ._acff ,*_aadc .SiAttr );
+_dgac ,_cbfg ,_cgbc :=_ggda .offset (_cebc );if !_cgbc ||_aadc .Content !=""&&_ged ._bde !=_ggda ._fcbf {return _agb .Eval (_efc .plain (),_ged .GetFormula ());};_edccd :=_efc .groupKey (*_aadc .SiAttr );_faed :=_efc .cellKey (_cebc .ColumnIdx ,_cebc .RowIdx );
+if _dgdg ,_bfcg :=_efc ._febb .filled (_edccd ,_faed );_bfcg {return _dgdg ;};if _efc ._febb .startFill (_edccd ){defer _efc ._febb .endFill (_edccd );};if _efc .readsDown (_ggda ){if !_efc .groupCached (_ggda ,_cebc ,_agb ,false ){_efc .fillSharedUp (_ggda ,*_aadc .SiAttr ,_agb ,_agb ,&_cebc );
+};return _agb .Eval (_efc .withOffset (_dgac ,_cbfg ),_ggda ._fcbf .F .Content );};if _aadc .Content ==""{_bcd :=true ;if !_efc .groupCached (_ggda ,_cebc ,_agb ,true ){_bcd =_efc .fillShared (_ggda ,*_aadc .SiAttr ,_agb ,_agb ,&_cebc );};if _cad ,_baea :=_agb .GetFromCache (_faed );
+_baea {return _cad ;};if _gcfb ,_cadf :=_efc ._febb .filled (_edccd ,_faed );_cadf {return _gcfb ;};if !_bcd {_efc ._febb .leave (_edccd );return _fbg .MakeErrorResult (_gc .Sprintf ("\u0025\u0073\u0020\u0072\u0065a\u0064\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0069\u0074\u0073\u0020s\u0068\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0067\u0072\u006f\u0075\u0070\u0020\u0063\u006f\u006d\u0070\u0075\u0074\u0065\u0064\u0020\u0069t",_ged .Reference ()));
+};_efc ._febb .enter (_edccd );_daae :=_agb .Eval (_efc .withOffset (_dgac ,_cbfg ),_ggda ._fcbf .F .Content );_efc ._febb .leave (_edccd );_agb .SetCache (_faed ,_daae );if _ ,_beeb :=_agb .GetFromCache (_faed );!_beeb {_efc ._febb .setFilled (_edccd ,_faed ,_daae );
+};return _daae ;};};return _agb .Eval (_efc .plain (),_ged .GetFormula ());};const (DVCompareTypeWholeNumber =DVCompareType (_bb .ST_DataValidationTypeWhole );DVCompareTypeDecimal =DVCompareType (_bb .ST_DataValidationTypeDecimal );DVCompareTypeDate =DVCompareType (_bb .ST_DataValidationTypeDate );
+DVCompareTypeTime =DVCompareType (_bb .ST_DataValidationTypeTime );DVompareTypeTextLength =DVCompareType (_bb .ST_DataValidationTypeTextLength ););func (_daaf *evalContext )shift (_faca string )string {if _ga .Count (_faca ,"\u0024")==2{return _faca ;};
+_bbff ,_cfcf :=_ce .ParseCellReference (_faca );if _cfcf !=nil {return _faca ;};if !_bbff .AbsoluteColumn {_bbff .ColumnIdx +=_daaf ._cfg ;_bbff .Column =_ce .IndexToColumn (_bbff .ColumnIdx );};if !_bbff .AbsoluteRow {_bbff .RowIdx +=_daaf ._bgdc ;};return _bbff .String ();
 };
 
-// Column represents a column within a sheet. It's only used for formatting
-// purposes, so it's possible to construct a sheet without configuring columns.
-type Column struct{_fee *Sheet ;_gaf *_acdd .CT_Col ;};
+// X returns the inner wrapped XML type.
+func (_bacb Sheet )X ()*_bb .Worksheet {return _bacb ._bcgg };func _fddf (_cbfd ,_ebba _ce .CellReference )bool {return _cbfd .RowIdx < _ebba .RowIdx ||_cbfd .RowIdx ==_ebba .RowIdx &&_cbfd .ColumnIdx < _ebba .ColumnIdx ;};const (SortOrderAscending SortOrder =iota ;
+SortOrderDescending ;);func (_bdg Cell )clearValue (){_bdg ._bde .F =nil ;_bdg ._bde .Is =nil ;_bdg ._bde .V =nil ;_bdg ._bde .TAttr =_bb .ST_CellTypeUnset ;};
 
-// X returns the inner wrapped XML type, which is nil until a header or footer is written.
-func (_dfdac HeaderFooter )X ()*_acdd .CT_HeaderFooter {return _dfdac ._geaf .HeaderFooter };type readsDown struct{_ffbdf string ;_aecd bool ;};
+// SetAlignWithMargins controls aligning the header/footer with the page margins.
+// The attribute defaults to true, so an explicit false must be written out.
+func (_egce HeaderFooter )SetAlignWithMargins (b bool ){_egce .ensure ().AlignWithMarginsAttr =_b .Bool (b );};
 
-// IsInternal reports whether the link targets a location in this workbook
-// rather than an external URL.
-func (_cfcd Hyperlink )IsInternal ()bool {return _cfcd ._dbfd .LocationAttr !=nil &&_cfcd ._dbfd .IdAttr ==nil ;};
+// SetHyperlink sets a hyperlink on a cell.
+func (_dfcd Cell )SetHyperlink (hl _cc .Hyperlink ){_eabg :=_dfcd ._eab ._bcgg ;if _eabg .Hyperlinks ==nil {_eabg .Hyperlinks =_bb .NewCT_Hyperlinks ();};_dec :=_cc .Relationship (hl );_cagg :=_bb .NewCT_Hyperlink ();_cagg .RefAttr =_dfcd .Reference ();
+_cagg .IdAttr =_b .String (_dec .ID ());_eabg .Hyperlinks .Hyperlink =append (_eabg .Hyperlinks .Hyperlink ,_cagg );};
 
-// LockFormatRows controls whether formatting rows is locked.
-func (_ebbd SheetProtection )LockFormatRows (b bool ){_gdd (&_ebbd ._bfff .FormatRowsAttr ,b ,true )};func _gce (_dfe _ffe .Time )_ffe .Time {_dfe =_dfe .Local ();return _ffe .Date (_dfe .Year (),_dfe .Month (),_dfe .Day (),_dfe .Hour (),_dfe .Minute (),_dfe .Second (),_dfe .Nanosecond (),_ffe .UTC );
-};const (StandardFormatGeneral StandardFormat =0;StandardFormat0 StandardFormat =0;StandardFormatWholeNumber StandardFormat =1;StandardFormat1 StandardFormat =1;StandardFormat2 StandardFormat =2;StandardFormat3 StandardFormat =3;StandardFormat4 StandardFormat =4;
-StandardFormatPercent StandardFormat =9;StandardFormat9 StandardFormat =9;StandardFormat10 StandardFormat =10;StandardFormat11 StandardFormat =11;StandardFormat12 StandardFormat =12;StandardFormat13 StandardFormat =13;StandardFormatDate StandardFormat =14;
-StandardFormat14 StandardFormat =14;StandardFormat15 StandardFormat =15;StandardFormat16 StandardFormat =16;StandardFormat17 StandardFormat =17;StandardFormat18 StandardFormat =18;StandardFormatTime StandardFormat =19;StandardFormat19 StandardFormat =19;
-StandardFormat20 StandardFormat =20;StandardFormat21 StandardFormat =21;StandardFormatDateTime StandardFormat =22;StandardFormat22 StandardFormat =22;StandardFormat37 StandardFormat =37;StandardFormat38 StandardFormat =38;StandardFormat39 StandardFormat =39;
-StandardFormat40 StandardFormat =40;StandardFormat45 StandardFormat =45;StandardFormat46 StandardFormat =46;StandardFormat47 StandardFormat =47;StandardFormat48 StandardFormat =48;StandardFormat49 StandardFormat =49;);
-
-// SetFirstFooter sets a distinct first-page footer and enables different-first-page
-// mode; all-empty sections remove the override instead of leaving a blank footer.
-func (_cagbd HeaderFooter )SetFirstFooter (left ,center ,right string ){if _bbbb :=_bfbe (left ,center ,right );_bbbb !=nil {_cagbd .ensure ().FirstFooter =_bbbb ;}else if _cagbd ._geaf .HeaderFooter !=nil {_cagbd ._geaf .HeaderFooter .FirstFooter =nil ;
-};_cagbd .syncDifferentFirst ();};
-
-// SetAutoFilter creates autofilters on the sheet. These are the automatic
-// filters that are common for a header row.  The RangeRef should be of the form
-// "A1:C5" and cover the entire range of cells to be filtered, not just the
-// header. SetAutoFilter replaces any existing auto filter on the sheet.
-func (_fdegg *Sheet )SetAutoFilter (rangeRef string ){rangeRef =_fc .Replace (rangeRef ,"\u0024","",-1);_fdegg ._edcg .AutoFilter =_acdd .NewCT_AutoFilter ();_fdegg ._edcg .AutoFilter .RefAttr =_d .String (rangeRef );_dafdd :="\u0027"+_fdegg .Name ()+"\u0027\u0021";
-var _daced DefinedName ;for _ ,_egeff :=range _fdegg ._ccaaf .DefinedNames (){if _egeff .Name ()==_gbdg {if _fc .HasPrefix (_egeff .Content (),_dafdd ){_daced =_egeff ;_daced .SetContent (_fdegg .RangeReference (rangeRef ));break ;};};};if _daced .X ()==nil {_daced =_fdegg ._ccaaf .AddDefinedName (_gbdg ,_fdegg .RangeReference (rangeRef ));
-};for _aabge ,_cgdc :=range _fdegg ._ccaaf ._caffg {if _cgdc ==_fdegg ._edcg {_daced .SetLocalSheetID (uint32 (_aabge ));};};};func (_dded *evalContext )SetOffset (col ,row uint32 ){_dded ._egb =col ;_dded ._dbee =row };
-
-// OneCellAnchor is anchored to a top-left cell with a fixed with/height
-// in distance.
-type OneCellAnchor struct{_bdbd *_fcg .CT_OneCellAnchor };
-
-// SetTotalsRow toggles the table's totals row. When enabled, Excel reserves
-// the last row of the table reference for totals and shrinks the AutoFilter
-// to exclude that row.
-func (_dfffg Table )SetTotalsRow (show bool ){var _gggc uint32 ;if show {_gggc =1;};_dfffg ._dbfa .TotalsRowCountAttr =_d .Uint32 (_gggc );_dfffg ._dbfa .TotalsRowShownAttr =_d .Bool (show );_dfffg .syncAutoFilter ();};
-
-// SetFont applies a font to a cell style avoiding redundancy. The function checks if the given font
-// already exists in the saved fonts. If found, the existing font is reused; otherwise,
-// the new font is added to the saved fonts collection. The font is then applied to the cell style,
-// affecting all styles that reference it by index.
-func (_daa CellStyle )SetFont (f Font ){_dfaf :=f ._bcd .Fonts .Font ;for _ ,_acde :=range _dfaf {if _ccfda (_acde ,f ._gecc ){f ._gecc =_acde ;_daa ._ccae .FontIdAttr =_d .Uint32 (f .Index ());_daa ._ccae .ApplyFontAttr =_d .Bool (true );return ;};};f ._bcd .Fonts .Font =append (f ._bcd .Fonts .Font ,f ._gecc );
-f ._bcd .Fonts .CountAttr =_d .Uint32 (uint32 (len (f ._bcd .Fonts .Font )));_daa ._ccae .FontIdAttr =_d .Uint32 (f .Index ());_daa ._ccae .ApplyFontAttr =_d .Bool (true );};func (_bccd DataValidationCompare )SetValue2 (v string ){_bccd ._aaaa .Formula2 =&v };
-func (_cfaaa *Sheet )printTitleParts ()(_cggag ,_afcc string ){_aefeb ,_bbfd :=_cfaaa .localDefinedName (_dddc );if !_bbfd {return "","";};for _ ,_aead :=range _dgac (_aefeb .Content ()){if _cbce (_aead ){_cggag =_aead ;}else {_afcc =_aead ;};};return _cggag ,_afcc ;
+// Bottom returns the bottom page margin in inches.
+func (_egaea PageMargins )Bottom ()float64 {if _egaea ._gddc .PageMargins ==nil {return _gbcd ;};return _egaea ._gddc .PageMargins .BottomAttr ;};func (_ecga Fill )SetPatternFill ()PatternFill {if _ecga ._dcgbb .FillChoice ==nil {_ecga ._dcgbb .FillChoice =_bb .NewCT_FillChoice ();
+};_ecga ._dcgbb .FillChoice .GradientFill =nil ;_ecga ._dcgbb .FillChoice .PatternFill =_bb .NewCT_PatternFill ();_ecga ._dcgbb .FillChoice .PatternFill .PatternTypeAttr =_bb .ST_PatternTypeSolid ;return PatternFill {_ecga ._dcgbb .FillChoice .PatternFill ,_ecga ._dcgbb };
 };
 
-// SetTotalsRowLabel sets a plain-text label rendered in the totals row for
-// this column. Mutually exclusive with SetTotalsRowFunction in Excel.
-func (_eedb TableColumn )SetTotalsRowLabel (label string ){_eedb ._cedaf .TotalsRowLabelAttr =_d .String (label );_eedb ._cedaf .TotalsRowFunctionAttr =_acdd .ST_TotalsRowFunctionUnset ;};func (_dag CellStyle )ensureIndex ()uint32 {for _ ,_gdce :=range _dag ._egd .Xf {if _dd .DeepEqual (_gdce ,_dag ._ccae ){_dag ._ccae =_gdce ;
-return _dag .Index ();};};_dag ._egd .Xf =append (_dag ._egd .Xf ,_dag ._ccae );_dag ._egd .CountAttr =_d .Uint32 (uint32 (len (_dag ._egd .Xf )));return _dag .Index ();};
+// RowOffset returns the offset from the row cell.
+func (_bfee CellMarker )RowOffset ()_bdb .Distance {if _bfee ._bbdd .RowOff .ST_CoordinateUnqualified ==nil {return 0;};return _bdb .Distance (float64 (*_bfee ._bbdd .RowOff .ST_CoordinateUnqualified )*_bdb .EMU );};
 
-// ExtractText returns text from the workbook as a WorkbookText object.
-func (_dfbe *Workbook )ExtractText ()*WorkbookText {_eaacd :=[]*SheetText {};for _ ,_bbea :=range _dfbe .Sheets (){_eaacd =append (_eaacd ,&SheetText {Cells :_bbea .ExtractText ().Cells });};return &WorkbookText {Sheets :_eaacd };};
+// NumberFormat is a number formatting string that can be applied to a cell
+// style.
+type NumberFormat struct{_beaeg *Workbook ;_aggb *_bb .CT_NumFmt ;};
 
-// SetShowLastColumn toggles emphasized formatting on the last column.
-func (_cbda Table )SetShowLastColumn (show bool ){_cbda .ensureStyleInfo ().ShowLastColumnAttr =_d .Bool (show );};
-
-// VerifyPassword reports whether pw matches the stored salted or legacy hash.
-// It returns false when no password is set.
-func (_gadbe SheetProtection )VerifyPassword (pw string )bool {_ceda :=_gadbe ._bfff ;if _ceda .AlgorithmNameAttr !=nil &&_ceda .HashValueAttr !=nil &&_ceda .SaltValueAttr !=nil {_baaad :=0;if _ceda .SpinCountAttr !=nil {_bagae ,_caae :=_ggb .SpinCount (int64 (*_ceda .SpinCountAttr ));
-if !_caae {return false ;};_baaad =_bagae ;};return _ggb .Verify (*_ceda .AlgorithmNameAttr ,pw ,*_ceda .SaltValueAttr ,*_ceda .HashValueAttr ,_baaad );};if _ceda .PasswordAttr !=nil {return _fc .EqualFold (*_ceda .PasswordAttr ,PasswordHash (pw ));};return false ;
-};func (_dcaeb Sheet )validateRowCellNumbers ()error {_gbbg :=map[uint32 ]struct{}{};for _ ,_fbcf :=range _dcaeb ._edcg .SheetData .Row {if _fbcf .RAttr !=nil {if _ ,_cfbd :=_gbbg [*_fbcf .RAttr ];_cfbd {return _df .Errorf ("\u0027%\u0073'\u0020\u0072\u0065\u0075\u0073e\u0064\u0020r\u006f\u0077\u0020\u0025\u0064",_dcaeb .Name (),*_fbcf .RAttr );
-};_gbbg [*_fbcf .RAttr ]=struct{}{};};_gaea :=map[string ]struct{}{};for _ ,_gade :=range _fbcf .C {if _gade .RAttr ==nil {continue ;};if _ ,_eagfb :=_gaea [*_gade .RAttr ];_eagfb {return _df .Errorf ("\u0027\u0025\u0073\u0027 r\u0065\u0075\u0073\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0025\u0073",_dcaeb .Name (),*_gade .RAttr );
-};_gaea [*_gade .RAttr ]=struct{}{};};};return nil ;};
-
-// Author returns the author of the comment
-func (_feca Comment )Author ()string {if _feca ._gffa .AuthorIdAttr < uint32 (len (_feca ._bbd .Authors .Author )){return _feca ._bbd .Authors .Author [_feca ._gffa .AuthorIdAttr ];};return "";};
-
-// IsBool returns true if the cell boolean value.
-func (_ebga *evalContext )IsBool (cellRef string )bool {return _ebga ._fbd .readCell (cellRef ).IsBool ()};
-
-// LockDeleteColumns controls whether deleting columns is locked.
-func (_ggba SheetProtection )LockDeleteColumns (b bool ){_gdd (&_ggba ._bfff .DeleteColumnsAttr ,b ,true )};
+// Text returns text from the sheet as one string separated with line breaks.
+func (_ffaf *SheetText )Text ()string {_fda :=_ff .NewBuffer ([]byte {});for _ ,_fbef :=range _ffaf .Cells {if _fbef .Text !=""{_fda .WriteString (_fbef .Text );_fda .WriteString ("\u000a");};};return _fda .String ();};
 
 // DVCompareType is a comparison type for a data validation rule. This restricts
 // the input format of the cell.
 type DVCompareType byte ;
 
-// SetIcons sets the icon set to use for display.
-func (_fcgd IconScale )SetIcons (t _acdd .ST_IconSetType ){_fcgd ._fccdg .IconSetAttr =t };func (_fcgg ConditionalFormattingRule )clear (){_fcgg ._aggf .OperatorAttr =_acdd .ST_ConditionalFormattingOperatorUnset ;_fcgg ._aggf .ColorScale =nil ;_fcgg ._aggf .IconSet =nil ;
-_fcgg ._aggf .Formula =nil ;};func (_bdac *evalContext )readsDown (_fab sharedAnchor )bool {_aeac :=_bdac ._gcc ;_aeac ._aee .Lock ();_fbbd ,_cfbf :=_aeac ._cfab [_fab ._beea .F ];_aeac ._aee .Unlock ();if _cfbf &&_fbbd ._ffbdf ==_fab ._beea .F .Content {return _fbbd ._aecd ;
-};if !_fab ._aaf {return false ;};_gdf ,_bfbd :=_fab ._debd ,_fab ._eecb ;_gdf .ColumnIdx ,_gdf .RowIdx =max (_gdf .ColumnIdx ,_fab ._cfa ),max (_gdf .RowIdx ,_fab ._caf );_egae :=_bdd .CellReference {ColumnIdx :_gdf .ColumnIdx +(_bfbd .ColumnIdx -_gdf .ColumnIdx )/2,RowIdx :_gdf .RowIdx +(_bfbd .RowIdx -_gdf .RowIdx )/2};
-_eaag :=&groupProbe {evalContext :_bdac .withOffset (_egae .ColumnIdx -_fab ._cfa ,_egae .RowIdx -_fab ._caf ),_dfda :_gdf ,_baf :_bfbd ,_cfca :_egae };_ebbf :=false ;if _bedc :=_aeb .ParseString (_fab ._beea .F .Content );_bedc !=nil {_egce :=make (chan struct{});
-go func (){_bedc .Eval (_eaag ,_aeb .NewEvaluator ());close (_egce )}();select{case <-_egce :_ebbf =_eaag ._aabf &&!_eaag ._bbbg ;case <-_ffe .After (_cebg ):};};_aeac ._aee .Lock ();if _aeac ._cfab ==nil {_aeac ._cfab =map[*_acdd .CT_CellFormula ]readsDown {};
-};_aeac ._cfab [_fab ._beea .F ]=readsDown {_fab ._beea .F .Content ,_ebbf };_aeac ._aee .Unlock ();return _ebbf ;};func _bcg (_fg *bool )*bool {if _fg ==nil {return nil ;};return _d .Bool (*_fg );};
+// IsBool returns true if the cell is a boolean type cell.
+func (_aafa Cell )IsBool ()bool {return _aafa ._bde .TAttr ==_bb .ST_CellTypeB };
 
-// RemoveDefinedName removes an existing defined name.
-func (_ccfcf *Workbook )RemoveDefinedName (dn DefinedName )error {if dn .X ()==nil {return _fff .New ("\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0072\u0065\u006d\u006f\u0076\u0065\u0020\u006e\u0069l\u0020\u0044\u0065\u0066\u0069\u006e\u0065d\u004e\u0061\u006d\u0065");
-};if _ccfcf ._fbcaa .DefinedNames ==nil {return _fff .New ("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");};for _dcdde ,_bgebf :=range _ccfcf ._fbcaa .DefinedNames .DefinedName {if _bgebf ==dn .X (){copy (_ccfcf ._fbcaa .DefinedNames .DefinedName [_dcdde :],_ccfcf ._fbcaa .DefinedNames .DefinedName [_dcdde +1:]);
-_ccfcf ._fbcaa .DefinedNames .DefinedName [len (_ccfcf ._fbcaa .DefinedNames .DefinedName )-1]=nil ;_ccfcf ._fbcaa .DefinedNames .DefinedName =_ccfcf ._fbcaa .DefinedNames .DefinedName [:len (_ccfcf ._fbcaa .DefinedNames .DefinedName )-1];if len (_ccfcf ._fbcaa .DefinedNames .DefinedName )==0{_ccfcf ._fbcaa .DefinedNames =nil ;
-};return nil ;};};return _fff .New ("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");};
+// SetFormulaShared sets the cell type to formula shared, and the raw formula to
+// the given string. The range is the range of cells that the formula applies
+// to, and is used to conserve disk space.
+func (_dfe Cell )SetFormulaShared (formulaStr string ,rows ,cols uint32 )error {_efd :=_fbg .ParseString (formulaStr );if _efd ==nil {return _bg .New (_gc .Sprintf ("\u0043a\u006en\u006f\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0073",formulaStr ));
+};_dfe .clearValue ();_dfe ._bde .TAttr =_bb .ST_CellTypeStr ;_dfe ._bde .F =_bb .NewCT_CellFormula ();_dfe ._bde .F .TAttr =_bb .ST_CellFormulaTypeShared ;_dfe ._bde .F .Content =_fbg .AddXlfnPrefix (formulaStr );_gdb ,_gga :=_ce .ParseCellReference (_dfe .Reference ());
+if _gga !=nil {return _gga ;};_gdg :=uint32 (0);for _ ,_gdgg :=range _dfe ._eab ._bcgg .SheetData .Row {for _ ,_dge :=range _gdgg .C {if _dge .F !=nil &&_dge .F .SiAttr !=nil &&*_dge .F .SiAttr >=_gdg {_gdg =*_dge .F .SiAttr ;};};};_gdg ++;_cae :=_gc .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_gdb .Column ,_gdb .RowIdx ,_ce .IndexToColumn (_gdb .ColumnIdx +cols ),_gdb .RowIdx +rows );
+_dfe ._bde .F .RefAttr =_b .String (_cae );_dfe ._bde .F .SiAttr =_b .Uint32 (_gdg );_bga :=Sheet {_dfe ._af ,_dfe ._eab ._eceb ,_dfe ._eab ._bcgg };for _adc :=_gdb .RowIdx ;_adc <=_gdb .RowIdx +rows ;_adc ++{if _adc ==_gdb .RowIdx &&cols ==0{continue ;
+};_gb :=_bga .Row (_adc );for _eff :=_gdb .ColumnIdx ;_eff <=_gdb .ColumnIdx +cols ;_eff ++{if _adc ==_gdb .RowIdx &&_eff ==_gdb .ColumnIdx {continue ;};_dga :=_gb .Cell (_ce .IndexToColumn (_eff ));_dga .Clear ();_dga ._bde .F =_bb .NewCT_CellFormula ();
+_dga ._bde .F .TAttr =_bb .ST_CellFormulaTypeShared ;_dga ._bde .F .SiAttr =_b .Uint32 (_gdg );};};return nil ;};
 
-// SetConditionValue sets the condition value to be used for style applicaton.
-func (_afgg ConditionalFormattingRule )SetConditionValue (v string ){_afgg ._aggf .Formula =[]string {v }};
+// ID returns the number format ID.  This is not an index as there are some
+// predefined number formats which can be used in cell styles and don't need a
+// corresponding NumberFormat.
+func (_dbdc NumberFormat )ID ()uint32 {return _dbdc ._aggb .NumFmtIdAttr };
 
-// FitToPage returns whether fit-to-page printing is enabled.
-func (_fagg PageSetup )FitToPage ()bool {return _fagg ._fgdb .SheetPr !=nil &&_fagg ._fgdb .SheetPr .PageSetUpPr !=nil &&_fagg ._fgdb .SheetPr .PageSetUpPr .FitToPageAttr !=nil &&*_fagg ._fgdb .SheetPr .PageSetUpPr .FitToPageAttr ;};var ErrorNotFound =_fff .New ("\u006eo\u0074\u0020\u0066\u006f\u0075\u006ed");
+// Name returns the column name.
+func (_baee TableColumn )Name ()string {return _baee ._bece .NameAttr };func _cbab (_ddff *_bb .CT_Row ,_cfffg uint32 )uint32 {if _ddff .RAttr ==nil {return _cfffg +1;};return *_ddff .RAttr ;};func _gbeg (_geddf []*_bb .CT_Row ,_dgdcd uint32 ,_gfddb int )[]uint32 {_bada :=_dgdcd ;
+for _ ,_ddeca :=range _geddf {if _cgcf :=_cggfc (_ddeca );_cgcf > _bada {_bada =_cgcf ;};};_fgaa :=make ([]uint32 ,0,_gfddb );for _gagg :=_bada +1;_gagg <=_cbadd &&len (_fgaa )< _gfddb ;_gagg ++{_fgaa =append (_fgaa ,_gagg );};if len (_fgaa )< _gfddb {_abcb :=make (map[uint32 ]bool ,len (_geddf ));
+for _ ,_ddeee :=range _geddf {_abcb [_cggfc (_ddeee )]=true ;};for _adcde :=_dgdcd +1;_adcde <=_bada &&len (_fgaa )< _gfddb ;_adcde ++{if !_abcb [_adcde ]{_fgaa =append (_fgaa ,_adcde );};};};return _fgaa ;};
 
+// Cell is a single cell within a sheet.
+type Cell struct{_af *Workbook ;_eab *Sheet ;_deg *_bb .CT_Row ;_bde *_bb .CT_Cell ;};
 
-// New constructs a new workbook.
-func New ()*Workbook {_eaca :=&Workbook {};_eaca ._fbcaa =_acdd .NewWorkbook ();_eaca .AppProperties =_bef .NewAppProperties ();_eaca .CoreProperties =_bef .NewCoreProperties ();_eaca .StyleSheet =NewStyleSheet (_eaca );_eaca .Rels =_bef .NewRelationships ();
-_eaca ._ebced =_bef .NewRelationships ();_eaca .Rels .AddRelationship (_d .RelativeFilename (_d .DocTypeSpreadsheet ,"",_d .ExtendedPropertiesType ,0),_d .ExtendedPropertiesType );_eaca .Rels .AddRelationship (_d .RelativeFilename (_d .DocTypeSpreadsheet ,"",_d .CorePropertiesType ,0),_d .CorePropertiesType );
-_eaca .Rels .AddRelationship (_d .RelativeFilename (_d .DocTypeSpreadsheet ,"",_d .OfficeDocumentType ,0),_d .OfficeDocumentType );_eaca ._ebced .AddRelationship (_d .RelativeFilename (_d .DocTypeSpreadsheet ,_d .OfficeDocumentType ,_d .StylesType ,0),_d .StylesType );
-_eaca .ContentTypes =_bef .NewContentTypes ();_eaca .ContentTypes .AddDefault ("\u0076\u006d\u006c",_d .VMLDrawingContentType );_eaca .ContentTypes .AddOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .OfficeDocumentType ,0),"\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066\u0069\u0063e\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068e\u0065\u0074\u006d\u006c\u002e\u0073\u0068\u0065\u0065\u0074\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
-_eaca .ContentTypes .AddOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .StylesType ,0),_d .SMLStyleSheetContentType );_eaca .SharedStrings =NewSharedStrings ();_eaca .ContentTypes .AddOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .SharedStringsType ,0),_d .SharedStringsContentType );
-_eaca ._ebced .AddRelationship (_d .RelativeFilename (_d .DocTypeSpreadsheet ,_d .OfficeDocumentType ,_d .SharedStringsType ,0),_d .SharedStringsType );return _eaca ;};func (_agb Cell )setLocked (_gdca bool ){_cefe :=_agb ._dc .SAttr ;if _cefe !=nil {_egcg :=_agb ._eg .StyleSheet .GetCellStyle (*_cefe );
-if _egcg ._ccae .Protection ==nil {_egcg ._ccae .Protection =_acdd .NewCT_CellProtection ();};_egcg ._ccae .Protection .LockedAttr =&_gdca ;};};
+// Row returns the row of the cell marker.
+func (_beg CellMarker )Row ()int32 {return _beg ._bbdd .Row };
 
-// SetPrompt sets the input message shown when a validated cell is selected and
-// turns the message on. Excel limits the title to 32 and the body to 255
-// characters; longer text returns an error and leaves the validation unchanged.
-func (_fdbb DataValidation )SetPrompt (title ,body string )error {if _ggg :=_bece ("\u0070\u0072\u006fm\u0070\u0074\u0020\u0074\u0069\u0074\u006c\u0065",title ,_dfdf );_ggg !=nil {return _ggg ;};if _abgc :=_bece ("\u0070\u0072\u006f\u006d\u0070\u0074",body ,_acfa );
-_abgc !=nil {return _abgc ;};_fdbb ._fagcf .PromptTitleAttr =_d .String (title );_fdbb ._fagcf .PromptAttr =_d .String (body );_fdbb .SetShowInputMessage (true );return nil ;};
+// ClearProtection clears all workbook protections.
+func (_ecaaf *Workbook )ClearProtection (){_ecaaf ._cddfa .WorkbookProtection =nil };
 
-// GetEpoch returns a workbook's time epoch.
-func (_cfba *evalContext )GetEpoch ()_ffe .Time {return _cfba ._fbd ._ccaaf .Epoch ()};
-
-// SetHeader sets the distance from the page edge to the header, in inches.
-func (_bedace PageMargins )SetHeader (inches float64 ){_bedace .ensure ().HeaderAttr =inches };
-
-// RemoveCalcChain removes the cached caculation chain. This is sometimes needed
-// as we don't update it when rows are added/removed.
-func (_gdabc *Workbook )RemoveCalcChain (){var _ecddf string ;for _ ,_egde :=range _gdabc ._ebced .Relationships (){if _egde .Type ()=="ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0063\u0061\u006c\u0063\u0043\u0068\u0061\u0069\u006e"{_ecddf ="\u0078\u006c\u002f"+_egde .Target ();
-_gdabc ._ebced .Remove (_egde );break ;};};if _ecddf ==""{return ;};_gdabc .ContentTypes .RemoveOverride (_ecddf );for _gdgac ,_cafa :=range _gdabc .ExtraFiles {if _cafa .ZipPath ==_ecddf {_gdabc .ExtraFiles [_gdgac ]=_gdabc .ExtraFiles [len (_gdabc .ExtraFiles )-1];
-_gdabc .ExtraFiles =_gdabc .ExtraFiles [:len (_gdabc .ExtraFiles )-1];return ;};};};
-
-// SetCopies sets the number of copies to print.
-func (_bbagb PageSetup )SetCopies (n uint32 ){_bbagb .ensure ().CopiesAttr =_d .Uint32 (n )};
-
-// RowOffset returns the offset from the row cell.
-func (_ffcge CellMarker )RowOffset ()_acd .Distance {if _ffcge ._cbec .RowOff .ST_CoordinateUnqualified ==nil {return 0;};return _acd .Distance (float64 (*_ffcge ._cbec .RowOff .ST_CoordinateUnqualified )*_acd .EMU );};
-
-// X returns the inner wrapped XML type.
-func (_fgcfg Table )X ()*_acdd .Table {return _fgcfg ._dbfa };func (_dbga *Sheet )insertSortedRows (_fdfcd []*_acdd .CT_Row ){_abeg :=_dbga ._edcg .SheetData .Row ;_fegf ,_ccc :=_ebdgg (_fdfcd [0]),_ebdgg (_fdfcd [len (_fdfcd )-1]);_ccgg :=_fd .Search (len (_abeg ),func (_eabdc int )bool {return _ebdgg (_abeg [_eabdc ])>=_fegf });
-_cbadc :=_fd .Search (len (_abeg ),func (_gcaa int )bool {return _ebdgg (_abeg [_gcaa ])> _ccc });_aefd :=make ([]*_acdd .CT_Row ,0,len (_abeg )+len (_fdfcd ));_aefd =append (_aefd ,_abeg [:_ccgg ]...);_edcfb :=_abeg [_ccgg :_cbadc ];for len (_edcfb )> 0&&len (_fdfcd )> 0{if _ebdgg (_edcfb [0])< _ebdgg (_fdfcd [0]){_aefd =append (_aefd ,_edcfb [0]);
-_edcfb =_edcfb [1:];}else {_aefd =append (_aefd ,_fdfcd [0]);_fdfcd =_fdfcd [1:];};};_aefd =append (_aefd ,_edcfb ...);_aefd =append (_aefd ,_fdfcd ...);_dbga ._edcg .SheetData .Row =append (_aefd ,_abeg [_cbadc :]...);};func _cf (_cgf *bool ,_ag bool )bool {if _cgf ==nil {return _ag ;
-};return *_cgf ;};
-
-// Top returns the top page margin in inches.
-func (_dfddd PageMargins )Top ()float64 {if _dfddd ._gcbe .PageMargins ==nil {return _eagf ;};return _dfddd ._gcbe .PageMargins .TopAttr ;};
-
-// DVErrorStyle selects the icon and buttons of the alert Excel shows when
-// input fails validation.
-type DVErrorStyle byte ;func (_cgag *evalContext )cellKey (_dbff ,_fadb uint32 )string {return _cgag ._fbd .Name ()+"\u0021"+_bdd .IndexToColumn (_dbff )+_ae .FormatUint (uint64 (_fadb ),10);};
-
-// DVCompareOp is a comparison operator for a data validation rule.
-type DVCompareOp byte ;func (_fbgfe Row )maxColumnIdx ()(uint32 ,bool ){_gdfg ,_bgfeg :=uint32 (0),false ;_fbgfe .resolveImplicitCellRefs ();for _ ,_dcaf :=range _fbgfe ._ccfdc .C {if _dcaf .RAttr ==nil {continue ;};_bgeg ,_ebec :=_bdd .ParseCellReference (*_dcaf .RAttr );
-if _ebec !=nil {continue ;};if !_bgfeg ||_bgeg .ColumnIdx > _gdfg {_gdfg ,_bgfeg =_bgeg .ColumnIdx ,true ;};};return _gdfg ,_bgfeg ;};
-
-// LockInsertColumns controls whether inserting columns is locked.
-func (_dfee SheetProtection )LockInsertColumns (b bool ){_gdd (&_dfee ._bfff .InsertColumnsAttr ,b ,true )};
-
-// SetAuthor sets the author of the comment. If the comment body contains the
-// author's name (as is the case with Excel and Comments.AddCommentWithStyle, it
-// will not be changed).  This method only changes the metadata author of the
-// comment.
-func (_ada Comment )SetAuthor (author string ){_ada ._gffa .AuthorIdAttr =Comments {_ada ._edf ,_ada ._bbd }.getOrCreateAuthor (author );};func (_eedf *Sheet )splitColumnBefore (_caa uint32 ){if _caa < 2{return ;};for _ ,_efae :=range _eedf ._edcg .Cols {for _beeb ,_aag :=range _efae .Col {if _aag .MinAttr < _caa &&_aag .MaxAttr >=_caa {_egeb :=_fbdcd (_aag );
-_egeb .MinAttr =_caa ;_aag .MaxAttr =_caa -1;_efae .Col =append (_efae .Col [:_beeb +1],append ([]*_acdd .CT_Col {_egeb },_efae .Col [_beeb +1:]...)...);return ;};};};};
-
-// SetInlineString adds a string inline instead of in the shared strings table.
-func (_bfe Cell )SetInlineString (s string ){_bfe .clearValue ();_bfe ._dc .Is =_acdd .NewCT_Rst ();_bfe ._dc .Is .T =_d .String (s );_bfe ._dc .TAttr =_acdd .ST_CellTypeInlineStr ;};type outlineAxis int ;
-
-// IsFormatColumnsLocked reports whether formatting columns is locked (default true).
-func (_aaefe SheetProtection )IsFormatColumnsLocked ()bool {return _cf (_aaefe ._bfff .FormatColumnsAttr ,true );};
-
-// Name returns the name of the defined name.
-func (_ggacg DefinedName )Name ()string {return _ggacg ._agdg .NameAttr };func (_gfba *Sheet )storedOutlineLevel (_dgbff outlineAxis )uint8 {if _gfba ._edcg .SheetFormatPr ==nil {return 0;};if _ceea :=*_eece (_gfba ._edcg .SheetFormatPr ,_dgbff );_ceea !=nil {return *_ceea ;
-};return 0;};
-
-// GetLabelPrefix returns label prefix which depends on the cell's horizontal alignment.
-func (_cgda *evalContext )GetLabelPrefix (cellRef string )string {return _cgda ._fbd .readCell (cellRef ).getLabelPrefix ();};
-
-// Comment is a single comment within a sheet.
-type Comment struct{_edf *Workbook ;_gffa *_acdd .CT_Comment ;_bbd *_acdd .Comments ;};func (_gcda Sheet )ExtentsIndex ()(string ,uint32 ,string ,uint32 ){var _gcge ,_efff ,_aagg ,_cdefe uint32 =1,1,0,0;for _ ,_egff :=range _gcda .Rows (){if _egff .RowNumber ()< _gcge {_gcge =_egff .RowNumber ();
-}else if _egff .RowNumber ()> _efff {_efff =_egff .RowNumber ();};for _ ,_effa :=range _egff .ExistingCells (){_gdae ,_fgcd :=_bdd .ParseCellReference (_effa .Reference ());if _fgcd ==nil {if _gdae .ColumnIdx < _aagg {_aagg =_gdae .ColumnIdx ;}else if _gdae .ColumnIdx > _cdefe {_cdefe =_gdae .ColumnIdx ;
-};};};};return _bdd .IndexToColumn (_aagg ),_gcge ,_bdd .IndexToColumn (_cdefe ),_efff ;};const _ccga =255;
-
-// Validate validates the sheet, returning an error if it is found to be invalid.
-func (_ceae Sheet )Validate ()error {_aceea :=[]func ()error {_ceae .validateRowCellNumbers ,_ceae .validateMergedCells ,_ceae .validateSheetNames ,_ceae .validateHeaderFooter };for _ ,_dcaeg :=range _aceea {if _egbbd :=_dcaeg ();_egbbd !=nil {return _egbbd ;
-};};return _ceae ._edcg .Validate ();};
-
-// AddFormatValue adds a format value (databars require two).
-func (_bfbf DataBarScale )AddFormatValue (t _acdd .ST_CfvoType ,val string ){_fdcd :=_acdd .NewCT_Cfvo ();_fdcd .TypeAttr =t ;_fdcd .ValAttr =_d .String (val );_bfbf ._fbga .Cfvo =append (_bfbf ._fbga .Cfvo ,_fdcd );};type ConditionalFormattingRule struct{_aggf *_acdd .CT_CfRule };
-func (_bbc Font )SetColor (c _db .Color ){_fggdc :=_acdd .NewCT_Color ();_edgfb :="\u0066\u0066"+*c .AsRGBString ();_fggdc .RgbAttr =&_edgfb ;_bbc .setChoice (&_acdd .CT_FontChoice {Color :_fggdc });};
-
-// StyleSheet is a document style sheet.
-type StyleSheet struct{_ebacd *Workbook ;_eebc *_acdd .StyleSheet ;};
-
-// AddString adds a string to the shared string cache.
-func (_ceged SharedStrings )AddString (v string )int {if _agade ,_gbdf :=_ceged ._ggdd [v ];_gbdf {return _agade ;};_bdfdd :=_acdd .NewCT_Rst ();_bdfdd .T =_d .String (v );_ceged ._egfce .Si =append (_ceged ._egfce .Si ,_bdfdd );_febc :=len (_ceged ._egfce .Si )-1;
-_ceged ._ggdd [v ]=_febc ;_ceged ._egfce .CountAttr =_d .Uint32 (uint32 (len (_ceged ._egfce .Si )));_ceged ._egfce .UniqueCountAttr =_ceged ._egfce .CountAttr ;return _febc ;};
-
-// AddFont creates a new empty Font style.
-func (_eggd StyleSheet )AddFont ()Font {_befg :=_acdd .NewCT_Font ();return Font {_befg ,_eggd ._eebc }};
-
-// SetFirstHeader sets a distinct first-page header and enables different-first-page
-// mode; all-empty sections remove the override instead of leaving a blank header.
-func (_bffge HeaderFooter )SetFirstHeader (left ,center ,right string ){if _ccde :=_bfbe (left ,center ,right );_ccde !=nil {_bffge .ensure ().FirstHeader =_ccde ;}else if _bffge ._geaf .HeaderFooter !=nil {_bffge ._geaf .HeaderFooter .FirstHeader =nil ;
-};_bffge .syncDifferentFirst ();};
-
-// BottomRight is a no-op.
-func (_beead OneCellAnchor )BottomRight ()CellMarker {return CellMarker {}};
-
-// LockInsertHyperlinks controls whether inserting hyperlinks is locked.
-func (_bebcb SheetProtection )LockInsertHyperlinks (b bool ){_gdd (&_bebcb ._bfff .InsertHyperlinksAttr ,b ,true );};func (_gcee *evalContext )plain ()*evalContext {if _gcee ._egb ==0&&_gcee ._dbee ==0{return _gcee ;};return _gcee .withOffset (0,0);};
-
-// SetShowDropDown controls whether a list validation shows the in-cell
-// dropdown, matching Excel's "In-cell dropdown" checkbox. The OOXML attribute
-// is inverted: showDropDown="1" hides the dropdown, so show=false writes it
-// and show=true removes it.
-func (_ddef DataValidation )SetShowDropDown (show bool ){_ddef ._fagcf .ShowDropDownAttr =_adf (!show )};
-
-// SetNumberWithStyle sets a number and applies a standard format to the cell.
-func (_ca Cell )SetNumberWithStyle (v float64 ,f StandardFormat ){_ca .SetNumber (v );_ca .SetStyle (_ca ._eg .StyleSheet .GetOrCreateStandardNumberFormat (f ));};
-
-// Validate attempts to validate the structure of a workbook.
-func (_cbebe *Workbook )Validate ()error {if _cbebe ==nil ||_cbebe ._fbcaa ==nil {return _fff .New ("\u0077o\u0072\u006bb\u006f\u006f\u006b\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065");
-};_gedb :=uint32 (0);for _ ,_gdde :=range _cbebe ._fbcaa .Sheets .Sheet {if _gdde .SheetIdAttr > _gedb {_gedb =_gdde .SheetIdAttr ;};};if _gedb !=uint32 (len (_cbebe ._caffg )){return _df .Errorf ("\u0066\u006f\u0075\u006e\u0064\u0020%\u0064\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0020\u0064\u0065\u0073\u0063\u0072\u0069\u0070\u0074i\u006f\u006e\u0073\u0020\u0061\u006e\u0064\u0020\u0025\u0064\u0020\u0077\u006f\u0072k\u0073h\u0065\u0065\u0074\u0073",_gedb ,len (_cbebe ._caffg ));
-};_gbfe :=map[string ]struct{}{};for _fbbc ,_ceaac :=range _cbebe ._fbcaa .Sheets .Sheet {_bdacd :=Sheet {_cbebe ,_ceaac ,_cbebe ._caffg [_fbbc ]};if _ ,_adaeb :=_gbfe [_bdacd .Name ()];_adaeb {return _df .Errorf ("\u0077\u006f\u0072k\u0062\u006f\u006f\u006b\u002f\u0053\u0068\u0065\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u0068\u0061\u0073\u0020\u0064\u0075\u0070\u006c\u0069\u0063\u0061\u0074\u0065\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027",_fbbc ,_bdacd .Name ());
-};_gbfe [_bdacd .Name ()]=struct{}{};if _bgabg :=_bdacd .ValidateWithPath (_df .Sprintf ("\u0077o\u0072k\u0062\u006f\u006f\u006b\u002fS\u0068\u0065e\u0074\u005b\u0025\u0064\u005d",_fbbc ));_bgabg !=nil {return _bgabg ;};if _gbbafa :=_bdacd .Validate ();
-_gbbafa !=nil {return _gbbafa ;};};return nil ;};
-
-// SetText sets the text to be displayed.
-func (_ccab RichTextRun )SetText (s string ){_ccab ._faa .T =s };
-
-// TopLeft returns the top-left corner of the anchored object.
-func (_cbbd OneCellAnchor )TopLeft ()CellMarker {return CellMarker {_cbbd ._bdbd .From }};func (_gadg Cell )sheetRels ()(_bef .Relationships ,bool ){for _bbcf ,_abcc :=range _gadg ._eg ._caffg {if _abcc ==_gadg ._cgd ._edcg {return _gadg ._eg ._gada [_bbcf ],true ;
-};};return _bef .Relationships {},false ;};func (_ceba *inProgress )enter (_gdbf string )bool {_ceba ._eabg .Lock ();defer _ceba ._eabg .Unlock ();if _ ,_agcf :=_ceba ._dfed [_gdbf ];_agcf {return false ;};_ceba ._dfed [_gdbf ]=struct{}{};return true ;
+// GetFilename returns the filename of the context's workbook.
+func (_afbf *evalContext )GetFilename ()string {return _afbf ._acff ._gdgee .GetFilename ()};func _gge (_effc _gg .Time )_gg .Time {_effc =_effc .UTC ();return _gg .Date (_effc .Year (),_effc .Month (),_effc .Day (),_effc .Hour (),_effc .Minute (),_effc .Second (),_effc .Nanosecond (),_gg .Local );
 };
 
-// HeaderFooter returns the print header/footer settings for the sheet. The underlying
-// element is created on first write; reading alone does not modify the sheet.
-func (_eaga *Sheet )HeaderFooter ()HeaderFooter {return HeaderFooter {_eaga ._edcg }};
+// Offset returns the context's shared formula offset.
+func (_aef *evalContext )Offset ()(_adb ,_fccc uint32 ){return _aef ._cfg ,_aef ._bgdc };
 
-// PasswordHash returns the password hash for a workbook using the modified
-// spreadsheetML password hash that is compatible with Excel.
-func PasswordHash (s string )string {_afab :=uint16 (0);if len (s )> 0{for _bcbca :=len (s )-1;_bcbca >=0;_bcbca --{_bbdb :=s [_bcbca ];_afab =((_afab >>14)&0x01)|((_afab <<1)&0x7fff);_afab ^=uint16 (_bbdb );};_afab =((_afab >>14)&0x01)|((_afab <<1)&0x7fff);
-_afab ^=uint16 (len (s ));_afab ^=(0x8000|('N'<<8)|'K');};return _df .Sprintf ("\u0025\u0030\u0034\u0058",uint64 (_afab ));};
+// SetPaperSize sets the printed paper size.
+func (_gfg PageSetup )SetPaperSize (sz PaperSize ){_gfg .ensure ().PaperSizeAttr =_b .Uint32 (uint32 (sz ))};const (_cbadd uint32 =_ec .MaxRowIdx +1;_ececc uint32 =_ec .MaxColIdx +1;);
 
-// ValidateWithPath validates the sheet passing path informaton for a better
-// error message
-func (_acfbf Sheet )ValidateWithPath (path string )error {return _acfbf ._edcg .ValidateWithPath (path )};
+// SetWidth sets the width of the anchored object.
+func (_fac AbsoluteAnchor )SetWidth (w _bdb .Distance ){_fac ._gd .Ext .CxAttr =int64 (w /_bdb .EMU )};const _fegg =15;func _ecg (_dfb **bool ,_eea ,_ac bool ){if _eea ==_ac {*_dfb =nil ;}else {*_dfb =_b .Bool (_eea );};};
 
-// SetOutlineLevel sets the outline (grouping) level of every column index the
-// definition spans, 0 to ungroup. Levels above MaxOutlineLevel are clamped.
-// Prefer Sheet.GroupColumns, which also applies Excel's hidden/collapsed
-// conventions.
-func (_agg Column )SetOutlineLevel (level uint8 ){level =_cbfge (level );if level ==0{_agg ._gaf .OutlineLevelAttr =nil ;}else {_agg ._gaf .OutlineLevelAttr =_d .Uint8 (level );};if _agg ._fee !=nil {_agg ._fee .raiseOutlineLevel (_dadca ,level );};};func (_dcfgc StyleSheet )appendBorder ()Border {_cdcb :=_acdd .NewCT_Border ();
-_dcfgc ._eebc .Borders .Border =append (_dcfgc ._eebc .Borders .Border ,_cdcb );_dcfgc ._eebc .Borders .CountAttr =_d .Uint32 (uint32 (len (_dcfgc ._eebc .Borders .Border )));return Border {_cdcb ,_dcfgc ._eebc .Borders };};func (_ceg Border )SetLeft (style _acdd .ST_BorderStyle ,c _db .Color ){if _ceg ._bda .Left ==nil {_ceg ._bda .Left =_acdd .NewCT_BorderPr ();
-};_ceg ._bda .Left .Color =_acdd .NewCT_Color ();_ceg ._bda .Left .Color .RgbAttr =c .AsRGBAString ();_ceg ._bda .Left .StyleAttr =style ;};func (_gffe Font )setChoice (_dacd *_acdd .CT_FontChoice ){_gffe ._gecc .FontChoice =_aeg .SetFont (_gffe ._gecc .FontChoice ,_dacd );
-};func (_gfbc *evalContext )withOffset (_ebfg ,_fccdd uint32 )*evalContext {return &evalContext {_fbd :_gfbc ._fbd ,_egb :_ebfg ,_dbee :_fccdd ,_ffae :_gfbc ._ffae ,_gcc :_gfbc ._gcc };};func (_dfba Cell )sortKey ()sortKey {if _dfba .isSortBlank (){return sortKey {_dac :true };
-};if _dbb ,_ecbd :=_dfba .getRawSortValue ();_ecbd {_cdb ,_ :=_ae .ParseFloat (_dbb ,64);return sortKey {_fcf :true ,_cce :_cdb };};return sortKey {_bfg :_dfba .GetFormattedValue ()};};
+// EvenFooterRaw returns the raw &-code even-page footer string.
+func (_agbc HeaderFooter )EvenFooterRaw ()string {if _ggbb :=_agbc ._febfd .HeaderFooter ;_ggbb !=nil {return _dfgg (_ggbb .EvenFooter );};return "";};
 
-// SetLegacyPassword stores the 16-bit hash of pw understood by Excel 2007,
-// replacing any salted hash.
-func (_ecfg SheetProtection )SetLegacyPassword (pw string ){_ecfg .SetPasswordHash (PasswordHash (pw ))};
+// ClearNumberFormat removes any number formatting from the style.
+func (_eec CellStyle )ClearNumberFormat (){_eec ._ddae .NumFmtIdAttr =nil ;_eec ._ddae .ApplyNumberFormatAttr =nil ;};const (PaperSizeLetter PaperSize =1;PaperSizeLetterSmall PaperSize =2;PaperSizeTabloid PaperSize =3;PaperSizeLedger PaperSize =4;PaperSizeLegal PaperSize =5;
+PaperSizeStatement PaperSize =6;PaperSizeExecutive PaperSize =7;PaperSizeA3 PaperSize =8;PaperSizeA4 PaperSize =9;PaperSizeA4Small PaperSize =10;PaperSizeA5 PaperSize =11;PaperSizeB4 PaperSize =12;PaperSizeB5 PaperSize =13;PaperSizeFolio PaperSize =14;
+PaperSizeQuarto PaperSize =15;PaperSizeEnvelope9 PaperSize =19;PaperSizeEnvelope10 PaperSize =20;PaperSizeEnvelopeDL PaperSize =27;PaperSizeEnvelopeC5 PaperSize =28;PaperSizeEnvelopeB5 PaperSize =34;);
 
-// Content returns the content of the defined range (the range in most cases)/
-func (_cbcc DefinedName )Content ()string {return _cbcc ._agdg .Content };
+// CellStyles returns the list of defined cell styles
+func (_fgeb StyleSheet )CellStyles ()[]CellStyle {_cgcad :=[]CellStyle {};for _ ,_adee :=range _fgeb ._aecfb .CellXfs .Xf {_cgcad =append (_cgcad ,CellStyle {_fgeb ._acbg ,_adee ,_fgeb ._aecfb .CellXfs });};return _cgcad ;};
 
-// FitToWidth returns the fit-to-width page count, defaulting to 1 when unset.
-func (_afdba PageSetup )FitToWidth ()uint32 {if _cggaf :=_afdba ._fgdb .PageSetup ;_cggaf !=nil &&_cggaf .FitToWidthAttr !=nil {return *_cggaf .FitToWidthAttr ;};return 1;};
+// SetSummaryRight controls whether summary columns sit right of (true, the
+// default) or left of (false) their detail columns. It decides which column
+// GroupColumns marks as collapsed, so call it before grouping.
+func (_afc *Sheet )SetSummaryRight (right bool ){if right &&(_afc ._bcgg .SheetPr ==nil ||_afc ._bcgg .SheetPr .OutlinePr ==nil ){return ;};_ecg (&_afc .ensureOutlinePr ().SummaryRightAttr ,right ,true );};
 
-// SetColOffset sets the column offset of the top-left anchor.
-func (_dgba OneCellAnchor )SetColOffset (m _acd .Distance ){_dgba .TopLeft ().SetColOffset (m )};func (_dcc *evalContext )evalFormula (_agcfc Cell ,_badb _bdd .CellReference ,_bffe _aeb .Evaluator )_aeb .Result {if _dfbf :=_agcfc ._dc .F ;_dfbf .TAttr ==_acdd .ST_CellFormulaTypeShared &&_dfbf .SiAttr !=nil {_effc ,_ :=_dcc ._gcc .find (_dcc ._fbd ,*_dfbf .SiAttr );
-_fbf ,_feef ,_ace :=_effc .offset (_badb );if !_ace ||_dfbf .Content !=""&&_agcfc ._dc !=_effc ._beea {return _bffe .Eval (_dcc .plain (),_agcfc .GetFormula ());};_dace :=_dcc .groupKey (*_dfbf .SiAttr );_effd :=_dcc .cellKey (_badb .ColumnIdx ,_badb .RowIdx );
-if _bcad ,_dga :=_dcc ._ffae .filled (_dace ,_effd );_dga {return _bcad ;};if _dcc ._ffae .startFill (_dace ){defer _dcc ._ffae .endFill (_dace );};if _dcc .readsDown (_effc ){if !_dcc .groupCached (_effc ,_badb ,_bffe ,false ){_dcc .fillSharedUp (_effc ,*_dfbf .SiAttr ,_bffe ,_bffe ,&_badb );
-};return _bffe .Eval (_dcc .withOffset (_fbf ,_feef ),_effc ._beea .F .Content );};if _dfbf .Content ==""{_gebb :=true ;if !_dcc .groupCached (_effc ,_badb ,_bffe ,true ){_gebb =_dcc .fillShared (_effc ,*_dfbf .SiAttr ,_bffe ,_bffe ,&_badb );};if _eeg ,_fge :=_bffe .GetFromCache (_effd );
-_fge {return _eeg ;};if _acaf ,_eecdd :=_dcc ._ffae .filled (_dace ,_effd );_eecdd {return _acaf ;};if !_gebb {_dcc ._ffae .leave (_dace );return _aeb .MakeErrorResult (_df .Sprintf ("\u0025\u0073\u0020\u0072\u0065a\u0064\u0020\u0062\u0065\u0066\u006f\u0072\u0065\u0020\u0069\u0074\u0073\u0020s\u0068\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0067\u0072\u006f\u0075\u0070\u0020\u0063\u006f\u006d\u0070\u0075\u0074\u0065\u0064\u0020\u0069t",_agcfc .Reference ()));
-};_dcc ._ffae .enter (_dace );_gfad :=_bffe .Eval (_dcc .withOffset (_fbf ,_feef ),_effc ._beea .F .Content );_dcc ._ffae .leave (_dace );return _gfad ;};};return _bffe .Eval (_dcc .plain (),_agcfc .GetFormula ());};
+// GetFill gets a Fill from a cell style.
+func (_bdbab CellStyle )GetFill ()*_bb .CT_Fill {if _egda :=_bdbab ._ddae .FillIdAttr ;_egda !=nil {_cdf :=_bdbab ._ffb .StyleSheet .Fills ().X ().Fill ;if int (*_egda )< len (_cdf ){return _cdf [int (*_egda )];};};return nil ;};
 
-// IsSheetLocked returns whether the sheet objects are locked.
-func (_degba SheetProtection )IsObjectLocked ()bool {return _degba ._bfff .ObjectsAttr !=nil &&*_degba ._bfff .ObjectsAttr ;};
+// SetWidth controls the width of a column.
+func (_bdeg Column )SetWidth (w _bdb .Distance ){_bdeg ._gegb .WidthAttr =_b .Float64 (float64 (w /_bdb .Character ));};func (_gfdd Row )existingCell (_eegd string )(Cell ,bool ){_fdaba :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",_eegd ,_gfdd .RowNumber ());
+_gfdd .resolveImplicitCellRefs ();for _ ,_effd :=range _gfdd ._begece .C {if _effd .RAttr !=nil &&*_effd .RAttr ==_fdaba {return Cell {_gfdd ._ccd ,_gfdd ._eged ,_gfdd ._begece ,_effd },true ;};};return Cell {},false ;};
 
-// DataValidation controls cell validation
-type DataValidation struct{_fagcf *_acdd .CT_DataValidation };func _gdba (_bgec *string )string {if _bgec ==nil {return "";};return *_bgec ;};
+// IsInternal reports whether the link targets a location in this workbook
+// rather than an external URL.
+func (_defgc Hyperlink )IsInternal ()bool {return _defgc ._dadb .LocationAttr !=nil &&_defgc ._dadb .IdAttr ==nil ;};
 
-// X returns the inner wrapped XML type.
-func (_ead Border )X ()*_acdd .CT_Border {return _ead ._bda };
+// SetRowOffset sets the row offset of the two cell anchor
+func (_gbgfg TwoCellAnchor )SetRowOffset (m _bdb .Distance ){_ffgc :=m -_gbgfg .TopLeft ().RowOffset ();_gbgfg .TopLeft ().SetRowOffset (m );_gbgfg .BottomRight ().SetRowOffset (_gbgfg .BottomRight ().RowOffset ()+_ffgc );};
 
-// OutlineLevel returns the row's outline (grouping) level, 0 when ungrouped.
-func (_dbaa Row )OutlineLevel ()uint8 {if _dbaa ._ccfdc .OutlineLevelAttr ==nil {return 0;};return *_dbaa ._ccfdc .OutlineLevelAttr ;};
-
-// RecalculateFormulas re-computes any computed formula values that are stored
-// in the sheet. As unioffice formula support is still new and not all functins are
-// supported,  if formula execution fails either due to a parse error or missing
-// function, or erorr in the result (even if expected) the cached value will be
-// left empty allowing Excel to recompute it on load.
-func (_eefg *Sheet )RecalculateFormulas (){_eefg .recalculate (!_eefg ._ccaaf .arrayFormulas ())};func NewPatternFill (fills *_acdd .CT_Fills )PatternFill {_dgcgb :=_acdd .NewCT_Fill ();_dgcgb .FillChoice =_acdd .NewCT_FillChoice ();_dgcgb .FillChoice .PatternFill =_acdd .NewCT_PatternFill ();
-return PatternFill {_dgcgb .FillChoice .PatternFill ,_dgcgb };};
-
-// SetDisplayName sets only the user-visible display name without touching the
-// internal name. Most callers should use SetName instead.
-func (_eaggd Table )SetDisplayName (name string ){_eaggd ._dbfa .DisplayNameAttr =name };
-
-// SaveToFileWithOptions writes the workbook to a file, encrypting it when
-// opts.Password is set.
-func (_bedac *Workbook )SaveToFileWithOptions (path string ,opts *_ggb .SaveOptions )error {_gecb ,_fggd :=_ff .Create (path );if _fggd !=nil {return _fggd ;};if _cbfg :=_bedac .SaveWithOptions (_gecb ,opts );_cbfg !=nil {_ =_gecb .Close ();return _cbfg ;
-};return _gecb .Close ();};type sharedAnchor struct{_beea *_acdd .CT_Cell ;_cfa ,_caf uint32 ;_gbc string ;_debd ,_eecb _bdd .CellReference ;_aaf bool ;};func (_ddcc Font )removeChoice (_gfgc int ){_ddcc ._gecc .FontChoice =_aeg .RemoveFont (_ddcc ._gecc .FontChoice ,_gfgc );
-};
-
-// MoveTo is a no-op.
-func (_fda AbsoluteAnchor )MoveTo (x ,y int32 ){};
-
-// IsHidden returns whether the row is hidden or not.
-func (_fdbbb Row )IsHidden ()bool {return _fdbbb ._ccfdc .HiddenAttr !=nil &&*_fdbbb ._ccfdc .HiddenAttr ;};func (_aacc Row )resolveCellRef (_agea int ){_cfbg :=_aacc .RowNumber ();if _aacc ._ccfdc .RAttr ==nil {return ;};_fdcae :=uint32 (_agea );for _gedee :=_agea -1;
-_gedee >=0;_gedee --{if _aacc ._ccfdc .C [_gedee ].RAttr ==nil {continue ;};if _deee ,_ddfb :=_bdd .ParseCellReference (*_aacc ._ccfdc .C [_gedee ].RAttr );_ddfb ==nil {_fdcae =_deee .ColumnIdx +uint32 (_agea -_gedee );break ;};};_aacc ._ccfdc .C [_agea ].RAttr =_d .String (_df .Sprintf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_fdcae ),_cfbg ));
-};
-
-// NumberFormat is a number formatting string that can be applied to a cell
-// style.
-type NumberFormat struct{_cege *Workbook ;_daf *_acdd .CT_NumFmt ;};
-
-// TopLeft returns the CellMaker for the top left corner of the anchor.
-func (_bgecc TwoCellAnchor )TopLeft ()CellMarker {return CellMarker {_bgecc ._eabf .From }};
-
-// IsDeleteColumnsLocked reports whether deleting columns is locked (default true).
-func (_bcdac SheetProtection )IsDeleteColumnsLocked ()bool {return _cf (_bcdac ._bfff .DeleteColumnsAttr ,true );};
-
-// GetLocked returns true if the cell is locked.
-func (_cffd *evalContext )GetLocked (cellRef string )bool {return _cffd ._fbd .readCell (cellRef ).getLocked ();};
+// SetHorizontalCentered controls centering the content horizontally on the printed page.
+func (_bcba PrintOptions )SetHorizontalCentered (b bool ){if !b {if _dfbaf :=_bcba ._gfcga .PrintOptions ;_dfbaf !=nil {_dfbaf .HorizontalCenteredAttr =nil ;};return ;};_bcba .ensure ().HorizontalCenteredAttr =_b .Bool (true );};
 
 // SetBorder is a helper function for creating borders across multiple cells. In
 // the OOXML spreadsheet format, a border applies to a single cell.  To draw a
@@ -697,1169 +168,1279 @@ func (_cffd *evalContext )GetLocked (cellRef string )bool {return _cffd ._fbd .r
 // the cells on the top,left,right,bottom and four corners.  This function
 // breaks apart a single border into its components and applies it to cells as
 // needed to give the effect of a border applying to multiple cells.
-func (_afge *Sheet )SetBorder (cellRange string ,border Border )error {_eega ,_bdfde ,_bcgac :=_bdd .ParseRangeReference (cellRange );if _bcgac !=nil {return _bcgac ;};_dcbcb :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_eaacc :=_afge ._ccaaf .StyleSheet .AddBorder ();
-_dcbcb .SetBorder (_eaacc );_eaacc ._bda .Top =border ._bda .Top ;_eaacc ._bda .Left =border ._bda .Left ;_afga :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_ebcc :=_afge ._ccaaf .StyleSheet .AddBorder ();_afga .SetBorder (_ebcc );_ebcc ._bda .Top =border ._bda .Top ;
-_ebcc ._bda .Right =border ._bda .Right ;_fgbf :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_gddd :=_afge ._ccaaf .StyleSheet .AddBorder ();_fgbf .SetBorder (_gddd );_gddd ._bda .Top =border ._bda .Top ;_fdcb :=_afge ._ccaaf .StyleSheet .AddCellStyle ();
-_gagc :=_afge ._ccaaf .StyleSheet .AddBorder ();_fdcb .SetBorder (_gagc );_gagc ._bda .Left =border ._bda .Left ;_gdgb :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_aegc :=_afge ._ccaaf .StyleSheet .AddBorder ();_gdgb .SetBorder (_aegc );_aegc ._bda .Right =border ._bda .Right ;
-_daec :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_bbce :=_afge ._ccaaf .StyleSheet .AddBorder ();_daec .SetBorder (_bbce );_bbce ._bda .Bottom =border ._bda .Bottom ;_cdeg :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_eefc :=_afge ._ccaaf .StyleSheet .AddBorder ();
-_cdeg .SetBorder (_eefc );_eefc ._bda .Bottom =border ._bda .Bottom ;_eefc ._bda .Left =border ._bda .Left ;_fdace :=_afge ._ccaaf .StyleSheet .AddCellStyle ();_dfef :=_afge ._ccaaf .StyleSheet .AddBorder ();_fdace .SetBorder (_dfef );_dfef ._bda .Bottom =border ._bda .Bottom ;
-_dfef ._bda .Right =border ._bda .Right ;_dgddb :=_eega .RowIdx ;_bdgde :=_eega .ColumnIdx ;_degb :=_bdfde .RowIdx ;_bbge :=_bdfde .ColumnIdx ;for _caec :=_dgddb ;_caec <=_degb ;_caec ++{for _ecdg :=_bdgde ;_ecdg <=_bbge ;_ecdg ++{_daee :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_ecdg ),_caec );
-switch {case _caec ==_dgddb &&_ecdg ==_bdgde :_afge .Cell (_daee ).SetStyle (_dcbcb );case _caec ==_dgddb &&_ecdg ==_bbge :_afge .Cell (_daee ).SetStyle (_afga );case _caec ==_degb &&_ecdg ==_bdgde :_afge .Cell (_daee ).SetStyle (_cdeg );case _caec ==_degb &&_ecdg ==_bbge :_afge .Cell (_daee ).SetStyle (_fdace );
-case _caec ==_dgddb :_afge .Cell (_daee ).SetStyle (_fgbf );case _caec ==_degb :_afge .Cell (_daee ).SetStyle (_daec );case _ecdg ==_bdgde :_afge .Cell (_daee ).SetStyle (_fdcb );case _ecdg ==_bbge :_afge .Cell (_daee ).SetStyle (_gdgb );};};};return nil ;
-};func (_gfa CellStyle )SetShrinkToFit (b bool ){if _gfa ._ccae .Alignment ==nil {_gfa ._ccae .Alignment =_acdd .NewCT_CellAlignment ();};_gfa ._ccae .ApplyAlignmentAttr =_d .Bool (true );if !b {_gfa ._ccae .Alignment .ShrinkToFitAttr =nil ;}else {_gfa ._ccae .Alignment .ShrinkToFitAttr =_d .Bool (b );
-};};
+func (_ebebe *Sheet )SetBorder (cellRange string ,border Border )error {_acbec ,_cgga ,_fgab :=_ce .ParseRangeReference (cellRange );if _fgab !=nil {return _fgab ;};_eegf :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_fcgca :=_ebebe ._gdgee .StyleSheet .AddBorder ();
+_eegf .SetBorder (_fcgca );_fcgca ._dfbf .Top =border ._dfbf .Top ;_fcgca ._dfbf .Left =border ._dfbf .Left ;_bfbc :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_gdbb :=_ebebe ._gdgee .StyleSheet .AddBorder ();_bfbc .SetBorder (_gdbb );_gdbb ._dfbf .Top =border ._dfbf .Top ;
+_gdbb ._dfbf .Right =border ._dfbf .Right ;_gcaa :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_ffgaf :=_ebebe ._gdgee .StyleSheet .AddBorder ();_gcaa .SetBorder (_ffgaf );_ffgaf ._dfbf .Top =border ._dfbf .Top ;_bcbaa :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();
+_befa :=_ebebe ._gdgee .StyleSheet .AddBorder ();_bcbaa .SetBorder (_befa );_befa ._dfbf .Left =border ._dfbf .Left ;_gbfcf :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_efbff :=_ebebe ._gdgee .StyleSheet .AddBorder ();_gbfcf .SetBorder (_efbff );_efbff ._dfbf .Right =border ._dfbf .Right ;
+_cggff :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_ccgee :=_ebebe ._gdgee .StyleSheet .AddBorder ();_cggff .SetBorder (_ccgee );_ccgee ._dfbf .Bottom =border ._dfbf .Bottom ;_gcdcdg :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_cbff :=_ebebe ._gdgee .StyleSheet .AddBorder ();
+_gcdcdg .SetBorder (_cbff );_cbff ._dfbf .Bottom =border ._dfbf .Bottom ;_cbff ._dfbf .Left =border ._dfbf .Left ;_eabd :=_ebebe ._gdgee .StyleSheet .AddCellStyle ();_bdecb :=_ebebe ._gdgee .StyleSheet .AddBorder ();_eabd .SetBorder (_bdecb );_bdecb ._dfbf .Bottom =border ._dfbf .Bottom ;
+_bdecb ._dfbf .Right =border ._dfbf .Right ;_cgaa :=_acbec .RowIdx ;_edca :=_acbec .ColumnIdx ;_bccc :=_cgga .RowIdx ;_bbbc :=_cgga .ColumnIdx ;for _ccfg :=_cgaa ;_ccfg <=_bccc ;_ccfg ++{for _dcgbc :=_edca ;_dcgbc <=_bbbc ;_dcgbc ++{_ecege :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_dcgbc ),_ccfg );
+switch {case _ccfg ==_cgaa &&_dcgbc ==_edca :_ebebe .Cell (_ecege ).SetStyle (_eegf );case _ccfg ==_cgaa &&_dcgbc ==_bbbc :_ebebe .Cell (_ecege ).SetStyle (_bfbc );case _ccfg ==_bccc &&_dcgbc ==_edca :_ebebe .Cell (_ecege ).SetStyle (_gcdcdg );case _ccfg ==_bccc &&_dcgbc ==_bbbc :_ebebe .Cell (_ecege ).SetStyle (_eabd );
+case _ccfg ==_cgaa :_ebebe .Cell (_ecege ).SetStyle (_gcaa );case _ccfg ==_bccc :_ebebe .Cell (_ecege ).SetStyle (_cggff );case _dcgbc ==_edca :_ebebe .Cell (_ecege ).SetStyle (_bcbaa );case _dcgbc ==_bbbc :_ebebe .Cell (_ecege ).SetStyle (_gbfcf );};};
+};return nil ;};
 
-// GetCachedFormulaResult returns the cached formula result if it exists. If the
-// cell type is not a formula cell, the result will be the cell value if it's a
-// string/number/bool cell.
-func (_fgb Cell )GetCachedFormulaResult ()string {if _fgb ._dc .V !=nil {return *_fgb ._dc .V ;};return "";};
+// DataBarScale is a colored scale that fills the cell with a background
+// gradeint depending on the value.
+type DataBarScale struct{_eaabb *_bb .CT_DataBar };
 
-// SetFooter sets the page footer from left/center/right sections.
-func (_cced HeaderFooter )SetFooter (left ,center ,right string ){if _ebcb :=_bfbe (left ,center ,right );_ebcb !=nil {_cced .ensure ().OddFooter =_ebcb ;}else if _cced ._geaf .HeaderFooter !=nil {_cced ._geaf .HeaderFooter .OddFooter =nil ;};};
+// SetYSplit sets the row split point
+func (_ggbgb SheetView )SetYSplit (v float64 ){_ggbgb .ensurePane ();_ggbgb ._gedbg .Pane .YSplitAttr =_b .Float64 (v );};func _bfdda (_dagb []*_bb .CT_Row ,_cggc ,_cecf ,_caafc uint32 )map[uint32 ]*_bb .CT_Row {_eggf :=make (map[uint32 ]*_bb .CT_Row ,_cecf -_cggc +2);
+if _caafc !=0{if _abeg ,_eccg :=(rowSeq {_edgfe :_dagb }).first (_caafc );_eccg {_eggf [_caafc ]=_abeg ;};};for _ ,_begec :=range _ddgg (_dagb ,_cggc ,_cecf ){if _fcad :=_cggfc (_begec );_eggf [_fcad ]==nil {_eggf [_fcad ]=_begec ;};};return _eggf ;};
 
-// AddImage adds an image to the workbook package, returning a reference that
-// can be used to add the image to a drawing.
-func (_cbcee *Workbook )AddImage (i _bef .Image )(_bef .ImageRef ,error ){_bagc :=_bef .MakeImageRef (i ,&_cbcee .DocBase ,_cbcee ._ebced );if i .Data ==nil &&i .Path ==""{return _bagc ,_fff .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068");
-};if i .Format ==""{return _bagc ,_fff .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");};if i .Size .X ==0||i .Size .Y ==0{return _bagc ,_fff .New ("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065");
-};if i .Path !=""{_dcebf :=_fdc .Add (i .Path );if _dcebf !=nil {return _bagc ,_dcebf ;};};_bagc .SetTarget (_d .RelativeImageFilename (_d .DocTypeSpreadsheet ,_d .DrawingType ,_d .ImageType ,len (_cbcee .Images )+1,i .Format ));_cbcee .Images =append (_cbcee .Images ,_bagc );
-_cbcee .ContentTypes .SetImageDefaults (i .Format );return _bagc ,nil ;};
-
-// Open opens and reads a workbook from a file (.xlsx).
-func Open (filename string )(*Workbook ,error ){return OpenWithOptions (filename ,nil )};
-
-// SetName sets the sheet name.
-func (_bfcda *Sheet )SetName (name string ){_cgbe :=_bfcda ._bacd .NameAttr ;_bfcda ._bacd .NameAttr =name ;if _bfcda ._ccaaf ==nil ||_cgbe ==name {return ;};for _ ,_bfde :=range []string {_bffb ,_dddc ,_gbdg }{if _gedf ,_edgff :=_bfcda .localDefinedName (_bfde );
-_edgff {_gedf .SetContent (_cfeca (_gedf .Content (),_cgbe ,name ));};};};func (_bgfed Fills )X ()*_acdd .CT_Fills {return _bgfed ._dcfg };
-
-// GridLines returns whether cell grid lines are printed.
-func (_addc PrintOptions )GridLines ()bool {_aeddc :=_addc ._feeb .PrintOptions ;if _aeddc ==nil ||_aeddc .GridLinesAttr ==nil ||!*_aeddc .GridLinesAttr {return false ;};return _aeddc .GridLinesSetAttr ==nil ||*_aeddc .GridLinesSetAttr ;};func _dccf (_beec *_acdd .CT_Cell ,_acec _aeb .Result ){_beec .Is =nil ;
-if _acec .Type ==_aeb .ResultTypeError {_beec .TAttr =_acdd .ST_CellTypeUnset ;_beec .V =nil ;return ;};if _acec .Type ==_aeb .ResultTypeNumber {_beec .TAttr =_acdd .ST_CellTypeN ;}else {_beec .TAttr =_acdd .ST_CellTypeInlineStr ;};_beec .V =_d .String (_acec .Value ());
-};func (_gae *inProgress )setFilled (_def ,_gccd string ,_gcde _aeb .Result ){_gae ._eabg .Lock ();if _dfbc ,_gccdd :=_gae ._cefef [_def ];_gccdd {_dfbc [_gccd ]=_gcde ;};_gae ._eabg .Unlock ();};func _ccfda (_afcb ,_aefae *_acdd .CT_Font )bool {if len (_afcb .FontChoice )!=len (_aefae .FontChoice ){return false ;
-};for _ ,_fgac :=range _afcb .FontChoice {if _afeb (_afcb ,_fgac )!=_afeb (_aefae ,_fgac ){return false ;};};return true ;};
-
-// Hyperlink is a hyperlink attached to a cell. External links reference a
-// worksheet relationship; internal links carry the target location inline.
-type Hyperlink struct{_dbfd *_acdd .CT_Hyperlink };
-
-// IsSelectUnlockedCellsLocked reports whether selecting unlocked cells is
-// locked (default false: selection is allowed).
-func (_ddbc SheetProtection )IsSelectUnlockedCellsLocked ()bool {return _cf (_ddbc ._bfff .SelectUnlockedCellsAttr ,false );};func _bf (_ffcg string )*string {if _ffcg ==""{return nil ;};return _d .String (_ffcg );};
-
-// Borders returns the list of borders defined in the stylesheet.
-func (_bgbfg StyleSheet )Borders ()[]Border {_fgfef :=[]Border {};for _ ,_cffcd :=range _bgbfg ._eebc .Borders .Border {_fgfef =append (_fgfef ,Border {_bda :_cffcd });};return _fgfef ;};
-
-// Protection controls the protection on an individual sheet.
-func (_eadd *Sheet )Protection ()SheetProtection {if _eadd ._edcg .SheetProtection ==nil {_eadd ._edcg .SheetProtection =_acdd .NewCT_SheetProtection ();};return SheetProtection {_eadd ._edcg .SheetProtection };};
-
-// ReadWithOptions reads a workbook, decrypting it first when opts.Password is
-// set. See OpenWithOptions for the supported schemes and errors.
-func ReadWithOptions (r _de .ReaderAt ,size int64 ,opts *_ggb .OpenOptions )(*Workbook ,error ){if opts !=nil &&opts .Password !=""{if _cgb .IsCompoundFile (r ){_fgbc ,_eeded :=_gee .DecryptFile (r ,opts .Password );if _eeded !=nil {return nil ,_eeded ;
-};return Read (_ffc .NewReader (_fgbc ),int64 (len (_fgbc )));};};return Read (r ,size );};
-
-// IsFormatCellsLocked reports whether formatting cells is locked (default true).
-func (_cbab SheetProtection )IsFormatCellsLocked ()bool {return _cf (_cbab ._bfff .FormatCellsAttr ,true );};
-
-// SummaryRight reports whether summary columns sit right of their detail
-// columns, which is Excel's default when the attribute is absent.
-func (_adb *Sheet )SummaryRight ()bool {if _adb ._edcg .SheetPr ==nil ||_adb ._edcg .SheetPr .OutlinePr ==nil {return true ;};return _cf (_adb ._edcg .SheetPr .OutlinePr .SummaryRightAttr ,true );};
-
-// SetHeightCells is a no-op.
-func (_ced AbsoluteAnchor )SetHeightCells (int32 ){};
-
-// SetTime sets the cell value to a date. It's stored as the number of days past
-// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
-// string directly, however that's not allowed with v5 transitional  (even
-// though it works in Excel).
-func (_ggc Cell )SetTime (d _ffe .Time ){_ggc .clearValue ();d =_gce (d );_acddg :=_ggc ._eg .Epoch ();if d .Before (_acddg ){_aa .Log .Debug ("t\u0069\u006d\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064");
-return ;};_dddd :=d .Sub (_acddg );_acg :=new (_e .Float );_cbcb :=new (_e .Float );_cbcb .SetPrec (128);_cbcb .SetUint64 (uint64 (_dddd ));_gca :=new (_e .Float );_gca .SetUint64 (24*60*60*1e9);_acg .Quo (_cbcb ,_gca );_ggc ._dc .V =_d .String (_acg .Text ('g',20));
-};func (_cgbf PatternFill )ClearFgColor (){_cgbf ._cfae .FgColor =nil };
-
-// Orientation returns the printed page orientation.
-func (_daff PageSetup )Orientation ()Orientation {if _fedc :=_daff ._fgdb .PageSetup ;_fedc !=nil {switch _fedc .OrientationAttr {case _acdd .ST_OrientationPortrait :return OrientationPortrait ;case _acdd .ST_OrientationLandscape :return OrientationLandscape ;
-};};return OrientationDefault ;};
-
-// RecalculateFormulas re-computes any computed formula values that are stored
-// in the sheet. As unioffice formula support is still new and not all functins are
-// supported, if formula execution fails either due to a parse error or missing
-// function, or erorr in the result (even if expected) the cached value will be
-// left empty allowing Excel to recompute it on load.
-func (_bceff *Workbook )RecalculateFormulas (){_dagbc :=!_bceff .arrayFormulas ();for _ ,_ddccc :=range _bceff .Sheets (){_ddccc .recalculate (_dagbc );};};const _cebg =_ffe .Second ;
+// ShowDropDown reports whether a list validation shows the in-cell dropdown.
+// See SetShowDropDown for the inverted attribute polarity.
+func (_fcde DataValidation )ShowDropDown ()bool {return _fcde ._dgba .ShowDropDownAttr ==nil ||!*_fcde ._dgba .ShowDropDownAttr ;};
 
 // Scale returns the print scale percentage, defaulting to 100 when unset.
-func (_ddga PageSetup )Scale ()uint32 {if _ebae :=_ddga ._fgdb .PageSetup ;_ebae !=nil &&_ebae .ScaleAttr !=nil {return *_ebae .ScaleAttr ;};return 100;};
+func (_dggc PageSetup )Scale ()uint32 {if _cgcgb :=_dggc ._gbac .PageSetup ;_cgcgb !=nil &&_cgcgb .ScaleAttr !=nil {return *_cgcgb .ScaleAttr ;};return 100;};
 
-// ClearPrintTitles removes the repeated print title rows and columns of the sheet.
-func (_adaba *Sheet )ClearPrintTitles (){if _bdcb ,_affec :=_adaba .localDefinedName (_dddc );_affec {_adaba ._ccaaf .RemoveDefinedName (_bdcb );};};func _bfce (_dgef []*_acdd .CT_Row )bool {for _gabbf :=1;_gabbf < len (_dgef );_gabbf ++{if _ebdgg (_dgef [_gabbf -1])> _ebdgg (_dgef [_gabbf ]){return false ;
-};};return true ;};var _eceb =false ;
+// SetNumberFormatStandard sets the format based off of the ECMA 376 standard formats.  These
+// formats are standardized and don't need to be defined in the styles.
+func (_gada CellStyle )SetNumberFormatStandard (s StandardFormat ){_gada ._ddae .NumFmtIdAttr =_b .Uint32 (uint32 (s ));_gada ._ddae .ApplyNumberFormatAttr =_b .Bool (true );};func (_ecae StyleSheet )appendFont ()Font {_eebd :=_bb .NewCT_Font ();_ecae ._aecfb .Fonts .Font =append (_ecae ._aecfb .Fonts .Font ,_eebd );
+_ecae ._aecfb .Fonts .CountAttr =_b .Uint32 (uint32 (len (_ecae ._aecfb .Fonts .Font )));return Font {_eebd ,_ecae ._aecfb };};func (_dfcc *rowIndex )isSorted (_bged []*_bb .CT_Row )bool {_dfcc .ensure (_bged );defer _dfcc ._eagb .RUnlock ();return _dfcc ._afdbd ;
+};
 
-// Rows returns all of the rows in a sheet.
-func (_dbeea *Sheet )Rows ()[]Row {_adcd :=[]Row {};_eabge (_dbeea ._edcg .SheetData .Row );for _ ,_dfde :=range _dbeea ._edcg .SheetData .Row {_adcd =append (_adcd ,Row {_dbeea ._ccaaf ,_dbeea ,_dfde });};return _adcd ;};func _ecage (_gcaf string )string {_cgdfe :=len (_gcaf )==0;
-for _bcffd ,_cbde :=range _gcaf {if _cbde =='_'||_af .IsLetter (_cbde )||(_af .IsDigit (_cbde )&&_bcffd > 0){continue ;};_cgdfe =true ;break ;};if !_cgdfe {if _bbgea ,_efaea :=_bdd .ParseCellReference (_gcaf );_efaea ==nil &&_bbgea .ColumnIdx <=_ffgaba &&_bbgea .RowIdx <=_ebac +1{_cgdfe =true ;
-}else if _adgdg .MatchString (_gcaf ){_cgdfe =true ;};};if !_cgdfe {return _gcaf ;};return "\u0027"+_fc .ReplaceAll (_gcaf ,"\u0027","\u0027\u0027")+"\u0027";};const (DVCompareTypeWholeNumber =DVCompareType (_acdd .ST_DataValidationTypeWhole );DVCompareTypeDecimal =DVCompareType (_acdd .ST_DataValidationTypeDecimal );
-DVCompareTypeDate =DVCompareType (_acdd .ST_DataValidationTypeDate );DVCompareTypeTime =DVCompareType (_acdd .ST_DataValidationTypeTime );DVompareTypeTextLength =DVCompareType (_acdd .ST_DataValidationTypeTextLength ););
+// Col returns the column of the cell marker.
+func (_cgb CellMarker )Col ()int32 {return _cgb ._bbdd .Col };
 
-// SetCollapsed sets the collapsed flag. Excel expects it on the summary row
-// (the row after a collapsed group when SummaryBelow is true, before it
-// otherwise), not on the hidden detail rows.
-func (_acaec Row )SetCollapsed (collapsed bool ){_acaec ._ccfdc .CollapsedAttr =_adf (collapsed )};
+// BottomRight returns the CellMaker for the bottom right corner of the anchor.
+func (_deea TwoCellAnchor )BottomRight ()CellMarker {return CellMarker {_deea ._bfaf .To }};const (DVErrorStyleStop =DVErrorStyle (_bb .ST_DataValidationErrorStyleStop );DVErrorStyleWarning =DVErrorStyle (_bb .ST_DataValidationErrorStyleWarning );DVErrorStyleInformation =DVErrorStyle (_bb .ST_DataValidationErrorStyleInformation );
+);
 
-// GetFont gets a Font from a cell style.
-func (_aab CellStyle )GetFont ()*_acdd .CT_Font {if _edc :=_aab ._ccae .FontIdAttr ;_edc !=nil {_dgea :=_aab ._dee .StyleSheet .Fonts ();if int (*_edc )< len (_dgea ){return _dgea [int (*_edc )].X ();};};return nil ;};
+// StyleSheet is a document style sheet.
+type StyleSheet struct{_acbg *Workbook ;_aecfb *_bb .StyleSheet ;};func (_be Cell )getLabelPrefix ()string {if _be ._bde .SAttr ==nil {return "";};_aae :=*_be ._bde .SAttr ;_dgb :=_be ._af .StyleSheet .GetCellStyle (_aae );switch _dgb ._ddae .Alignment .HorizontalAttr {case _bb .ST_HorizontalAlignmentLeft :return "\u0027";
+case _bb .ST_HorizontalAlignmentRight :return "\u0022";case _bb .ST_HorizontalAlignmentCenter :return "\u005e";case _bb .ST_HorizontalAlignmentFill :return "\u005c";default:return "";};};
 
-// SharedStrings is a shared strings table, where string data can be placed
-// outside of the sheet contents and referenced from a sheet.
-type SharedStrings struct{_egfce *_acdd .Sst ;_ggdd map[string ]int ;};
-
-// AddImage adds an image with a paricular anchor type, returning an anchor to
-// allow adusting the image size/position.
-func (_ggec Drawing )AddImage (img _bef .ImageRef ,at AnchorType )Anchor {_fdfg :=0;for _dcdd ,_egca :=range _ggec ._bdfd .Images {if _egca ==img {_fdfg =_dcdd +1;break ;};};var _cfeb string ;for _dagc ,_gdcag :=range _ggec ._bdfd ._egea {if _gdcag ==_ggec ._cagb {_gdeb :=_d .RelativeImageFilename (_d .DocTypeSpreadsheet ,_d .DrawingType ,_d .ImageType ,_fdfg ,img .Format ());
-_cab :=_ggec ._bdfd ._aega [_dagc ].AddRelationship (_gdeb ,_d .ImageType );_cfeb =_cab .ID ();break ;};};var _dcae Anchor ;var _ebca *_fcg .CT_Picture ;switch at {case AnchorTypeAbsolute :_gcce :=_acge ();_ggec ._cagb .EG_Anchor =append (_ggec ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {AbsoluteAnchor :_gcce }});
-_gcce .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};_gcce .ObjectChoicesChoice .Pic =_fcg .NewCT_Picture ();_gcce .Pos .XAttr .ST_CoordinateUnqualified =_d .Int64 (0);_gcce .Pos .YAttr .ST_CoordinateUnqualified =_d .Int64 (0);_ebca =_gcce .ObjectChoicesChoice .Pic ;
-_dcae =AbsoluteAnchor {_gcce };case AnchorTypeOneCell :_cee :=_febe ();_ggec ._cagb .EG_Anchor =append (_ggec ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {OneCellAnchor :_cee }});_cee .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};
-_cee .ObjectChoicesChoice .Pic =_fcg .NewCT_Picture ();_ebca =_cee .ObjectChoicesChoice .Pic ;_dcae =OneCellAnchor {_cee };case AnchorTypeTwoCell :_dcbb :=_degf ();_ggec ._cagb .EG_Anchor =append (_ggec ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {TwoCellAnchor :_dcbb }});
-_dcbb .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};_dcbb .ObjectChoicesChoice .Pic =_fcg .NewCT_Picture ();_ebca =_dcbb .ObjectChoicesChoice .Pic ;_dcae =TwoCellAnchor {_dcbb };};_ebca .NvPicPr .CNvPr .IdAttr =uint32 (len (_ggec ._cagb .EG_Anchor ));
-_ebca .NvPicPr .CNvPr .NameAttr ="\u0049\u006d\u0061g\u0065";_ebca .BlipFill .Blip =_fa .NewCT_Blip ();_ebca .BlipFill .Blip .EmbedAttr =_d .String (_cfeb );_ebca .BlipFill .FillModePropertiesChoice .Stretch =_fa .NewCT_StretchInfoProperties ();_ebca .SpPr =_fa .NewCT_ShapeProperties ();
-_ebca .SpPr .Xfrm =_fa .NewCT_Transform2D ();_ebca .SpPr .Xfrm .Off =_fa .NewCT_Point2D ();_ebca .SpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_d .Int64 (0);_ebca .SpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_d .Int64 (0);_ebca .SpPr .Xfrm .Ext =_fa .NewCT_PositiveSize2D ();
-_ebca .SpPr .Xfrm .Ext .CxAttr =int64 (float64 (img .Size ().X *_acd .Pixel72 )/_acd .EMU );_ebca .SpPr .Xfrm .Ext .CyAttr =int64 (float64 (img .Size ().Y *_acd .Pixel72 )/_acd .EMU );_ebca .SpPr .GeometryChoice .PrstGeom =_fa .NewCT_PresetGeometry2D ();
-_ebca .SpPr .GeometryChoice .PrstGeom .PrstAttr =_fa .ST_ShapeTypeRect ;_ebca .SpPr .Ln =_fa .NewCT_LineProperties ();_ebca .SpPr .Ln .LineFillPropertiesChoice .NoFill =_fa .NewCT_NoFillProperties ();return _dcae ;};func (_bdbcd Sheet )validateHeaderFooter ()error {_bebb :=_bdbcd ._edcg .HeaderFooter ;
-if _bebb ==nil {return nil ;};for _ ,_cdda :=range []struct{_aefbb string ;_gffeg *string ;}{{"\u006fd\u0064\u0048\u0065\u0061\u0064\u0065r",_bebb .OddHeader },{"\u006fd\u0064\u0046\u006f\u006f\u0074\u0065r",_bebb .OddFooter },{"\u0065\u0076\u0065\u006e\u0048\u0065\u0061\u0064\u0065\u0072",_bebb .EvenHeader },{"\u0065\u0076\u0065\u006e\u0046\u006f\u006f\u0074\u0065\u0072",_bebb .EvenFooter },{"f\u0069\u0072\u0073\u0074\u0048\u0065\u0061\u0064\u0065\u0072",_bebb .FirstHeader },{"f\u0069\u0072\u0073\u0074\u0046\u006f\u006f\u0074\u0065\u0072",_bebb .FirstFooter }}{if _cdda ._gffeg !=nil &&len ([]rune (*_cdda ._gffeg ))> _ccga {return _df .Errorf ("\u0073\u0068\u0065\u0065\u0074\u0020'\u0025\u0073\u0027\u0020\u0025\u0073\u0020\u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063t\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074h\u0020i\u0073\u0020\u0025\u0064",_bdbcd .Name (),_cdda ._aefbb ,len ([]rune (*_cdda ._gffeg )),_ccga );
-};};return nil ;};
-
-// SetRange sets the range that contains the possible values. This is incompatible with SetValues.
-func (_eecda DataValidationList )SetRange (cellRange string ){_eecda ._fegb .Formula1 =_d .String (cellRange );_eecda ._fegb .Formula2 =_d .String ("\u0030");};
-
-// SetNumberFormat applies a number format to a cell style avoiding redundancy. The function checks if the given string
-// already exists in the saved number formats. If found, the existing number format is reused; otherwise,
-// the new number format is added to the saved number formats collection. The number format is then applied to the cell style,
-// affecting all styles that reference it by index.
-func (_faf CellStyle )SetNumberFormat (s string ){var _fdeb NumberFormat ;if _faf ._dee .StyleSheet ._eebc .NumFmts ==nil {_faf ._dee .StyleSheet ._eebc .NumFmts =_acdd .NewCT_NumFmts ();};_gad :=_faf ._dee .StyleSheet ._eebc .NumFmts .NumFmt ;for _ ,_cdf :=range _gad {if _dd .DeepEqual (_cdf .FormatCodeAttr ,s ){_fdeb =NumberFormat {_faf ._dee ,_cdf };
-_faf ._ccae .ApplyNumberFormatAttr =_d .Bool (true );_faf ._ccae .NumFmtIdAttr =_d .Uint32 (_fdeb .ID ());return ;};};_afe :=_acdd .NewCT_NumFmt ();_afe .NumFmtIdAttr =uint32 (200+len (_faf ._dee .StyleSheet ._eebc .NumFmts .NumFmt ));_faf ._dee .StyleSheet ._eebc .NumFmts .NumFmt =append (_faf ._dee .StyleSheet ._eebc .NumFmts .NumFmt ,_afe );
-_faf ._dee .StyleSheet ._eebc .NumFmts .CountAttr =_d .Uint32 (uint32 (len (_faf ._dee .StyleSheet ._eebc .NumFmts .NumFmt )));_fdeb =NumberFormat {_faf ._dee ,_afe };_fdeb ._daf .FormatCodeAttr =s ;_faf ._ccae .ApplyNumberFormatAttr =_d .Bool (true );
-_faf ._ccae .NumFmtIdAttr =_d .Uint32 (_fdeb .ID ());};
-
-// SetSize sets the text size for a rich text run.
-func (_cegeg RichTextRun )SetSize (m _acd .Distance ){_eedeg :=_cegeg .choice (func (_egac *_acdd .CT_RPrEltChoice )bool {return _egac .Sz !=nil });_eedeg .Sz =&_acdd .CT_FontSize {ValAttr :float64 (m /_acd .Point )};};
-
-// RemoveMergedCell removes merging from a cell range within a sheet.  The cells
-// that made up the merged cell remain, but are no lon merged.
-func (_ebef *Sheet )RemoveMergedCell (mc MergedCell ){for _cfcf ,_feaf :=range _ebef ._edcg .MergeCells .MergeCell {if _feaf ==mc .X (){copy (_ebef ._edcg .MergeCells .MergeCell [_cfcf :],_ebef ._edcg .MergeCells .MergeCell [_cfcf +1:]);_ebef ._edcg .MergeCells .MergeCell [len (_ebef ._edcg .MergeCells .MergeCell )-1]=nil ;
-_ebef ._edcg .MergeCells .MergeCell =_ebef ._edcg .MergeCells .MergeCell [:len (_ebef ._edcg .MergeCells .MergeCell )-1];};};};
-
-// SetVerticalAlignment places the run as superscript or subscript; use
-// sharedTypes.ST_VerticalAlignRunBaseline to reset.
-func (_gcgde RichTextRun )SetVerticalAlignment (v _fdf .ST_VerticalAlignRun ){_gbe :=_gcgde .choice (func (_fcaaa *_acdd .CT_RPrEltChoice )bool {return _fcaaa .VertAlign !=nil });_gbe .VertAlign =&_acdd .CT_VerticalAlignFontProperty {ValAttr :v };};
-
-// AddDataValidation adds a data validation rule to a sheet.
-func (_daccf *Sheet )AddDataValidation ()DataValidation {if _daccf ._edcg .DataValidations ==nil {_daccf ._edcg .DataValidations =_acdd .NewCT_DataValidations ();};_gacf :=_acdd .NewCT_DataValidation ();_gacf .ShowErrorMessageAttr =_d .Bool (true );_daccf ._edcg .DataValidations .DataValidation =append (_daccf ._edcg .DataValidations .DataValidation ,_gacf );
-_daccf ._edcg .DataValidations .CountAttr =_d .Uint32 (uint32 (len (_daccf ._edcg .DataValidations .DataValidation )));return DataValidation {_gacf };};
-
-// GetString returns the string in a cell if it's an inline or string table
-// string. Otherwise it returns an empty string.
-func (_cgcd Cell )GetString ()string {switch _cgcd ._dc .TAttr {case _acdd .ST_CellTypeInlineStr :if _cgcd ._dc .Is !=nil &&(_cgcd ._dc .Is .T !=nil ||len (_cgcd ._dc .Is .R )> 0){return _cgca (_cgcd ._dc .Is );};if _cgcd ._dc .V !=nil {return *_cgcd ._dc .V ;
-};case _acdd .ST_CellTypeS :if _cgcd ._dc .V ==nil {return "";};_egfd ,_bdb :=_ae .Atoi (*_cgcd ._dc .V );if _bdb !=nil {return "";};_dfa ,_bdb :=_cgcd ._eg .SharedStrings .GetString (_egfd );if _bdb !=nil {return "";};return _dfa ;};if _cgcd ._dc .V ==nil {return "";
-};return *_cgcd ._dc .V ;};type Fills struct{_dcfg *_acdd .CT_Fills };
-
-// Workbook returns sheet's parent workbook.
-func (_aadbf *Sheet )Workbook ()*Workbook {return _aadbf ._ccaaf };
-
-// PrintTitleCols returns the repeated-columns reference of the sheet, or an empty string.
-func (_afef *Sheet )PrintTitleCols ()string {_ ,_dggb :=_afef .printTitleParts ();return _dggb };func _fed (_eecd bool )int {if _eecd {return 1;};return 0;};
+// SetLocked sets cell locked or not.
+func (_ccccd *evalContext )SetLocked (cellRef string ,locked bool ){_ccccd ._acff .Cell (cellRef ).setLocked (locked );};
 
 // SetRowOffset sets a column offset in absolute distance.
-func (_eagg CellMarker )SetRowOffset (m _acd .Distance ){_eagg ._cbec .RowOff .ST_CoordinateUnqualified =_d .Int64 (int64 (m /_acd .EMU ));};
+func (_eda CellMarker )SetRowOffset (m _bdb .Distance ){_eda ._bbdd .RowOff .ST_CoordinateUnqualified =_b .Int64 (int64 (m /_bdb .EMU ));};
 
-// AddGradientStop adds a color gradient stop.
-func (_ffge ColorScale )AddGradientStop (color _db .Color ){_aac :=_acdd .NewCT_Color ();_aac .RgbAttr =color .AsRGBAString ();_ffge ._deb .Color =append (_ffge ._deb .Color ,_aac );};
+// HasFormula returns true if the cell contains formula.
+func (_cge *evalContext )HasFormula (cellRef string )bool {return _cge ._acff .readCell (cellRef ).HasFormula ();};
 
-// GroupColumns groups columns from through to (1-based, inclusive) one outline
-// level deeper, following the GroupRows conventions with the summary column
-// right of the group when SummaryRight is true and left of it otherwise.
-// Column definitions crossing the range boundaries are split so the level
-// applies only to the range.
-func (_aecec *Sheet )GroupColumns (from ,to uint32 ,collapsed bool )error {if from ==0||from > to ||to > _efb {return _df .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025d\u002d\u0025\u0064",from ,to );
-};for _ ,_gffea :=range _aecec ._edcg .Cols {for _ ,_cac :=range _gffea .Col {if _cac .MinAttr <=to &&_cac .MaxAttr >=from &&_cac .OutlineLevelAttr !=nil &&*_cac .OutlineLevelAttr >=MaxOutlineLevel {return ErrOutlineLevelExceeded ;};};};_gbac :=uint8 (0);
-for _ ,_debc :=range _aecec .columnRange (from ,to ){_gcdeb :=uint8 (1);if _debc .OutlineLevelAttr !=nil {_gcdeb =*_debc .OutlineLevelAttr +1;};_debc .OutlineLevelAttr =_d .Uint8 (_gcdeb );if _gcdeb > _gbac {_gbac =_gcdeb ;};if collapsed {_debc .HiddenAttr =_d .Bool (true );
-};};if collapsed {_afde :=uint32 (0);if _aecec .SummaryRight (){if to < _efb {_afde =to +1;};}else if from > 1{_afde =from -1;};if _afde !=0{_aecec .columnRange (_afde ,_afde )[0].CollapsedAttr =_d .Bool (true );};};_aecec .raiseOutlineLevel (_dadca ,_gbac );
-return nil ;};func _dgac (_bdba string )[]string {return _bc .SplitTopLevelRefs (_bdba )};type DifferentialStyle struct{_afdg *_acdd .CT_Dxf ;_agaag *Workbook ;_acbf *_acdd .CT_Dxfs ;};
+// X returns the inner wrapped XML type, creating the sheet's comments part
+// when it has none.
+func (_aaee Comments )X ()*_bb .Comments {if _aaee ._edc !=nil {return _aaee ._edc .ensureComments ();};return _aaee ._bddg ;};func (_ddaa *Sheet )rowsBetween (_ecgg ,_cdea uint32 )func (_afaec func (Row )bool ){return func (_dgea func (Row )bool ){_bdgf :=_ddaa .rowIndex ();
+for _egeeg :=_ecgg ;_egeeg <=_cdea ;{_eafa :=_bdgf .block (_ddaa ._bcgg .SheetData .Row ,_egeeg ,_cdea ,_ececf );if len (_eafa )==0{return ;};_edfcd :=uint32 (0);for _ ,_baeg :=range _eafa {if !_dgea (Row {_ddaa ._gdgee ,_ddaa ,_baeg }){return ;};_edfcd =max (_edfcd ,_cggfc (_baeg ));
+};if _edfcd >=_cdea {return ;};_egeeg =_edfcd +1;};};};
 
-// OpenWithOptions opens a workbook from a file, decrypting it first when
-// opts.Password is set. UniOffice reads agile and standard AES encryption;
-// RC4/CryptoAPI encryption returns unioffice.ErrUnsupportedEncryption, and a
-// wrong password returns unioffice.ErrIncorrectPassword. The password is the
-// only secret; no key is stored by the library.
-func OpenWithOptions (filename string ,opts *_ggb .OpenOptions )(*Workbook ,error ){_gebd ,_gbaf :=_ff .Open (filename );if _gbaf !=nil {return nil ,_df .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_gbaf );
-};defer _gebd .Close ();_dedb ,_gbaf :=_ff .Stat (filename );if _gbaf !=nil {return nil ,_df .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_gbaf );};_ddc ,_gbaf :=ReadWithOptions (_gebd ,_dedb .Size (),opts );
-if _gbaf !=nil {return nil ,_gbaf ;};_ddc ._caab ,_ =_ab .Abs (filename );return _ddc ,nil ;};
+// SetHeight sets the row height in points.
+func (_fgbd Row )SetHeight (d _bdb .Distance ){_fgbd ._begece .HtAttr =_b .Float64 (float64 (d ));_fgbd ._begece .CustomHeightAttr =_b .Bool (true );};
 
-// SetStyle sets the style to be used for conditional rules
-func (_feeg ConditionalFormattingRule )SetStyle (d DifferentialStyle ){_feeg ._aggf .DxfIdAttr =_d .Uint32 (d .Index ());};
+// AddComment adds a new comment and returns a RichText which will contain the
+// styled comment text.
+func (_abb Comments )AddComment (cellRef string ,author string )RichText {_fge :=_abb .X ();if _fge ==nil {_fge =_bb .NewComments ();};return _ead (_fge ,cellRef ,author );};
 
-// SetFont sets the font name for a rich text run.
-func (_aabg RichTextRun )SetFont (s string ){_dcbd :=_aabg .choice (func (_eedc *_acdd .CT_RPrEltChoice )bool {return _eedc .RFont !=nil });_dcbd .RFont =&_acdd .CT_FontName {ValAttr :s };};
+// RemoveSheet removes the sheet with the given index from the workbook.
+func (_fgcbe *Workbook )RemoveSheet (ind int )error {if ind < 0||_fgcbe .SheetCount ()<=ind {return ErrorNotFound ;};var _afgeg string ;for _ ,_edbb :=range _fgcbe ._cbebf .Relationships (){if _edbb .ID ()==_fgcbe ._cddfa .Sheets .Sheet [ind ].IdAttr {_afgeg =_edbb .X ().TargetAttr ;
+_fgcbe ._cbebf .Remove (_edbb );break ;};};if _fgcbe ._fcab [ind ]==nil &&_afgeg !=""{_fgcbe .removeExtraPart (_afgeg );};_fgcbe .dropRowIndex (_fgcbe ._fcab [ind ]);copy (_fgcbe ._fcab [ind :],_fgcbe ._fcab [ind +1:]);_fgcbe ._fcab =_fgcbe ._fcab [:len (_fgcbe ._fcab )-1];
+_gbacf :=_fgcbe ._cddfa .Sheets .Sheet [ind ];copy (_fgcbe ._cddfa .Sheets .Sheet [ind :],_fgcbe ._cddfa .Sheets .Sheet [ind +1:]);_fgcbe ._cddfa .Sheets .Sheet =_fgcbe ._cddfa .Sheets .Sheet [:len (_fgcbe ._cddfa .Sheets .Sheet )-1];for _baad :=range _fgcbe ._cddfa .Sheets .Sheet {if _fgcbe ._cddfa .Sheets .Sheet [_baad ].SheetIdAttr > _gbacf .SheetIdAttr {_fgcbe ._cddfa .Sheets .Sheet [_baad ].SheetIdAttr --;
+};};if _fgcbe ._cddfa .BookViews !=nil {for _ ,_gefa :=range _fgcbe ._cddfa .BookViews .WorkbookView {_fgcbe .shiftActiveTab (_gefa ,ind );_efdcb (_gefa .FirstSheetAttr ,ind ,len (_fgcbe ._cddfa .Sheets .Sheet ));};};copy (_fgcbe ._fbdgc [ind :],_fgcbe ._fbdgc [ind +1:]);
+_fgcbe ._fbdgc =_fgcbe ._fbdgc [:len (_fgcbe ._fbdgc )-1];copy (_fgcbe ._dgage [ind :],_fgcbe ._dgage [ind +1:]);_fgcbe ._dgage =_fgcbe ._dgage [:len (_fgcbe ._dgage )-1];if _fgcbe ._cddfa .DefinedNames !=nil {_gggd :=_fgcbe ._cddfa .DefinedNames .DefinedName ;
+_feec :=_gggd [:0];for _ ,_ffgca :=range _gggd {if _ffgca .LocalSheetIdAttr !=nil {if *_ffgca .LocalSheetIdAttr ==uint32 (ind ){continue ;};if *_ffgca .LocalSheetIdAttr > uint32 (ind ){*_ffgca .LocalSheetIdAttr --;};};_feec =append (_feec ,_ffgca );};for _cbdf :=len (_feec );
+_cbdf < len (_gggd );_cbdf ++{_gggd [_cbdf ]=nil ;};if len (_feec )==0{_fgcbe ._cddfa .DefinedNames =nil ;}else {_fgcbe ._cddfa .DefinedNames .DefinedName =_feec ;};};return nil ;};type evalContext struct{_acff *Sheet ;_cfg ,_bgdc uint32 ;_febb *inProgress ;
+_ffg *sharedAnchors ;};
 
-// Read reads a workbook from an io.Reader(.xlsx).
-func Read (r _de .ReaderAt ,size int64 )(*Workbook ,error ){const _cfebe ="\u0073\u0070r\u0065\u0061\u0064s\u0068\u0065\u0065\u0074\u003a\u0052\u0065\u0061\u0064";if !_be .GetLicenseKey ().IsLicensed ()&&!_eceb {_df .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
-_df .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
-return nil ,_fff .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_dcgc :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _dfdcf ,_faggg :=r .(*_ff .File );
-_faggg {_dcgc =_dfdcf .Name ();};if _aagc :=_cgb .Check (r );_aagc !=nil {return nil ,_aagc ;};_fdge :=New ();_decc ,_fada :=_be .GenRefId ("\u0073\u0072");if _fada !=nil {_aa .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_fada );return nil ,_fada ;
-};_fdge ._feaad =_decc ;if _gdcbe :=_be .Track (_fdge ._feaad ,_cfebe ,_dcgc );_gdcbe !=nil {_aa .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_gdcbe );return nil ,_gdcbe ;};_aeab ,_fada :=_fdc .TempDir ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0078\u006c\u0073\u0078");
-if _fada !=nil {return nil ,_fada ;};_fdge .TmpPath =_aeab ;_eadbf ,_fada :=_ge .NewReader (r ,size );if _fada !=nil {return nil ,_df .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073",_fada );};_adagc :=[]*_ge .File {};
-_adagc =append (_adagc ,_eadbf .File ...);_aegfe :=false ;for _ ,_ebfcf :=range _adagc {if _ebfcf .FileHeader .Name =="\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c"{_aegfe =true ;break ;};};if _aegfe {_fdge .CreateCustomProperties ();
-};_cafe :=_cg .DecodeMap {};_cafe .SetOnNewRelationshipFunc (_fdge .onNewRelationship );_cafe .AddTarget (_d .ContentTypesFilename ,_fdge .ContentTypes .X (),"",0);_cafe .AddTarget (_d .BaseRelsFilename ,_fdge .Rels .X (),"",0);if _ffcd :=_cafe .Decode (_adagc );
-_ffcd !=nil {return nil ,_ffcd ;};for _ ,_gdab :=range _fdge ._caffg {if _gdab .SheetData ==nil {continue ;};_dfdcg (_gdab .SheetData .Row );if !_bfce (_gdab .SheetData .Row ){_aafb (_gdab .SheetData .Row );};};for _ ,_daabe :=range _adagc {if _daabe ==nil {continue ;
-};if _adad :=_fdge .AddExtraFileFromZip (_daabe );_adad !=nil {return nil ,_adad ;};};if _aegfe {_bbgc :=false ;for _ ,_aggfg :=range _fdge .Rels .X ().Relationship {if _aggfg .TargetAttr =="\u0064\u006f\u0063\u0050ro\u0070\u0073\u002f\u0063\u0075\u0073\u0074\u006f\u006d\u002e\u0078\u006d\u006c"{_bbgc =true ;
-break ;};};if !_bbgc {_fdge .AddCustomRelationships ();};};return _fdge ,nil ;};func (_ccdg StandardFormat )String ()string {switch {case 0<=_ccdg &&_ccdg <=4:return _defb [_daeed [_ccdg ]:_daeed [_ccdg +1]];case 9<=_ccdg &&_ccdg <=22:_ccdg -=9;return _agga [_cdbc [_ccdg ]:_cdbc [_ccdg +1]];
-case 37<=_ccdg &&_ccdg <=40:_ccdg -=37;return _dbca [_eefcc [_ccdg ]:_eefcc [_ccdg +1]];case 45<=_ccdg &&_ccdg <=49:_ccdg -=45;return _dbae [_dbaff [_ccdg ]:_dbaff [_ccdg +1]];default:return _df .Sprintf ("\u0053t\u0061n\u0064\u0061\u0072\u0064\u0046o\u0072\u006da\u0074\u0028\u0025\u0064\u0029",_ccdg );
-};};
+// GetValueAsTime retrieves the cell's value as a time.  There is no difference
+// in SpreadsheetML between a time/date cell other than formatting, and that
+// typically a date cell won't have a fractional component. GetValueAsTime will
+// work for date cells as well.
+func (_dcd Cell )GetValueAsTime ()(_gg .Time ,error ){if _dcd ._bde .TAttr !=_bb .ST_CellTypeUnset {return _gg .Time {},_bg .New ("\u0063e\u006c\u006c\u0020\u0074y\u0070\u0065\u0020\u0073\u0068o\u0075l\u0064 \u0062\u0065\u0020\u0075\u006e\u0073\u0065t");
+};if _dcd ._bde .V ==nil {return _gg .Time {},_bg .New ("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065");};_aab ,_ ,_bac :=_e .ParseFloat (*_dcd ._bde .V ,10,128,_e .ToNearestEven );if _bac !=nil {return _gg .Time {},_bac ;
+};_egc :=new (_e .Float );_egc .SetUint64 (uint64 (24*_gg .Hour ));_aab .Mul (_aab ,_egc );_ggcc ,_ :=_aab .Uint64 ();_ccgc :=_dcd ._af .Epoch ().Add (_gg .Duration (_ggcc ));return _gge (_ccgc ),nil ;};
 
-// SetRight sets the right page margin in inches.
-func (_dgge PageMargins )SetRight (inches float64 ){_dgge .ensure ().RightAttr =inches };
+// SetHeadings controls printing of row and column headings.
+func (_fcag PrintOptions )SetHeadings (b bool ){if !b {if _abbd :=_fcag ._gfcga .PrintOptions ;_abbd !=nil {_abbd .HeadingsAttr =nil ;};return ;};_fcag .ensure ().HeadingsAttr =_b .Bool (true );};
 
-// SetDifferentOddEven controls whether odd and even pages use different headers/footers.
-// SetEvenHeader/SetEvenFooter re-derive this flag from even-page content, so
-// call this after them to force intentionally blank even pages.
-func (_fcd HeaderFooter )SetDifferentOddEven (b bool ){if !b {if _gfe :=_fcd ._geaf .HeaderFooter ;_gfe !=nil {_gfe .DifferentOddEvenAttr =nil ;};return ;};_fcd .ensure ().DifferentOddEvenAttr =_d .Bool (true );};
+// PageOrder returns the order in which pages are printed.
+func (_bcfda PageSetup )PageOrder ()PageOrder {if _cbafe :=_bcfda ._gbac .PageSetup ;_cbafe !=nil &&_cbafe .PageOrderAttr ==_bb .ST_PageOrderOverThenDown {return PageOrderOverThenDown ;};return PageOrderDownThenOver ;};
 
-// SetReference updates the cell range the table covers.
-func (_eebd Table )SetReference (ref string ){_eebd ._dbfa .RefAttr =ref ;_eebd .syncAutoFilter ()};
+// FirstPageNumber returns the starting page number, defaulting to 1 when unset.
+func (_aedg PageSetup )FirstPageNumber ()uint32 {if _ebca :=_aedg ._gbac .PageSetup ;_ebca !=nil &&_ebca .FirstPageNumberAttr !=nil {return *_ebca .FirstPageNumberAttr ;};return 1;};
+
+// X returns the inner wrapped XML type.
+func (_dba Border )X ()*_bb .CT_Border {return _dba ._dfbf };func (_fabb PatternFill )ClearBgColor (){_fabb ._baccf .BgColor =nil };
+
+// SetVerticalAlignment sets the vertical alignment of a cell style.
+func (_eabbb CellStyle )SetVerticalAlignment (a _bb .ST_VerticalAlignment ){if _eabbb ._ddae .Alignment ==nil {_eabbb ._ddae .Alignment =_bb .NewCT_CellAlignment ();};_eabbb ._ddae .ApplyAlignmentAttr =_b .Bool (true );_eabbb ._ddae .Alignment .VerticalAttr =a ;
+};
+
+// Fills returns a Fills object that can be used to add/create/edit fills.
+func (_efgbd StyleSheet )Fills ()Fills {return Fills {_efgbd ._aecfb .Fills }};func (_acf Comparer )lessKeys (_bbaf ,_decf sortKey )bool {if _bbaf ._gbc ||_decf ._gbc {return !_bbaf ._gbc &&_decf ._gbc ;};if _acf .Order ==SortOrderDescending {_bbaf ,_decf =_decf ,_bbaf ;
+};switch {case _bbaf ._ceg &&_decf ._ceg :return _bbaf ._aed < _decf ._aed ;case _bbaf ._ceg :return true ;case _decf ._ceg :return false ;};return _bbaf ._bffb < _decf ._bffb ;};func (_dfab *evalContext )withOffset (_dbdf ,_gdeb uint32 )*evalContext {return &evalContext {_acff :_dfab ._acff ,_cfg :_dbdf ,_bgdc :_gdeb ,_febb :_dfab ._febb ,_ffg :_dfab ._ffg };
+};
+
+// PageSetup controls the print page setup of a sheet.
+type PageSetup struct{_gbac *_bb .Worksheet };
+
+// LessRows compares two rows based off of a column. As in Excel, a row whose
+// cell in that column is missing or blank sorts last in either order.
+func (_dee Comparer )LessRows (column string ,lhs ,rhs Row )bool {_fdf ,_ :=lhs .existingCell (column );_fcd ,_ :=rhs .existingCell (column );return _dee .LessCells (_fdf ,_fcd );};
+
+// NewStyleSheet constructs a new default stylesheet.
+func NewStyleSheet (wb *Workbook )StyleSheet {_cafb :=_bb .NewStyleSheet ();_cafb .CellStyleXfs =_bb .NewCT_CellStyleXfs ();_cafb .CellXfs =_bb .NewCT_CellXfs ();_cafb .CellStyles =_bb .NewCT_CellStyles ();_gafcb :=_bb .NewCT_CellStyle ();_gafcb .NameAttr =_b .String ("\u004e\u006f\u0072\u006d\u0061\u006c");
+_gafcb .XfIdAttr =0;_gafcb .BuiltinIdAttr =_b .Uint32 (0);_cafb .CellStyles .CellStyle =append (_cafb .CellStyles .CellStyle ,_gafcb );_cafb .CellStyles .CountAttr =_b .Uint32 (uint32 (len (_cafb .CellStyles .CellStyle )));_dggf :=_bb .NewCT_Xf ();_dggf .NumFmtIdAttr =_b .Uint32 (0);
+_dggf .FontIdAttr =_b .Uint32 (0);_dggf .FillIdAttr =_b .Uint32 (0);_dggf .BorderIdAttr =_b .Uint32 (0);_cafb .CellStyleXfs .Xf =append (_cafb .CellStyleXfs .Xf ,_dggf );_cafb .CellStyleXfs .CountAttr =_b .Uint32 (uint32 (len (_cafb .CellStyleXfs .Xf )));
+_eggba :=NewFills ();_cafb .Fills =_eggba .X ();_deaae :=_eggba .appendFill ().SetPatternFill ();_deaae .SetPattern (_bb .ST_PatternTypeNone );_deaae =_eggba .appendFill ().SetPatternFill ();_deaae .SetPattern (_bb .ST_PatternTypeGray125 );_cafb .Fonts =_bb .NewCT_Fonts ();
+_cafb .Borders =_bb .NewCT_Borders ();_bcea :=StyleSheet {wb ,_cafb };_bcea .appendBorder ().InitializeDefaults ();_baec :=_bcea .appendFont ();_baec .SetName ("\u0043a\u006c\u0069\u0062\u0072\u0069");_baec .SetSize (11);_ecdea :=_bb .NewCT_Xf ();*_ecdea =*_dggf ;
+_ecdea .XfIdAttr =_b .Uint32 (0);_cafb .CellXfs .Xf =append (_cafb .CellXfs .Xf ,_ecdea );_cafb .CellXfs .CountAttr =_b .Uint32 (uint32 (len (_cafb .CellXfs .Xf )));return _bcea ;};var _ebdca =_bf .MustCompile ("\u005e\u005bR\u0072\u005d\u005cd\u002b\u005b\u0043\u0063\u005d\u005c\u0064\u002b\u0024");
+
+
+// AddDifferentialStyle adds a new empty differential cell style to the stylesheet.
+func (_dfbfb StyleSheet )AddDifferentialStyle ()DifferentialStyle {if _dfbfb ._aecfb .Dxfs ==nil {_dfbfb ._aecfb .Dxfs =_bb .NewCT_Dxfs ();};_bgafb :=_bb .NewCT_Dxf ();_dfbfb ._aecfb .Dxfs .Dxf =append (_dfbfb ._aecfb .Dxfs .Dxf ,_bgafb );_dfbfb ._aecfb .Dxfs .CountAttr =_b .Uint32 (uint32 (len (_dfbfb ._aecfb .Dxfs .Dxf )));
+return DifferentialStyle {_bgafb ,_dfbfb ._acbg ,_dfbfb ._aecfb .Dxfs };};func (_bff CellStyle )ensureIndex ()uint32 {for _ ,_dgc :=range _bff ._affb .Xf {if _fc .DeepEqual (_dgc ,_bff ._ddae ){_bff ._ddae =_dgc ;return _bff .Index ();};};_bff ._affb .Xf =append (_bff ._affb .Xf ,_bff ._ddae );
+_bff ._affb .CountAttr =_b .Uint32 (uint32 (len (_bff ._affb .Xf )));return _bff .Index ();};
+
+// SetShowRowStripes toggles alternating row banding.
+func (_faabcd Table )SetShowRowStripes (show bool ){_faabcd .ensureStyleInfo ().ShowRowStripesAttr =_b .Bool (show );};type rowIndex struct{_eagb _ba .RWMutex ;_dccc bool ;_afdbd bool ;_gcgbc []int32 ;_ccdd int ;_ccgg ,_ggaa *_bb .CT_Row ;};
+
+// TableColumn is a single column within a Table.
+type TableColumn struct{_bece *_bb .CT_TableColumn };
+
+// Headings returns whether row and column headings are printed.
+func (_ecbf PrintOptions )Headings ()bool {_ddeb :=_ecbf ._gfcga .PrintOptions ;return _ddeb !=nil &&_ddeb .HeadingsAttr !=nil &&*_ddeb .HeadingsAttr ;};func _bdd (_ef bool )*bool {if !_ef {return nil ;};return _b .Bool (true );};
+
+// SetHeaderRaw sets the page header to a raw Excel &-code string (e.g. `&L&"Arial,Bold"&12Title`).
+func (_beaa HeaderFooter )SetHeaderRaw (code string ){_beaa .ensure ().OddHeader =_b .String (code )};func (_bedb PageSetup )ensure ()*_bb .CT_PageSetup {if _bedb ._gbac .PageSetup ==nil {_bedb ._gbac .PageSetup =_bb .NewCT_PageSetup ();};return _bedb ._gbac .PageSetup ;
+};func (_fgfe *sharedAnchors )index (_agfc *Sheet ){_bace :=map[uint32 ]sharedAnchor {};for _ ,_gebd :=range _agfc .Rows (){for _ ,_cedf :=range _gebd .ExistingCells (){_cgcc :=_cedf ._bde .F ;if _cgcc ==nil ||_cgcc .TAttr !=_bb .ST_CellFormulaTypeShared ||_cgcc .SiAttr ==nil {continue ;
+};_bdab ,_cgcg :=_bace [*_cgcc .SiAttr ];if !_cgcg {_bace [*_cgcc .SiAttr ]=sharedAnchor {};};if !_gcb (_cedf ._bde ,*_cgcc .SiAttr ){continue ;};_eeb ,_dbg :=_ce .ParseCellReference (_cedf .Reference ());if _dbg !=nil {continue ;};_ggfb :=sharedAnchor {_fcbf :_cedf ._bde ,_abc :_eeb .ColumnIdx ,_gdad :_eeb .RowIdx ,_ffc :_fcfd (_cedf ._bde )};
+if _cgcc .RefAttr !=nil {_ggfb ._efbf ,_ggfb ._aabd ,_dbg =_ce .ParseRangeReference (*_cgcc .RefAttr );_ggfb ._edcc =_dbg ==nil ;};if _cgcg &&_bdab ._fcbf !=nil &&(_bdab ._edcc ||!_ggfb ._edcc ){continue ;};_bace [*_cgcc .SiAttr ]=_ggfb ;};};if _fgfe ._edbd ==nil {_fgfe ._edbd =map[*_bb .Worksheet ]map[uint32 ]sharedAnchor {};
+};_fgfe ._edbd [_agfc ._bcgg ]=_bace ;};type DifferentialStyle struct{_ffeg *_bb .CT_Dxf ;_fccf *Workbook ;_ggdg *_bb .CT_Dxfs ;};
+
+// Column represents a column within a sheet. It's only used for formatting
+// purposes, so it's possible to construct a sheet without configuring columns.
+type Column struct{_cgca *Sheet ;_gegb *_bb .CT_Col ;};
+
+// Type returns the type of anchor
+func (_gcdeg OneCellAnchor )Type ()AnchorType {return AnchorTypeOneCell };func (_dcdc ConditionalFormattingRule )clear (){_dcdc ._fdfa .OperatorAttr =_bb .ST_ConditionalFormattingOperatorUnset ;_dcdc ._fdfa .ColorScale =nil ;_dcdc ._fdfa .IconSet =nil ;
+_dcdc ._fdfa .Formula =nil ;};
 
 // GetFormattedValue returns the formatted cell value as it would appear in
 // Excel. This involves determining the format string to apply, parsing it, and
 // then formatting the value according to the format string.  This should only
 // be used if you care about replicating what Excel would show, otherwise
 // GetValueAsNumber()/GetValueAsTime
-func (_adg Cell )GetFormattedValue ()string {_fga :=_adg .getFormat ();switch _adg ._dc .TAttr {case _acdd .ST_CellTypeB :_bgf ,_ :=_adg .GetValueAsBool ();if _bgf {return "\u0054\u0052\u0055\u0045";};return "\u0046\u0041\u004cS\u0045";case _acdd .ST_CellTypeN :_dff ,_ :=_adg .GetValueAsNumber ();
-return _ba .Number (_dff ,_fga );case _acdd .ST_CellTypeE :if _adg ._dc .V !=nil {return *_adg ._dc .V ;};return "";case _acdd .ST_CellTypeS ,_acdd .ST_CellTypeInlineStr :return _ba .String (_adg .GetString (),_fga );case _acdd .ST_CellTypeStr :_beae :=_adg .GetString ();
-if _ba .IsNumber (_beae ){_ecfd ,_ :=_ae .ParseFloat (_beae ,64);return _ba .Number (_ecfd ,_fga );};return _ba .String (_beae ,_fga );case _acdd .ST_CellTypeUnset :fallthrough;default:_cbe ,_ :=_adg .GetRawValue ();if len (_cbe )==0{return "";};_dea ,_fec :=_adg .GetValueAsNumber ();
-if _fec ==nil {return _ba .Number (_dea ,_fga );};return _ba .String (_cbe ,_fga );};};
+func (_bda Cell )GetFormattedValue ()string {_gfe :=_bda .getFormat ();switch _bda ._bde .TAttr {case _bb .ST_CellTypeB :_eead ,_ :=_bda .GetValueAsBool ();if _eead {return "\u0054\u0052\u0055\u0045";};return "\u0046\u0041\u004cS\u0045";case _bb .ST_CellTypeN :_dfa ,_ :=_bda .GetValueAsNumber ();
+return _baf .Number (_dfa ,_gfe );case _bb .ST_CellTypeE :if _bda ._bde .V !=nil {return *_bda ._bde .V ;};return "";case _bb .ST_CellTypeS ,_bb .ST_CellTypeInlineStr :return _baf .String (_bda .GetString (),_gfe );case _bb .ST_CellTypeStr :_fbe :=_bda .GetString ();
+if _baf .IsNumber (_fbe ){_bfc ,_ :=_bc .ParseFloat (_fbe ,64);return _baf .Number (_bfc ,_gfe );};return _baf .String (_fbe ,_gfe );case _bb .ST_CellTypeUnset :fallthrough;default:_ed ,_ :=_bda .GetRawValue ();if len (_ed )==0{return "";};_ffd ,_baa :=_bda .GetValueAsNumber ();
+if _baa ==nil {return _baf .Number (_ffd ,_gfe );};return _baf .String (_ed ,_gfe );};};
 
-// SetContent sets the defined name content.
-func (_gbba DefinedName )SetContent (s string ){_gbba ._agdg .Content =s };func (_gcabf *Sheet )hasDefaultNormalFont ()bool {if _gcabf ._ccaaf ==nil ||_gcabf ._ccaaf .StyleSheet .X ()==nil ||_gcabf ._ccaaf .StyleSheet .X ().Fonts ==nil {return false ;};
-_eafc :=0;if _acbfa :=_gcabf ._ccaaf .StyleSheet .X ().CellXfs ;_acbfa !=nil &&len (_acbfa .Xf )> 0&&_acbfa .Xf [0].FontIdAttr !=nil {_eafc =int (*_acbfa .Xf [0].FontIdAttr );};_cfcb :=_gcabf ._ccaaf .StyleSheet .X ().Fonts .Font ;if _eafc >=len (_cfcb ){return false ;
-};_bbag ,_bcga :="",0.0;for _ ,_fgfe :=range _cfcb [_eafc ].FontChoice {if _fgfe .Name !=nil {_bbag =_fgfe .Name .ValAttr ;};if _fgfe .Sz !=nil {_bcga =_fgfe .Sz .ValAttr ;};};return _bbag =="\u0043a\u006c\u0069\u0062\u0072\u0069"&&_bcga ==11;};
+// AddBorder creates a new empty Border style.
+func (_cbec StyleSheet )AddBorder ()Border {_fedbd :=_bb .NewCT_Border ();return Border {_fedbd ,_cbec ._aecfb .Borders };};func _gebg (_efbe ,_dagcb string ,_gaea func (string )(int64 ,bool ))(span ,bool ){_eaab ,_dcb :=_gaea (_ga .TrimPrefix (_efbe ,"\u0024"));
+_gacbc ,_defa :=_gaea (_ga .TrimPrefix (_dagcb ,"\u0024"));return span {_eaab ,_gacbc ,_ga .HasPrefix (_efbe ,"\u0024"),_ga .HasPrefix (_dagcb ,"\u0024")},_dcb &&_defa ;};func (_edb *inProgress )endFill (_fbggb string ){_edb ._gbg .Lock ();if _edb ._ecec > 0{_edb ._gae =append (_edb ._gae ,_fbggb );
+}else {delete (_edb ._fgg ,_fbggb );};_edb ._gbg .Unlock ();};func (_eeda *evalContext )SetOffset (col ,row uint32 ){_eeda ._cfg =col ;_eeda ._bgdc =row };
 
-// Index returns the index of the border for use with a cell style.
-func (_gf Border )Index ()uint32 {for _gc ,_baa :=range _gf ._cgc .Border {if _baa ==_gf ._bda {return uint32 (_gc );};};return 0;};
+// GetWidth returns a worksheet's column width in characters, truncated to an
+// integer as CELL("width") reports it. Hidden columns report 0, and columns
+// without a definition or an explicit width report the sheet's default width.
+func (_fgbg *evalContext )GetWidth (colIdx int )float64 {colIdx ++;for _ ,_aeec :=range _fgbg ._acff .X ().Cols {for _ ,_fefg :=range _aeec .Col {if int (_fefg .MinAttr )> colIdx ||colIdx > int (_fefg .MaxAttr ){continue ;};if _fefg .HiddenAttr !=nil &&*_fefg .HiddenAttr {return 0;
+};if _fefg .WidthAttr !=nil {return float64 (int (*_fefg .WidthAttr ));};return _fgbg .defaultColumnWidth ();};};return _fgbg .defaultColumnWidth ();};func _bafcc (_gddea _fcb .Target ,_egfbe string )string {_afbe :=_a .Dir (_a .Dir (_gddea .Path ));if _gddea .Typ !=_efae {_cebdd :=_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_gddea .Typ ,1);
+if _cebdd ==""{return _egfbe ;};_afbe =_a .Dir (_cebdd );};var _cecg []string ;if _afbe !="\u002e"{_cecg =_ga .Split (_afbe ,"\u002f");};_bdfa :=_ga .Split (_egfbe ,"\u002f");_afgb :=0;for _afgb < len (_cecg )&&_afgb < len (_bdfa )-1&&_cecg [_afgb ]==_bdfa [_afgb ]{_afgb ++;
+};return _ga .Repeat ("\u002e\u002e\u002f",len (_cecg )-_afgb )+_ga .Join (_bdfa [_afgb :],"\u002f");};
 
-// Uses1904Dates returns true if the the workbook uses dates relative to
-// 1 Jan 1904. This is uncommon.
-func (_fcga *Workbook )Uses1904Dates ()bool {if _fcga ._fbcaa .WorkbookPr ==nil ||_fcga ._fbcaa .WorkbookPr .Date1904Attr ==nil {return false ;};return *_fcga ._fbcaa .WorkbookPr .Date1904Attr ;};
+// IsStructureLocked returns whether the workbook structure is locked.
+func (_gade WorkbookProtection )IsStructureLocked ()bool {return _gade ._afadf .LockStructureAttr !=nil &&*_gade ._afadf .LockStructureAttr ;};
 
-// SetPageOrder sets the order in which pages are printed.
-func (_gegge PageSetup )SetPageOrder (o PageOrder ){if o ==PageOrderOverThenDown {_gegge .ensure ().PageOrderAttr =_acdd .ST_PageOrderOverThenDown ;}else {_gegge .ensure ().PageOrderAttr =_acdd .ST_PageOrderDownThenOver ;};};func _ebdgg (_dcba *_acdd .CT_Row )uint32 {if _dcba .RAttr ==nil {return 0;
-};return *_dcba .RAttr ;};
+// RichTextRun is a segment of text within a cell that is directly formatted.
+type RichTextRun struct{_ecdce *_bb .CT_RElt };
+
+// SheetViews returns the sheet views defined.  This is where splits and frozen
+// rows/cols are configured.  Multiple sheet views are allowed, but I'm not
+// aware of there being a use for more than a single sheet view.
+func (_dddd *Sheet )SheetViews ()[]SheetView {if _dddd ._bcgg .SheetViews ==nil {return nil ;};_bbdg :=[]SheetView {};for _ ,_cfcb :=range _dddd ._bcgg .SheetViews .SheetView {_bbdg =append (_bbdg ,SheetView {_cfcb });};return _bbdg ;};
+
+// SetDifferentFirst controls whether the first page uses its own header/footer.
+// SetFirstHeader/SetFirstFooter re-derive this flag from first-page content, so
+// call this after them to force an intentionally blank first page.
+func (_ecbbb HeaderFooter )SetDifferentFirst (b bool ){if !b {if _egbae :=_ecbbb ._febfd .HeaderFooter ;_egbae !=nil {_egbae .DifferentFirstAttr =nil ;};return ;};_ecbbb .ensure ().DifferentFirstAttr =_b .Bool (true );};
+
+// AddSheet adds a new sheet to a workbook.
+func (_eeae *Workbook )AddSheet ()Sheet {_bdac :=_bb .NewCT_Sheet ();_bdac .SheetIdAttr =1;for _ ,_bfaff :=range _eeae ._cddfa .Sheets .Sheet {if _bdac .SheetIdAttr <=_bfaff .SheetIdAttr {_bdac .SheetIdAttr =_bfaff .SheetIdAttr +1;};};_eeae ._cddfa .Sheets .Sheet =append (_eeae ._cddfa .Sheets .Sheet ,_bdac );
+_bdac .NameAttr =_gc .Sprintf ("\u0053\u0068\u0065\u0065\u0074\u0020\u0025\u0064",_bdac .SheetIdAttr );_cafg :=_bb .NewWorksheet ();_cafg .Dimension =_bb .NewCT_SheetDimension ();_cafg .Dimension .RefAttr ="\u0041\u0031";_eeae ._fcab =append (_eeae ._fcab ,_cafg );
+_gbafg :=_cc .NewRelationships ();_eeae ._fbdgc =append (_eeae ._fbdgc ,_gbafg );_cafg .SheetData =_bb .NewCT_SheetData ();_eeae ._dgage =append (_eeae ._dgage ,nil );_dedcg :=_b .DocTypeSpreadsheet ;_egaaa :=_eeae ._cbebf .AddAutoRelationship (_dedcg ,_b .OfficeDocumentType ,len (_eeae ._cddfa .Sheets .Sheet ),_b .WorksheetType );
+_bdac .IdAttr =_egaaa .ID ();_eeae .ContentTypes .AddOverride (_b .AbsoluteFilename (_dedcg ,_b .WorksheetContentType ,len (_eeae ._cddfa .Sheets .Sheet )),_b .WorksheetContentType );return Sheet {_eeae ,_bdac ,_cafg };};
+
+// SetDrawing sets the worksheet drawing.  A worksheet can have a reference to a
+// single drawing, but the drawing can have many charts.
+func (_eabaad *Sheet )SetDrawing (d Drawing ){var _eefg _cc .Relationships ;for _fabff ,_adbd :=range _eabaad ._gdgee ._fcab {if _adbd ==_eabaad ._bcgg {_eefg =_eabaad ._gdgee ._fbdgc [_fabff ];break ;};};var _bcgbb string ;for _cdff ,_gdace :=range d ._cfd ._ecbgd {if _gdace ==d ._fggcb {_cbca :=_eefg .AddAutoRelationship (_b .DocTypeSpreadsheet ,_b .WorksheetType ,_cdff +1,_b .DrawingType );
+_bcgbb =_cbca .ID ();break ;};};_eabaad ._bcgg .Drawing =_bb .NewCT_Drawing ();_eabaad ._bcgg .Drawing .IdAttr =_bcgbb ;};
+
+// DataValidationCompare is a view on a data validation rule that is oriented
+// towards value comparisons.
+type DataValidationCompare struct{_bddd *_bb .CT_DataValidation };
+
+// SetHorizontalAlignment sets the horizontal alignment of a cell style.
+func (_cca CellStyle )SetHorizontalAlignment (a _bb .ST_HorizontalAlignment ){if _cca ._ddae .Alignment ==nil {_cca ._ddae .Alignment =_bb .NewCT_CellAlignment ();};_cca ._ddae .Alignment .HorizontalAttr =a ;_cca ._ddae .ApplyAlignmentAttr =_b .Bool (true );
+};
 
 // Draft returns whether draft-quality printing is enabled.
-func (_ccfb PageSetup )Draft ()bool {_cbdb :=_ccfb ._fgdb .PageSetup ;return _cbdb !=nil &&_cbdb .DraftAttr !=nil &&*_cbdb .DraftAttr ;};
+func (_cebf PageSetup )Draft ()bool {_deeg :=_cebf ._gbac .PageSetup ;return _deeg !=nil &&_deeg .DraftAttr !=nil &&*_deeg .DraftAttr ;};
 
-// SetColOffset sets the column offset of the top-left of the image in fixed units.
-func (_ee AbsoluteAnchor )SetColOffset (m _acd .Distance ){_ee ._aebg .Pos .XAttr .ST_CoordinateUnqualified =_d .Int64 (int64 (m /_acd .EMU ));};
+// Extents returns the sheet extents in the form "A1:B15". This requires
+// scanning the entire sheet.
+func (_bdcfa Sheet )Extents ()string {_cffee ,_fcafc ,_afgc ,_eggbg :=_bdcfa .ExtentsIndex ();return _gc .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_cffee ,_fcafc ,_afgc ,_eggbg );};
 
-// SetVerticalCentered controls centering the content vertically on the printed page.
-func (_fgcb PrintOptions )SetVerticalCentered (b bool ){if !b {if _baaa :=_fgcb ._feeb .PrintOptions ;_baaa !=nil {_baaa .VerticalCenteredAttr =nil ;};return ;};_fgcb .ensure ().VerticalCenteredAttr =_d .Bool (true );};
+// AddConditionalFormatting adds conditional formatting to the sheet.
+func (_fdeb *Sheet )AddConditionalFormatting (cellRanges []string )ConditionalFormatting {_cgfc :=_bb .NewCT_ConditionalFormatting ();_fdeb ._bcgg .ConditionalFormatting =append (_fdeb ._bcgg .ConditionalFormatting ,_cgfc );_eeec :=make (_bb .ST_Sqref ,0,0);
+_cgfc .SqrefAttr =&_eeec ;for _ ,_bfcgg :=range cellRanges {*_cgfc .SqrefAttr =append (*_cgfc .SqrefAttr ,_bfcgg );};return ConditionalFormatting {_cgfc };};type Fills struct{_gdcg *_bb .CT_Fills };
 
-// SetCol set the column of the cell marker.
-func (_acgg CellMarker )SetCol (col int32 ){_acgg ._cbec .Col =col };
-
-// SetShowRuler controls the visibility of the ruler
-func (_gfbgb SheetView )SetShowRuler (b bool ){if !b {_gfbgb ._deff .ShowRulerAttr =_d .Bool (false );}else {_gfbgb ._deff .ShowRulerAttr =nil ;};};func _cdfa (_baefg *_acdd .CT_PageBreak ,_dfgf ,_dbgef uint32 ){var _dcee *_acdd .CT_Break ;for _ ,_bgbg :=range _baefg .Brk {if _bgbg .IdAttr !=nil &&*_bgbg .IdAttr ==_dfgf {_dcee =_bgbg ;
-break ;};};if _dcee ==nil {_dcee =_acdd .NewCT_Break ();_dcee .IdAttr =_d .Uint32 (_dfgf );_baefg .Brk =append (_baefg .Brk ,_dcee );};_dcee .ManAttr =_d .Bool (true );_dcee .PtAttr =nil ;_dcee .MinAttr =nil ;_dcee .MaxAttr =_d .Uint32 (_dbgef );_baefg .CountAttr =_d .Uint32 (uint32 (len (_baefg .Brk )));
-_fgfb :=uint32 (0);for _ ,_gcabg :=range _baefg .Brk {if _gcabg .ManAttr !=nil &&*_gcabg .ManAttr {_fgfb ++;};};_baefg .ManualBreakCountAttr =_d .Uint32 (_fgfb );};
-
-// OutlineLevel returns the column's outline (grouping) level, 0 when ungrouped.
-func (_edgb Column )OutlineLevel ()uint8 {if _edgb ._gaf .OutlineLevelAttr ==nil {return 0;};return *_edgb ._gaf .OutlineLevelAttr ;};
-
-// AddHyperlink adds a hyperlink to a sheet. Adding the hyperlink to the sheet
-// and setting it on a cell is more efficient than setting hyperlinks directly
-// on a cell.
-func (_abbd *Sheet )AddHyperlink (url string )_bef .Hyperlink {for _ebeg ,_affg :=range _abbd ._ccaaf ._caffg {if _affg ==_abbd ._edcg {return _abbd ._ccaaf ._gada [_ebeg ].AddHyperlink (url );};};return _bef .Hyperlink {};};
-
-// SetPriority sets the rule priority
-func (_gffd ConditionalFormattingRule )SetPriority (p int32 ){_gffd ._aggf .PriorityAttr =p };
-
-// SetFitToWidth fits printing to a number of pages horizontally, enabling fit-to-page mode.
-func (_gdga PageSetup )SetFitToWidth (pages uint32 ){_gdga .ensure ().FitToWidthAttr =_d .Uint32 (pages );_gdga .setFitToPage (true );};
-
-// X returns the inner wrapped XML type.
-func (_bga ConditionalFormatting )X ()*_acdd .CT_ConditionalFormatting {return _bga ._cgga };
-
-// SetEvenHeader sets a distinct even-page header and enables different-odd-even
-// mode; all-empty sections remove the override instead of leaving a blank header.
-func (_gegb HeaderFooter )SetEvenHeader (left ,center ,right string ){if _abfe :=_bfbe (left ,center ,right );_abfe !=nil {_gegb .ensure ().EvenHeader =_abfe ;}else if _gegb ._geaf .HeaderFooter !=nil {_gegb ._geaf .HeaderFooter .EvenHeader =nil ;};_gegb .syncDifferentOddEven ();
-};
-
-// IsAutoFilterLocked reports whether using autofilters is locked (default true).
-func (_bcbgd SheetProtection )IsAutoFilterLocked ()bool {return _cf (_bcbgd ._bfff .AutoFilterAttr ,true );};
-
-// AddRow adds a new row to a sheet.  You can mix this with numbered rows,
-// however it will get confusing. You should prefer to use either automatically
-// numbered rows with AddRow or manually numbered rows with Row/AddNumberedRow
-func (_bfag *Sheet )AddRow ()Row {_ddadc :=uint32 (0);_febb :=uint32 (len (_bfag ._edcg .SheetData .Row ));if _febb > 0&&_bfag ._edcg .SheetData .Row [_febb -1].RAttr !=nil &&*_bfag ._edcg .SheetData .Row [_febb -1].RAttr ==_febb {return _bfag .addNumberedRowFast (_febb +1);
-};_eabge (_bfag ._edcg .SheetData .Row );for _ ,_dfec :=range _bfag ._edcg .SheetData .Row {if *_dfec .RAttr > _ddadc {_ddadc =*_dfec .RAttr ;};};return _bfag .AddNumberedRow (_ddadc +1);};func _bbgfa (_agcd string ,_eccb ,_cfdd uint32 )string {if !_fc .Contains (_agcd ,"\u003a"){_acee ,_gbbcf :=_bdd .ParseCellReference (_agcd );
-if _gbbcf !=nil ||_acee .RowIdx !=_eccb {return _agcd ;};_acee .RowIdx =_cfdd ;return _acee .String ();};_bdee ,_egag ,_bafg :=_bdd .ParseRangeReference (_agcd );if _bafg !=nil ||_bdee .RowIdx !=_eccb ||_egag .RowIdx !=_eccb {return _agcd ;};_bdee .RowIdx ,_egag .RowIdx =_cfdd ,_cfdd ;
-return _bdee .String ()+"\u003a"+_egag .String ();};
-
-// ClearCachedFormulaResults clears any computed formula values that are stored
-// in the sheet. This may be required if you modify cells that are used as a
-// formula input to force the formulas to be recomputed the next time the sheet
-// is opened in Excel.
-func (_acad *Workbook )ClearCachedFormulaResults (){for _ ,_gbfd :=range _acad .Sheets (){_gbfd .ClearCachedFormulaResults ();};};func (_cgfd PatternFill )SetBgColor (c _db .Color ){_cgfd ._cfae .BgColor =_acdd .NewCT_Color ();_cgfd ._cfae .BgColor .RgbAttr =c .AsRGBAString ();
-};
-
-// RemoveFont removes a font from the style sheet.  It *does not* update styles that refer
-// to this font.
-func (_afgec StyleSheet )RemoveFont (f Font )error {for _afdec ,_cbaa :=range _afgec ._eebc .Fonts .Font {if _cbaa ==f .X (){_afgec ._eebc .Fonts .Font =append (_afgec ._eebc .Fonts .Font [:_afdec ],_afgec ._eebc .Fonts .Font [_afdec +1:]...);return nil ;
-};};return _fff .New ("\u0066\u006f\u006e\u0074\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");};
-
-// AddColPageBreak adds a manual page break to the left of the given 1-based column.
-func (_ecdge *Sheet )AddColPageBreak (col uint32 ){if col < 2{return ;};if _ecdge ._edcg .ColBreaks ==nil {_ecdge ._edcg .ColBreaks =_acdd .NewCT_PageBreak ();};_cdfa (_ecdge ._edcg .ColBreaks ,col -1,_ebac );};
-
-// X returns the inner wrapped XML type.
-func (_bee ColorScale )X ()*_acdd .CT_ColorScale {return _bee ._deb };
-
-// SetRichTextString sets the cell to rich string mode and returns a struct that
-// can be used to add formatted text to the cell.
-func (_bdg Cell )SetRichTextString ()RichText {_bdg .clearValue ();_bdg ._dc .Is =_acdd .NewCT_Rst ();_bdg ._dc .TAttr =_acdd .ST_CellTypeInlineStr ;return RichText {_bdg ._dc .Is };};const (PaperSizeLetter PaperSize =1;PaperSizeLetterSmall PaperSize =2;
-PaperSizeTabloid PaperSize =3;PaperSizeLedger PaperSize =4;PaperSizeLegal PaperSize =5;PaperSizeStatement PaperSize =6;PaperSizeExecutive PaperSize =7;PaperSizeA3 PaperSize =8;PaperSizeA4 PaperSize =9;PaperSizeA4Small PaperSize =10;PaperSizeA5 PaperSize =11;
-PaperSizeB4 PaperSize =12;PaperSizeB5 PaperSize =13;PaperSizeFolio PaperSize =14;PaperSizeQuarto PaperSize =15;PaperSizeEnvelope9 PaperSize =19;PaperSizeEnvelope10 PaperSize =20;PaperSizeEnvelopeDL PaperSize =27;PaperSizeEnvelopeC5 PaperSize =28;PaperSizeEnvelopeB5 PaperSize =34;
-);
-
-// IsDBCS returns if a workbook's default language is among DBCS.
-func (_ebbfa *evalContext )IsDBCS ()bool {_fggg :=_ebbfa ._fbd ._ccaaf .CoreProperties .X ().Language ;if _fggg ==nil {return false ;};_bdgfg :=string (_fggg .Data );for _ ,_cddb :=range _deg {if _bdgfg ==_cddb {return true ;};};return false ;};
-
-// DisplayName returns the user-visible table name.
-func (_fabfd Table )DisplayName ()string {return _fabfd ._dbfa .DisplayNameAttr };
-
-// Type returns the type of anchor
-func (_ad AbsoluteAnchor )Type ()AnchorType {return AnchorTypeAbsolute };
-
-// Tooltip returns the hover text.
-func (_eeee Hyperlink )Tooltip ()string {return _gga (_eeee ._dbfd .TooltipAttr )};
-
-// Sort sorts all of the rows within a sheet by the contents of a column. As the
-// file format doesn't suppot indicating that a column should be sorted by the
-// viewing/editing program, we actually need to reorder rows and change cell
-// references during a sort. If the sheet contains formulas, you should call
-// RecalculateFormulas() prior to sorting.  The column is in the form "C" and
-// specifies the column to sort by. The firstRow is a 1-based row number and
-// specifies the first row to include in the sort, allowing skipping over
-// header rows; when no row with that number exists the sort starts at the next
-// stored row, and nothing is sorted when there is none. Rows above firstRow
-// keep their numbers and order. Sorted rows keep the sheet's row numbers, so
-// gaps between rows are preserved. A number two rows share is replaced by a
-// free one, the next after the range or else the first gap after firstRow,
-// and kept only when there is no free number at all; the numbers are then
-// handed back by sorted position like all the others.
-func (_ddabd *Sheet )Sort (column string ,firstRow uint32 ,order SortOrder ){_cdba :=_ddabd ._edcg .SheetData .Row ;if !_efdg (_cdba ,firstRow ){return ;};_dfdcg (_cdba );if !_bfce (_cdba ){_aafb (_cdba );};_gbafc :=0;for _gbafc < len (_cdba )&&_ebdgg (_cdba [_gbafc ])< firstRow {_gbafc ++;
-};_ddefe :=_cdba [_gbafc :];_bacfgc :=make ([]uint32 ,0,len (_ddefe ));_ggebc :=[]uint32 {};for _ccdeg ,_bfbdb :=range _ddefe {if _bagg :=_ebdgg (_bfbdb );_ccdeg ==0||_bagg !=_bacfgc [len (_bacfgc )-1]{_bacfgc =append (_bacfgc ,_bagg );}else {_ggebc =append (_ggebc ,_bagg );
-};};if len (_ggebc )> 0{_ccac :=uint32 (0);if _gbafc > 0{_ccac =_ebdgg (_cdba [_gbafc -1]);};_dcec :=_cdfg (_cdba ,_ccac ,len (_ggebc ));_bacfgc =append (_bacfgc ,_dcec ...);_bacfgc =append (_bacfgc ,_ggebc [len (_dcec ):]...);_fd .Slice (_bacfgc ,func (_cbbe ,_fdfgb int )bool {return _bacfgc [_cbbe ]< _bacfgc [_fdfgb ]});
-};_cdde :=Comparer {Order :order };type keyedRow struct{_bcgbg *_acdd .CT_Row ;_beee sortKey ;};_dgbd :=make ([]keyedRow ,len (_ddefe ));for _agce ,_dcfec :=range _ddefe {_afdag ,_ :=(Row {_ddabd ._ccaaf ,_ddabd ,_dcfec }).existingCell (column );_dgbd [_agce ]=keyedRow {_dcfec ,_afdag .sortKey ()};
-};_fd .SliceStable (_dgbd ,func (_cgdca ,_abeca int )bool {return _cdde .lessKeys (_dgbd [_cgdca ]._beee ,_dgbd [_abeca ]._beee )});for _gbef ,_cbgd :=range _dgbd {_ddefe [_gbef ]=_cbgd ._bcgbg ;if _ebdgg (_cbgd ._bcgbg )!=_bacfgc [_gbef ]{(Row {_ddabd ._ccaaf ,_ddabd ,_cbgd ._bcgbg }).renumberAs (_bacfgc [_gbef ]);
-};};};
-
-// TableColumn is a single column within a Table.
-type TableColumn struct{_cedaf *_acdd .CT_TableColumn };
+// DefinedName is a named range, formula, etc.
+type DefinedName struct{_fbca *_bb .CT_DefinedName };
 
 // EvenHeaderRaw returns the raw &-code even-page header string.
-func (_efeb HeaderFooter )EvenHeaderRaw ()string {if _gdee :=_efeb ._geaf .HeaderFooter ;_gdee !=nil {return _gdba (_gdee .EvenHeader );};return "";};func (_ccaa Fill )SetPatternFill ()PatternFill {if _ccaa ._cgdf .FillChoice ==nil {_ccaa ._cgdf .FillChoice =_acdd .NewCT_FillChoice ();
-};_ccaa ._cgdf .FillChoice .GradientFill =nil ;_ccaa ._cgdf .FillChoice .PatternFill =_acdd .NewCT_PatternFill ();_ccaa ._cgdf .FillChoice .PatternFill .PatternTypeAttr =_acdd .ST_PatternTypeSolid ;return PatternFill {_ccaa ._cgdf .FillChoice .PatternFill ,_ccaa ._cgdf };
-};func (_dgggb *Sheet )fillSharedGroups (_dbffd *evalContext ,_bbbf _aeb .Evaluator ,_aeaf bool ){for _ ,_adbc :=range _dgggb .Rows (){for _ ,_gagce :=range _adbc .ExistingCells (){_faga :=_gagce .X ().F ;if _faga ==nil ||_faga .SiAttr ==nil ||!_dbeec (_gagce .X (),*_faga .SiAttr ){continue ;
-};_fcee ,_ecae :=_dbffd ._gcc .find (_dgggb ,*_faga .SiAttr );if !_ecae ||_fcee ._beea !=_gagce .X (){continue ;};_egee :=_bbbf ;if !_aeaf {_egee =_aeb .NewEvaluator ();};if _dbffd .readsDown (_fcee ){_dbffd .fillSharedUp (_fcee ,*_faga .SiAttr ,_egee ,_bbbf ,nil );
-}else {_dbffd .fillShared (_fcee ,*_faga .SiAttr ,_egee ,_bbbf ,nil );};};};};func (_fbdfe *Sheet )slideCellsLeft (_bcfg []*_acdd .CT_Cell )[]*_acdd .CT_Cell {for _ ,_befc :=range _bcfg {_eeda ,_deaef :=_bdd .ParseCellReference (*_befc .RAttr );if _deaef !=nil {return _bcfg ;
-};_fagab :=_eeda .ColumnIdx -1;_efaeb :=_bdd .IndexToColumn (_fagab )+_df .Sprintf ("\u0025\u0064",_eeda .RowIdx );_befc .RAttr =&_efaeb ;};return _bcfg ;};func (_gbgc Sheet )validateSheetNames ()error {_cefbb :=len ([]rune (_gbgc .Name ()));if _cefbb > 31{return _df .Errorf ("\u0073\u0068\u0065\u0065\u0074 \u006e\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073 \u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0069\u0073\u0020\u00331",_gbgc .Name (),_cefbb );
-};return nil ;};
+func (_fdbd HeaderFooter )EvenHeaderRaw ()string {if _bgf :=_fdbd ._febfd .HeaderFooter ;_bgf !=nil {return _dfgg (_bgf .EvenHeader );};return "";};
+
+// Index returns the index of the border for use with a cell style.
+func (_ffa Border )Index ()uint32 {for _agd ,_ggc :=range _ffa ._acb .Border {if _ggc ==_ffa ._dfbf {return uint32 (_agd );};};return 0;};const (_bcacb ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061tGe\u006e\u0065\u0072\u0061\u006cS\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0057\u0068\u006f\u006ce\u004e\u0075\u006d\u0062\u0065\u0072\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0032\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0034";
+_gdee ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074P\u0065\u0072\u0063\u0065\u006e\u0074\u0053\u0074\u0061nd\u0061r\u0064F\u006fr\u006d\u0061\u0074\u0031\u0030\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0031\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0031\u0032\u0053\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0033\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061\u0074\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046o\u0072\u006d\u0061\u0074\u00315\u0053\u0074\u0061\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0037S\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0038\u0053\u0074\u0061n\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0054\u0069\u006d\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00320\u0053\u0074a\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0032\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061t\u0065\u0054\u0069\u006d\u0065";
+_aefb ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0033\u0037\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0038\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00339\u0053\u0074\u0061\u006e\u0064\u0061r\u0064\u0046o\u0072\u006da\u00744\u0030";
+_dgffg ="\u0053t\u0061\u006e\u0064a\u0072\u0064\u0046o\u0072ma\u0074\u0034\u0035\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0037\u0053ta\u006ed\u0061\u0072\u0064\u0046\u006f\u0072m\u0061\u0074\u0034\u0038\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0034\u0039";
+);func (_gcff *Workbook )padSheetSlots (){if _gcff ._cddfa ==nil ||_gcff ._cddfa .Sheets ==nil {return ;};for len (_gcff ._fcab )< len (_gcff ._cddfa .Sheets .Sheet ){_gcff ._fcab =append (_gcff ._fcab ,nil );};for len (_gcff ._fbdgc )< len (_gcff ._fcab ){_gcff ._fbdgc =append (_gcff ._fbdgc ,_cc .NewRelationships ());
+};for len (_gcff ._dgage )< len (_gcff ._fcab ){_gcff ._dgage =append (_gcff ._dgage ,nil );};};func _dcgb (_dgag string )(int64 ,bool ){if !_fcgg .MatchString (_dgag ){return 0,false ;};return int64 (_ce .ColumnToIndex (_dgag )),true ;};
+
+// SetMaxLength sets the maximum bar length in percent.
+func (_cfgb DataBarScale )SetMaxLength (l uint32 ){_cfgb ._eaabb .MaxLengthAttr =_b .Uint32 (l )};func (_gbgb PatternFill )SetBgColor (c _de .Color ){_gbgb ._baccf .BgColor =_bb .NewCT_Color ();_gbgb ._baccf .BgColor .RgbAttr =c .AsRGBAString ();};
+
+// Orientation returns the printed page orientation.
+func (_bgdf PageSetup )Orientation ()Orientation {if _eadd :=_bgdf ._gbac .PageSetup ;_eadd !=nil {switch _eadd .OrientationAttr {case _bb .ST_OrientationPortrait :return OrientationPortrait ;case _bb .ST_OrientationLandscape :return OrientationLandscape ;
+};};return OrientationDefault ;};type outlineAxis int ;
+
+// ErrorMessage returns the error alert title and body.
+func (_ddbcb DataValidation )ErrorMessage ()(_bffd ,_faa string ){return _facb (_ddbcb ._dgba .ErrorTitleAttr ),_facb (_ddbcb ._dgba .ErrorAttr );};func (_fcbab *Sheet )recalculate (_fcfdd bool ){_efgf :=_fbg .NewEvaluator ();_bafgb :=_gegd (_fcbab );_fcbab .fillSharedGroups (_bafgb ,_efgf ,_fcfdd );
+for _ ,_fcfde :=range _fcbab .Rows (){for _ ,_bdea :=range _fcfde .ExistingCells (){if _bdea .X ().F !=nil {_efgfc :=_bdea .X ().F .Content ;if _bdea .X ().F .TAttr ==_bb .ST_CellFormulaTypeShared &&len (_efgfc )==0{continue ;};var _fdgg sharedAnchor ;
+_addgf :=false ;if _ggdf :=_bdea .X ().F ;_ggdf .TAttr ==_bb .ST_CellFormulaTypeShared &&_ggdf .SiAttr !=nil {var _eedag bool ;_fdgg ,_eedag =_bafgb ._ffg .find (_fcbab ,*_ggdf .SiAttr );_addgf =_eedag &&_fdgg ._fcbf ==_bdea .X ();};_acdf :=_addgf &&_bafgb .readsDown (_fdgg );
+_egfgb :=_efgf .Eval (_bafgb ,_efgfc );if _egfgb .Type ==_fbg .ResultTypeError {_gag .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u006c\u0075\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073",_efgfc ,_egfgb .ErrorMessage );
+};if _fbgc :=_bdea .X ().F ;_fbgc .TAttr ==_bb .ST_CellFormulaTypeShared &&_fbgc .RefAttr !=nil {if _fbgc .SiAttr ==nil {_dggb (_bdea .X (),_egfgb );continue ;};if _addgf &&_fdgg ._edcc {_efgf .SetCache (_bafgb .cellKey (_fdgg ._abc ,_fdgg ._gdad ),_egfgb );
+_fcbab .setShared (_fdgg ,_egfgb ,_bafgb ,_efgf ,_fcfdd ,_acdf );continue ;}else if _addgf {_gag .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0069\u006e\u0020\u0073\u0068\u0061\u0072\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065 \u0025\u0073\u0020\u006f\u0066\u0020\u0025\u0073",*_fbgc .RefAttr ,_bdea .Reference ());
+};};_eedff :=_egfgb .AsString ();_dggb (_bdea .X (),_eedff );if _bdea .X ().F .TAttr ==_bb .ST_CellFormulaTypeArray {if _eedff .Type ==_fbg .ResultTypeArray {_fcbab .setArray (_bdea .Reference (),_eedff );}else if _eedff .Type ==_fbg .ResultTypeList {_fcbab .setList (_bdea .Reference (),_eedff );
+};};};};};};type sharedAnchors struct{_bbgb _ba .Mutex ;_edbd map[*_bb .Worksheet ]map[uint32 ]sharedAnchor ;_bbgfb map[*_bb .CT_CellFormula ]readsDown ;};
+
+// AddFormatValue adds a format value (databars require two).
+func (_dcfd DataBarScale )AddFormatValue (t _bb .ST_CfvoType ,val string ){_fafb :=_bb .NewCT_Cfvo ();_fafb .TypeAttr =t ;_fafb .ValAttr =_b .String (val );_dcfd ._eaabb .Cfvo =append (_dcfd ._eaabb .Cfvo ,_fafb );};
+
+// Epoch returns the point at which the dates/times in the workbook are relative to.
+func (_cgbce *Workbook )Epoch ()_gg .Time {if _cgbce .Uses1904Dates (){_gg .Date (1904,1,1,0,0,0,0,_gg .UTC );};return _gg .Date (1899,12,30,0,0,0,0,_gg .UTC );};
+
+// SetVerticalAlignment places the run as superscript or subscript; use
+// sharedTypes.ST_VerticalAlignRunBaseline to reset.
+func (_gebgg RichTextRun )SetVerticalAlignment (v _gaf .ST_VerticalAlignRun ){_ffeb :=_gebgg .choice (func (_babgc *_bb .CT_RPrEltChoice )bool {return _babgc .VertAlign !=nil });_ffeb .VertAlign =&_bb .CT_VerticalAlignFontProperty {ValAttr :v };};
+
+// SetShowLastColumn toggles emphasized formatting on the last column.
+func (_fgafa Table )SetShowLastColumn (show bool ){_fgafa .ensureStyleInfo ().ShowLastColumnAttr =_b .Bool (show );};func (_adfe *Sheet )sheetIndex ()int {for _gbcec ,_bggabg :=range _adfe ._gdgee ._fcab {if _bggabg ==_adfe ._bcgg {return _gbcec ;};};return -1;
+};func (_dfbb HeaderFooter )ensure ()*_bb .CT_HeaderFooter {if _dfbb ._febfd .HeaderFooter ==nil {_dfbb ._febfd .HeaderFooter =_bb .NewCT_HeaderFooter ();};return _dfbb ._febfd .HeaderFooter ;};func (_ddcbg *Sheet )localDefinedName (_accb string )(DefinedName ,bool ){_ggge :=_ddcbg .sheetIndex ();
+if _ggge < 0||_ddcbg ._gdgee ._cddfa .DefinedNames ==nil {return DefinedName {},false ;};for _ ,_gaee :=range _ddcbg ._gdgee ._cddfa .DefinedNames .DefinedName {if _gaee .NameAttr ==_accb &&_gaee .LocalSheetIdAttr !=nil &&*_gaee .LocalSheetIdAttr ==uint32 (_ggge ){return DefinedName {_gaee },true ;
+};};return DefinedName {},false ;};
+
+// Column returns the cell column
+func (_dae Cell )Column ()(string ,error ){_bce ,_cdbe :=_ce .ParseCellReference (_dae .Reference ());if _cdbe !=nil {return "",_cdbe ;};return _bce .Column ,nil ;};func (_fbb *inProgress )startFill (_cggf string )bool {_fbb ._gbg .Lock ();defer _fbb ._gbg .Unlock ();
+if _ ,_adgd :=_fbb ._fgg [_cggf ];_adgd {return false ;};if _fbb ._fgg ==nil {_fbb ._fgg =map[string ]map[string ]_fbg .Result {};};_fbb ._fgg [_cggf ]=map[string ]_fbg .Result {};return true ;};
+
+// SheetText is an array of extracted text items which has some methods for representing extracted text from a sheet.
+type SheetText struct{Cells []CellText ;};
+
+// ColorScale colors a cell background based off of the cell value.
+type ColorScale struct{_ggf *_bb .CT_ColorScale };
+
+// Orientation is the printed page orientation.
+type Orientation byte ;
+
+// SetReference sets the regin of cells that the merged cell applies to.
+func (_acfff MergedCell )SetReference (ref string ){_acfff ._eeac .RefAttr =ref };func (_afdff Fill )Index ()uint32 {if _afdff ._ddg ==nil {return 0;};for _fbfc ,_bcecg :=range _afdff ._ddg .Fill {if _afdff ._dcgbb ==_bcecg {return uint32 (_fbfc );};};
+return 0;};func (_dbgbg *rowIndex )record (_fgcc []*_bb .CT_Row ){_dbgbg ._ccdd =len (_fgcc );if len (_fgcc )==0{_dbgbg ._ccgg ,_dbgbg ._ggaa =nil ,nil ;return ;};_dbgbg ._ccgg ,_dbgbg ._ggaa =_fgcc [0],_fgcc [len (_fgcc )-1];};
+
+// Prompt returns the input message title and body.
+func (_gdfe DataValidation )Prompt ()(_ccecf ,_ddac string ){return _facb (_gdfe ._dgba .PromptTitleAttr ),_facb (_gdfe ._dgba .PromptAttr );};
+
+// SetAllowBlank controls if blank values are accepted.
+func (_cbe DataValidation )SetAllowBlank (b bool ){_cbe ._dgba .AllowBlankAttr =_bdd (b )};
+
+// InsertRow inserts a new row into a spreadsheet at a particular row number.  This
+// row will now be the row number specified, and any rows after it will be renumbed.
+func (_babgb *Sheet )InsertRow (rowNum int )Row {_fcfb :=uint32 (rowNum );for _ ,_cace :=range _babgb .Rows (){if _cace ._begece .RAttr !=nil &&*_cace ._begece .RAttr >=_fcfb {*_cace ._begece .RAttr ++;for _ ,_ddebc :=range _cace .ExistingCells (){_agde ,_bfbdf :=_ce .ParseCellReference (_ddebc .Reference ());
+if _bfbdf !=nil {continue ;};_agde .RowIdx ++;_ddebc ._bde .RAttr =_b .String (_agde .String ());};};};for _ ,_ccgd :=range _babgb .Rows (){for _ ,_beged :=range _ccgd .ExistingCells (){_gbfc :=_beged ._bde .F ;if _gbfc ==nil ||_gbfc .TAttr !=_bb .ST_CellFormulaTypeShared ||_gbfc .RefAttr ==nil {continue ;
+};_gcgc ,_efeg ,_aaae :=_ce .ParseRangeReference (*_gbfc .RefAttr );if _aaae !=nil {continue ;};if _gcgc .RowIdx >=_fcfb {_gcgc .RowIdx ++;};if _efeg .RowIdx >=_fcfb {_efeg .RowIdx ++;};_gbfc .RefAttr =_b .String (_gc .Sprintf ("\u0025\u0073\u003a%\u0073",_gcgc ,_efeg ));
+};};for _ ,_cccf :=range _babgb .MergedCells (){_cgebd ,_abbeb ,_cgf :=_ce .ParseRangeReference (_cccf .Reference ());if _cgf !=nil {continue ;};if int (_cgebd .RowIdx )>=rowNum {_cgebd .RowIdx ++;};if int (_abbeb .RowIdx )>=rowNum {_abbeb .RowIdx ++;};
+_bbdf :=_gc .Sprintf ("\u0025\u0073\u003a%\u0073",_cgebd ,_abbeb );_cccf .SetReference (_bbdf );};return _babgb .AddNumberedRow (_fcfb );};
+
+// CellReference returns the cell reference within a sheet that a comment refers
+// to (e.g. "A1")
+func (_bcfg Comment )CellReference ()string {return _bcfg ._cbf .RefAttr };
+
+// HeaderFooter returns the print header/footer settings for the sheet. The underlying
+// element is created on first write; reading alone does not modify the sheet.
+func (_becff *Sheet )HeaderFooter ()HeaderFooter {return HeaderFooter {_becff ._bcgg }};var _fcgg =_bf .MustCompile ("\u005e[\u0041-\u005a\u0061\u002d\u007a\u005d\u007b\u0031\u002c\u0033\u007d\u0024");
+
+// X returns the inner wrapped XML type.
+func (_dabe Cell )X ()*_bb .CT_Cell {return _dabe ._bde };
+
+// LockPivotTables controls whether using pivot tables is locked.
+func (_bacce SheetProtection )LockPivotTables (b bool ){_ecg (&_bacce ._ddfdd .PivotTablesAttr ,b ,true )};func (_eabf RichTextRun )choice (_ebfb func (*_bb .CT_RPrEltChoice )bool )*_bb .CT_RPrEltChoice {if _agec :=_eabf .findChoice (_ebfb );_agec !=nil {return _agec ;
+};_eabf .ensureRpr ();_becf :=&_bb .CT_RPrEltChoice {};_eabf ._ecdce .RPr .RPrEltChoice =append (_eabf ._ecdce .RPr .RPrEltChoice ,_becf );return _becf ;};func (_fafg Sheet )IsValid ()bool {return _fafg ._bcgg !=nil };func (_cfbd Row )maxColumnIdx ()(uint32 ,bool ){_debgf ,_gbce :=uint32 (0),false ;
+_cfbd .resolveImplicitCellRefs ();for _ ,_ecffg :=range _cfbd ._begece .C {if _ecffg .RAttr ==nil {continue ;};_dbdff ,_degb :=_ce .ParseCellReference (*_ecffg .RAttr );if _degb !=nil {continue ;};if !_gbce ||_dbdff .ColumnIdx > _debgf {_debgf ,_gbce =_dbdff .ColumnIdx ,true ;
+};};return _debgf ,_gbce ;};
+
+// SetWidthCells sets the height the anchored object by moving the right hand
+// side. It is not compatible with SetWidth.
+func (_eegc TwoCellAnchor )SetWidthCells (w int32 ){_cfdg :=_eegc .TopLeft ();_ebbee :=_eegc .BottomRight ();_ebbee .SetCol (_cfdg .Col ()+w );};
+
+// SetFitToHeight fits printing to a number of pages vertically, enabling fit-to-page mode.
+func (_ebfg PageSetup )SetFitToHeight (pages uint32 ){_ebfg .ensure ().FitToHeightAttr =_b .Uint32 (pages );_ebfg .setFitToPage (true );};
+
+// DVCompareOp is a comparison operator for a data validation rule.
+type DVCompareOp byte ;
+
+// SetActiveSheet sets the active sheet which will be the tab displayed when the
+// spreadsheet is initially opened.
+func (_gbbbb *Workbook )SetActiveSheet (s Sheet ){for _ddcbga ,_gfbb :=range _gbbbb ._fcab {if s ._bcgg ==_gfbb {_gbbbb .SetActiveSheetIndex (uint32 (_ddcbga ));};};};
+
+// Validate attempts to validate the structure of a workbook.
+func (_cegcg *Workbook )Validate ()error {if _cegcg ==nil ||_cegcg ._cddfa ==nil {return _bg .New ("\u0077o\u0072\u006bb\u006f\u006f\u006b\u0020n\u006f\u0074\u0020i\u006e\u0069\u0074\u0069\u0061\u006c\u0069\u007a\u0065d \u0063\u006f\u0072r\u0065\u0063t\u006c\u0079\u002c\u0020\u006e\u0069l\u0020\u0062a\u0073\u0065");
+};_bcfad :=uint32 (0);for _ ,_dfddg :=range _cegcg ._cddfa .Sheets .Sheet {if _dfddg .SheetIdAttr > _bcfad {_bcfad =_dfddg .SheetIdAttr ;};};if _bcfad !=uint32 (len (_cegcg ._fcab )){return _gc .Errorf ("\u0066\u006f\u0075\u006e\u0064\u0020%\u0064\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0020\u0064\u0065\u0073\u0063\u0072\u0069\u0070\u0074i\u006f\u006e\u0073\u0020\u0061\u006e\u0064\u0020\u0025\u0064\u0020\u0077\u006f\u0072k\u0073h\u0065\u0065\u0074\u0073",_bcfad ,len (_cegcg ._fcab ));
+};_adaa :=map[string ]struct{}{};for _dcbbg ,_gfge :=range _cegcg ._cddfa .Sheets .Sheet {_feab :=Sheet {_cegcg ,_gfge ,_cegcg ._fcab [_dcbbg ]};if _ ,_aggec :=_adaa [_feab .Name ()];_aggec {return _gc .Errorf ("\u0077\u006f\u0072k\u0062\u006f\u006f\u006b\u002f\u0053\u0068\u0065\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u0068\u0061\u0073\u0020\u0064\u0075\u0070\u006c\u0069\u0063\u0061\u0074\u0065\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027",_dcbbg ,_feab .Name ());
+};_adaa [_feab .Name ()]=struct{}{};if _geba :=_cegcg .checkWorksheet (_dcbbg ,"\u0073\u0061\u0076\u0065");_geba !=nil {return _geba ;};if _cgdff :=_feab .ValidateWithPath (_gc .Sprintf ("\u0077o\u0072k\u0062\u006f\u006f\u006b\u002fS\u0068\u0065e\u0074\u005b\u0025\u0064\u005d",_dcbbg ));
+_cgdff !=nil {return _cgdff ;};if _gdbgd :=_feab .Validate ();_gdbgd !=nil {return _gdbgd ;};};return nil ;};
 
 // SetCellReference sets the cell reference within a sheet that a comment refers
 // to (e.g. "A1")
-func (_eabb Comment )SetCellReference (cellRef string ){_eabb ._gffa .RefAttr =cellRef };func (_fdfea *groupProbe )Sheet (name string )_aeb .Context {if name ==_fdfea ._fbd .Name (){return _fdfea ;};return _aeb .InvalidReferenceContext ;};
+func (_aaa Comment )SetCellReference (cellRef string ){_aaa ._cbf .RefAttr =cellRef };var _gfcg []string =[]string {"\u007a\u0068\u002dH\u004b","\u007a\u0068\u002dM\u004f","\u007a\u0068\u002dC\u004e","\u007a\u0068\u002dS\u0047","\u007a\u0068\u002dT\u0057","\u006a\u0061\u002dJ\u0050","\u006b\u006f\u002dK\u0052"};
+func (_aafbd *Sheet )fillSharedGroups (_fedb *evalContext ,_cbgd _fbg .Evaluator ,_eaee bool ){for _ ,_bddb :=range _aafbd .Rows (){for _ ,_baaa :=range _bddb .ExistingCells (){_gefdf :=_baaa .X ().F ;if _gefdf ==nil ||_gefdf .SiAttr ==nil ||!_gcb (_baaa .X (),*_gefdf .SiAttr ){continue ;
+};_gbcdd ,_fbed :=_fedb ._ffg .find (_aafbd ,*_gefdf .SiAttr );if !_fbed ||_gbcdd ._fcbf !=_baaa .X (){continue ;};_gaef :=_cbgd ;if !_eaee {_gaef =_fbg .NewEvaluator ();};if _fedb .readsDown (_gbcdd ){_fedb .fillSharedUp (_gbcdd ,*_gefdf .SiAttr ,_gaef ,_cbgd ,nil );
+}else {_fedb .fillShared (_gbcdd ,*_gefdf .SiAttr ,_gaef ,_cbgd ,nil );};};};};
 
-// Location returns the in-workbook target ('Sheet2'!A1 or a defined name),
-// or "" for an external link.
-func (_bfaf Hyperlink )Location ()string {return _gga (_bfaf ._dbfd .LocationAttr )};
-
-// MaxColumnIdx returns the max used column of the sheet.
-func (_dgbb Sheet )MaxColumnIdx ()uint32 {_gdag :=uint32 (0);for _ ,_cgab :=range _dgbb .Rows (){if _gbgaf ,_cdad :=_cgab .maxColumnIdx ();_cdad &&_gbgaf > _gdag {_gdag =_gbgaf ;};};return _gdag ;};var _bgca =_d .RelativeFilename (_d .DocTypeSpreadsheet ,_d .OfficeDocumentType ,_d .SharedStringsType ,0);
-const (_defb ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061tGe\u006e\u0065\u0072\u0061\u006cS\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0057\u0068\u006f\u006ce\u004e\u0075\u006d\u0062\u0065\u0072\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0032\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0034";
-_agga ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074P\u0065\u0072\u0063\u0065\u006e\u0074\u0053\u0074\u0061nd\u0061r\u0064F\u006fr\u006d\u0061\u0074\u0031\u0030\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0031\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064F\u006f\u0072\u006d\u0061\u0074\u0031\u0032\u0053\u0074a\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0033\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061\u0074\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046o\u0072\u006d\u0061\u0074\u00315\u0053\u0074\u0061\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0037S\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0031\u0038\u0053\u0074\u0061n\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0054\u0069\u006d\u0065\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00320\u0053\u0074a\u006e\u0064a\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0032\u0031\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0044\u0061t\u0065\u0054\u0069\u006d\u0065";
-_dbca ="\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0033\u0037\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006da\u0074\u0033\u0038\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u00339\u0053\u0074\u0061\u006e\u0064\u0061r\u0064\u0046o\u0072\u006da\u00744\u0030";
-_dbae ="\u0053t\u0061\u006e\u0064a\u0072\u0064\u0046o\u0072ma\u0074\u0034\u0035\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0036\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061\u0074\u0034\u0037\u0053ta\u006ed\u0061\u0072\u0064\u0046\u006f\u0072m\u0061\u0074\u0034\u0038\u0053t\u0061\u006e\u0064\u0061\u0072\u0064\u0046\u006f\u0072\u006d\u0061t\u0034\u0039";
-);
-
-// X returns the inner wrapped XML type.
-func (_cefa WorkbookProtection )X ()*_acdd .CT_WorkbookProtection {return _cefa ._gbaa };func (_dfg RichTextRun )choice (_addg func (*_acdd .CT_RPrEltChoice )bool )*_acdd .CT_RPrEltChoice {if _gcfab :=_dfg .findChoice (_addg );_gcfab !=nil {return _gcfab ;
-};_dfg .ensureRpr ();_cda :=&_acdd .CT_RPrEltChoice {};_dfg ._faa .RPr .RPrEltChoice =append (_dfg ._faa .RPr .RPrEltChoice ,_cda );return _cda ;};
-
-// X returns the inner wrapped XML type.
-func (_gac ConditionalFormattingRule )X ()*_acdd .CT_CfRule {return _gac ._aggf };var _cgee =[...]uint8 {0,18,37};
-
-// GetSheet returns a sheet by name, or an error if a sheet by the given name
-// was not found.
-func (_ggeda *Workbook )GetSheet (name string )(Sheet ,error ){for _ ,_caedd :=range _ggeda .Sheets (){if _caedd .Name ()==name {return _caedd ,nil ;};};return Sheet {},ErrorNotFound ;};var ErrOutlineLevelExceeded =_fff .New ("\u006f\u0075\u0074\u006ci\u006e\u0065\u0020\u006c\u0065\u0076\u0065\u006c\u0020\u0077o\u0075l\u0064\u0020\u0065\u0078\u0063\u0065\u0065d\u0020\u0037");
+// Fonts returns the list of fonts defined in the stylesheet.
+func (_ffdd StyleSheet )Fonts ()[]Font {_gacba :=[]Font {};for _ ,_eceae :=range _ffdd ._aecfb .Fonts .Font {_gacba =append (_gacba ,Font {_eceae ,_ffdd ._aecfb });};return _gacba ;};func (_deaee *rowIndex )invalidate (){_deaee ._eagb .Lock ();defer _deaee ._eagb .Unlock ();
+_deaee ._dccc ,_deaee ._afdbd ,_deaee ._gcgbc ,_deaee ._ccgg ,_deaee ._ggaa =false ,false ,nil ,nil ,nil ;};func (_gabg *Sheet )commentDrawing ()*_ea .Container {_agag :=_gabg .sheetIndex ();if _agag < 0||_gabg ._bcgg .LegacyDrawing ==nil {return nil ;
+};_abec :=_gabg ._gdgee .vmlDrawingIndex (_gabg ._gdgee ._fbdgc [_agag ].GetTargetByRelIdAndType (_gabg ._bcgg .LegacyDrawing .IdAttr ,_b .VMLDrawingType ));if _abec < 0{return nil ;};return _gabg ._gdgee ._ggdgd [_abec ];};func NewFills ()Fills {return Fills {_bb .NewCT_Fills ()}};
 
 
-// Name returns the name of the table.
-func (_bgag Table )Name ()string {if _bgag ._dbfa .NameAttr !=nil {return *_bgag ._dbfa .NameAttr ;};return "";};
+// SetColOffset sets the column offset of the two cell anchor.
+func (_acggc TwoCellAnchor )SetColOffset (m _bdb .Distance ){_egeab :=m -_acggc .TopLeft ().ColOffset ();_acggc .TopLeft ().SetColOffset (m );_acggc .BottomRight ().SetColOffset (_acggc .BottomRight ().ColOffset ()+_egeab );};func (_agab *Workbook )dropRowIndex (_caed *_bb .Worksheet ){_agab ._aeda ._ecdae .Delete (_caed )};
 
-// SetTopLeft sets the top left visible cell after the split.
-func (_cddad SheetView )SetTopLeft (cellRef string ){_cddad .ensurePane ();_cddad ._deff .Pane .TopLeftCellAttr =&cellRef ;};
 
-// HeaderRaw returns the raw &-code page header string.
-func (_bgcg HeaderFooter )HeaderRaw ()string {if _ffce :=_bgcg ._geaf .HeaderFooter ;_ffce !=nil {return _gdba (_ffce .OddHeader );};return "";};func (_gge Border )SetDiagonal (style _acdd .ST_BorderStyle ,c _db .Color ,up ,down bool ){if _gge ._bda .Diagonal ==nil {_gge ._bda .Diagonal =_acdd .NewCT_BorderPr ();
-};_gge ._bda .Diagonal .Color =_acdd .NewCT_Color ();_gge ._bda .Diagonal .Color .RgbAttr =c .AsRGBAString ();_gge ._bda .Diagonal .StyleAttr =style ;if up {_gge ._bda .DiagonalUpAttr =_d .Bool (true );};if down {_gge ._bda .DiagonalDownAttr =_d .Bool (true );
-};};
+// GroupColumns groups columns from through to (1-based, inclusive) one outline
+// level deeper, following the GroupRows conventions with the summary column
+// right of the group when SummaryRight is true and left of it otherwise.
+// Column definitions crossing the range boundaries are split so the level
+// applies only to the range.
+func (_cbbg *Sheet )GroupColumns (from ,to uint32 ,collapsed bool )error {if from ==0||from > to ||to > _ececc {return _gc .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025d\u002d\u0025\u0064",from ,to );
+};for _ ,_aeecf :=range _cbbg ._bcgg .Cols {for _ ,_bggf :=range _aeecf .Col {if _bggf .MinAttr <=to &&_bggf .MaxAttr >=from &&_bggf .OutlineLevelAttr !=nil &&*_bggf .OutlineLevelAttr >=MaxOutlineLevel {return ErrOutlineLevelExceeded ;};};};_cagc :=uint8 (0);
+for _ ,_cegd :=range _cbbg .columnRange (from ,to ){_efdg :=uint8 (1);if _cegd .OutlineLevelAttr !=nil {_efdg =*_cegd .OutlineLevelAttr +1;};_cegd .OutlineLevelAttr =_b .Uint8 (_efdg );if _efdg > _cagc {_cagc =_efdg ;};if collapsed {_cegd .HiddenAttr =_b .Bool (true );
+};};if collapsed {_adgb :=uint32 (0);if _cbbg .SummaryRight (){if to < _ececc {_adgb =to +1;};}else if from > 1{_adgb =from -1;};if _adgb !=0{_cbbg .columnRange (_adgb ,_adgb )[0].CollapsedAttr =_b .Bool (true );};};_cbbg .raiseOutlineLevel (_fgec ,_cagc );
+return nil ;};
 
-// InitializeDefaults initializes a border to its defaulte empty values.
-func (_cfe Border )InitializeDefaults (){_cfe ._bda .Left =_acdd .NewCT_BorderPr ();_cfe ._bda .Bottom =_acdd .NewCT_BorderPr ();_cfe ._bda .Right =_acdd .NewCT_BorderPr ();_cfe ._bda .Top =_acdd .NewCT_BorderPr ();_cfe ._bda .Diagonal =_acdd .NewCT_BorderPr ();
+// SortOrder is a column sort order.
+//
+//go:generate stringer -type=SortOrder
+type SortOrder byte ;func (_bcdd *Workbook )namePartsByPosition (){_cefgb :=_b .DocTypeSpreadsheet ;var _dbfgb []string ;_ebgcd :=map[string ]string {};for _dbgffe :=range _bcdd ._fcab {if _bcdd ._fcab [_dbgffe ]==nil {continue ;};if _geafc :=_bcdd ._cbebf .GetByRelId (_bcdd ._cddfa .Sheets .Sheet [_dbgffe ].IdAttr );
+_geafc .X ()!=nil {_geafc .SetTarget (_b .RelativeFilename (_cefgb ,_b .OfficeDocumentType ,_b .WorksheetType ,_dbgffe +1));};_caae :="\u002f"+_b .AbsoluteFilename (_cefgb ,_b .WorksheetType ,_dbgffe +1);_dbfgb =append (_dbfgb ,_caae );_ebgcd [_caae ]=_b .WorksheetContentType ;
+if _bcdd ._dgage [_dbgffe ]==nil {continue ;};for _ ,_ddcgb :=range _bcdd ._fbdgc [_dbgffe ].Relationships (){if _ddcgb .Type ()==_b .CommentsType {_ddcgb .SetTarget (_b .RelativeFilename (_cefgb ,_b .WorksheetType ,_b .CommentsType ,_dbgffe +1));};};_caae ="\u002f"+_b .AbsoluteFilename (_cefgb ,_b .CommentsType ,_dbgffe +1);
+_dbfgb =append (_dbfgb ,_caae );_ebgcd [_caae ]=_b .CommentsContentType ;};_gaaec :=map[string ]bool {};for _ ,_dgffgd :=range _bcdd .ExtraFiles {_gaaec ["\u002f"+_ga .ToLower (_dgffgd .ZipPath )]=true ;};_ffbd :=_bcdd .ContentTypes .X ();_fecf :=_ffbd .TypesChoice [:0];
+for _ ,_abcba :=range _ffbd .TypesChoice {if _aedae :=_abcba .Override ;_aedae !=nil &&(_aedae .ContentTypeAttr ==_b .WorksheetContentType ||_aedae .ContentTypeAttr ==_b .CommentsContentType ){if _gaaec [_ga .ToLower (_aedae .PartNameAttr )]{_fecf =append (_fecf ,_abcba );
+continue ;};if _ebgcd [_aedae .PartNameAttr ]!=_aedae .ContentTypeAttr {continue ;};delete (_ebgcd ,_aedae .PartNameAttr );};_fecf =append (_fecf ,_abcba );};_ffbd .TypesChoice =_fecf ;for _ ,_ddda :=range _dbfgb {if _aegf ,_ceeea :=_ebgcd [_ddda ];_ceeea {_bcdd .ContentTypes .AddOverride (_ddda ,_aegf );
+};};if len (_bcdd ._ggdgd )> 0{_bcdd .ContentTypes .EnsureDefault ("\u0076\u006d\u006c",_b .VMLDrawingContentType );};};
+
+// GetFormula returns the formula for a cell.
+func (_bbba Cell )GetFormula ()string {if _bbba ._bde .F !=nil {return _bbba ._bde .F .Content ;};return "";};func (_aeed Table )autoFilterRange ()string {_ddef :=_aeed ._cdda .RefAttr ;if _aeed ._cdda .TotalsRowCountAttr ==nil ||*_aeed ._cdda .TotalsRowCountAttr ==0{return _ddef ;
+};_gaec :=*_aeed ._cdda .TotalsRowCountAttr ;_ggeb ,_bbde ,_ccag :=_ce .ParseRangeReference (_ddef );if _ccag !=nil ||_bbde .RowIdx <=_ggeb .RowIdx +_gaec {return _ddef ;};_bbde .RowIdx -=_gaec ;return _gc .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_ce .IndexToColumn (_ggeb .ColumnIdx ),_ggeb .RowIdx ,_ce .IndexToColumn (_bbde .ColumnIdx ),_bbde .RowIdx );
 };
 
-// SetFooter sets the distance from the page edge to the footer, in inches.
-func (_bcab PageMargins )SetFooter (inches float64 ){_bcab .ensure ().FooterAttr =inches };
+// New constructs a new workbook.
+func New ()*Workbook {_fgcb :=&Workbook {_aeda :&rowIndexes {}};_fgcb ._cddfa =_bb .NewWorkbook ();_fgcb .AppProperties =_cc .NewAppProperties ();_fgcb .CoreProperties =_cc .NewCoreProperties ();_fgcb .StyleSheet =NewStyleSheet (_fgcb );_fgcb .Rels =_cc .NewRelationships ();
+_fgcb ._cbebf =_cc .NewRelationships ();_fgcb .Rels .AddRelationship (_b .RelativeFilename (_b .DocTypeSpreadsheet ,"",_b .ExtendedPropertiesType ,0),_b .ExtendedPropertiesType );_fgcb .Rels .AddRelationship (_b .RelativeFilename (_b .DocTypeSpreadsheet ,"",_b .CorePropertiesType ,0),_b .CorePropertiesType );
+_fgcb .Rels .AddRelationship (_b .RelativeFilename (_b .DocTypeSpreadsheet ,"",_b .OfficeDocumentType ,0),_b .OfficeDocumentType );_fgcb ._cbebf .AddRelationship (_b .RelativeFilename (_b .DocTypeSpreadsheet ,_b .OfficeDocumentType ,_b .StylesType ,0),_b .StylesType );
+_fgcb .ContentTypes =_cc .NewContentTypes ();_fgcb .ContentTypes .AddDefault ("\u0076\u006d\u006c",_b .VMLDrawingContentType );_fgcb .ContentTypes .AddOverride (_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .OfficeDocumentType ,0),"\u0061\u0070\u0070\u006c\u0069c\u0061\u0074\u0069\u006f\u006e\u002fv\u006e\u0064\u002e\u006f\u0070\u0065\u006ex\u006d\u006c\u0066o\u0072\u006d\u0061\u0074s\u002d\u006f\u0066\u0066\u0069\u0063e\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u002e\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068e\u0065\u0074\u006d\u006c\u002e\u0073\u0068\u0065\u0065\u0074\u002e\u006d\u0061\u0069\u006e\u002b\u0078\u006d\u006c");
+_fgcb .ContentTypes .AddOverride (_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .StylesType ,0),_b .SMLStyleSheetContentType );_fgcb .SharedStrings =NewSharedStrings ();_fgcb .ContentTypes .AddOverride (_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .SharedStringsType ,0),_b .SharedStringsContentType );
+_fgcb ._cbebf .AddRelationship (_b .RelativeFilename (_b .DocTypeSpreadsheet ,_b .OfficeDocumentType ,_b .SharedStringsType ,0),_b .SharedStringsType );return _fgcb ;};
 
-// SetBold causes the text to be displayed in bold.
-func (_aegg RichTextRun )SetBold (b bool ){_eacb :=_aegg .choice (func (_fdff *_acdd .CT_RPrEltChoice )bool {return _fdff .B !=nil });_eacb .B =&_acdd .CT_BooleanProperty {ValAttr :_d .Bool (b )};};
+// SetWidth is a no-op.
+func (_dddga TwoCellAnchor )SetWidth (w _bdb .Distance ){};
 
-// SetHeightCells sets the height the anchored object by moving the bottom.  It
-// is not compatible with SetHeight.
-func (_bfgcd TwoCellAnchor )SetHeightCells (h int32 ){_bfgcd .SetHeight (0);_dgdba :=_bfgcd .TopLeft ();_cggdf :=_bfgcd .BottomRight ();_cggdf .SetRow (_dgdba .Row ()+h );};
+// Cell returns the actual cell behind the merged region
+func (_aefe MergedCell )Cell ()Cell {_faae :=_aefe .Reference ();if _gffa :=_ga .Index (_aefe .Reference (),"\u003a");_gffa !=-1{_faae =_faae [0:_gffa ];return _aefe ._dbbe .Cell (_faae );};return Cell {};};
 
-// RowPageBreaks returns the 1-based rows above which manual page breaks are set.
-func (_ecdf *Sheet )RowPageBreaks ()[]uint32 {return _efgf (_ecdf ._edcg .RowBreaks )};
+// TopLeft returns the CellMaker for the top left corner of the anchor.
+func (_cbecd TwoCellAnchor )TopLeft ()CellMarker {return CellMarker {_cbecd ._bfaf .From }};type Fill struct{_dcgbb *_bb .CT_Fill ;_ddg *_bb .CT_Fills ;};func (_faeb *Sheet )setLocalDefinedName (_gaeeb ,_ecgea string ){_fgcfc :=_faeb .sheetIndex ();if _fgcfc < 0{return ;
+};if _cbfe ,_ebdga :=_faeb .localDefinedName (_gaeeb );_ebdga {_cbfe .SetContent (_ecgea );return ;};_fedde :=_faeb ._gdgee .AddDefinedName (_gaeeb ,_ecgea );_fedde .SetLocalSheetID (uint32 (_fgcfc ));};
+
+// CopySheetByName copies the existing sheet with the name `name` and puts its copy with the name `copiedSheetName`.
+func (_bccd *Workbook )CopySheetByName (name ,copiedSheetName string )(Sheet ,error ){_cceeb :=_bccd .sheetIndexByName (name );if _cceeb ==-1{return Sheet {},ErrorNotFound ;};return _bccd .CopySheet (_cceeb ,copiedSheetName );};
+
+// Type returns the type of the rule
+func (_cfeb ConditionalFormattingRule )Type ()_bb .ST_CfType {return _cfeb ._fdfa .TypeAttr };
+
+// SetCopies sets the number of copies to print.
+func (_ffcc PageSetup )SetCopies (n uint32 ){_ffcc .ensure ().CopiesAttr =_b .Uint32 (n )};
+
+// IsAutoFilterLocked reports whether using autofilters is locked (default true).
+func (_fagee SheetProtection )IsAutoFilterLocked ()bool {return _gf (_fagee ._ddfdd .AutoFilterAttr ,true );};func (_geeb *Sheet )setShared (_bddeg sharedAnchor ,_ddcfe _fbg .Result ,_bgad *evalContext ,_gfcb _fbg .Evaluator ,_fgdg ,_acgee bool ){_dede :=*_bddeg ._fcbf .F .SiAttr ;
+type follower struct{_bdegfd *_bb .CT_Cell ;_cdee string ;_gafd ,_gecg uint32 ;};var _bgede []follower ;for _acdgd :=range _geeb .rowsBetween (_bddeg ._efbf .RowIdx ,_bddeg ._aabd .RowIdx ){for _ ,_abcdc :=range _acdgd .ExistingCells (){_cgebc :=_abcdc .X ();
+if !_ebe (_cgebc ,_dede ){continue ;};_cdag ,_decc :=_ce .ParseCellReference (_abcdc .Reference ());if _decc !=nil ||!_bddeg .inRef (_cdag ){continue ;};_ddaag ,_cadd ,_bfcb :=_bddeg .offset (_cdag );if !_bfcb {_cgebc .TAttr =_bb .ST_CellTypeUnset ;_cgebc .V =nil ;
+continue ;};_bgede =append (_bgede ,follower {_cgebc ,_bgad .cellKey (_cdag .ColumnIdx ,_cdag .RowIdx ),_ddaag ,_cadd });};};for _fceeg :=range _bgede {if _acgee {_fceeg =len (_bgede )-1-_fceeg ;};_dggg :=_bgede [_fceeg ];var _abbde _fbg .Result ;var _cbgfd bool ;
+if _fgdg {_abbde ,_cbgfd =_gfcb .GetFromCache (_dggg ._cdee );};if !_cbgfd {_ddeeg :=_bgad ._febb .enter (_dggg ._cdee );_abbde =_gfcb .Eval (_bgad .withOffset (_dggg ._gafd ,_dggg ._gecg ),_bddeg ._fcbf .F .Content );if _ddeeg {_bgad ._febb .leave (_dggg ._cdee );
+};_gfcb .SetCache (_dggg ._cdee ,_abbde );};_dggb (_dggg ._bdegfd ,_abbde );};if _acgee &&!_fgdg {_ddcfe =_gfcb .Eval (_bgad ,_bddeg ._fcbf .F .Content );_gfcb .SetCache (_bgad .cellKey (_bddeg ._abc ,_bddeg ._gdad ),_ddcfe );};_dggb (_bddeg ._fcbf ,_ddcfe );
+};
+
+// Reference returns the cell reference (e.g. "A4"). This is not required,
+// however both unioffice and Excel will always set it.
+func (_cee Cell )Reference ()string {if _cee ._bde .RAttr !=nil {return *_cee ._bde .RAttr ;};return "";};
+
+// SetError sets the cell type to error and the value to the given error message.
+func (_ecb Cell )SetError (msg string ){_ecb .clearValue ();_ecb ._bde .V =_b .String (msg );_ecb ._bde .TAttr =_bb .ST_CellTypeE ;};
+
+// SetStyle sets the cell style for an entire column.
+func (_gbb Column )SetStyle (cs CellStyle ){_gbb ._gegb .StyleAttr =_b .Uint32 (cs .ensureIndex ())};func (_gfbc *Sheet )insertSortedRows (_dgcc ,_bgce []*_bb .CT_Row ){_gafa ,_gafc :=rowSeq {_edgfe :_dgcc }.window (_cggfc (_bgce [0]),_cggfc (_bgce [len (_bgce )-1]));
+_ageb :=make ([]*_bb .CT_Row ,0,len (_dgcc )+len (_bgce ));_ageb =append (_ageb ,_dgcc [:_gafa ]...);_bede :=_dgcc [_gafa :_gafc ];for len (_bede )> 0&&len (_bgce )> 0{if _cggfc (_bede [0])< _cggfc (_bgce [0]){_ageb =append (_ageb ,_bede [0]);_bede =_bede [1:];
+}else {_ageb =append (_ageb ,_bgce [0]);_bgce =_bgce [1:];};};_ageb =append (_ageb ,_bede ...);_ageb =append (_ageb ,_bgce ...);_gfbc ._bcgg .SheetData .Row =append (_ageb ,_dgcc [_gafc :]...);_gfbc .rowIndex ().recordSorted (_gfbc ._bcgg .SheetData .Row );
+};
+
+// SetRange sets the cell or range of cells that the validation should apply to.
+// It can be a single cell (e.g. "A1") or a range of cells (e.g. "A1:B5")
+func (_ace DataValidation )SetRange (cellRange string ){_ace ._dgba .SqrefAttr =_bb .ST_Sqref {cellRange }};
+
+// SetWidthCells is a no-op.
+func (_bfba OneCellAnchor )SetWidthCells (int32 ){};
+
+// LockFormatColumns controls whether formatting columns is locked.
+func (_gcggb SheetProtection )LockFormatColumns (b bool ){_ecg (&_gcggb ._ddfdd .FormatColumnsAttr ,b ,true );};func (_bfcf PageMargins )ensure ()*_bb .CT_PageMargins {if _bfcf ._gddc .PageMargins ==nil {_gfbg :=_bb .NewCT_PageMargins ();_gfbg .LeftAttr =_egdda ;
+_gfbg .RightAttr =_egdda ;_gfbg .TopAttr =_gbcd ;_gfbg .BottomAttr =_gbcd ;_gfbg .HeaderAttr =_gebf ;_gfbg .FooterAttr =_gebf ;_bfcf ._gddc .PageMargins =_gfbg ;};return _bfcf ._gddc .PageMargins ;};
+
+// SheetCount returns the number of sheets in the workbook, including sheets
+// that are not worksheets, such as chartsheets, as the sheet index taken by
+// RemoveSheet, CopySheet and DeepCopySheet counts them.
+func (_dgcfe Workbook )SheetCount ()int {return len (_dgcfe ._fcab )};
+
+// Validate validates the sheet, returning an error if it is found to be invalid.
+func (_ceee Sheet )Validate ()error {_fdcg :=[]func ()error {_ceee .validateRowCellNumbers ,_ceee .validateMergedCells ,_ceee .validateSheetNames ,_ceee .validateHeaderFooter };for _ ,_bcag :=range _fdcg {if _gaag :=_bcag ();_gaag !=nil {return _gaag ;
+};};return _ceee ._bcgg .Validate ();};func (_ggfc Font )removeChoice (_bdgab int ){_ggfc ._ecbce .FontChoice =_da .RemoveFont (_ggfc ._ecbce .FontChoice ,_bdgab );};
+
+// SaveToFile writes the workbook out to a file.
+func (_bcgdd *Workbook )SaveToFile (path string )error {return _bcgdd .SaveToFileWithOptions (path ,nil )};
+
+// SetShowErrorMessage controls whether the alert set with SetError is shown.
+// The text is kept either way; with the alert off Excel accepts any input.
+func (_gdff DataValidation )SetShowErrorMessage (show bool ){_gdff ._dgba .ShowErrorMessageAttr =_bdd (show );};
+
+// SetIcons sets the icon set to use for display.
+func (_cfdf IconScale )SetIcons (t _bb .ST_IconSetType ){_cfdf ._dgcb .IconSetAttr =t };
+
+// SetColorScale configures the rule as a color scale, removing existing
+// configuration.
+func (_bcc ConditionalFormattingRule )SetColorScale ()ColorScale {_bcc .clear ();_bcc .SetType (_bb .ST_CfTypeColorScale );_bcc ._fdfa .ColorScale =_bb .NewCT_ColorScale ();return ColorScale {_bcc ._fdfa .ColorScale };};
+
+// ReadWithOptions reads a workbook, decrypting it first when opts.Password is
+// set. See OpenWithOptions for the supported schemes and errors.
+func ReadWithOptions (r _dc .ReaderAt ,size int64 ,opts *_ae .OpenOptions )(*Workbook ,error ){if opts !=nil &&opts .Password !=""{if _db .IsCompoundFile (r ){_ccbfe ,_gdfb :=_dfg .DecryptFile (r ,opts .Password );if _gdfb !=nil {return nil ,_gdfb ;};return Read (_ff .NewReader (_ccbfe ),int64 (len (_ccbfe )));
+};};return Read (r ,size );};func (_agff *Sheet )existingCell (_dgca _ce .CellReference )(Cell ,bool ){_eagd ,_deag :=_agff .existingRow (_dgca .RowIdx );if !_deag {return Cell {},false ;};return _eagd .existingCell (_dgca .Column );};
+
+// Cell retrieves or adds a new cell to a row. Col is the column (e.g. 'A', 'B')
+func (_gffce Row )Cell (col string )Cell {if _agac ,_ffag :=_gffce .existingCell (col );_ffag {return _agac ;};return _gffce .AddNamedCell (col );};type MergedCell struct{_bcbd *Workbook ;_dbbe *Sheet ;_eeac *_bb .CT_MergeCell ;};
+
+// Read reads a workbook from an io.Reader(.xlsx).
+func Read (r _dc .ReaderAt ,size int64 )(*Workbook ,error ){const _fbgeg ="\u0073\u0070r\u0065\u0061\u0064s\u0068\u0065\u0065\u0074\u003a\u0052\u0065\u0061\u0064";if !_abd .GetLicenseKey ().IsLicensed ()&&!_adde {_gc .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
+_gc .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
+return nil ,_bg .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_fcee :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _afae ,_caga :=r .(*_fe .File );
+_caga {_fcee =_afae .Name ();};if _bfcef :=_db .Check (r );_bfcef !=nil {return nil ,_bfcef ;};_dgfg :=New ();_gcfc ,_gebec :=_abd .GenRefId ("\u0073\u0072");if _gebec !=nil {_gag .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_gebec );return nil ,_gebec ;
+};_dgfg ._dbdg =_gcfc ;if _baef :=_abd .Track (_dgfg ._dbdg ,_fbgeg ,_fcee );_baef !=nil {_gag .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_baef );return nil ,_baef ;};_bega ,_gebec :=_cg .TempDir ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065-\u0078\u006c\u0073\u0078");
+if _gebec !=nil {return nil ,_gebec ;};_dgfg .TmpPath =_bega ;_bdege ,_gebec :=_fa .NewReader (r ,size );if _gebec !=nil {return nil ,_gc .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u007a\u0069\u0070\u003a\u0020\u0025\u0073",_gebec );};_bfec :=[]*_fa .File {};
+_bfec =append (_bfec ,_bdege .File ...);_dgfg .CustomProperties =_cc .NewCustomProperties ();_aggd :=_fcb .DecodeMap {};_aggd .SetOnNewRelationshipFunc (_dgfg .onNewRelationship );_aggd .AddTarget (_b .ContentTypesFilename ,_dgfg .ContentTypes .X (),"",0);
+_aggd .AddTarget (_b .BaseRelsFilename ,_dgfg .Rels .X (),"",0);if _deaaa :=_aggd .Decode (_bfec );_deaaa !=nil {return nil ,_deaaa ;};_ag .AdoptUnreferenced (&_dgfg .DocBase ,_b .DocTypeSpreadsheet ,&_aggd ,_bfec );_dgfg .padSheetSlots ();_dgfg .dropUnlistedWorksheets ();
+for _ ,_bcgc :=range _dgfg ._fcab {if _bcgc ==nil ||_bcgc .SheetData ==nil {continue ;};_ebge (_bcgc .SheetData .Row );if !_aacg (_bcgc .SheetData .Row ){_gccdb (_bcgc .SheetData .Row );};};for _ ,_aace :=range _bfec {if _aace ==nil {continue ;};if _feegd :=_dgfg .AddExtraFileFromZip (_aace );
+_feegd !=nil {return nil ,_feegd ;};};return _dgfg ,nil ;};func _dgdad (_ecdge string )string {return _ec .UnquoteSheetName (_ecdge )};func (_fcac DataValidation )SetList ()DataValidationList {_fcac .clear ();_fcac ._dgba .TypeAttr =_bb .ST_DataValidationTypeList ;
+_fcac ._dgba .OperatorAttr =_bb .ST_DataValidationOperatorEqual ;return DataValidationList {_fcac ._dgba };};
+
+// Header returns the distance from the page edge to the header, in inches.
+func (_abda PageMargins )Header ()float64 {if _abda ._gddc .PageMargins ==nil {return _gebf ;};return _abda ._gddc .PageMargins .HeaderAttr ;};
+
+// LockFormatCells controls whether formatting cells is locked.
+func (_ebfba SheetProtection )LockFormatCells (b bool ){_ecg (&_ebfba ._ddfdd .FormatCellsAttr ,b ,true )};
+
+// X returns the inner wrapped XML type.
+func (_fgfc ConditionalFormattingRule )X ()*_bb .CT_CfRule {return _fgfc ._fdfa };func (_acac *Sheet )sortedRows ()[]*_bb .CT_Row {_faaa :=_acac ._bcgg .SheetData .Row ;if !_acac .rowIndex ().isSorted (_faaa ){_gccdb (_faaa );_acac .recordSorted (_faaa );
+};return _faaa ;};func (_baca Font )SetSize (size float64 ){_baca .setChoice (&_bb .CT_FontChoice {Sz :&_bb .CT_FontSize {ValAttr :size }});};
+
+// SetFirstHeader sets a distinct first-page header and enables different-first-page
+// mode; all-empty sections remove the override instead of leaving a blank header.
+func (_cgbb HeaderFooter )SetFirstHeader (left ,center ,right string ){if _ecgd :=_dcef (left ,center ,right );_ecgd !=nil {_cgbb .ensure ().FirstHeader =_ecgd ;}else if _cgbb ._febfd .HeaderFooter !=nil {_cgbb ._febfd .HeaderFooter .FirstHeader =nil ;
+};_cgbb .syncDifferentFirst ();};
+
+// SetRange sets the range that contains the possible values. This is incompatible with SetValues.
+func (_bbfe DataValidationList )SetRange (cellRange string ){_bbfe ._dbace .Formula1 =_b .String (cellRange );_bbfe ._dbace .Formula2 =_b .String ("\u0030");};
+
+// HorizontalCentered returns whether content is centered horizontally on the printed page.
+func (_gacc PrintOptions )HorizontalCentered ()bool {_befg :=_gacc ._gfcga .PrintOptions ;return _befg !=nil &&_befg .HorizontalCenteredAttr !=nil &&*_befg .HorizontalCenteredAttr ;};
 
 // SetError sets the alert shown when input fails validation and turns the
 // alert on. Excel limits the title to 32 and the body to 225 characters;
 // longer text returns an error and leaves the validation unchanged.
-func (_eed DataValidation )SetError (title ,body string ,style DVErrorStyle )error {if _bgcb :=_bece ("e\u0072\u0072\u006f\u0072\u0020\u0074\u0069\u0074\u006c\u0065",title ,_dfdf );_bgcb !=nil {return _bgcb ;};if _dbgg :=_bece ("\u0065\u0072\u0072o\u0072",body ,_eecf );
-_dbgg !=nil {return _dbgg ;};_eed ._fagcf .ErrorTitleAttr =_d .String (title );_eed ._fagcf .ErrorAttr =_d .String (body );_eed ._fagcf .ErrorStyleAttr =_acdd .ST_DataValidationErrorStyle (style );_eed .SetShowErrorMessage (true );return nil ;};
+func (_acbe DataValidation )SetError (title ,body string ,style DVErrorStyle )error {if _dfec :=_bdec ("e\u0072\u0072\u006f\u0072\u0020\u0074\u0069\u0074\u006c\u0065",title ,_ccfeb );_dfec !=nil {return _dfec ;};if _gfcc :=_bdec ("\u0065\u0072\u0072o\u0072",body ,_cbfdb );
+_gfcc !=nil {return _gfcc ;};_acbe ._dgba .ErrorTitleAttr =_b .String (title );_acbe ._dgba .ErrorAttr =_b .String (body );_acbe ._dgba .ErrorStyleAttr =_bb .ST_DataValidationErrorStyle (style );_acbe .SetShowErrorMessage (true );return nil ;};
 
-// DataBarScale is a colored scale that fills the cell with a background
-// gradeint depending on the value.
-type DataBarScale struct{_fbga *_acdd .CT_DataBar };
+// OpenWithOptions opens a workbook from a file, decrypting it first when
+// opts.Password is set. UniOffice reads agile and standard AES encryption;
+// RC4/CryptoAPI encryption returns unioffice.ErrUnsupportedEncryption, and a
+// wrong password returns unioffice.ErrIncorrectPassword. The password is the
+// only secret; no key is stored by the library.
+func OpenWithOptions (filename string ,opts *_ae .OpenOptions )(*Workbook ,error ){_cbeb ,_accgg :=_fe .Open (filename );if _accgg !=nil {return nil ,_gc .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_accgg );
+};defer _cbeb .Close ();_gffbd ,_accgg :=_fe .Stat (filename );if _accgg !=nil {return nil ,_gc .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",filename ,_accgg );};_cacc ,_accgg :=ReadWithOptions (_cbeb ,_gffbd .Size (),opts );
+if _accgg !=nil {return nil ,_accgg ;};_cacc ._fadaf ,_ =_c .Abs (filename );return _cacc ,nil ;};
 
-// HasFormula returns true if the cell contains formula.
-func (_fbdc *evalContext )HasFormula (cellRef string )bool {return _fbdc ._fbd .readCell (cellRef ).HasFormula ();};func (_fecd Cell )GetRawValue ()(string ,error ){switch _fecd ._dc .TAttr {case _acdd .ST_CellTypeInlineStr :if _fecd ._dc .Is ==nil {return "",nil ;
-};return _cgca (_fecd ._dc .Is ),nil ;case _acdd .ST_CellTypeS :if _fecd ._dc .V ==nil {return "",nil ;};_dgee ,_aga :=_ae .Atoi (*_fecd ._dc .V );if _aga !=nil {return "",_aga ;};return _fecd ._eg .SharedStrings .GetString (_dgee );case _acdd .ST_CellTypeStr :if _fecd ._dc .F !=nil {return _fecd ._dc .F .Content ,nil ;
-};};if _fecd ._dc .V ==nil {return "",nil ;};return *_fecd ._dc .V ,nil ;};const (_ffgaba =_bc .MaxColIdx ;_ebac =_bc .MaxRowIdx ;);
+// LockInsertColumns controls whether inserting columns is locked.
+func (_aegec SheetProtection )LockInsertColumns (b bool ){_ecg (&_aegec ._ddfdd .InsertColumnsAttr ,b ,true );};func (_eccc sharedAnchor )inRef (_dbac _ce .CellReference )bool {return _eccc ._edcc &&_dbac .ColumnIdx >=_eccc ._efbf .ColumnIdx &&_dbac .ColumnIdx <=_eccc ._aabd .ColumnIdx &&_dbac .RowIdx >=_eccc ._efbf .RowIdx &&_dbac .RowIdx <=_eccc ._aabd .RowIdx ;
+};func (_dd Border )SetBottom (style _bb .ST_BorderStyle ,c _de .Color ){if _dd ._dfbf .Bottom ==nil {_dd ._dfbf .Bottom =_bb .NewCT_BorderPr ();};_dd ._dfbf .Bottom .Color =_bb .NewCT_Color ();_dd ._dfbf .Bottom .Color .RgbAttr =c .AsRGBAString ();_dd ._dfbf .Bottom .StyleAttr =style ;
+};func (_bgdd Sheet )validateHeaderFooter ()error {_gffe :=_bgdd ._bcgg .HeaderFooter ;if _gffe ==nil {return nil ;};for _ ,_cfecg :=range []struct{_dcgbf string ;_bafea *string ;}{{"\u006fd\u0064\u0048\u0065\u0061\u0064\u0065r",_gffe .OddHeader },{"\u006fd\u0064\u0046\u006f\u006f\u0074\u0065r",_gffe .OddFooter },{"\u0065\u0076\u0065\u006e\u0048\u0065\u0061\u0064\u0065\u0072",_gffe .EvenHeader },{"\u0065\u0076\u0065\u006e\u0046\u006f\u006f\u0074\u0065\u0072",_gffe .EvenFooter },{"f\u0069\u0072\u0073\u0074\u0048\u0065\u0061\u0064\u0065\u0072",_gffe .FirstHeader },{"f\u0069\u0072\u0073\u0074\u0046\u006f\u006f\u0074\u0065\u0072",_gffe .FirstFooter }}{if _cfecg ._bafea !=nil &&len ([]rune (*_cfecg ._bafea ))> _dcea {return _gc .Errorf ("\u0073\u0068\u0065\u0065\u0074\u0020'\u0025\u0073\u0027\u0020\u0025\u0073\u0020\u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063t\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074h\u0020i\u0073\u0020\u0025\u0064",_bgdd .Name (),_cfecg ._dcgbf ,len ([]rune (*_cfecg ._bafea )),_dcea );
+};};return nil ;};func (_dddf *groupProbe )Cell (ref string ,ev _fbg .Evaluator )_fbg .Result {if _dddf ._cfg !=0||_dddf ._bgdc !=0{ref =_dddf .shift (ref );};_dagc ,_cgdd :=_ce .ParseCellReference (_ga .ReplaceAll (ref ,"\u0024",""));if _cgdd ==nil &&_dagc .ColumnIdx >=_dddf ._eeadc .ColumnIdx &&_dagc .ColumnIdx <=_dddf ._ebgc .ColumnIdx &&_dagc .RowIdx >=_dddf ._eeadc .RowIdx &&_dagc .RowIdx <=_dddf ._ebgc .RowIdx {_dddf ._cbcc =_dddf ._cbcc ||_fddf (_dagc ,_dddf ._ebc );
+_dddf ._aegd =_dddf ._aegd ||_fddf (_dddf ._ebc ,_dagc );};return _fbg .MakeEmptyResult ();};
 
-// PrintArea returns the print area of the sheet, or an empty string if none is set.
-func (_gaegf *Sheet )PrintArea ()string {if _acfdc ,_bdeg :=_gaegf .localDefinedName (_bffb );_bdeg {return _acfdc .Content ();};return "";};func (_baga Sheet )validateMergedCells ()error {_gfcc :=map[uint64 ]struct{}{};for _ ,_dbac :=range _baga .MergedCells (){_fdac ,_dbcec ,_dgeac :=_bdd .ParseRangeReference (_dbac .Reference ());
-if _dgeac !=nil {return _df .Errorf ("\u0073\u0068e\u0065\u0074\u0020\u006e\u0061m\u0065\u0020\u0027\u0025\u0073'\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073",_baga .Name (),_dbac .Reference ());
-};for _fdfeb :=_fdac .RowIdx ;_fdfeb <=_dbcec .RowIdx ;_fdfeb ++{for _gdcg :=_fdac .ColumnIdx ;_gdcg <=_dbcec .ColumnIdx ;_gdcg ++{_ddfae :=uint64 (_fdfeb )<<32|uint64 (_gdcg );if _ ,_faba :=_gfcc [_ddfae ];_faba {return _df .Errorf ("\u0073\u0068\u0065\u0065\u0074\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073\u0020\u006f\u0076\u0065\u0072\u006c\u0061\u0070p\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006cl\u0020r\u0061\u006e\u0067\u0065",_baga .Name ());
-};_gfcc [_ddfae ]=struct{}{};};};};return nil ;};
+// SetFill applies a fill to a cell style avoiding redundancy. The function checks if the given fill
+// already exists in the saved fills. If found, the existing fill is reused; otherwise,
+// the new fill is added to the saved fills collection. The fill is then applied to the cell style,
+// affecting all styles that reference it by index.
+func (_bbgf CellStyle )SetFill (f Fill ){_cbc :=f ._ddg .Fill ;for _ ,_afb :=range _cbc {if _fc .DeepEqual (_afb ,f ._dcgbb ){f ._dcgbb =_afb ;_bbgf ._ddae .FillIdAttr =_b .Uint32 (f .Index ());_bbgf ._ddae .ApplyFillAttr =_b .Bool (true );return ;};};
+f ._ddg .Fill =append (f ._ddg .Fill ,f ._dcgbb );f ._ddg .CountAttr =_b .Uint32 (uint32 (len (f ._ddg .Fill )));_bbgf ._ddae .FillIdAttr =_b .Uint32 (f .Index ());_bbgf ._ddae .ApplyFillAttr =_b .Bool (true );};
 
-// LockSheet controls the locking of the sheet.
-func (_feae SheetProtection )LockSheet (b bool ){_feae ._bfff .SheetAttr =_adf (b )};
+// SetStyleIndex directly sets a style index to the cell.  This should only be
+// called with an index retrieved from CellStyle.Index()
+func (_gac Cell )SetStyleIndex (idx uint32 ){_gac ._bde .SAttr =_b .Uint32 (idx )};
+
+// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
+func (_cgdg *evalContext )LastColumn (rowFrom ,rowTo int )string {_fbgga :=_cgdg ._acff ;_bacc :=1;for _ ,_fged :=range _fbgga ._bcgg .SheetData .Row {_gfec :=Row {_fbgga ._gdgee ,_fbgga ,_fged };if _gfacg :=int (_gfec .RowNumber ());_gfacg < rowFrom ||_gfacg > rowTo {continue ;
+};if _cbd ,_cbgbe :=_gfec .maxColumnIdx ();_cbgbe &&int (_cbd )+1> _bacc {_bacc =int (_cbd )+1;};};return _ce .IndexToColumn (uint32 (_bacc -1));};var ErrorNotFound =_bg .New ("\u006eo\u0074\u0020\u0066\u006f\u0075\u006ed");
+
+// DVErrorStyle selects the icon and buttons of the alert Excel shows when
+// input fails validation.
+type DVErrorStyle byte ;
+
+// SetFormulaArray sets the cell type to formula array, and the raw formula to
+// the given string. This is equivlent to entering a formula and pressing
+// Ctrl+Shift+Enter in Excel.
+func (_bcf Cell )SetFormulaArray (s string ){_aff :=_fbg .ParseString (s );if _aff ==nil {return ;};_bcf .clearValue ();_bcf ._bde .TAttr =_bb .ST_CellTypeStr ;_bcf ._bde .F =_bb .NewCT_CellFormula ();_bcf ._bde .F .TAttr =_bb .ST_CellFormulaTypeArray ;
+_bcf ._bde .F .Content =_fbg .AddXlfnPrefix (s );};
+
+// SetFirstPageNumber sets the starting page number and enables its use.
+func (_fdca PageSetup )SetFirstPageNumber (n uint32 ){_gbda :=_fdca .ensure ();_gbda .FirstPageNumberAttr =_b .Uint32 (n );_gbda .UseFirstPageNumberAttr =_b .Bool (true );};
+
+// SetTooltip sets the text Excel shows when hovering over the link.
+func (_bcfb Hyperlink )SetTooltip (s string ){_bcfb ._dadb .TooltipAttr =_feg (s )};
+
+// AddCommentWithStyle adds a new comment styled in a default way
+func (_bcb Comments )AddCommentWithStyle (cellRef string ,author string ,comment string )error {_ebf ,_efe :=_ce .ParseCellReference (cellRef );if _efe !=nil {return _efe ;};_adae :=_bcb .X ();if _adae ==nil {return _bg .New ("\u0073\u0070\u0072\u0065\u0061d\u0073\u0068\u0065\u0065\u0074\u003a\u0020\u006e\u006f\u0020\u0063\u006f\u006dm\u0065\u006e\u0074\u0073\u0020\u0070\u0061\u0072\u0074\u0020\u0074\u006f\u0020\u0061\u0064\u0064\u0020\u0074\u0068\u0065\u0020\u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0020\u0074o");
+};_caaf :=_bcb .drawing (_adae );if _caaf ==nil {return _bg .New ("\u0073\u0070\u0072\u0065\u0061\u0064\u0073\u0068\u0065\u0065\u0074\u003a\u0020\u006e\u006f \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0020\u0064\u0072\u0061\u0077i\u006e\u0067\u0020\u0074\u006f\u0020\u0061\u0064\u0064\u0020\u0074\u0068e \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0020\u0074\u006f");
+};_fcba :=_ead (_adae ,cellRef ,author );_aec :=_fcba .AddRun ();_aec .SetBold (true );_aec .SetSize (10);_aec .SetColor (_de .Black );_aec .SetFont ("\u0043a\u006c\u0069\u0062\u0072\u0069");_aec .SetText (author +"\u003a");_aec =_fcba .AddRun ();_aec .SetSize (10);
+_aec .SetFont ("\u0043a\u006c\u0069\u0062\u0072\u0069");_aec .SetColor (_de .Black );_aec .SetText ("\u000d\u000a"+comment +"\u000d\u000a");_caaf .Shape =append (_caaf .Shape ,_ea .NewCommentShape (int64 (_ebf .ColumnIdx ),int64 (_ebf .RowIdx -1)));return nil ;
+};
+
+// HasFormula returns true if the cell has an asoociated formula.
+func (_ceda Cell )HasFormula ()bool {return _ceda ._bde .F !=nil };func (_dfccd *Sheet )rowIndex ()*rowIndex {return _dfccd ._gdgee .rowIndex (_dfccd ._bcgg )};
+
+// AddFont creates a new empty Font style.
+func (_daba StyleSheet )AddFont ()Font {_cgbde :=_bb .NewCT_Font ();return Font {_cgbde ,_daba ._aecfb }};
 
 // CellStyle is a formatting style for a cell. CellStyles are spreadsheet global
 // and can be applied to cells across sheets.
-type CellStyle struct{_dee *Workbook ;_ccae *_acdd .CT_Xf ;_egd *_acdd .CT_CellXfs ;};
+type CellStyle struct{_ffb *Workbook ;_ddae *_bb .CT_Xf ;_affb *_bb .CT_CellXfs ;};
 
-// SetMaxLength sets the maximum bar length in percent.
-func (_gcab DataBarScale )SetMaxLength (l uint32 ){_gcab ._fbga .MaxLengthAttr =_d .Uint32 (l )};
+// SetItalic causes the text to be displayed in italic.
+func (_afaeb RichTextRun )SetItalic (b bool ){_fdae :=_afaeb .choice (func (_cdc *_bb .CT_RPrEltChoice )bool {return _cdc .I !=nil });_fdae .I =&_bb .CT_BooleanProperty {ValAttr :_b .Bool (b )};};
 
-// SetHeaderRaw sets the page header to a raw Excel &-code string (e.g. `&L&"Arial,Bold"&12Title`).
-func (_faee HeaderFooter )SetHeaderRaw (code string ){_faee .ensure ().OddHeader =_d .String (code )};
-
-// IsEmpty returns true if the cell is empty.
-func (_cff Cell )IsEmpty ()bool {return _cff ._dc .TAttr ==_acdd .ST_CellTypeUnset &&_cff ._dc .V ==nil &&_cff ._dc .F ==nil ;};
-
-// DataValidationList is just a view on a DataValidation configured as a list.
-// It presents a drop-down combo box for spreadsheet users to select values. The
-// contents of the dropdown can either pull from a rang eof cells (SetRange) or
-// specified directly (SetValues).
-type DataValidationList struct{_fegb *_acdd .CT_DataValidation };func (_debe RichTextRun )ensureRpr (){if _debe ._faa .RPr ==nil {_debe ._faa .RPr =_acdd .NewCT_RPrElt ();};if _debe ._faa .RPr .RPrEltChoice ==nil {_debe ._faa .RPr .RPrEltChoice =[]*_acdd .CT_RPrEltChoice {};
-};};
-
-// X returns the inner wrapped XML type.
-func (_acdbf Font )X ()*_acdd .CT_Font {return _acdbf ._gecc };
-
-// PageMargins controls the print page margins of a sheet, in inches.
-type PageMargins struct{_gcbe *_acdd .Worksheet };
-
-// SetAllowBlank controls if blank values are accepted.
-func (_fcgf DataValidation )SetAllowBlank (b bool ){_fcgf ._fagcf .AllowBlankAttr =_adf (b )};func (_aaaf PatternFill )ClearBgColor (){_aaaf ._cfae .BgColor =nil };func _cdfg (_cdggc []*_acdd .CT_Row ,_edgc uint32 ,_gdeg int )[]uint32 {_aafdb :=_edgc ;
-for _ ,_egfe :=range _cdggc {if _gaaf :=_ebdgg (_egfe );_gaaf > _aafdb {_aafdb =_gaaf ;};};_dfgg :=make ([]uint32 ,0,_gdeg );for _ggbbg :=_aafdb +1;_ggbbg <=_gfaa &&len (_dfgg )< _gdeg ;_ggbbg ++{_dfgg =append (_dfgg ,_ggbbg );};if len (_dfgg )< _gdeg {_cfeg :=make (map[uint32 ]bool ,len (_cdggc ));
-for _ ,_adfg :=range _cdggc {_cfeg [_ebdgg (_adfg )]=true ;};for _ecba :=_edgc +1;_ecba <=_aafdb &&len (_dfgg )< _gdeg ;_ecba ++{if !_cfeg [_ecba ]{_dfgg =append (_dfgg ,_ecba );};};};return _dfgg ;};
-
-// SetName sets both the table's internal name and display name. Excel requires
-// the display name to be unique across the workbook, contain no spaces, and
-// not begin with a digit.
-func (_aeag Table )SetName (name string ){_aeag ._dbfa .NameAttr =_d .String (name );_aeag ._dbfa .DisplayNameAttr =name ;};
-
-// Column returns the column at the given 0-based index. The second return is
-// false when idx is out of range.
-func (_feacb Table )Column (idx int )(TableColumn ,bool ){if _feacb ._dbfa .TableColumns ==nil ||idx < 0||idx >=len (_feacb ._dbfa .TableColumns .TableColumn ){return TableColumn {},false ;};return TableColumn {_feacb ._dbfa .TableColumns .TableColumn [idx ]},true ;
-};
-
-// Comments is the container for comments for a single sheet.
-type Comments struct{_bde *Workbook ;_afdc *_acdd .Comments ;};func (_cdee *Sheet )getAllCellsInFormulaArrays (_caag bool )(map[string ]bool ,error ){_gcede :=_aeb .NewEvaluator ();_daeb :=_cdee .FormulaContext ();_fefb :=map[string ]bool {};for _ ,_aagca :=range _cdee .Rows (){for _ ,_gaec :=range _aagca .ExistingCells (){if _gaec .X ().F !=nil {_adba :=_gaec .X ().F .Content ;
-if _gaec .X ().F .TAttr ==_acdd .ST_CellFormulaTypeArray {_ccfg :=_gcede .Eval (_daeb ,_adba ).AsString ();if _ccfg .Type ==_aeb .ResultTypeError {_aa .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073",_adba ,_ccfg .ErrorMessage );
-_gaec .X ().V =nil ;};if _ccfg .Type ==_aeb .ResultTypeArray {_aeggd ,_bfaa :=_bdd .ParseCellReference (_gaec .Reference ());if _bfaa !=nil {return map[string ]bool {},_bfaa ;};if (_caag &&len (_ccfg .ValueArray )==1)||(!_caag &&len (_ccfg .ValueArray [0])==1){continue ;
-};for _fgdd ,_bacdf :=range _ccfg .ValueArray {_efggb :=_aeggd .RowIdx +uint32 (_fgdd );for _cbfag :=range _bacdf {_abgfg :=_bdd .IndexToColumn (_aeggd .ColumnIdx +uint32 (_cbfag ));_fefb [_df .Sprintf ("\u0025\u0073\u0025\u0064",_abgfg ,_efggb )]=true ;
-};};}else if _ccfg .Type ==_aeb .ResultTypeList {_ceeg ,_bbbgb :=_bdd .ParseCellReference (_gaec .Reference ());if _bbbgb !=nil {return map[string ]bool {},_bbbgb ;};if _caag ||len (_ccfg .ValueList )==1{continue ;};_aafe :=_ceeg .RowIdx ;for _aeca :=range _ccfg .ValueList {_cfcda :=_bdd .IndexToColumn (_ceeg .ColumnIdx +uint32 (_aeca ));
-_fefb [_df .Sprintf ("\u0025\u0073\u0025\u0064",_cfcda ,_aafe )]=true ;};};};};};};return _fefb ,nil ;};func _gdac (_ccgd ,_acgbf _bdd .CellReference )bool {return _ccgd .RowIdx < _acgbf .RowIdx ||_ccgd .RowIdx ==_acgbf .RowIdx &&_ccgd .ColumnIdx < _acgbf .ColumnIdx ;
-};
-
-// BottomRight is a no-op.
-func (_ef AbsoluteAnchor )BottomRight ()CellMarker {return CellMarker {}};
-
-// Column returns or creates a column that with a given index (1-N).  Columns
-// can span multiple column indices, this method will return the column that
-// applies to a column index if it exists or create a new column that only
-// applies to the index passed in otherwise.
-func (_fabfe *Sheet )Column (idx uint32 )Column {for _ ,_ggeeg :=range _fabfe ._edcg .Cols {for _ ,_dcaec :=range _ggeeg .Col {if idx >=_dcaec .MinAttr &&idx <=_dcaec .MaxAttr {return Column {_fabfe ,_dcaec };};};};var _abce *_acdd .CT_Cols ;if len (_fabfe ._edcg .Cols )==0{_abce =_acdd .NewCT_Cols ();
-_fabfe ._edcg .Cols =append (_fabfe ._edcg .Cols ,_abce );}else {_abce =_fabfe ._edcg .Cols [0];};_abde :=_acdd .NewCT_Col ();_abde .MinAttr =idx ;_abde .MaxAttr =idx ;_abce .Col =append (_abce .Col ,_abde );return Column {_fabfe ,_abde };};const (_bffb ="\u005f\u0078l\u006e\u006d\u002eP\u0072\u0069\u006e\u0074\u005f\u0041\u0072\u0065\u0061";
-_dddc ="\u005fx\u006cn\u006d\u002e\u0050\u0072\u0069n\u0074\u005fT\u0069\u0074\u006c\u0065\u0073";);
-
-// SetLeft sets the left page margin in inches.
-func (_ccdb PageMargins )SetLeft (inches float64 ){_ccdb .ensure ().LeftAttr =inches };
-
-// SetHeaderRowVisible toggles the table's header row. When hidden, the first
-// row of the table reference is treated as data instead of headers.
-func (_efgbe Table )SetHeaderRowVisible (visible bool ){var _dcfee uint32 ;if visible {_dcfee =1;};_efgbe ._dbfa .HeaderRowCountAttr =_d .Uint32 (_dcfee );};func _febe ()*_fcg .CT_OneCellAnchor {_ffgab :=_fcg .NewCT_OneCellAnchor ();return _ffgab };func _bfbe (_aadb ,_bbcd ,_bceb string )*string {if _aadb ==""&&_bbcd ==""&&_bceb ==""{return nil ;
-};_fdbd :=_fc .Builder {};if _aadb !=""{_fdbd .WriteString ("\u0026\u004c");_fdbd .WriteString (_aadb );};if _bbcd !=""{_fdbd .WriteString ("\u0026\u0043");_fdbd .WriteString (_bbcd );};if _bceb !=""{_fdbd .WriteString ("\u0026\u0052");_fdbd .WriteString (_bceb );
-};return _d .String (_fdbd .String ());};
-
-// AddChart adds an chart to a drawing, returning the chart and an anchor that
-// can be used to position the chart within the sheet.
-func (_ddbe Drawing )AddChart (at AnchorType )(_cc .Chart ,Anchor ){_agf :=_fcc .NewChartSpace ();_ddbe ._bdfd ._ebeab =append (_ddbe ._bdfd ._ebeab ,_agf );_ddbe ._bdfd ._ecaee =append (_ddbe ._bdfd ._ecaee ,_bef .NewRelationships ());_daad :=_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .ChartContentType ,len (_ddbe ._bdfd ._ebeab ));
-_ddbe ._bdfd .ContentTypes .AddOverride (_daad ,_d .ChartContentType );var _beb string ;for _bfcg ,_cfda :=range _ddbe ._bdfd ._egea {if _cfda ==_ddbe ._cagb {_bafc :=_d .RelativeFilename (_d .DocTypeSpreadsheet ,_d .DrawingType ,_d .ChartType ,len (_ddbe ._bdfd ._ebeab ));
-_efc :=_ddbe ._bdfd ._aega [_bfcg ].AddRelationship (_bafc ,_d .ChartType );_beb =_efc .ID ();break ;};};var _afed Anchor ;var _dbge *_fcg .CT_GraphicalObjectFrame ;switch at {case AnchorTypeAbsolute :_aafc :=_acge ();_ddbe ._cagb .EG_Anchor =append (_ddbe ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {AbsoluteAnchor :_aafc }});
-_aafc .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};_aafc .ObjectChoicesChoice .GraphicFrame =_fcg .NewCT_GraphicalObjectFrame ();_dbge =_aafc .ObjectChoicesChoice .GraphicFrame ;_afed =AbsoluteAnchor {_aafc };case AnchorTypeOneCell :_acgba :=_febe ();
-_ddbe ._cagb .EG_Anchor =append (_ddbe ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {OneCellAnchor :_acgba }});_acgba .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};_acgba .ObjectChoicesChoice .GraphicFrame =_fcg .NewCT_GraphicalObjectFrame ();
-_dbge =_acgba .ObjectChoicesChoice .GraphicFrame ;_afed =OneCellAnchor {_acgba };case AnchorTypeTwoCell :_edce :=_degf ();_ddbe ._cagb .EG_Anchor =append (_ddbe ._cagb .EG_Anchor ,&_fcg .EG_Anchor {AnchorChoice :&_fcg .EG_AnchorChoice {TwoCellAnchor :_edce }});
-_edce .ObjectChoicesChoice =&_fcg .EG_ObjectChoicesChoice {};_edce .ObjectChoicesChoice .GraphicFrame =_fcg .NewCT_GraphicalObjectFrame ();_dbge =_edce .ObjectChoicesChoice .GraphicFrame ;_afed =TwoCellAnchor {_edce };};_dbge .NvGraphicFramePr =_fcg .NewCT_GraphicalObjectFrameNonVisual ();
-_dbge .NvGraphicFramePr .CNvPr .IdAttr =uint32 (len (_ddbe ._cagb .EG_Anchor ));_dbge .NvGraphicFramePr .CNvPr .NameAttr ="\u0043\u0068\u0061r\u0074";_dbge .Graphic =_fa .NewGraphic ();_dbge .Graphic .GraphicData .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0063\u0068\u0061\u0072\u0074";
-_eede :=_fcc .NewChart ();_eede .IdAttr =_beb ;_dbge .Graphic .GraphicData .Any =[]_d .Any {_eede };_fdba :=_cc .MakeChart (_agf );_fdba .Properties ().SetSolidFill (_db .White );_fdba .SetDisplayBlanksAs (_fcc .ST_DispBlanksAsGap );return _fdba ,_afed ;
-};func _gefc (_gfgb string )string {return _bc .UnquoteSheetName (_gfgb )};
+// RowNumber returns the row number (1-N). A row stored without r gets the
+// number OOXML implies, the previous row's + 1, through its sheet; zero is
+// returned for a row stored with r="0" or belonging to no sheet.
+func (_gfceg Row )RowNumber ()uint32 {if _gfceg ._begece .RAttr ==nil &&_gfceg ._eged !=nil {_gdca (_gfceg ._eged ._bcgg .SheetData .Row );};if _gfceg ._begece .RAttr !=nil {return *_gfceg ._begece .RAttr ;};return 0;};
 
 // SetCachedFormulaResult sets the cached result of a formula. This is normally
 // not needed but is used internally when expanding an array formula.
-func (_gbg Cell )SetCachedFormulaResult (s string ){_gbg ._dc .V =&s };
+func (_ccf Cell )SetCachedFormulaResult (s string ){_ccf ._bde .V =&s };
+
+// IsBool returns true if the cell boolean value.
+func (_gaga *evalContext )IsBool (cellRef string )bool {return _gaga ._acff .readCell (cellRef ).IsBool ()};func (_bbfae Row )hasCellFromColumn (_dcecdb uint32 )bool {_bbfae .resolveImplicitCellRefs ();for _ ,_fbdc :=range _bbfae ._begece .C {if _fbdc .RAttr ==nil {continue ;
+};if _fde ,_bfae :=_ce .ParseCellReference (*_fbdc .RAttr );_bfae ==nil &&_fde .ColumnIdx >=_dcecdb {return true ;};};return false ;};const (HFPageNumber ="\u0026\u0050";HFTotalPages ="\u0026\u004e";HFDate ="\u0026\u0044";HFTime ="\u0026\u0054";HFSheetName ="\u0026\u0041";
+HFFileName ="\u0026\u0046";HFFilePath ="\u0026\u005a";);func (_fabf *Workbook )rowIndex (_dgbe *_bb .Worksheet )*rowIndex {if _fbdg ,_ffebg :=_fabf ._aeda ._ecdae .Load (_dgbe );_ffebg {return _fbdg .(*rowIndex );};_ccaa ,_ :=_fabf ._aeda ._ecdae .LoadOrStore (_dgbe ,&rowIndex {});
+return _ccaa .(*rowIndex );};
+
+// GetString returns the string in a cell if it's an inline or string table
+// string. Otherwise it returns an empty string.
+func (_cggd Cell )GetString ()string {switch _cggd ._bde .TAttr {case _bb .ST_CellTypeInlineStr :if _cggd ._bde .Is !=nil &&(_cggd ._bde .Is .T !=nil ||len (_cggd ._bde .Is .R )> 0){return _bdba (_cggd ._bde .Is );};if _cggd ._bde .V !=nil {return *_cggd ._bde .V ;
+};case _bb .ST_CellTypeS :if _cggd ._bde .V ==nil {return "";};_cba ,_fcbg :=_bc .Atoi (*_cggd ._bde .V );if _fcbg !=nil {return "";};_gee ,_fcbg :=_cggd ._af .SharedStrings .GetString (_cba );if _fcbg !=nil {return "";};return _gee ;};if _cggd ._bde .V ==nil {return "";
+};return *_cggd ._bde .V ;};
+
+// SetFrozen removes any existing sheet views and creates a new single view with
+// either the first row, first column or both frozen.
+func (_ggeg *Sheet )SetFrozen (firstRow ,firstCol bool ){_ggeg ._bcgg .SheetViews =nil ;_aggeg :=_ggeg .AddView ();_aggeg .SetState (_bb .ST_PaneStateFrozen );switch {case firstRow &&firstCol :_aggeg .SetYSplit (1);_aggeg .SetXSplit (1);_aggeg .SetTopLeft ("\u0042\u0032");
+case firstRow :_aggeg .SetYSplit (1);_aggeg .SetTopLeft ("\u0041\u0032");case firstCol :_aggeg .SetXSplit (1);_aggeg .SetTopLeft ("\u0042\u0031");};};
+
+// FirstHeaderRaw returns the raw &-code first-page header string.
+func (_aceab HeaderFooter )FirstHeaderRaw ()string {if _cadg :=_aceab ._febfd .HeaderFooter ;_cadg !=nil {return _dfgg (_cadg .FirstHeader );};return "";};func (_ebbc *evalContext )groupKey (_abaf uint32 )string {return _ebbc ._acff .Name ()+"\u0021\u0073\u0069\u003a"+_bc .FormatUint (uint64 (_abaf ),10);
+};
+
+// IsHidden reports whether the column is hidden.
+func (_deda Column )IsHidden ()bool {return _deda ._gegb .HiddenAttr !=nil &&*_deda ._gegb .HiddenAttr };
 
 // X returns the inner wrapped XML type.
-func (_ffbg Hyperlink )X ()*_acdd .CT_Hyperlink {return _ffbg ._dbfd };
+func (_cfec DefinedName )X ()*_bb .CT_DefinedName {return _cfec ._fbca };func _ddgg (_dbea []*_bb .CT_Row ,_dac ,_bddga uint32 )[]*_bb .CT_Row {_fefa ,_aedbb :=rowSeq {_edgfe :_dbea }.window (_dac ,_bddga );return _dbea [_fefa :_aedbb ];};
 
-// AddDrawing adds a drawing to a workbook.  However the drawing is not actually
-// displayed or used until it's set on a sheet.
-func (_ggffd *Workbook )AddDrawing ()Drawing {_cagg :=_fcg .NewWsDr ();_ggffd ._egea =append (_ggffd ._egea ,_cagg );_feccbe :=_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .DrawingType ,len (_ggffd ._egea ));_ggffd .ContentTypes .AddOverride (_feccbe ,_d .DrawingContentType );
-_ggffd ._aega =append (_ggffd ._aega ,_bef .NewRelationships ());return Drawing {_ggffd ,_cagg };};
+// Index returns the index of the differential style.
+func (_ccbdc DifferentialStyle )Index ()uint32 {for _dcbf ,_fgbc :=range _ccbdc ._ggdg .Dxf {if _ccbdc ._ffeg ==_fgbc {return uint32 (_dcbf );};};return 0;};func NewPatternFill (fills *_bb .CT_Fills )PatternFill {_daga :=_bb .NewCT_Fill ();_daga .FillChoice =_bb .NewCT_FillChoice ();
+_daga .FillChoice .PatternFill =_bb .NewCT_PatternFill ();return PatternFill {_daga .FillChoice .PatternFill ,_daga };};func _cbad (_geade *_bb .CT_Col )*_bb .CT_Col {_feedg :=*_geade ;if _geade .WidthAttr !=nil {_feedg .WidthAttr =_b .Float64 (*_geade .WidthAttr );
+};if _geade .StyleAttr !=nil {_feedg .StyleAttr =_b .Uint32 (*_geade .StyleAttr );};if _geade .OutlineLevelAttr !=nil {_feedg .OutlineLevelAttr =_b .Uint8 (*_geade .OutlineLevelAttr );};_feedg .HiddenAttr =_cgg (_geade .HiddenAttr );_feedg .BestFitAttr =_cgg (_geade .BestFitAttr );
+_feedg .CustomWidthAttr =_cgg (_geade .CustomWidthAttr );_feedg .PhoneticAttr =_cgg (_geade .PhoneticAttr );_feedg .CollapsedAttr =_cgg (_geade .CollapsedAttr );return &_feedg ;};
 
-// SetStyle sets the cell style for an entire column.
-func (_agd Column )SetStyle (cs CellStyle ){_agd ._gaf .StyleAttr =_d .Uint32 (cs .ensureIndex ())};
+// FooterRaw returns the raw &-code page footer string.
+func (_fggg HeaderFooter )FooterRaw ()string {if _fagc :=_fggg ._febfd .HeaderFooter ;_fagc !=nil {return _dfgg (_fagc .OddFooter );};return "";};func _ebe (_dgdf *_bb .CT_Cell ,_ecaf uint32 )bool {return _edf (_dgdf ,_ecaf )&&_dgdf .F .Content ==""};
 
-// AddDefinedName adds a name for a cell or range reference that can be used in
-// formulas and charts.
-func (_efdgg *Workbook )AddDefinedName (name ,ref string )DefinedName {if _efdgg ._fbcaa .DefinedNames ==nil {_efdgg ._fbcaa .DefinedNames =_acdd .NewCT_DefinedNames ();};_ceegg :=_acdd .NewCT_DefinedName ();_ceegg .Content =ref ;_ceegg .NameAttr =name ;
-_efdgg ._fbcaa .DefinedNames .DefinedName =append (_efdgg ._fbcaa .DefinedNames .DefinedName ,_ceegg );return DefinedName {_ceegg };};
+// SetContent sets the defined name content.
+func (_ddcb DefinedName )SetContent (s string ){_ddcb ._fbca .Content =s };
 
-// FitToHeight returns the fit-to-height page count, defaulting to 1 when unset.
-func (_bdcd PageSetup )FitToHeight ()uint32 {if _cgdff :=_bdcd ._fgdb .PageSetup ;_cgdff !=nil &&_cgdff .FitToHeightAttr !=nil {return *_cgdff .FitToHeightAttr ;};return 1;};
+// ErrorStyle returns the error alert style, DVErrorStyleStop when unset.
+func (_aeged DataValidation )ErrorStyle ()DVErrorStyle {if _aeged ._dgba .ErrorStyleAttr ==_bb .ST_DataValidationErrorStyleUnset {return DVErrorStyleStop ;};return DVErrorStyle (_aeged ._dgba .ErrorStyleAttr );};
 
-// Footer returns the distance from the page edge to the footer, in inches.
-func (_gcgc PageMargins )Footer ()float64 {if _gcgc ._gcbe .PageMargins ==nil {return _ffea ;};return _gcgc ._gcbe .PageMargins .FooterAttr ;};func (_ecd Cell )getLocked ()bool {if _ecd ._dc .SAttr ==nil {return false ;};_fe :=*_ecd ._dc .SAttr ;_fbad :=_ecd ._eg .StyleSheet .GetCellStyle (_fe );
-return *_fbad ._ccae .Protection .LockedAttr ;};
+// LastRow returns the name of last row which contains data in range of context sheet's given columns.
+func (_ecbd *evalContext )LastRow (col string )int {_bfdd :=_ecbd ._acff ;_gefg :=_ce .ColumnToIndex (col );_bdef :=1;for _ ,_bbbf :=range _bfdd ._bcgg .SheetData .Row {_eadb :=Row {_bfdd ._gdgee ,_bfdd ,_bbbf };if _agdc :=int (_eadb .RowNumber ());_agdc > _bdef &&_eadb .hasCellFromColumn (_gefg ){_bdef =_agdc ;
+};};return _bdef ;};
 
-// PageSetup controls the print page setup of a sheet.
-type PageSetup struct{_fgdb *_acdd .Worksheet };
+// SetVerticalCentered controls centering the content vertically on the printed page.
+func (_cacf PrintOptions )SetVerticalCentered (b bool ){if !b {if _abdda :=_cacf ._gfcga .PrintOptions ;_abdda !=nil {_abdda .VerticalCenteredAttr =nil ;};return ;};_cacf .ensure ().VerticalCenteredAttr =_b .Bool (true );};
 
-// AddSheet adds a new sheet to a workbook.
-func (_bcea *Workbook )AddSheet ()Sheet {_caaf :=_acdd .NewCT_Sheet ();_caaf .SheetIdAttr =1;for _ ,_beffb :=range _bcea ._fbcaa .Sheets .Sheet {if _caaf .SheetIdAttr <=_beffb .SheetIdAttr {_caaf .SheetIdAttr =_beffb .SheetIdAttr +1;};};_bcea ._fbcaa .Sheets .Sheet =append (_bcea ._fbcaa .Sheets .Sheet ,_caaf );
-_caaf .NameAttr =_df .Sprintf ("\u0053\u0068\u0065\u0065\u0074\u0020\u0025\u0064",_caaf .SheetIdAttr );_aced :=_acdd .NewWorksheet ();_aced .Dimension =_acdd .NewCT_SheetDimension ();_aced .Dimension .RefAttr ="\u0041\u0031";_bcea ._caffg =append (_bcea ._caffg ,_aced );
-_deec :=_bef .NewRelationships ();_bcea ._gada =append (_bcea ._gada ,_deec );_aced .SheetData =_acdd .NewCT_SheetData ();_bcea ._eedea =append (_bcea ._eedea ,nil );_cgabc :=_d .DocTypeSpreadsheet ;_degad :=_bcea ._ebced .AddAutoRelationship (_cgabc ,_d .OfficeDocumentType ,len (_bcea ._fbcaa .Sheets .Sheet ),_d .WorksheetType );
-_caaf .IdAttr =_degad .ID ();_bcea .ContentTypes .AddOverride (_d .AbsoluteFilename (_cgabc ,_d .WorksheetContentType ,len (_bcea ._fbcaa .Sheets .Sheet )),_d .WorksheetContentType );return Sheet {_bcea ,_caaf ,_aced };};
+// AddFill creates a new empty Fill style.
+func (_deff Fills )AddFill ()Fill {_badd :=_bb .NewCT_Fill ();return Fill {_badd ,_deff ._gdcg }};
 
-// IsPivotTablesLocked reports whether using pivot tables is locked (default true).
-func (_bfba SheetProtection )IsPivotTablesLocked ()bool {return _cf (_bfba ._bfff .PivotTablesAttr ,true );};func (_bad Border )SetBottom (style _acdd .ST_BorderStyle ,c _db .Color ){if _bad ._bda .Bottom ==nil {_bad ._bda .Bottom =_acdd .NewCT_BorderPr ();
-};_bad ._bda .Bottom .Color =_acdd .NewCT_Color ();_bad ._bda .Bottom .Color .RgbAttr =c .AsRGBAString ();_bad ._bda .Bottom .StyleAttr =style ;};func _cgca (_cec *_acdd .CT_Rst )string {if _cec .T !=nil {return *_cec .T ;};var _baee _fc .Builder ;for _ ,_ggee :=range _cec .R {_baee .WriteString (_ggee .T );
-};return _baee .String ();};
+// GetCachedFormulaResult returns the cached formula result if it exists. If the
+// cell type is not a formula cell, the result will be the cell value if it's a
+// string/number/bool cell.
+func (_bae Cell )GetCachedFormulaResult ()string {if _bae ._bde .V !=nil {return *_bae ._bde .V ;};return "";};
+
+// SetCol set the column of the cell marker.
+func (_bee CellMarker )SetCol (col int32 ){_bee ._bbdd .Col =col };
+
+// SetMinLength sets the minimum bar length in percent.
+func (_agbf DataBarScale )SetMinLength (l uint32 ){_agbf ._eaabb .MinLengthAttr =_b .Uint32 (l )};
+
+// AddTable creates a "Format as Table" range on the sheet. rangeRef is of the
+// form "A1:D10" and must cover at least the header row plus one data row.
+// name is the table's display name; Excel requires it to be unique across the
+// workbook, contain no spaces, and not begin with a digit.
+//
+// Column names are derived from the first row of the range; empty header
+// cells fall through to "Column1", "Column2", and duplicates are de-duped
+// with a numeric suffix. The new table is created with an AutoFilter on the
+// header row and TableStyleMedium2 with row stripes enabled — change either
+// via the returned Table.
+func (_dgdag *Sheet )AddTable (rangeRef ,name string )Table {if _edeb :=_ggbg (name );_edeb !=nil {_gag .Log .Debug ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0074\u0061\u0062\u006ce\u0020n\u0061m\u0065\u0020\u0025\u0071\u003a\u0020\u0025s",name ,_edeb );
+return Table {};};for _ ,_bcbe :=range _dgdag ._gdgee ._ddffc {if _ga .EqualFold (_bcbe .DisplayNameAttr ,name )||(_bcbe .NameAttr !=nil &&_ga .EqualFold (*_bcbe .NameAttr ,name )){_gag .Log .Debug ("\u0074\u0061\u0062l\u0065\u0020\u006e\u0061m\u0065\u0020\u0025\u0071\u0020\u0069\u0073 \u0061\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0069\u006e\u0020\u0075\u0073\u0065",name );
+return Table {};};};rangeRef =_ga .Replace (rangeRef ,"\u0024","",-1);_afbfe ,_bafg ,_cbed :=_ce .ParseRangeReference (rangeRef );if _cbed !=nil {_gag .Log .Debug ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0074\u0061\u0062l\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025\u0071:\u0020\u0025\u0073",rangeRef ,_cbed );
+return Table {};};if _bafg .RowIdx <=_afbfe .RowIdx ||_bafg .ColumnIdx < _afbfe .ColumnIdx {_gag .Log .Debug ("\u0074\u0061\u0062\u006c\u0065\u0020\u0072\u0061\u006eg\u0065\u0020%\u0071\u0020\u006d\u0075\u0073\u0074\u0020\u0073\u0070a\u006e\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u0072\u006f\u0077\u0073\u0020\u0061\u006e\u0064\u0020\u0068\u0061\u0076\u0065\u0020\u0074\u006f\u0020\u003e\u003d\u0020f\u0072\u006f\u006d \u0069\u006e\u0020\u0062\u006f\u0074\u0068\u0020\u0061\u0078\u0065\u0073",rangeRef );
+return Table {};};_bfef :=-1;for _cegaeb ,_efac :=range _dgdag ._gdgee ._fcab {if _efac ==_dgdag ._bcgg {_bfef =_cegaeb ;break ;};};if _bfef ==-1{_gag .Log .Debug ("\u0061\u0074\u0074\u0065\u006d\u0070t\u0065\u0064\u0020t\u006f\u0020\u0061d\u0064\u0020\u0061\u0020\u0074\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0020\u0073he\u0065\u0074\u0020\u006e\u006f\u0074\u0020\u0069\u006e\u0020\u0074\u0068\u0069\u0073\u0020\u0077\u006f\u0072\u006b\u0062\u006f\u006f\u006b");
+return Table {};};_egdf :=len (_dgdag ._gdgee ._ddffc )+1;_acgcd :=_bb .NewTable ();_acgcd .IdAttr =uint32 (_egdf );_acgcd .DisplayNameAttr =name ;_acgcd .NameAttr =_b .String (name );_acgcd .RefAttr =rangeRef ;var _begg *_bb .CT_Row ;for _ ,_dcgf :=range _dgdag ._bcgg .SheetData .Row {if _dcgf .RAttr !=nil &&*_dcgf .RAttr ==_afbfe .RowIdx {_begg =_dcgf ;
+break ;};};_abddg :=_bafg .ColumnIdx -_afbfe .ColumnIdx +1;var _fffaf map[string ]*_bb .CT_Cell ;if _begg !=nil {_fffaf =make (map[string ]*_bb .CT_Cell ,len (_begg .C ));for _ ,_gdbd :=range (Row {_dgdag ._gdgee ,_dgdag ,_begg }).ExistingCells (){_fffaf [*_gdbd ._bde .RAttr ]=_gdbd ._bde ;
+};};_bfece :=make (map[string ]int ,_abddg );for _cccabf :=uint32 (0);_cccabf < _abddg ;_cccabf ++{_fecg :=_afbfe .ColumnIdx +_cccabf ;_gbae :="";if _fffaf !=nil {_fcdag :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_fecg ),_afbfe .RowIdx );
+if _ffda ,_bfab :=_fffaf [_fcdag ];_bfab {_gbae =_ga .TrimSpace (Cell {_af :_dgdag ._gdgee ,_eab :_dgdag ,_deg :_begg ,_bde :_ffda }.GetString ());};};if _gbae ==""{_gbae =_gc .Sprintf ("\u0043\u006f\u006c\u0075\u006d\u006e\u0025\u0064",_cccabf +1);};_ggagd :=_gbae ;
+if _bfece [_ggagd ]> 0{for _ffegde :=_bfece [_ggagd ]+1;;_ffegde ++{_bbbfd :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",_ggagd ,_ffegde );if _bfece [_bbbfd ]==0{_gbae =_bbbfd ;_bfece [_ggagd ]=_ffegde ;break ;};};};_bfece [_gbae ]++;_egca :=_bb .NewCT_TableColumn ();
+_egca .IdAttr =_cccabf +1;_egca .NameAttr =_gbae ;_acgcd .TableColumns .TableColumn =append (_acgcd .TableColumns .TableColumn ,_egca );};_dddg :=_abddg ;_acgcd .TableColumns .CountAttr =&_dddg ;_acgcd .AutoFilter =_bb .NewCT_AutoFilter ();_acgcd .AutoFilter .RefAttr =_b .String (rangeRef );
+_acgcd .TableStyleInfo =_bb .NewCT_TableStyleInfo ();_acgcd .TableStyleInfo .NameAttr =_b .String (TableStyleMedium2 );_acgcd .TableStyleInfo .ShowRowStripesAttr =_b .Bool (true );_dgdag ._gdgee ._ddffc =append (_dgdag ._gdgee ._ddffc ,_acgcd );_bfdde :=_dgdag ._gdgee ._fbdgc [_bfef ].AddAutoRelationship (_b .DocTypeSpreadsheet ,_b .WorksheetType ,_egdf ,_b .TableType );
+_dgdag ._gdgee .ContentTypes .AddOverride (_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .TableType ,_egdf ),_b .TableContentType );if _dgdag ._bcgg .TableParts ==nil {_dgdag ._bcgg .TableParts =_bb .NewCT_TableParts ();};_bbbb :=_bb .NewCT_TablePart ();
+_bbbb .IdAttr =_bfdde .ID ();_dgdag ._bcgg .TableParts .TablePart =append (_dgdag ._bcgg .TableParts .TablePart ,_bbbb );_bfeb :=uint32 (len (_dgdag ._bcgg .TableParts .TablePart ));_dgdag ._bcgg .TableParts .CountAttr =&_bfeb ;return Table {_acgcd };};
+func (_fcbd *evalContext )cellKey (_geef ,_dedb uint32 )string {return _fcbd ._acff .Name ()+"\u0021"+_ce .IndexToColumn (_geef )+_bc .FormatUint (uint64 (_dedb ),10);};
+
+// IsCollapsed reports whether the row carries the collapsed flag, which Excel
+// sets on the summary row of a collapsed group.
+func (_gddd Row )IsCollapsed ()bool {return _gddd ._begece .CollapsedAttr !=nil &&*_gddd ._begece .CollapsedAttr ;};type readsDown struct{_abdc string ;_ggd bool ;};
+
+// SetValues sets the possible values. This is incompatible with SetRange.
+func (_daac DataValidationList )SetValues (values []string ){_daac ._dbace .Formula1 =_b .String ("\u0022"+_ga .Join (values ,"\u002c")+"\u0022");_daac ._dbace .Formula2 =_b .String ("\u0030");};
+
+// TwoCellAnchor is an anchor that is attached to a top-left cell with a fixed
+// width/height in cells.
+type TwoCellAnchor struct{_bfaf *_gce .CT_TwoCellAnchor };func (_ddcf Row )resolveImplicitCellRefs (){for _dgcbd ,_accgc :=range _ddcf ._begece .C {if _accgc .RAttr ==nil {_ddcf .resolveCellRef (_dgcbd );};};};
+
+// AddImage adds an image to the workbook package, returning a reference that
+// can be used to add the image to a drawing.
+func (_eaddg *Workbook )AddImage (i _cc .Image )(_cc .ImageRef ,error ){_aaab :=_cc .MakeImageRef (i ,&_eaddg .DocBase ,_eaddg ._cbebf );if i .Data ==nil &&i .Path ==""{return _aaab ,_bg .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0064\u0061t\u0061\u0020\u006f\u0072\u0020\u0061\u0020\u0070\u0061\u0074\u0068");
+};if i .Format ==""{return _aaab ,_bg .New ("\u0069\u006d\u0061\u0067\u0065\u0020\u006d\u0075\u0073\u0074 \u0068\u0061\u0076\u0065\u0020\u0061\u0020v\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");};if i .Size .X ==0||i .Size .Y ==0{return _aaab ,_bg .New ("\u0069\u006d\u0061\u0067e\u0020\u006d\u0075\u0073\u0074\u0020\u0068\u0061\u0076\u0065 \u0061 \u0076\u0061\u006c\u0069\u0064\u0020\u0073i\u007a\u0065");
+};if i .Path !=""{if _ecbdd :=_eaddg ._ffgbc .Add (i .Path );_ecbdd !=nil {return _aaab ,_ecbdd ;};};_aaab .SetTarget (_b .RelativeImageFilename (_b .DocTypeSpreadsheet ,_b .DrawingType ,_b .ImageType ,len (_eaddg .Images )+1,i .Format ));_eaddg .Images =append (_eaddg .Images ,_aaab );
+_eaddg .ContentTypes .SetImageDefaults (i .Format );return _aaab ,nil ;};
+
+// LessCells returns true if the lhs value is less than the rhs value. If the
+// cells contain numeric values, their value interpreted as a floating point is
+// compared. Otherwise their string contents are compared. As in Excel, blank
+// cells (including the zero-value Cell) sort last in either order.
+func (_dgd Comparer )LessCells (lhs ,rhs Cell )bool {return _dgd .lessKeys (lhs .sortKey (),rhs .sortKey ());};
+
+// Workbook is the top level container item for a set of spreadsheets.
+type Workbook struct{_cc .DocBase ;_cddfa *_bb .Workbook ;StyleSheet StyleSheet ;SharedStrings SharedStrings ;_dgage []*_bb .Comments ;_fcab []*_bb .Worksheet ;_fbdgc []_cc .Relationships ;_cbebf _cc .Relationships ;_cead []*_gcf .Theme ;_ecbgd []*_gce .WsDr ;
+_eceaf []_cc .Relationships ;_ggdgd []*_ea .Container ;_eeab []*_ccc .ChartSpace ;_eebe []_cc .Relationships ;_ddffc []*_bb .Table ;_fadaf string ;_adcfa string ;_eaca []_cc .Relationships ;_cbegf map[string ]*_ccc .ChartSpace ;_bfad []partRels ;_aeda *rowIndexes ;
+_ffgbc _ca .Registered ;_dbdg string ;};
+
+// CellText is used for keeping text with references to a cell where it is located.
+type CellText struct{Text string ;Cell Cell ;};
+
+// GetFormat sets the number format code.
+func (_bcfa NumberFormat )GetFormat ()string {return _bcfa ._aggb .FormatCodeAttr };func (_bdeb *Sheet )outlineFormatPr ()(*_bb .CT_SheetFormatPr ,bool ){if _bdeb ._bcgg .SheetFormatPr !=nil {return _bdeb ._bcgg .SheetFormatPr ,true ;};if !_bdeb .hasDefaultNormalFont (){return nil ,false ;
+};_bdeb ._bcgg .SheetFormatPr =_bb .NewCT_SheetFormatPr ();_bdeb ._bcgg .SheetFormatPr .DefaultRowHeightAttr =_fegg ;return _bdeb ._bcgg .SheetFormatPr ,true ;};
+
+// SetHeightAuto sets the row height to be automatically determined.
+func (_bbcg Row )SetHeightAuto (){_bbcg ._begece .HtAttr =nil ;_bbcg ._begece .CustomHeightAttr =nil };func (_gacd SortOrder )String ()string {if _gacd >=SortOrder (len (_ecfaf )-1){return _gc .Sprintf ("\u0053\u006f\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0028\u0025\u0064\u0029",_gacd );
+};return _dfdda [_ecfaf [_gacd ]:_ecfaf [_gacd +1]];};
+
+// X returns the inner wrapped XML type.
+func (_aadf RichTextRun )X ()*_bb .CT_RElt {return _aadf ._ecdce };const (TableStyleLight1 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0031";TableStyleLight2 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0032";
+TableStyleLight3 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0033";TableStyleLight4 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0034";TableStyleLight5 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0035";
+TableStyleLight6 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0036";TableStyleLight7 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0037";TableStyleLight8 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0038";
+TableStyleLight9 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0039";TableStyleLight10 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0030";TableStyleLight11 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0031";
+TableStyleLight12 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0032";TableStyleLight13 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0033";TableStyleLight14 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0034";
+TableStyleLight15 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0035";TableStyleLight16 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0036";TableStyleLight17 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0037";
+TableStyleLight18 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0038";TableStyleLight19 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0039";TableStyleLight20 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0032\u0030";
+TableStyleLight21 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0032\u0031";TableStyleMedium1 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0031";TableStyleMedium2 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0032";
+TableStyleMedium3 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0033";TableStyleMedium4 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0034";TableStyleMedium5 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0035";
+TableStyleMedium6 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0036";TableStyleMedium7 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0037";TableStyleMedium8 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0038";
+TableStyleMedium9 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0039";TableStyleMedium10 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0030";TableStyleMedium11 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0031";
+TableStyleMedium12 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0032";TableStyleMedium13 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0033";TableStyleMedium14 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0034";
+TableStyleMedium15 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0035";TableStyleMedium16 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0036";TableStyleMedium17 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0037";
+TableStyleMedium18 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0038";TableStyleMedium19 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0039";TableStyleMedium20 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0030";
+TableStyleMedium21 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0031";TableStyleMedium22 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0032";TableStyleMedium23 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0033";
+TableStyleMedium24 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0034";TableStyleMedium25 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0035";TableStyleMedium26 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0036";
+TableStyleMedium27 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0037";TableStyleMedium28 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0038";TableStyleDark1 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031";
+TableStyleDark2 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0032";TableStyleDark3 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0033";TableStyleDark4 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0034";
+TableStyleDark5 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0035";TableStyleDark6 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0036";TableStyleDark7 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0037";
+TableStyleDark8 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0038";TableStyleDark9 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0039";TableStyleDark10 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031\u0030";
+TableStyleDark11 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031\u0031";);func _bdba (_dce *_bb .CT_Rst )string {if _dce .T !=nil {return *_dce .T ;};var _deca _ga .Builder ;for _ ,_ggea :=range _dce .R {_deca .WriteString (_ggea .T );
+};return _deca .String ();};
 
 // SetOutlineLevel sets the row's outline (grouping) level, 0 to ungroup. Levels
 // above MaxOutlineLevel are clamped. Prefer Sheet.GroupRows, which also applies
 // Excel's hidden/collapsed conventions.
-func (_adfea Row )SetOutlineLevel (level uint8 ){level =_cbfge (level );if level ==0{_adfea ._ccfdc .OutlineLevelAttr =nil ;}else {_adfea ._ccfdc .OutlineLevelAttr =_d .Uint8 (level );};if _adfea ._edda !=nil {_adfea ._edda .raiseOutlineLevel (_bgfgg ,level );
-};};
+func (_efag Row )SetOutlineLevel (level uint8 ){level =_ebdc (level );if level ==0{_efag ._begece .OutlineLevelAttr =nil ;}else {_efag ._begece .OutlineLevelAttr =_b .Uint8 (level );};if _efag ._eged !=nil {_efag ._eged .raiseOutlineLevel (_gede ,level );
+};};func (_cega Cell )sheetRels ()(_cc .Relationships ,bool ){for _fccb ,_gbbb :=range _cega ._af ._fcab {if _gbbb ==_cega ._eab ._bcgg {return _cega ._af ._fbdgc [_fccb ],true ;};};return _cc .Relationships {},false ;};
+
+// PageMargins returns the print page margins for the sheet. The underlying
+// element is created on first write; reading alone does not modify the sheet.
+func (_aecc *Sheet )PageMargins ()PageMargins {return PageMargins {_aecc ._bcgg }};
+
+// X returns the inner wrapped XML type, which is nil until a header or footer is written.
+func (_feca HeaderFooter )X ()*_bb .CT_HeaderFooter {return _feca ._febfd .HeaderFooter };
+
+// ClearBorder clears any border configuration from the cell style.
+func (_aabf CellStyle )ClearBorder (){_aabf ._ddae .BorderIdAttr =nil ;_aabf ._ddae .ApplyBorderAttr =nil ;};func _gf (_bdda *bool ,_gfa bool )bool {if _bdda ==nil {return _gfa ;};return *_bdda ;};
+
+// X returns the inner wrapped XML type.
+func (_gbaf NumberFormat )X ()*_bb .CT_NumFmt {return _gbaf ._aggb };
+
+// StartRangeRead does nothing: a probe keeps no fills.
+func (_bfgb *groupProbe )StartRangeRead (){};
+
+// SetFooterRaw sets the page footer to a raw Excel &-code string.
+func (_bebb HeaderFooter )SetFooterRaw (code string ){_bebb .ensure ().OddFooter =_b .String (code )};func (_fec Border )SetLeft (style _bb .ST_BorderStyle ,c _de .Color ){if _fec ._dfbf .Left ==nil {_fec ._dfbf .Left =_bb .NewCT_BorderPr ();};_fec ._dfbf .Left .Color =_bb .NewCT_Color ();
+_fec ._dfbf .Left .Color .RgbAttr =c .AsRGBAString ();_fec ._dfbf .Left .StyleAttr =style ;};func _dcaa (_bgee Cell ,_dcfda _fbg .Result ){_gfdfc :=_bgee .X ();_gfdfc .Is =nil ;switch {case _dcfda .IsBoolean :_gfdfc .V =_b .String (_bc .Itoa (_bbd (_dcfda .ValueNumber !=0)));
+_gfdfc .TAttr =_bb .ST_CellTypeB ;return ;case _dcfda .Type ==_fbg .ResultTypeNumber :_gfdfc .TAttr =_bb .ST_CellTypeN ;case _dcfda .Type ==_fbg .ResultTypeError :_gfdfc .TAttr =_bb .ST_CellTypeE ;default:_gfdfc .TAttr =_bb .ST_CellTypeStr ;};_gfdfc .V =_b .String (_dcfda .String ());
+};
+
+// DataValidation controls cell validation
+type DataValidation struct{_dgba *_bb .CT_DataValidation };func (_fabbd *Sheet )recordSorted (_cgdgg []*_bb .CT_Row ){_fabbd .rowIndex ().recordSorted (_cgdgg );for _ ,_ecdd :=range _fabbd ._gdgee ._fcab {if _ecdd !=nil &&_ecdd !=_fabbd ._bcgg &&_ecdd .SheetData ==_fabbd ._bcgg .SheetData {_fabbd ._gdgee .rowIndex (_ecdd ).invalidate ();
+};};};
+
+// SetName sets the column name. Excel requires column names to be unique
+// within a table.
+func (_edbe TableColumn )SetName (name string ){_edbe ._bece .NameAttr =name };
+
+// IsSortLocked reports whether sorting is locked (default true).
+func (_ecgeaa SheetProtection )IsSortLocked ()bool {return _gf (_ecgeaa ._ddfdd .SortAttr ,true )};
+
+// LockInsertHyperlinks controls whether inserting hyperlinks is locked.
+func (_bade SheetProtection )LockInsertHyperlinks (b bool ){_ecg (&_bade ._ddfdd .InsertHyperlinksAttr ,b ,true );};
+
+// AddHyperlink adds a hyperlink to a sheet. Adding the hyperlink to the sheet
+// and setting it on a cell is more efficient than setting hyperlinks directly
+// on a cell.
+func (_daaea *Sheet )AddHyperlink (url string )_cc .Hyperlink {for _ebcf ,_aabc :=range _daaea ._gdgee ._fcab {if _aabc ==_daaea ._bcgg {return _daaea ._gdgee ._fbdgc [_ebcf ].AddHyperlink (url );};};return _cc .Hyperlink {};};const _efae ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002e\u006d\u0069\u0063\u0072o\u0073\u006f\u0066\u0074\u002e\u0063\u006f\u006d\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u002f2\u0030\u0032\u0032\u002f\u0031\u0030\u002f\u0072\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068\u0069\u0070\u0073\u002f\u0072\u0069\u0063h\u0056\u0061\u006c\u0075\u0065R\u0065\u006c";
+
+
+// IsSheetLocked returns whether the sheet is locked.
+func (_ebeg SheetProtection )IsSheetLocked ()bool {return _ebeg ._ddfdd .SheetAttr !=nil &&*_ebeg ._ddfdd .SheetAttr ;};
+
+// IsHidden returns whether the row is hidden or not.
+func (_fcef Row )IsHidden ()bool {return _fcef ._begece .HiddenAttr !=nil &&*_fcef ._begece .HiddenAttr };
+
+// IsSelectUnlockedCellsLocked reports whether selecting unlocked cells is
+// locked (default false: selection is allowed).
+func (_badff SheetProtection )IsSelectUnlockedCellsLocked ()bool {return _gf (_badff ._ddfdd .SelectUnlockedCellsAttr ,false );};
+
+// SetDraft controls draft-quality printing.
+func (_gfed PageSetup )SetDraft (b bool ){if !b {if _cagb :=_gfed ._gbac .PageSetup ;_cagb !=nil {_cagb .DraftAttr =nil ;};return ;};_gfed .ensure ().DraftAttr =_b .Bool (true );};
+
+// IsScenariosLocked reports whether editing scenarios is locked (default false).
+func (_bgcg SheetProtection )IsScenariosLocked ()bool {return _gf (_bgcg ._ddfdd .ScenariosAttr ,false )};
+
+// Column returns the column at the given 0-based index. The second return is
+// false when idx is out of range.
+func (_fdebd Table )Column (idx int )(TableColumn ,bool ){if _fdebd ._cdda .TableColumns ==nil ||idx < 0||idx >=len (_fdebd ._cdda .TableColumns .TableColumn ){return TableColumn {},false ;};return TableColumn {_fdebd ._cdda .TableColumns .TableColumn [idx ]},true ;
+};func (_fafe PatternFill )X ()*_bb .CT_PatternFill {return _fafe ._baccf };
+
+// AddFormatValue adds a format value to be used to determine the cell background.
+func (_aac ColorScale )AddFormatValue (t _bb .ST_CfvoType ,val string ){_aabfd :=_bb .NewCT_Cfvo ();_aabfd .TypeAttr =t ;_aabfd .ValAttr =_b .String (val );_aac ._ggf .Cfvo =append (_aac ._ggf .Cfvo ,_aabfd );};
+
+// X returns the inner wrapped XML type.
+func (_fcae DataValidation )X ()*_bb .CT_DataValidation {return _fcae ._dgba };
+
+// DeepCopySheet copies the existing sheet at index `ind` and puts its deep copy with the name `copiedSheetName`.
+// Unlike CopySheet, this creates a fully independent copy of all sheet data including cells,
+// so modifying the copy will not affect the original sheet.
+func (_gbef *Workbook )DeepCopySheet (ind int ,copiedSheetName string )(Sheet ,error ){if ind < 0||_gbef .SheetCount ()<=ind {return Sheet {},ErrorNotFound ;};if _ffbb :=_gbef .checkWorksheet (ind ,"\u0063\u006f\u0070\u0079");_ffbb !=nil {return Sheet {},_ffbb ;
+};_becd :=_bb .NewWorksheet ();if _aggbe :=_febd (_gbef ._fcab [ind ],_becd );_aggbe !=nil {return Sheet {},_aggbe ;};var _cbedd *_bb .Comments ;if _cgcgg :=_gbef ._dgage [ind ];_cgcgg !=nil {_cbedd =_bb .NewComments ();if _cffdg :=_febd (_cgcgg ,_cbedd );
+_cffdg !=nil {return Sheet {},_cffdg ;};};var _gbee *_ea .Container ;var _dfde _cc .Relationships ;if _becd .LegacyDrawing !=nil {_acba :=_gbef ._fbdgc [ind ].GetTargetByRelIdAndType (_becd .LegacyDrawing .IdAttr ,_b .VMLDrawingType );if _dcce :=_gbef .vmlDrawingIndex (_acba );
+_dcce >=0{_gbee =_ea .NewContainer ();if _fedee :=_febd (_gbef ._ggdgd [_dcce ],_gbee );_fedee !=nil {return Sheet {},_fedee ;};_dfde =_cc .NewRelationshipsCopy (_gbef ._eaca [_dcce ]);};};_gbef ._fcab =append (_gbef ._fcab ,_becd );_cfce :=_b .DocTypeSpreadsheet ;
+_dgbeb :=len (_gbef ._fcab );_bceec :=_gbef ._cbebf .AddAutoRelationship (_cfce ,_b .OfficeDocumentType ,_dgbeb ,_b .WorksheetType );_gbef .ContentTypes .AddOverride (_b .AbsoluteFilename (_cfce ,_b .WorksheetContentType ,_dgbeb ),_b .WorksheetContentType );
+var _dfded uint32 =0;for _ ,_fcfaa :=range _gbef ._cddfa .Sheets .Sheet {if _fcfaa .SheetIdAttr > _dfded {_dfded =_fcfaa .SheetIdAttr ;};};_dfded ++;_fbea :=*_gbef ._cddfa .Sheets .Sheet [ind ];_fbea .IdAttr =_bceec .ID ();_fbea .NameAttr =copiedSheetName ;
+_fbea .SheetIdAttr =_dfded ;_gbef ._cddfa .Sheets .Sheet =append (_gbef ._cddfa .Sheets .Sheet ,&_fbea );_fgag :=_cc .NewRelationshipsCopy (_gbef ._fbdgc [ind ]);_gbef ._fbdgc =append (_gbef ._fbdgc ,_fgag );_gbef ._dgage =append (_gbef ._dgage ,_cbedd );
+if _gbee !=nil {_gbef ._ggdgd =append (_gbef ._ggdgd ,_gbee );_gbef ._eaca =append (_gbef ._eaca ,_dfde );_fgag .GetByRelId (_becd .LegacyDrawing .IdAttr ).SetTarget (_b .RelativeFilename (_cfce ,_b .WorksheetType ,_b .VMLDrawingType ,len (_gbef ._ggdgd )));
+};_gbef .copySheetScopedDefinedNames (ind ,len (_gbef ._fcab )-1,copiedSheetName );_fedbb :=Sheet {_gbef ,&_fbea ,_becd };return _fedbb ,nil ;};
+
+// SetCollapsed sets the collapsed flag. Excel expects it on the summary row
+// (the row after a collapsed group when SummaryBelow is true, before it
+// otherwise), not on the hidden detail rows.
+func (_dbgb Row )SetCollapsed (collapsed bool ){_dbgb ._begece .CollapsedAttr =_bdd (collapsed )};
+
+// SetHeightCells is a no-op.
+func (_beaad OneCellAnchor )SetHeightCells (int32 ){};func (_fbcg Font )SetItalic (b bool ){if !b {_fbcg .removeChoice (_da .FontI );return ;};_fbcg .setChoice (&_bb .CT_FontChoice {I :&_bb .CT_BooleanProperty {}});};const (_gede outlineAxis =iota ;_fgec ;
+);const (_fccec =_ec .MaxColIdx ;_egfb =_ec .MaxRowIdx ;);
+
+// LockScenarios controls whether editing scenarios is locked.
+func (_gdabb SheetProtection )LockScenarios (b bool ){_ecg (&_gdabb ._ddfdd .ScenariosAttr ,b ,false )};
+
+// WorkbookText is an array of extracted text items which has some methods for representing extracted text from a workbook.
+type WorkbookText struct{Sheets []*SheetText ;};
+
+// Close closes the workbook, removing any temporary files that might have been
+// created when opening a document.
+func (_bdbae *Workbook )Close ()error {return _bdbae ._ffgbc .Close (&_bdbae .TmpPath )};
+
+// AddCellStyle creates a new empty cell style.
+func (_cgdbe StyleSheet )AddCellStyle ()CellStyle {_gccec :=_bb .NewCT_Xf ();return CellStyle {_cgdbe ._acbg ,_gccec ,_cgdbe ._aecfb .CellXfs };};
+
+// PaperSize returns the paper size, defaulting to Letter when unset.
+func (_bebe PageSetup )PaperSize ()PaperSize {if _egbf :=_bebe ._gbac .PageSetup ;_egbf !=nil &&_egbf .PaperSizeAttr !=nil {return PaperSize (*_egbf .PaperSizeAttr );};return PaperSizeLetter ;};
+
+// Open opens and reads a workbook from a file (.xlsx).
+func Open (filename string )(*Workbook ,error ){return OpenWithOptions (filename ,nil )};func _cefcg (_gdcgg *_bb .CT_Font ,_gggg *_bb .CT_FontChoice )int {_febff :=0;for _ ,_fadb :=range _gdcgg .FontChoice {if _fc .DeepEqual (_fadb ,_gggg ){_febff ++;
+};};return _febff ;};func _ggdc (_cabde *_bb .CT_PageBreak ,_gccgc ,_bdfd uint32 ){var _gdag *_bb .CT_Break ;for _ ,_dabcd :=range _cabde .Brk {if _dabcd .IdAttr !=nil &&*_dabcd .IdAttr ==_gccgc {_gdag =_dabcd ;break ;};};if _gdag ==nil {_gdag =_bb .NewCT_Break ();
+_gdag .IdAttr =_b .Uint32 (_gccgc );_cabde .Brk =append (_cabde .Brk ,_gdag );};_gdag .ManAttr =_b .Bool (true );_gdag .PtAttr =nil ;_gdag .MinAttr =nil ;_gdag .MaxAttr =_b .Uint32 (_bdfd );_cabde .CountAttr =_b .Uint32 (uint32 (len (_cabde .Brk )));_cefg :=uint32 (0);
+for _ ,_eafbf :=range _cabde .Brk {if _eafbf .ManAttr !=nil &&*_eafbf .ManAttr {_cefg ++;};};_cabde .ManualBreakCountAttr =_b .Uint32 (_cefg );};
+
+// Comments returns the list of comments for this sheet
+func (_bef Comments )Comments ()[]Comment {_bfgc :=[]Comment {};_eaba :=_bef ._bddg ;if _bef ._edc !=nil {_eaba =_bef ._edc .comments ();};if _eaba ==nil {return _bfgc ;};for _ ,_aaff :=range _eaba .CommentList .Comment {_bfgc =append (_bfgc ,Comment {_bef ._fef ,_aaff ,_eaba });
+};return _bfgc ;};
+
+// GridLines returns whether cell grid lines are printed.
+func (_egaae PrintOptions )GridLines ()bool {_egaee :=_egaae ._gfcga .PrintOptions ;if _egaee ==nil ||_egaee .GridLinesAttr ==nil ||!*_egaee .GridLinesAttr {return false ;};return _egaee .GridLinesSetAttr ==nil ||*_egaee .GridLinesSetAttr ;};
+
+// SetDataBar configures the rule as a data bar, removing existing
+// configuration.
+func (_gega ConditionalFormattingRule )SetDataBar ()DataBarScale {_gega .clear ();_gega .SetType (_bb .ST_CfTypeDataBar );_gega ._fdfa .DataBar =_bb .NewCT_DataBar ();_agfa :=DataBarScale {_gega ._fdfa .DataBar };_agfa .SetShowValue (true );_agfa .SetMinLength (10);
+_agfa .SetMaxLength (90);return _agfa ;};
+
+// InitialView returns the first defined sheet view. If there are no views, one
+// is created and returned.
+func (_bbaec *Sheet )InitialView ()SheetView {if _bbaec ._bcgg .SheetViews ==nil ||len (_bbaec ._bcgg .SheetViews .SheetView )==0{return _bbaec .AddView ();};return SheetView {_bbaec ._bcgg .SheetViews .SheetView [0]};};
+
+// SetHeightCells sets the height the anchored object by moving the bottom.  It
+// is not compatible with SetHeight.
+func (_abbf TwoCellAnchor )SetHeightCells (h int32 ){_abbf .SetHeight (0);_aebc :=_abbf .TopLeft ();_aeeaa :=_abbf .BottomRight ();_aeeaa .SetRow (_aebc .Row ()+h );};func (_fbgd rowSeq )at (_eceff int )*_bb .CT_Row {if _fbgd ._fcadd ==nil {return _fbgd ._edgfe [_eceff ];
+};return _fbgd ._edgfe [_fbgd ._fcadd [_eceff ]];};
+
+// IsDeleteColumnsLocked reports whether deleting columns is locked (default true).
+func (_afaf SheetProtection )IsDeleteColumnsLocked ()bool {return _gf (_afaf ._ddfdd .DeleteColumnsAttr ,true );};func (_addce *Sheet )addNumberedRow (_bded []*_bb .CT_Row ,_efgg uint32 )Row {_acdga :=_bb .NewCT_Row ();_acdga .RAttr =_b .Uint32 (_efgg );
+_gdbed :=rowSeq {_edgfe :_bded }.posAfter (_efgg );_bded =append (_bded ,nil );copy (_bded [_gdbed +1:],_bded [_gdbed :]);_bded [_gdbed ]=_acdga ;_addce ._bcgg .SheetData .Row =_bded ;_addce .rowIndex ().recordSorted (_bded );return Row {_addce ._gdgee ,_addce ,_acdga };
+};func (_bacda Font )SetName (name string ){_bacda .setChoice (&_bb .CT_FontChoice {Name :&_bb .CT_FontName {ValAttr :name }});};
+
+// MergedCells returns the merged cell regions within the sheet.
+func (_dafg *Sheet )MergedCells ()[]MergedCell {if _dafg ._bcgg .MergeCells ==nil {return nil ;};_fdcfg :=[]MergedCell {};for _ ,_ebcd :=range _dafg ._bcgg .MergeCells .MergeCell {_fdcfg =append (_fdcfg ,MergedCell {_dafg ._gdgee ,_dafg ,_ebcd });};return _fdcfg ;
+};
+
+// SetLeft sets the left page margin in inches.
+func (_aedd PageMargins )SetLeft (inches float64 ){_aedd .ensure ().LeftAttr =inches };
+
+// SetShowFirstColumn toggles emphasized formatting on the first column.
+func (_ecgga Table )SetShowFirstColumn (show bool ){_ecgga .ensureStyleInfo ().ShowFirstColumnAttr =_b .Bool (show );};
+
+// SetNumberFormat applies a number format to a cell style avoiding redundancy. The function checks if the given string
+// already exists in the saved number formats. If found, the existing number format is reused; otherwise,
+// the new number format is added to the saved number formats collection. The number format is then applied to the cell style,
+// affecting all styles that reference it by index.
+func (_ccfa CellStyle )SetNumberFormat (s string ){var _dfgfg NumberFormat ;if _ccfa ._ffb .StyleSheet ._aecfb .NumFmts ==nil {_ccfa ._ffb .StyleSheet ._aecfb .NumFmts =_bb .NewCT_NumFmts ();};_gca :=_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .NumFmt ;for _ ,_cab :=range _gca {if _fc .DeepEqual (_cab .FormatCodeAttr ,s ){_dfgfg =NumberFormat {_ccfa ._ffb ,_cab };
+_ccfa ._ddae .ApplyNumberFormatAttr =_b .Bool (true );_ccfa ._ddae .NumFmtIdAttr =_b .Uint32 (_dfgfg .ID ());return ;};};_defd :=_bb .NewCT_NumFmt ();_defd .NumFmtIdAttr =uint32 (200+len (_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .NumFmt ));_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .NumFmt =append (_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .NumFmt ,_defd );
+_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .CountAttr =_b .Uint32 (uint32 (len (_ccfa ._ffb .StyleSheet ._aecfb .NumFmts .NumFmt )));_dfgfg =NumberFormat {_ccfa ._ffb ,_defd };_dfgfg ._aggb .FormatCodeAttr =s ;_ccfa ._ddae .ApplyNumberFormatAttr =_b .Bool (true );
+_ccfa ._ddae .NumFmtIdAttr =_b .Uint32 (_dfgfg .ID ());};
+
+// HeaderRaw returns the raw &-code page header string.
+func (_baab HeaderFooter )HeaderRaw ()string {if _adff :=_baab ._febfd .HeaderFooter ;_adff !=nil {return _dfgg (_adff .OddHeader );};return "";};func (_ecffd HeaderFooter )syncDifferentFirst (){_gbgfe :=_ecffd ._febfd .HeaderFooter ;_ecffd .SetDifferentFirst (_gbgfe !=nil &&(_gbgfe .FirstHeader !=nil ||_gbgfe .FirstFooter !=nil ));
+};
+
+// Cells returns a slice of cells.  The cells can be manipulated, but appending
+// to the slice will have no effect.
+func (_abfe Row )Cells ()[]Cell {_deae :=[]Cell {};_ceacd :=-1;_abfe .resolveImplicitCellRefs ();_fffa :=append ([]*_bb .CT_Cell {},_abfe ._begece .C ...);for _ ,_ebbcf :=range _fffa {if _ebbcf .RAttr ==nil {_gag .Log .Debug ("\u0052\u0041\u0074tr\u0020\u0069\u0073\u0020\u006e\u0069\u006c\u0020\u0066o\u0072 \u0061 \u0063e\u006c\u006c\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
+continue ;};_acga ,_bgbf :=_ce .ParseCellReference (*_ebbcf .RAttr );if _bgbf !=nil {_gag .Log .Debug ("\u0052\u0041\u0074t\u0072\u0020\u0069\u0073 \u0069\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0066\u006f\u0072\u0020\u0061\u0020\u0063\u0065\u006c\u006c\u003a\u0020"+*_ebbcf .RAttr +",\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
+continue ;};_cdfd :=int (_acga .ColumnIdx );if _cdfd -_ceacd > 1{for _efgc :=_ceacd +1;_efgc < _cdfd ;_efgc ++{_deae =append (_deae ,_abfe .Cell (_ce .IndexToColumn (uint32 (_efgc ))));};};_ceacd =_cdfd ;_deae =append (_deae ,Cell {_abfe ._ccd ,_abfe ._eged ,_abfe ._begece ,_ebbcf });
+};return _deae ;};var (_cfgfc =[...]uint8 {0,21,46,61,76,91};_gaae =[...]uint8 {0,21,37,53,69,85,103,119,135,151,167,185,201,217,239};_ebcbc =[...]uint8 {0,16,32,48,64};_eaaf =[...]uint8 {0,16,32,48,64,80};);
+
+// SummaryBelow reports whether summary rows sit below their detail rows, which
+// is Excel's default when the attribute is absent.
+func (_bffg *Sheet )SummaryBelow ()bool {if _bffg ._bcgg .SheetPr ==nil ||_bffg ._bcgg .SheetPr .OutlinePr ==nil {return true ;};return _gf (_bffg ._bcgg .SheetPr .OutlinePr .SummaryBelowAttr ,true );};func _ebbab ()*_gce .CT_OneCellAnchor {_agfb :=_gce .NewCT_OneCellAnchor ();
+return _agfb };
+
+// SetDisplayName sets only the user-visible display name without touching the
+// internal name. Most callers should use SetName instead.
+func (_fdfd Table )SetDisplayName (name string ){_fdfd ._cdda .DisplayNameAttr =name };func _gdebe ()*_gce .CT_TwoCellAnchor {_bfcga :=_gce .NewCT_TwoCellAnchor ();_bfcga .EditAsAttr =_gce .ST_EditAsOneCell ;_bfcga .From .Col =5;_bfcga .From .Row =0;_bfcga .From .ColOff .ST_CoordinateUnqualified =_b .Int64 (0);
+_bfcga .From .RowOff .ST_CoordinateUnqualified =_b .Int64 (0);_bfcga .To .Col =10;_bfcga .To .Row =20;_bfcga .To .ColOff .ST_CoordinateUnqualified =_b .Int64 (0);_bfcga .To .RowOff .ST_CoordinateUnqualified =_b .Int64 (0);return _bfcga ;};
 
 // CopySheet copies the existing sheet at index `ind` and puts its copy with the name `copiedSheetName`.
 // The copy shares underlying data (cells, page setup, page breaks, etc.) with the
 // original, so mutating one sheet affects both; use DeepCopySheet for an
 // independent copy. Sheet-scoped defined names such as the print area and
 // print titles are duplicated for the copy.
-func (_fefe *Workbook )CopySheet (ind int ,copiedSheetName string )(Sheet ,error ){if _fefe .SheetCount ()<=ind {return Sheet {},ErrorNotFound ;};var _bafd _bef .Relationship ;for _ ,_dedg :=range _fefe ._ebced .Relationships (){if _dedg .ID ()==_fefe ._fbcaa .Sheets .Sheet [ind ].IdAttr {var _beeed bool ;
-if _bafd ,_beeed =_fefe ._ebced .CopyRelationship (_dedg .ID ());!_beeed {return Sheet {},ErrorNotFound ;};break ;};};_fefe .ContentTypes .CopyOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .WorksheetContentType ,ind +1),_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .WorksheetContentType ,len (_fefe .ContentTypes .X ().TypesChoice )));
-_becb :=*_fefe ._caffg [ind ];_fefe ._caffg =append (_fefe ._caffg ,&_becb );var _dddcf uint32 =0;for _ ,_fadae :=range _fefe ._fbcaa .Sheets .Sheet {if _fadae .SheetIdAttr > _dddcf {_dddcf =_fadae .SheetIdAttr ;};};_dddcf ++;_efab :=*_fefe ._fbcaa .Sheets .Sheet [ind ];
-_efab .IdAttr =_bafd .ID ();_efab .NameAttr =copiedSheetName ;_efab .SheetIdAttr =_dddcf ;_fefe ._fbcaa .Sheets .Sheet =append (_fefe ._fbcaa .Sheets .Sheet ,&_efab );_eafe :=_bef .NewRelationshipsCopy (_fefe ._gada [ind ]);_fefe ._gada =append (_fefe ._gada ,_eafe );
-_bdcg :=_fefe ._eedea [ind ];if _bdcg ==nil {_fefe ._eedea =append (_fefe ._eedea ,nil );}else {_aceb :=*_bdcg ;_fefe ._eedea =append (_fefe ._eedea ,&_aceb );};_fefe .copySheetScopedDefinedNames (ind ,len (_fefe ._caffg )-1,copiedSheetName );_fgcaa :=Sheet {_fefe ,&_efab ,&_becb };
-return _fgcaa ,nil ;};
+func (_gfebe *Workbook )CopySheet (ind int ,copiedSheetName string )(Sheet ,error ){if ind < 0||_gfebe .SheetCount ()<=ind {return Sheet {},ErrorNotFound ;};if _eeef :=_gfebe .checkWorksheet (ind ,"\u0063\u006f\u0070\u0079");_eeef !=nil {return Sheet {},_eeef ;
+};var _abddaa _cc .Relationship ;for _ ,_aadcd :=range _gfebe ._cbebf .Relationships (){if _aadcd .ID ()==_gfebe ._cddfa .Sheets .Sheet [ind ].IdAttr {var _deba bool ;if _abddaa ,_deba =_gfebe ._cbebf .CopyRelationship (_aadcd .ID ());!_deba {return Sheet {},ErrorNotFound ;
+};break ;};};_gfebe .ContentTypes .CopyOverride (_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .WorksheetContentType ,ind +1),_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .WorksheetContentType ,len (_gfebe .ContentTypes .X ().TypesChoice )));_feefg :=*_gfebe ._fcab [ind ];
+_gfebe ._fcab =append (_gfebe ._fcab ,&_feefg );var _dbfgg uint32 =0;for _ ,_ffbad :=range _gfebe ._cddfa .Sheets .Sheet {if _ffbad .SheetIdAttr > _dbfgg {_dbfgg =_ffbad .SheetIdAttr ;};};_dbfgg ++;_acgb :=*_gfebe ._cddfa .Sheets .Sheet [ind ];_acgb .IdAttr =_abddaa .ID ();
+_acgb .NameAttr =copiedSheetName ;_acgb .SheetIdAttr =_dbfgg ;_gfebe ._cddfa .Sheets .Sheet =append (_gfebe ._cddfa .Sheets .Sheet ,&_acgb );_dgdd :=_cc .NewRelationshipsCopy (_gfebe ._fbdgc [ind ]);_gfebe ._fbdgc =append (_gfebe ._fbdgc ,_dgdd );_aeaff :=_gfebe ._dgage [ind ];
+if _aeaff ==nil {_gfebe ._dgage =append (_gfebe ._dgage ,nil );}else {_eabba :=*_aeaff ;_gfebe ._dgage =append (_gfebe ._dgage ,&_eabba );};_gfebe .copySheetScopedDefinedNames (ind ,len (_gfebe ._fcab )-1,copiedSheetName );_ebcdf :=Sheet {_gfebe ,&_acgb ,&_feefg };
+return _ebcdf ,nil ;};
 
-// ClearPrintOptions removes any print options from the sheet.
-func (_bfcdc *Sheet )ClearPrintOptions (){_bfcdc ._edcg .PrintOptions =nil };
+// SetFgColor sets the *fill* foreground color.  As an example, the solid pattern foreground color becomes the
+// background color of the cell when applied.
+func (_efeb PatternFill )SetFgColor (c _de .Color ){_efeb ._baccf .FgColor =_bb .NewCT_Color ();_efeb ._baccf .FgColor .RgbAttr =c .AsRGBAString ();};
 
-// Copies returns the number of copies to print, defaulting to 1.
-func (_bcec PageSetup )Copies ()uint32 {if _ebfa :=_bcec ._fgdb .PageSetup ;_ebfa !=nil &&_ebfa .CopiesAttr !=nil {return *_ebfa .CopiesAttr ;};return 1;};
+// Images returns the images referenced by the sheet's drawing, in
+// relationship order. Images embedded via VML/legacy drawings (e.g. comment
+// backgrounds) are not included.
+func (_fgbb *Sheet )Images ()[]_cc .ImageRef {_ ,_bebgb :=_fgbb .GetDrawing ();if _bebgb .X ()==nil {return nil ;};var _dfdbd []_cc .ImageRef ;for _ ,_fabbf :=range _bebgb .Relationships (){if _fabbf .Type ()!=_b .ImageType {continue ;};for _ ,_ceabe :=range _fgbb ._gdgee .Images {if _ceabe .Target ()==_fabbf .Target (){_dfdbd =append (_dfdbd ,_ceabe );
+break ;};};};return _dfdbd ;};func (_efea *Workbook )checkWorksheet (_aefce int ,_eeffd string )error {if _aefce < len (_efea ._fcab )&&_efea ._fcab [_aefce ]!=nil {return nil ;};_bcgae :=_efea ._cddfa .Sheets .Sheet [_aefce ];return _gc .Errorf ("\u0063\u0061\u006e\u006eot\u0020\u0025\u0073\u0020\u0073\u0068\u0065\u0065\u0074\u0020\u0025\u0071\u003a\u0020%\u0073",_eeffd ,_bcgae .NameAttr ,_efea .sheetKindNotSupported (_bcgae .IdAttr ));
+};func _fdcbb (_eabfd ,_dacbe string )string {if _ga .HasPrefix (_dacbe ,"\u002f"){return _ga .TrimPrefix (_a .Clean (_dacbe ),"\u002f");};_ebadc ,_ ,_ :=_ga .Cut (_eabfd ,"\u002f");if _ebadc !=""&&_ga .HasPrefix (_dacbe ,_ebadc +"\u002f"){return _a .Clean (_dacbe );
+};return _a .Join (_eabfd ,_dacbe );};func _ebdc (_gffc uint8 )uint8 {if _gffc > MaxOutlineLevel {return MaxOutlineLevel ;};return _gffc ;};
 
-// SetDraft controls draft-quality printing.
-func (_ddfe PageSetup )SetDraft (b bool ){if !b {if _afcg :=_ddfe ._fgdb .PageSetup ;_afcg !=nil {_afcg .DraftAttr =nil ;};return ;};_ddfe .ensure ().DraftAttr =_d .Bool (true );};
+// TopLeft returns the top-left corner of the anchored object.
+func (_fgfae OneCellAnchor )TopLeft ()CellMarker {return CellMarker {_fgfae ._bfbd .From }};
 
-// GetString retrieves a string from the shared strings table by index.
-func (_bdfg SharedStrings )GetString (id int )(string ,error ){if id < 0{return "",_df .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0073\u0074\u0072\u0069ng \u0069nd\u0065\u0078\u0020\u0025\u0064\u002c\u0020mu\u0073\u0074\u0020\u0062\u0065\u0020\u003e \u0030",id );
-};if id > len (_bdfg ._egfce .Si )-1{return "",_df .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0025\u0064\u002c\u0020\u0074\u0061b\u006c\u0065\u0020\u006f\u006e\u006c\u0079\u0020\u0068\u0061\u0073\u0020\u0025\u0064 \u0076a\u006c\u0075\u0065\u0073",id ,len (_bdfg ._egfce .Si ));
-};_efdb :=_bdfg ._egfce .Si [id ];if _efdb .T !=nil {return *_efdb .T ,nil ;};_egec :="";for _ ,_edfb :=range _efdb .R {if _edfb .T !=""{_egec +=_edfb .T ;};};return _egec ,nil ;};
-
-// SaveWithOptions writes the workbook, encrypting it with agile AES when
-// opts.Password is set. Only agile encryption is written. The password is the
-// only secret; no key is stored by the library.
-func (_aedd *Workbook )SaveWithOptions (w _de .Writer ,opts *_ggb .SaveOptions )error {if opts ==nil ||opts .Password ==""{return _aedd .Save (w );};var _dadg _ffc .Buffer ;if _ddab :=_aedd .Save (&_dadg );_ddab !=nil {return _ddab ;};_abff ,_gafc ,_dgce :=_gee .Encrypt (_dadg .Bytes (),opts .Password ,opts .Encryption );
-if _dgce !=nil {return _dgce ;};return _ea .Write (w ,[]_ea .NamedStream {{Name :"\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f",Data :_abff },{Name :"\u0045\u006ec\u0072\u0079\u0070t\u0065\u0064\u0050\u0061\u0063\u006b\u0061\u0067\u0065",Data :_gafc }});
-};
-
-// ClearProtection removes any protections applied to teh sheet.
-func (_ddbb *Sheet )ClearProtection (){_ddbb ._edcg .SheetProtection =nil };func (_bbeg *Sheet )outlineFormatPr ()(*_acdd .CT_SheetFormatPr ,bool ){if _bbeg ._edcg .SheetFormatPr !=nil {return _bbeg ._edcg .SheetFormatPr ,true ;};if !_bbeg .hasDefaultNormalFont (){return nil ,false ;
-};_bbeg ._edcg .SheetFormatPr =_acdd .NewCT_SheetFormatPr ();_bbeg ._edcg .SheetFormatPr .DefaultRowHeightAttr =_eedg ;return _bbeg ._edcg .SheetFormatPr ,true ;};
-
-// Priority returns the rule priority
-func (_cga ConditionalFormattingRule )Priority ()int32 {return _cga ._aggf .PriorityAttr };type groupProbe struct{*evalContext ;_dfda ,_baf ,_cfca _bdd .CellReference ;_bbbg ,_aabf bool ;};func (_aedb PrintOptions )ensure ()*_acdd .CT_PrintOptions {if _aedb ._feeb .PrintOptions ==nil {_aedb ._feeb .PrintOptions =_acdd .NewCT_PrintOptions ();
-};return _aedb ._feeb .PrintOptions ;};func (_dgad *Sheet )maxOutlineLevel (_dbdf outlineAxis )uint8 {_cgcb :=uint8 (0);_adbg :=func (_ggea *uint8 ){if _ggea !=nil &&*_ggea > _cgcb {_cgcb =*_ggea ;};};if _dbdf ==_bgfgg {if _dgad ._edcg .SheetData !=nil {for _ ,_afdb :=range _dgad ._edcg .SheetData .Row {_adbg (_afdb .OutlineLevelAttr );
-};};return _cgcb ;};for _ ,_fbea :=range _dgad ._edcg .Cols {for _ ,_ecce :=range _fbea .Col {_adbg (_ecce .OutlineLevelAttr );};};return _cgcb ;};
-
-// X returns the inner wrapped XML type.
-func (_caee Row )X ()*_acdd .CT_Row {return _caee ._ccfdc };const (DVErrorStyleStop =DVErrorStyle (_acdd .ST_DataValidationErrorStyleStop );DVErrorStyleWarning =DVErrorStyle (_acdd .ST_DataValidationErrorStyleWarning );DVErrorStyleInformation =DVErrorStyle (_acdd .ST_DataValidationErrorStyleInformation );
-);func (_gdcdf DataValidation )SetList ()DataValidationList {_gdcdf .clear ();_gdcdf ._fagcf .TypeAttr =_acdd .ST_DataValidationTypeList ;_gdcdf ._fagcf .OperatorAttr =_acdd .ST_DataValidationOperatorEqual ;return DataValidationList {_gdcdf ._fagcf };};
-
-
-// SetGridLines controls printing of cell grid lines.
-func (_egdf PrintOptions )SetGridLines (b bool ){if !b {if _gef :=_egdf ._feeb .PrintOptions ;_gef !=nil {_gef .GridLinesAttr =nil ;_gef .GridLinesSetAttr =nil ;};return ;};_bcda :=_egdf .ensure ();_bcda .GridLinesAttr =_d .Bool (true );_bcda .GridLinesSetAttr =_d .Bool (true );
-};
-
-// SetBlackAndWhite controls black and white printing.
-func (_dafd PageSetup )SetBlackAndWhite (b bool ){if !b {if _cbac :=_dafd ._fgdb .PageSetup ;_cbac !=nil {_cbac .BlackAndWhiteAttr =nil ;};return ;};_dafd .ensure ().BlackAndWhiteAttr =_d .Bool (true );};
-
-// SetPasswordHash stores a precomputed legacy 16-bit hash, replacing any
-// salted hash.
-func (_ggda WorkbookProtection )SetPasswordHash (pwHash string ){_ggda ._gbaa .WorkbookAlgorithmNameAttr =nil ;_ggda ._gbaa .WorkbookHashValueAttr =nil ;_ggda ._gbaa .WorkbookSaltValueAttr =nil ;_ggda ._gbaa .WorkbookSpinCountAttr =nil ;_ggda ._gbaa .WorkbookPasswordAttr =_d .String (pwHash );
-};
-
-// X returns the inner wrapped XML type.
-func (_bcgb RichText )X ()*_acdd .CT_Rst {return _bcgb ._abgg };
-
-// SetColOffset sets a column offset in absolute distance.
-func (_bbg CellMarker )SetColOffset (m _acd .Distance ){_bbg ._cbec .ColOff .ST_CoordinateUnqualified =_d .Int64 (int64 (m /_acd .EMU ));};
-
-// Type returns the type of the rule
-func (_gea ConditionalFormattingRule )Type ()_acdd .ST_CfType {return _gea ._aggf .TypeAttr };
-
-// FirstPageNumber returns the starting page number, defaulting to 1 when unset.
-func (_fdebe PageSetup )FirstPageNumber ()uint32 {if _agda :=_fdebe ._fgdb .PageSetup ;_agda !=nil &&_agda .FirstPageNumberAttr !=nil {return *_agda .FirstPageNumberAttr ;};return 1;};
-
-// X returns the inner wrapped XML type, which is nil until a margin is set.
-func (_ebgc PageMargins )X ()*_acdd .CT_PageMargins {return _ebgc ._gcbe .PageMargins };
-
-// SetHyperlink sets a hyperlink on a cell.
-func (_bdf Cell )SetHyperlink (hl _bef .Hyperlink ){_gec :=_bdf ._cgd ._edcg ;if _gec .Hyperlinks ==nil {_gec .Hyperlinks =_acdd .NewCT_Hyperlinks ();};_gcae :=_bef .Relationship (hl );_bac :=_acdd .NewCT_Hyperlink ();_bac .RefAttr =_bdf .Reference ();
-_bac .IdAttr =_d .String (_gcae .ID ());_gec .Hyperlinks .Hyperlink =append (_gec .Hyperlinks .Hyperlink ,_bac );};func (_gedd HeaderFooter )syncDifferentOddEven (){_ggcbc :=_gedd ._geaf .HeaderFooter ;_gedd .SetDifferentOddEven (_ggcbc !=nil &&(_ggcbc .EvenHeader !=nil ||_ggcbc .EvenFooter !=nil ));
-};func _eece (_abcf *_acdd .CT_SheetFormatPr ,_beed outlineAxis )**uint8 {if _beed ==_bgfgg {return &_abcf .OutlineLevelRowAttr ;};return &_abcf .OutlineLevelColAttr ;};
-
-// SetPassword stores a salted SHA-512 hash of pw in the form written by Excel
-// 2010 and later, replacing any legacy hash. This changed the output from the
-// 16-bit hash earlier versions wrote: Excel 2007 and callers reading the legacy
-// attribute need SetLegacyPassword, and PasswordHash returns "" for the salted
-// form.
-func (_ecceb WorkbookProtection )SetPassword (pw string ){_edcgb :=_ggb .NewSalt ();_cfcc ,_ :=_ggb .Hash (_ggb .DefaultAlgorithm ,pw ,_edcgb ,_ggb .DefaultSpinCount );_ecceb ._gbaa .WorkbookPasswordAttr =nil ;_ecceb ._gbaa .WorkbookAlgorithmNameAttr =_d .String (_ggb .DefaultAlgorithm );
-_ecceb ._gbaa .WorkbookHashValueAttr =_d .String (_b .StdEncoding .EncodeToString (_cfcc ));_ecceb ._gbaa .WorkbookSaltValueAttr =_d .String (_b .StdEncoding .EncodeToString (_edcgb ));_ecceb ._gbaa .WorkbookSpinCountAttr =_d .Uint32 (_ggb .DefaultSpinCount );
-};func (_beda *inProgress )filled (_fbgf ,_gegg string )(_aeb .Result ,bool ){_beda ._eabg .Lock ();_gcfa ,_cdg :=_beda ._cefef [_fbgf ][_gegg ];_beda ._eabg .Unlock ();return _gcfa ,_cdg ;};func _efgf (_ecef *_acdd .CT_PageBreak )[]uint32 {if _ecef ==nil {return nil ;
-};_gedfg :=[]uint32 {};for _ ,_deea :=range _ecef .Brk {if _deea .IdAttr !=nil &&_deea .ManAttr !=nil &&*_deea .ManAttr {_gedfg =append (_gedfg ,*_deea .IdAttr +1);};};return _gedfg ;};const (OrientationDefault Orientation =iota ;OrientationPortrait ;OrientationLandscape ;
+// Comments is the container for comments for a single sheet.
+type Comments struct{_fef *Workbook ;_bddg *_bb .Comments ;_edc *Sheet ;};func (_bbaa *rowIndex )blockDesc (_gefc []*_bb .CT_Row ,_fbaba ,_ccab uint32 ,_dgda int )[]*_bb .CT_Row {_bbaa .ensure (_gefc );defer _bbaa ._eagb .RUnlock ();_ddag :=_bbaa .seq (_gefc );
+_bbgad ,_deab :=_ddag .window (_fbaba ,_ccab );if _deab -_bbgad > _dgda {_ecda :=_deab -_dgda ;for _ecda > _bbgad &&_cggfc (_ddag .at (_ecda ))==_cggfc (_ddag .at (_ecda -1)){_ecda --;};_bbgad =_ecda ;};_ecac :=make ([]*_bb .CT_Row ,0,_deab -_bbgad );for _ffba :=_bbgad ;
+_ffba < _deab ;_ffba ++{_ecac =append (_ecac ,_ddag .at (_ffba ));};return _ecac ;};const (StandardFormatGeneral StandardFormat =0;StandardFormat0 StandardFormat =0;StandardFormatWholeNumber StandardFormat =1;StandardFormat1 StandardFormat =1;StandardFormat2 StandardFormat =2;
+StandardFormat3 StandardFormat =3;StandardFormat4 StandardFormat =4;StandardFormatPercent StandardFormat =9;StandardFormat9 StandardFormat =9;StandardFormat10 StandardFormat =10;StandardFormat11 StandardFormat =11;StandardFormat12 StandardFormat =12;StandardFormat13 StandardFormat =13;
+StandardFormatDate StandardFormat =14;StandardFormat14 StandardFormat =14;StandardFormat15 StandardFormat =15;StandardFormat16 StandardFormat =16;StandardFormat17 StandardFormat =17;StandardFormat18 StandardFormat =18;StandardFormatTime StandardFormat =19;
+StandardFormat19 StandardFormat =19;StandardFormat20 StandardFormat =20;StandardFormat21 StandardFormat =21;StandardFormatDateTime StandardFormat =22;StandardFormat22 StandardFormat =22;StandardFormat37 StandardFormat =37;StandardFormat38 StandardFormat =38;
+StandardFormat39 StandardFormat =39;StandardFormat40 StandardFormat =40;StandardFormat45 StandardFormat =45;StandardFormat46 StandardFormat =46;StandardFormat47 StandardFormat =47;StandardFormat48 StandardFormat =48;StandardFormat49 StandardFormat =49;
 );
 
-// IsScenariosLocked reports whether editing scenarios is locked (default false).
-func (_cgfce SheetProtection )IsScenariosLocked ()bool {return _cf (_cgfce ._bfff .ScenariosAttr ,false )};
+// Comment is a single comment within a sheet.
+type Comment struct{_fff *Workbook ;_cbf *_bb .CT_Comment ;_efdb *_bb .Comments ;};
 
-// SetHeadings controls printing of row and column headings.
-func (_ecea PrintOptions )SetHeadings (b bool ){if !b {if _aafca :=_ecea ._feeb .PrintOptions ;_aafca !=nil {_aafca .HeadingsAttr =nil ;};return ;};_ecea .ensure ().HeadingsAttr =_d .Bool (true );};
+// X returns the inner wrapped XML type.
+func (_fgdd Font )X ()*_bb .CT_Font {return _fgdd ._ecbce };
 
-// AddComment adds a new comment and returns a RichText which will contain the
-// styled comment text.
-func (_egfdb Comments )AddComment (cellRef string ,author string )RichText {_ggcb :=_acdd .NewCT_Comment ();_egfdb ._afdc .CommentList .Comment =append (_egfdb ._afdc .CommentList .Comment ,_ggcb );_ggcb .RefAttr =cellRef ;_ggcb .AuthorIdAttr =_egfdb .getOrCreateAuthor (author );
-_ggcb .Text =_acdd .NewCT_Rst ();return RichText {_ggcb .Text };};func (_afdeg StyleSheet )GetCellStyle (id uint32 )CellStyle {for _fadbg ,_gfbd :=range _afdeg ._eebc .CellXfs .Xf {if uint32 (_fadbg )==id {return CellStyle {_afdeg ._ebacd ,_gfbd ,_afdeg ._eebc .CellXfs };
-};};return CellStyle {};};
+// Row is a row within a spreadsheet.
+type Row struct{_ccd *Workbook ;_eged *Sheet ;_begece *_bb .CT_Row ;};func (_dcab PrintOptions )ensure ()*_bb .CT_PrintOptions {if _dcab ._gfcga .PrintOptions ==nil {_dcab ._gfcga .PrintOptions =_bb .NewCT_PrintOptions ();};return _dcab ._gfcga .PrintOptions ;
+};
 
-// Type returns the type of anchor
-func (_agbd OneCellAnchor )Type ()AnchorType {return AnchorTypeOneCell };
+// SetShowRuler controls the visibility of the ruler
+func (_bfaeae SheetView )SetShowRuler (b bool ){if !b {_bfaeae ._gedbg .ShowRulerAttr =_b .Bool (false );}else {_bfaeae ._gedbg .ShowRulerAttr =nil ;};};
 
-// SetColorScale configures the rule as a color scale, removing existing
-// configuration.
-func (_bed ConditionalFormattingRule )SetColorScale ()ColorScale {_bed .clear ();_bed .SetType (_acdd .ST_CfTypeColorScale );_bed ._aggf .ColorScale =_acdd .NewCT_ColorScale ();return ColorScale {_bed ._aggf .ColorScale };};func _geeaf (_adfe *_acdd .Worksheet )*_acdd .CT_SheetPr {if _adfe .SheetPr ==nil {_adfe .SheetPr =_acdd .NewCT_SheetPr ();
-};return _adfe .SheetPr ;};const (DVCompareOpEqual =DVCompareOp (_acdd .ST_DataValidationOperatorEqual );DVCompareOpBetween =DVCompareOp (_acdd .ST_DataValidationOperatorBetween );DVCompareOpNotBetween =DVCompareOp (_acdd .ST_DataValidationOperatorNotBetween );
-DVCompareOpNotEqual =DVCompareOp (_acdd .ST_DataValidationOperatorNotEqual );DVCompareOpGreater =DVCompareOp (_acdd .ST_DataValidationOperatorGreaterThan );DVCompareOpGreaterEqual =DVCompareOp (_acdd .ST_DataValidationOperatorGreaterThanOrEqual );DVCompareOpLess =DVCompareOp (_acdd .ST_DataValidationOperatorLessThan );
-DVCompareOpLessEqual =DVCompareOp (_acdd .ST_DataValidationOperatorLessThanOrEqual ););
+// SetColOffset sets the column offset of the top-left anchor.
+func (_faab OneCellAnchor )SetColOffset (m _bdb .Distance ){_faab .TopLeft ().SetColOffset (m )};
 
-// EscapeHeaderFooterText escapes literal ampersands in text used within a header/footer section.
-func EscapeHeaderFooterText (s string )string {return _fc .ReplaceAll (s ,"\u0026","\u0026\u0026")};
+// ClearHeaderFooter removes any print header/footer settings from the sheet.
+func (_ecafc *Sheet )ClearHeaderFooter (){_ecafc ._bcgg .HeaderFooter =nil };func (_gedd *Sheet )setArray (_ffcbb string ,_cfdc _fbg .Result )error {_ddgc ,_gagbg :=_ce .ParseCellReference (_ffcbb );if _gagbg !=nil {return _gagbg ;};for _gfece ,_cebe :=range _cfdc .ValueArray {_bcbfg :=_gedd .Row (_ddgc .RowIdx +uint32 (_gfece ));
+for _cdcd ,_fgdf :=range _cebe {_dgaf :=_bcbfg .Cell (_ce .IndexToColumn (_ddgc .ColumnIdx +uint32 (_cdcd )));if _fgdf .Type !=_fbg .ResultTypeEmpty {_dcaa (_dgaf ,_fgdf );};};};return nil ;};
 
-// PaperSize is an ECMA-376 paper size code as used by Excel's pageSetup paperSize attribute.
-type PaperSize uint32 ;
+// SetInlineString adds a string inline instead of in the shared strings table.
+func (_fgb Cell )SetInlineString (s string ){_fgb .clearValue ();_fgb ._bde .Is =_bb .NewCT_Rst ();_fgb ._bde .Is .T =_b .String (s );_fgb ._bde .TAttr =_bb .ST_CellTypeInlineStr ;};
 
-// SetDate sets the cell value to a date. It's stored as the number of days past
-// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
-// string directly, however that's not allowed with v5 transitional  (even
-// though it works in Excel). The cell is not styled via this method, so it will
-// display as a number. SetDateWithStyle should normally be used instead.
-func (_bgeb Cell )SetDate (d _ffe .Time ){_bgeb .clearValue ();d =_gce (d );_ggd :=_bgeb ._eg .Epoch ();if d .Before (_ggd ){_aa .Log .Debug ("d\u0061\u0074\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064");
-return ;};_ded :=d .Sub (_ggd );_gbf :=new (_e .Float );_bfb :=new (_e .Float );_bfb .SetPrec (128);_bfb .SetUint64 (uint64 (_ded ));_agc :=new (_e .Float );_agc .SetUint64 (24*60*60*1e9);_gbf .Quo (_bfb ,_agc );_aca ,_ :=_gbf .Uint64 ();_bgeb ._dc .V =_d .Stringf ("\u0025\u0064",_aca );
-};func _dfdcg (_gacfd []*_acdd .CT_Row ){_eabge (_gacfd );for _ ,_aedbb :=range _gacfd {(Row {_ccfdc :_aedbb }).resolveImplicitCellRefs ();};};
+// X returns the inner wrapped XML type.
+func (_gcec *Workbook )X ()*_bb .Workbook {return _gcec ._cddfa };func (_ecc Cell )setLocked (_eaa bool ){_geg :=_ecc ._bde .SAttr ;if _geg !=nil {_edd :=_ecc ._af .StyleSheet .GetCellStyle (*_geg );if _edd ._ddae .Protection ==nil {_edd ._ddae .Protection =_bb .NewCT_CellProtection ();
+};_edd ._ddae .Protection .LockedAttr =&_eaa ;};};const _fab =_gg .Second ;
 
-// Headings returns whether row and column headings are printed.
-func (_fgeb PrintOptions )Headings ()bool {_fcgb :=_fgeb ._feeb .PrintOptions ;return _fcgb !=nil &&_fcgb .HeadingsAttr !=nil &&*_fcgb .HeadingsAttr ;};
+// GetLabelPrefix returns label prefix which depends on the cell's horizontal alignment.
+func (_gfce *evalContext )GetLabelPrefix (cellRef string )string {return _gfce ._acff .readCell (cellRef ).getLabelPrefix ();};
 
-// SetAlignWithMargins controls aligning the header/footer with the page margins.
-// The attribute defaults to true, so an explicit false must be written out.
-func (_gcfc HeaderFooter )SetAlignWithMargins (b bool ){_gcfc .ensure ().AlignWithMarginsAttr =_d .Bool (b );};
-
-// AddCell adds a cell to a spreadsheet.
-func (_ebcd Row )AddCell ()Cell {_ebcd .resolveImplicitCellRefs ();_gbbc :=uint32 (len (_ebcd ._ccfdc .C ));var _dgbfag *string ;if _gbbc > 0{_ecge :=_d .Stringf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_gbbc -1),_ebcd .RowNumber ());if _ebcd ._ccfdc .C [_gbbc -1].RAttr !=nil &&*_ebcd ._ccfdc .C [_gbbc -1].RAttr ==*_ecge {_dgbfag =_d .Stringf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_gbbc ),_ebcd .RowNumber ());
-};};_gdgg :=_acdd .NewCT_Cell ();_ebcd ._ccfdc .C =append (_ebcd ._ccfdc .C ,_gdgg );if _dgbfag ==nil {_fcggc :=uint32 (0);for _ ,_adfa :=range _ebcd ._ccfdc .C [:_gbbc ]{if _adfa .RAttr ==nil {continue ;};_dbbf ,_ :=_bdd .ParseCellReference (*_adfa .RAttr );
-if _dbbf .ColumnIdx >=_fcggc {_fcggc =_dbbf .ColumnIdx +1;};};_dgbfag =_d .Stringf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_fcggc ),_ebcd .RowNumber ());};_gdgg .RAttr =_dgbfag ;return Cell {_ebcd ._afaa ,_ebcd ._edda ,_ebcd ._ccfdc ,_gdgg };};
-func (_fba Cell )getFormat ()string {if _fba ._dc .SAttr ==nil {return "\u0047e\u006e\u0065\u0072\u0061\u006c";};_bge :=*_fba ._dc .SAttr ;_bca :=_fba ._eg .StyleSheet .GetCellStyle (_bge );_gdg :=_fba ._eg .StyleSheet .GetNumberFormat (_bca .NumberFormat ());
-return _gdg .GetFormat ();};
-
-// ColPageBreaks returns the 1-based columns to the left of which manual page breaks are set.
-func (_beeade *Sheet )ColPageBreaks ()[]uint32 {return _efgf (_beeade ._edcg .ColBreaks )};type sharedAnchors struct{_aee _bd .Mutex ;_ebb map[*_acdd .Worksheet ]map[uint32 ]sharedAnchor ;_cfab map[*_acdd .CT_CellFormula ]readsDown ;};const (HFPageNumber ="\u0026\u0050";
-HFTotalPages ="\u0026\u004e";HFDate ="\u0026\u0044";HFTime ="\u0026\u0054";HFSheetName ="\u0026\u0041";HFFileName ="\u0026\u0046";HFFilePath ="\u0026\u005a";);func (_bebbe Fills )appendFill ()Fill {_edfa :=_acdd .NewCT_Fill ();_bebbe ._dcfg .Fill =append (_bebbe ._dcfg .Fill ,_edfa );
-_bebbe ._dcfg .CountAttr =_d .Uint32 (uint32 (len (_bebbe ._dcfg .Fill )));return Fill {_edfa ,_bebbe ._dcfg };};
-
-// Fills returns a Fills object that can be used to add/create/edit fills.
-func (_eecc StyleSheet )Fills ()Fills {return Fills {_eecc ._eebc .Fills }};func (_abdc Row )resolveImplicitCellRefs (){for _ccce ,_agdca :=range _abdc ._ccfdc .C {if _agdca .RAttr ==nil {_abdc .resolveCellRef (_ccce );};};};func _gdd (_fdfc **bool ,_bb ,_babb bool ){if _bb ==_babb {*_fdfc =nil ;
-}else {*_fdfc =_d .Bool (_bb );};};type sortKey struct{_dac bool ;_fcf bool ;_cce float64 ;_bfg string ;};
-
-// SetStrike controls whether the run is struck through.
-func (_agfg RichTextRun )SetStrike (b bool ){_ddeg :=_agfg .choice (func (_dbbd *_acdd .CT_RPrEltChoice )bool {return _dbbd .Strike !=nil });_ddeg .Strike =&_acdd .CT_BooleanProperty {ValAttr :_d .Bool (b )};};
+// Top returns the top page margin in inches.
+func (_fcdb PageMargins )Top ()float64 {if _fcdb ._gddc .PageMargins ==nil {return _gbcd ;};return _fcdb ._gddc .PageMargins .TopAttr ;};
 
 // VerifyPassword reports whether pw matches the stored salted or legacy hash.
 // It returns false when no password is set.
-func (_gcaae WorkbookProtection )VerifyPassword (pw string )bool {_geee :=_gcaae ._gbaa ;if _geee .WorkbookAlgorithmNameAttr !=nil &&_geee .WorkbookHashValueAttr !=nil &&_geee .WorkbookSaltValueAttr !=nil {_aecad :=0;if _geee .WorkbookSpinCountAttr !=nil {_bafba ,_dbef :=_ggb .SpinCount (int64 (*_geee .WorkbookSpinCountAttr ));
-if !_dbef {return false ;};_aecad =_bafba ;};return _ggb .Verify (*_geee .WorkbookAlgorithmNameAttr ,pw ,*_geee .WorkbookSaltValueAttr ,*_geee .WorkbookHashValueAttr ,_aecad );};if _geee .WorkbookPasswordAttr !=nil {return _fc .EqualFold (*_geee .WorkbookPasswordAttr ,PasswordHash (pw ));
+func (_bdgcc WorkbookProtection )VerifyPassword (pw string )bool {_fdcc :=_bdgcc ._afadf ;if _fdcc .WorkbookAlgorithmNameAttr !=nil &&_fdcc .WorkbookHashValueAttr !=nil &&_fdcc .WorkbookSaltValueAttr !=nil {_fegd :=0;if _fdcc .WorkbookSpinCountAttr !=nil {_gefba ,_dedf :=_ae .SpinCount (int64 (*_fdcc .WorkbookSpinCountAttr ));
+if !_dedf {return false ;};_fegd =_gefba ;};return _ae .Verify (*_fdcc .WorkbookAlgorithmNameAttr ,pw ,*_fdcc .WorkbookSaltValueAttr ,*_fdcc .WorkbookHashValueAttr ,_fegd );};if _fdcc .WorkbookPasswordAttr !=nil {return _ga .EqualFold (*_fdcc .WorkbookPasswordAttr ,PasswordHash (pw ));
 };return false ;};
 
-// Bottom returns the bottom page margin in inches.
-func (_cbaf PageMargins )Bottom ()float64 {if _cbaf ._gcbe .PageMargins ==nil {return _eagf ;};return _cbaf ._gcbe .PageMargins .BottomAttr ;};
+// Border is a cell border configuraton.
+type Border struct{_dfbf *_bb .CT_Border ;_acb *_bb .CT_Borders ;};func _fefdb (_cceg ,_aegbg ,_deaf string )string {_gcbd :=_dfdag (_cceg );_effcf :=false ;for _bafef ,_bfddd :=range _gcbd {_gdfd :=_ga .LastIndex (_bfddd ,"\u0021");if _gdfd < 0||_dgdad (_bfddd [:_gdfd ])!=_aegbg {continue ;
+};_cefab :=_dgcd (_deaf );if _bfddd [0]=='\''&&_cefab [0]!='\''{_cefab ="\u0027"+_ga .ReplaceAll (_deaf ,"\u0027","\u0027\u0027")+"\u0027";};_gcbd [_bafef ]=_cefab +_bfddd [_gdfd :];_effcf =true ;};if !_effcf {return _cceg ;};return _ga .Join (_gcbd ,"\u002c");
+};
 
-// X returns the inner wrapped XML type, which is nil until an option is written.
-func (_adag PrintOptions )X ()*_acdd .CT_PrintOptions {return _adag ._feeb .PrintOptions };
+// RemoveColumn removes column from the sheet and moves all columns to the right of the removed column one step left.
+func (_cbba *Sheet )RemoveColumn (column string )error {_ebge (_cbba ._bcgg .SheetData .Row );_ccgeb ,_dafd :=_cbba .getAllCellsInFormulaArraysForColumn ();if _dafd !=nil {return _dafd ;};_gcgg :=_ce .ColumnToIndex (column );for _ ,_gfacc :=range _cbba .Rows (){_addaa :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",column ,_gfacc .RowNumber ());
+if _ ,_fffde :=_ccgeb [_addaa ];_fffde {return nil ;};};for _ ,_efdf :=range _cbba .Rows (){_ggae :=_efdf ._begece .C ;for _bddae ,_ecdg :=range _ggae {_cdgad ,_bggc :=_ce .ParseCellReference (*_ecdg .RAttr );if _bggc !=nil {return _bggc ;};if _cdgad .ColumnIdx ==_gcgg {_efdf ._begece .C =append (_ggae [:_bddae ],_cbba .slideCellsLeft (_ggae [_bddae +1:])...);
+break ;}else if _cdgad .ColumnIdx > _gcgg {_efdf ._begece .C =append (_ggae [:_bddae ],_cbba .slideCellsLeft (_ggae [_bddae :])...);break ;};};};_dafd =_cbba .updateAfterRemove (_gcgg ,_eg .UpdateActionRemoveColumn );if _dafd !=nil {return _dafd ;};for _ ,_bffgg :=range _cbba .Rows (){for _ ,_cadde :=range _bffgg .ExistingCells (){if _bedd :=_cadde .X ().F ;
+_bedd !=nil &&_bedd .TAttr ==_bb .ST_CellFormulaTypeShared &&_bedd .RefAttr !=nil {if _cegdg :=_ggaea (*_bedd .RefAttr ,_gcgg ,false );_cegdg !=""{_bedd .RefAttr =_b .String (_cegdg );};};};};_dafd =_cbba .removeColumnFromNamedRanges (_gcgg );if _dafd !=nil {return _dafd ;
+};_dafd =_cbba .removeColumnFromMergedCells (_gcgg );if _dafd !=nil {return _dafd ;};for _ ,_cece :=range _cbba ._gdgee .Sheets (){_cece .RecalculateFormulas ();};return nil ;};
+
+// SetDifferentOddEven controls whether odd and even pages use different headers/footers.
+// SetEvenHeader/SetEvenFooter re-derive this flag from even-page content, so
+// call this after them to force intentionally blank even pages.
+func (_cdga HeaderFooter )SetDifferentOddEven (b bool ){if !b {if _gcge :=_cdga ._febfd .HeaderFooter ;_gcge !=nil {_gcge .DifferentOddEvenAttr =nil ;};return ;};_cdga .ensure ().DifferentOddEvenAttr =_b .Bool (true );};
 
 // Drawing is a drawing overlay on a sheet.  Only a single drawing is allowed
 // per sheet, so to display multiple charts and images on a single sheet, they
 // must be added to the same drawing.
-type Drawing struct{_bdfd *Workbook ;_cagb *_fcg .WsDr ;};
+type Drawing struct{_cfd *Workbook ;_fggcb *_gce .WsDr ;};const _ececf =256;
 
-// FooterRaw returns the raw &-code page footer string.
-func (_fdgb HeaderFooter )FooterRaw ()string {if _dgeef :=_fdgb ._geaf .HeaderFooter ;_dgeef !=nil {return _gdba (_dgeef .OddFooter );};return "";};
+// SetString sets the cell type to string, and the value to the given string,
+// returning an ID from the shared strings table. To reuse a string, call
+// SetStringByID with the ID returned.
+func (_cb Cell )SetString (s string )int {_cb ._af .ensureSharedStringsRelationships ();_cb .clearValue ();_dgf :=_cb ._af .SharedStrings .AddString (s );_cb ._bde .V =_b .String (_bc .Itoa (_dgf ));_cb ._bde .TAttr =_bb .ST_CellTypeS ;return _dgf ;};
 
-// ConditionalFormatting controls the formatting styles and rules for a range of
-// cells with the same conditional formatting.
-type ConditionalFormatting struct{_cgga *_acdd .CT_ConditionalFormatting ;};
+// X returns the inner wrapped XML type, which is nil until an option is written.
+func (_bcgb PrintOptions )X ()*_bb .CT_PrintOptions {return _bcgb ._gfcga .PrintOptions };
 
-// SetStyleIndex directly sets a style index to the cell.  This should only be
-// called with an index retrieved from CellStyle.Index()
-func (_dgd Cell )SetStyleIndex (idx uint32 ){_dgd ._dc .SAttr =_d .Uint32 (idx )};
+// Hyperlink returns the hyperlink that applies to the cell: one attached to
+// the cell itself, otherwise one whose range (e.g. A1:B2, as Excel writes for
+// a link inserted on a selection) contains the cell.
+func (_eede Cell )Hyperlink ()(Hyperlink ,bool ){_gfbe :=_eede ._eab ._bcgg ;if _gfbe .Hyperlinks ==nil {return Hyperlink {},false ;};_dfge :=_eede .Reference ();for _ ,_ecef :=range _gfbe .Hyperlinks .Hyperlink {if _ecef .RefAttr ==_dfge {return Hyperlink {_ecef },true ;
+};};_bbbe ,_gaaf :=_ce .ParseCellReference (_dfge );if _gaaf !=nil {return Hyperlink {},false ;};for _ ,_caccc :=range _gfbe .Hyperlinks .Hyperlink {if !_ga .Contains (_caccc .RefAttr ,"\u003a"){continue ;};_bcfd ,_fedea ,_fgee :=_ce .ParseRangeReference (_caccc .RefAttr );
+if _fgee !=nil {continue ;};if _bbbe .RowIdx >=_bcfd .RowIdx &&_bbbe .RowIdx <=_fedea .RowIdx &&_bbbe .ColumnIdx >=_bcfd .ColumnIdx &&_bbbe .ColumnIdx <=_fedea .ColumnIdx {return Hyperlink {_caccc },true ;};};return Hyperlink {},false ;};
 
-// SetHeader sets the page header from left/center/right sections. Sections may contain
-// HF* tokens; escape literal ampersands with EscapeHeaderFooterText.
-func (_fdda HeaderFooter )SetHeader (left ,center ,right string ){if _bdc :=_bfbe (left ,center ,right );_bdc !=nil {_fdda .ensure ().OddHeader =_bdc ;}else if _fdda ._geaf .HeaderFooter !=nil {_fdda ._geaf .HeaderFooter .OddHeader =nil ;};};func (_ggfc Font )SetItalic (b bool ){if !b {_ggfc .removeChoice (_aeg .FontI );
-return ;};_ggfc .setChoice (&_acdd .CT_FontChoice {I :&_acdd .CT_BooleanProperty {}});};func _cebdd (_dgab string )error {if _dgab ==""{return _df .Errorf ("\u006e\u0061\u006d\u0065 m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006d\u0070t\u0079");
-};if _dgab [0]>='0'&&_dgab [0]<='9'{return _df .Errorf ("\u006e\u0061\u006d\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062e\u0067i\u006e\u0020\u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0064\u0069\u0067\u0069\u0074");};if _fc .ContainsRune (_dgab ,' '){return _df .Errorf ("\u006e\u0061\u006d\u0065 \u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0063o\u006et\u0061\u0069\u006e\u0020\u0073\u0070\u0061c\u0065\u0073");
-};return nil ;};func (_bfca *Sheet )rowsForGroup (_fbca ,_eadb ,_cbgc uint32 )map[uint32 ]*_acdd .CT_Row {_aaed :=_bfca ._edcg .SheetData .Row ;_dcbbe :=make (map[uint32 ]*_acdd .CT_Row ,_eadb -_fbca +2);_dgcg :=func (_dgbfa uint32 ){_dadfe :=_fd .Search (len (_aaed ),func (_ggfg int )bool {return _ebdgg (_aaed [_ggfg ])>=_dgbfa });
-if _dadfe < len (_aaed )&&_ebdgg (_aaed [_dadfe ])==_dgbfa {_dcbbe [_dgbfa ]=_aaed [_dadfe ];};};if _cbgc !=0{_dgcg (_cbgc );};for _aece :=_fbca ;_aece <=_eadb ;_aece ++{_dgcg (_aece );};return _dcbbe ;};
+// LockAutoFilter controls whether using autofilters is locked.
+func (_geea SheetProtection )LockAutoFilter (b bool ){_ecg (&_geea ._ddfdd .AutoFilterAttr ,b ,true )};
 
-// SetFrozen removes any existing sheet views and creates a new single view with
-// either the first row, first column or both frozen.
-func (_fabd *Sheet )SetFrozen (firstRow ,firstCol bool ){_fabd ._edcg .SheetViews =nil ;_feda :=_fabd .AddView ();_feda .SetState (_acdd .ST_PaneStateFrozen );switch {case firstRow &&firstCol :_feda .SetYSplit (1);_feda .SetXSplit (1);_feda .SetTopLeft ("\u0042\u0032");
-case firstRow :_feda .SetYSplit (1);_feda .SetTopLeft ("\u0041\u0032");case firstCol :_feda .SetXSplit (1);_feda .SetTopLeft ("\u0042\u0031");};};
+// SetTime sets the cell value to a date. It's stored as the number of days past
+// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
+// string directly, however that's not allowed with v5 transitional  (even
+// though it works in Excel).
+func (_cccc Cell )SetTime (d _gg .Time ){_cccc .clearValue ();d =_dda (d );_feb :=_cccc ._af .Epoch ();if d .Before (_feb ){_gag .Log .Debug ("t\u0069\u006d\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064");
+return ;};_fba :=d .Sub (_feb );_cbg :=new (_e .Float );_adg :=new (_e .Float );_adg .SetPrec (128);_adg .SetUint64 (uint64 (_fba ));_ecag :=new (_e .Float );_ecag .SetUint64 (24*60*60*1e9);_cbg .Quo (_adg ,_ecag );_cccc ._bde .V =_b .String (_cbg .Text ('g',20));
+};func (_dcgbe *Sheet )getAllCellsInFormulaArraysForColumn ()(map[string ]bool ,error ){return _dcgbe .getAllCellsInFormulaArrays (false );};
 
-// SetStringByID sets the cell type to string, and the value a string in the
-// shared strings table.
-func (_eff Cell )SetStringByID (id int ){_eff ._eg .ensureSharedStringsRelationships ();_eff .clearValue ();_eff ._dc .V =_d .String (_ae .Itoa (id ));_eff ._dc .TAttr =_acdd .ST_CellTypeS ;};
+// SetRotation configures the cell to be rotated.
+func (_bgde CellStyle )SetRotation (deg uint8 ){if _bgde ._ddae .Alignment ==nil {_bgde ._ddae .Alignment =_bb .NewCT_CellAlignment ();};_bgde ._ddae .ApplyAlignmentAttr =_b .Bool (true );_bgde ._ddae .Alignment .TextRotationAttr =_b .Uint8 (deg );};func (_acab *Sheet )getAllCellsInFormulaArrays (_cbeg bool )(map[string ]bool ,error ){_ebacb :=_fbg .NewEvaluator ();
+_agdab :=_acab .FormulaContext ();_fggdb :=map[string ]bool {};for _ ,_fbec :=range _acab .Rows (){for _ ,_dace :=range _fbec .ExistingCells (){if _dace .X ().F !=nil {_egac :=_dace .X ().F .Content ;if _dace .X ().F .TAttr ==_bb .ST_CellFormulaTypeArray {_gdffd :=_ebacb .Eval (_agdab ,_egac ).AsString ();
+if _gdffd .Type ==_fbg .ResultTypeError {_gag .Log .Debug ("\u0065\u0072\u0072o\u0072\u0020\u0065\u0076a\u0075\u006c\u0061\u0074\u0069\u006e\u0067 \u0066\u006f\u0072\u006d\u0075\u006c\u0061\u0020\u0025\u0073\u003a\u0020\u0025\u0073",_egac ,_gdffd .ErrorMessage );
+_dace .X ().V =nil ;};if _gdffd .Type ==_fbg .ResultTypeArray {_eabab ,_caedc :=_ce .ParseCellReference (_dace .Reference ());if _caedc !=nil {return map[string ]bool {},_caedc ;};if (_cbeg &&len (_gdffd .ValueArray )==1)||(!_cbeg &&len (_gdffd .ValueArray [0])==1){continue ;
+};for _egebg ,_fcggf :=range _gdffd .ValueArray {_aadg :=_eabab .RowIdx +uint32 (_egebg );for _bgdgb :=range _fcggf {_gaca :=_ce .IndexToColumn (_eabab .ColumnIdx +uint32 (_bgdgb ));_fggdb [_gc .Sprintf ("\u0025\u0073\u0025\u0064",_gaca ,_aadg )]=true ;
+};};}else if _gdffd .Type ==_fbg .ResultTypeList {_fece ,_gcag :=_ce .ParseCellReference (_dace .Reference ());if _gcag !=nil {return map[string ]bool {},_gcag ;};if _cbeg ||len (_gdffd .ValueList )==1{continue ;};_begge :=_fece .RowIdx ;for _bcee :=range _gdffd .ValueList {_dgfd :=_ce .IndexToColumn (_fece .ColumnIdx +uint32 (_bcee ));
+_fggdb [_gc .Sprintf ("\u0025\u0073\u0025\u0064",_dgfd ,_begge )]=true ;};};};};};};return _fggdb ,nil ;};func (_fgd *inProgress )setFilled (_aaag ,_bbe string ,_gdd _fbg .Result ){_fgd ._gbg .Lock ();if _caeb ,_fdb :=_fgd ._fgg [_aaag ];_fdb {_caeb [_bbe ]=_gdd ;
+};_fgd ._gbg .Unlock ();};
 
-// ClearCachedFormulaResults clears any computed formula values that are stored
-// in the sheet. This may be required if you modify cells that are used as a
-// formula input to force the formulas to be recomputed the next time the sheet
-// is opened in Excel.
-func (_cfcfa *Sheet )ClearCachedFormulaResults (){for _ ,_aecgb :=range _cfcfa .Rows (){for _ ,_ggfb :=range _aecgb .ExistingCells (){if _ggfb .X ().F !=nil {_ggfb .X ().V =nil ;};};};};
+// X returns the inner XML entity for a stylesheet.
+func (_eccf StyleSheet )X ()*_bb .StyleSheet {return _eccf ._aecfb };func _edf (_abbe *_bb .CT_Cell ,_eebg uint32 )bool {_bgc :=_abbe .F ;return _bgc !=nil &&_bgc .TAttr ==_bb .ST_CellFormulaTypeShared &&_bgc .SiAttr !=nil &&*_bgc .SiAttr ==_eebg ;};func _fgfa (_bdgc string )int {_dfac :=0;
+for _ ,_fggc :=range _bdgc {if _fggc >=0x10000{_dfac +=2;}else {_dfac ++;};};return _dfac ;};func _dffa (_ecbg *_bb .Worksheet )*_bb .CT_SheetPr {if _ecbg .SheetPr ==nil {_ecbg .SheetPr =_bb .NewCT_SheetPr ();};return _ecbg .SheetPr ;};func (_ggaf Fills )appendFill ()Fill {_ebdef :=_bb .NewCT_Fill ();
+_ggaf ._gdcg .Fill =append (_ggaf ._gdcg .Fill ,_ebdef );_ggaf ._gdcg .CountAttr =_b .Uint32 (uint32 (len (_ggaf ._gdcg .Fill )));return Fill {_ebdef ,_ggaf ._gdcg };};
 
-// X returns the inner wrapped XML type.
-func (_agad Comment )X ()*_acdd .CT_Comment {return _agad ._gffa };const _ec ="\u00320\u0030\u0036\u002d\u00301\u002d\u0030\u0032\u0054\u00315\u003a0\u0034:\u0030\u0035\u005a\u0030\u0037\u003a\u00300";
+// AddImage adds an image with a paricular anchor type, returning an anchor to
+// allow adusting the image size/position.
+func (_cbbfd Drawing )AddImage (img _cc .ImageRef ,at AnchorType )Anchor {_ccea :=0;for _fggdf ,_bbeb :=range _cbbfd ._cfd .Images {if _bbeb ==img {_ccea =_fggdf +1;break ;};};var _agbb string ;for _eeg ,_bfbf :=range _cbbfd ._cfd ._ecbgd {if _bfbf ==_cbbfd ._fggcb {_acea :=_b .RelativeImageFilename (_b .DocTypeSpreadsheet ,_b .DrawingType ,_b .ImageType ,_ccea ,img .Format ());
+_egfg :=_cbbfd ._cfd ._eceaf [_eeg ].AddRelationship (_acea ,_b .ImageType );_agbb =_egfg .ID ();break ;};};var _aega Anchor ;var _dfgaa *_gce .CT_Picture ;switch at {case AnchorTypeAbsolute :_eeadg :=_dfbdd ();_cbbfd ._fggcb .EG_Anchor =append (_cbbfd ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {AbsoluteAnchor :_eeadg }});
+_eeadg .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};_eeadg .ObjectChoicesChoice .Pic =_gce .NewCT_Picture ();_eeadg .Pos .XAttr .ST_CoordinateUnqualified =_b .Int64 (0);_eeadg .Pos .YAttr .ST_CoordinateUnqualified =_b .Int64 (0);_dfgaa =_eeadg .ObjectChoicesChoice .Pic ;
+_aega =AbsoluteAnchor {_eeadg };case AnchorTypeOneCell :_febge :=_ebbab ();_cbbfd ._fggcb .EG_Anchor =append (_cbbfd ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {OneCellAnchor :_febge }});_febge .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};
+_febge .ObjectChoicesChoice .Pic =_gce .NewCT_Picture ();_dfgaa =_febge .ObjectChoicesChoice .Pic ;_aega =OneCellAnchor {_febge };case AnchorTypeTwoCell :_gefd :=_gdebe ();_cbbfd ._fggcb .EG_Anchor =append (_cbbfd ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {TwoCellAnchor :_gefd }});
+_gefd .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};_gefd .ObjectChoicesChoice .Pic =_gce .NewCT_Picture ();_dfgaa =_gefd .ObjectChoicesChoice .Pic ;_aega =TwoCellAnchor {_gefd };};_dfgaa .NvPicPr .CNvPr .IdAttr =uint32 (len (_cbbfd ._fggcb .EG_Anchor ));
+_dfgaa .NvPicPr .CNvPr .NameAttr ="\u0049\u006d\u0061g\u0065";_dfgaa .BlipFill .Blip =_gcf .NewCT_Blip ();_dfgaa .BlipFill .Blip .EmbedAttr =_b .String (_agbb );_dfgaa .BlipFill .FillModePropertiesChoice .Stretch =_gcf .NewCT_StretchInfoProperties ();_dfgaa .SpPr =_gcf .NewCT_ShapeProperties ();
+_dfgaa .SpPr .Xfrm =_gcf .NewCT_Transform2D ();_dfgaa .SpPr .Xfrm .Off =_gcf .NewCT_Point2D ();_dfgaa .SpPr .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_b .Int64 (0);_dfgaa .SpPr .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_b .Int64 (0);_dfgaa .SpPr .Xfrm .Ext =_gcf .NewCT_PositiveSize2D ();
+_dfgaa .SpPr .Xfrm .Ext .CxAttr =int64 (float64 (img .Size ().X *_bdb .Pixel72 )/_bdb .EMU );_dfgaa .SpPr .Xfrm .Ext .CyAttr =int64 (float64 (img .Size ().Y *_bdb .Pixel72 )/_bdb .EMU );_dfgaa .SpPr .GeometryChoice .PrstGeom =_gcf .NewCT_PresetGeometry2D ();
+_dfgaa .SpPr .GeometryChoice .PrstGeom .PrstAttr =_gcf .ST_ShapeTypeRect ;_dfgaa .SpPr .Ln =_gcf .NewCT_LineProperties ();_dfgaa .SpPr .Ln .LineFillPropertiesChoice .NoFill =_gcf .NewCT_NoFillProperties ();return _aega ;};
 
-// SetColor sets the text color.
-func (_befa RichTextRun )SetColor (c _db .Color ){_aagcf :="\u0066\u0066"+*c .AsRGBString ();_cdcd :=_befa .choice (func (_afda *_acdd .CT_RPrEltChoice )bool {return _afda .Color !=nil });if _cdcd .Color ==nil {_cdcd .Color =&_acdd .CT_Color {};};_cdcd .Color .RgbAttr =&_aagcf ;
-};func _ddee (_baff string ,_cagf uint32 ,_bebd bool )string {_aged ,_ebad ,_dcgb :=_bdd .ParseRangeReference (_baff );if _dcgb ==nil {_gdebg ,_fbbdf :=_aged .ColumnIdx ,_ebad .ColumnIdx ;if _cagf >=_gdebg &&_cagf <=_fbbdf {if _gdebg ==_fbbdf {if _bebd {return "";
-}else {return _baff ;};}else {_cge :=_ebad .Update (_ce .UpdateActionRemoveColumn );return _df .Sprintf ("\u0025\u0073\u003a%\u0073",_aged .String (),_cge .String ());};}else if _cagf < _gdebg {_ecafe :=_aged .Update (_ce .UpdateActionRemoveColumn );_ceabe :=_ebad .Update (_ce .UpdateActionRemoveColumn );
-return _df .Sprintf ("\u0025\u0073\u003a%\u0073",_ecafe .String (),_ceabe .String ());};}else {_edab ,_cbadcf ,_bcfa :=_bdd .ParseColumnRangeReference (_baff );if _bcfa !=nil {return "";};_bagf ,_gced :=_edab .ColumnIdx ,_cbadcf .ColumnIdx ;if _cagf >=_bagf &&_cagf <=_gced {if _bagf ==_gced {if _bebd {return "";
-}else {return _baff ;};}else {_gecga :=_cbadcf .Update (_ce .UpdateActionRemoveColumn );return _df .Sprintf ("\u0025\u0073\u003a%\u0073",_edab .String (),_gecga .String ());};}else if _cagf < _bagf {_bebc :=_edab .Update (_ce .UpdateActionRemoveColumn );
-_fbda :=_cbadcf .Update (_ce .UpdateActionRemoveColumn );return _df .Sprintf ("\u0025\u0073\u003a%\u0073",_bebc .String (),_fbda .String ());};};return "";};
+// SetTotalsRowLabel sets a plain-text label rendered in the totals row for
+// this column. Mutually exclusive with SetTotalsRowFunction in Excel.
+func (_abfg TableColumn )SetTotalsRowLabel (label string ){_abfg ._bece .TotalsRowLabelAttr =_b .String (label );_abfg ._bece .TotalsRowFunctionAttr =_bb .ST_TotalsRowFunctionUnset ;};
 
-// SetShowFirstColumn toggles emphasized formatting on the first column.
-func (_adgac Table )SetShowFirstColumn (show bool ){_adgac .ensureStyleInfo ().ShowFirstColumnAttr =_d .Bool (show );};
+// SetBool sets the cell type to boolean and the value to the given boolean
+// value.
+func (_bbb Cell )SetBool (v bool ){_bbb .clearValue ();_bbb ._bde .V =_b .String (_bc .Itoa (_bbd (v )));_bbb ._bde .TAttr =_bb .ST_CellTypeB ;};
 
-// SetShowValue controls if the cell value is displayed.
-func (_afgb DataBarScale )SetShowValue (b bool ){_afgb ._fbga .ShowValueAttr =_d .Bool (b )};
+// FormulaContext returns a formula evaluation context that can be used to
+// evaluate formaulas.
+func (_aeecb *Sheet )FormulaContext ()_fbg .Context {return _gegd (_aeecb )};
 
-// ColOffset returns the offset from the row cell.
-func (_dfb CellMarker )ColOffset ()_acd .Distance {if _dfb ._cbec .RowOff .ST_CoordinateUnqualified ==nil {return 0;};return _acd .Distance (float64 (*_dfb ._cbec .ColOff .ST_CoordinateUnqualified )*_acd .EMU );};func _gcef (_gcgee Cell ,_ffeb _aeb .Result ){_ebdb :=_gcgee .X ();
-_ebdb .Is =nil ;switch {case _ffeb .IsBoolean :_ebdb .V =_d .String (_ae .Itoa (_fed (_ffeb .ValueNumber !=0)));_ebdb .TAttr =_acdd .ST_CellTypeB ;return ;case _ffeb .Type ==_aeb .ResultTypeNumber :_ebdb .TAttr =_acdd .ST_CellTypeN ;case _ffeb .Type ==_aeb .ResultTypeError :_ebdb .TAttr =_acdd .ST_CellTypeE ;
-default:_ebdb .TAttr =_acdd .ST_CellTypeStr ;};_ebdb .V =_d .String (_ffeb .String ());};func (_fgace *Sheet )ensureOutlinePr ()*_acdd .CT_OutlinePr {_cgac :=_geeaf (_fgace ._edcg );if _cgac .OutlinePr ==nil {_cgac .OutlinePr =_acdd .NewCT_OutlinePr ();
-};return _cgac .OutlinePr ;};func (_gfdg RichTextRun )findChoice (_ceec func (*_acdd .CT_RPrEltChoice )bool )*_acdd .CT_RPrEltChoice {if _gfdg ._faa .RPr ==nil {return nil ;};for _ ,_fded :=range _gfdg ._faa .RPr .RPrEltChoice {if _ceec (_fded ){return _fded ;
-};};return nil ;};
+// IsSheetLocked returns whether the sheet objects are locked.
+func (_caebg SheetProtection )IsObjectLocked ()bool {return _caebg ._ddfdd .ObjectsAttr !=nil &&*_caebg ._ddfdd .ObjectsAttr ;};
 
-// Columns returns the table's columns in left-to-right order.
-func (_ccfdddf Table )Columns ()[]TableColumn {if _ccfdddf ._dbfa .TableColumns ==nil {return nil ;};_fcfgf :=make ([]TableColumn ,0,len (_ccfdddf ._dbfa .TableColumns .TableColumn ));for _ ,_eefge :=range _ccfdddf ._dbfa .TableColumns .TableColumn {_fcfgf =append (_fcfgf ,TableColumn {_eefge });
-};return _fcfgf ;};var (_daeed =[...]uint8 {0,21,46,61,76,91};_cdbc =[...]uint8 {0,21,37,53,69,85,103,119,135,151,167,185,201,217,239};_eefcc =[...]uint8 {0,16,32,48,64};_dbaff =[...]uint8 {0,16,32,48,64,80};);
+// X returns the inner wrapped XML type, which is nil until a margin is set.
+func (_adag PageMargins )X ()*_bb .CT_PageMargins {return _adag ._gddc .PageMargins };
 
-// SetEvenFooter sets a distinct even-page footer and enables different-odd-even
-// mode; all-empty sections remove the override instead of leaving a blank footer.
-func (_acfb HeaderFooter )SetEvenFooter (left ,center ,right string ){if _afa :=_bfbe (left ,center ,right );_afa !=nil {_acfb .ensure ().EvenFooter =_afa ;}else if _acfb ._geaf .HeaderFooter !=nil {_acfb ._geaf .HeaderFooter .EvenFooter =nil ;};_acfb .syncDifferentOddEven ();
-};
+// AddRowPageBreak adds a manual page break above the given 1-based row.
+func (_egebgc *Sheet )AddRowPageBreak (row uint32 ){if row < 2{return ;};if _egebgc ._bcgg .RowBreaks ==nil {_egebgc ._bcgg .RowBreaks =_bb .NewCT_PageBreak ();};_ggdc (_egebgc ._bcgg .RowBreaks ,row -1,_fccec );};func (_dcgg *Sheet )slideCellsLeft (_cgfa []*_bb .CT_Cell )[]*_bb .CT_Cell {for _ ,_ffeeb :=range _cgfa {_fcdae ,_egag :=_ce .ParseCellReference (*_ffeeb .RAttr );
+if _egag !=nil {return _cgfa ;};_abbc :=_fcdae .ColumnIdx -1;_ccdfb :=_ce .IndexToColumn (_abbc )+_gc .Sprintf ("\u0025\u0064",_fcdae .RowIdx );_ffeeb .RAttr =&_ccdfb ;};return _cgfa ;};
 
-// LockFormatCells controls whether formatting cells is locked.
-func (_cead SheetProtection )LockFormatCells (b bool ){_gdd (&_cead ._bfff .FormatCellsAttr ,b ,true )};
-
-// AddFormatValue adds a format value to be used in determining which icons to display.
-func (_efcb IconScale )AddFormatValue (t _acdd .ST_CfvoType ,val string ){_bedgf :=_acdd .NewCT_Cfvo ();_bedgf .TypeAttr =t ;_bedgf .ValAttr =_d .String (val );_efcb ._fccdg .Cfvo =append (_efcb ._fccdg .Cfvo ,_bedgf );};func _bce (_bdgd *_acdd .CT_Cell ,_geeb uint32 )bool {return _eagb (_bdgd ,_geeb )&&_bdgd .F .Content =="";
-};
-
-// ColorScale colors a cell background based off of the cell value.
-type ColorScale struct{_deb *_acdd .CT_ColorScale };
-
-// ClearHeaderFooter removes any print header/footer settings from the sheet.
-func (_edag *Sheet )ClearHeaderFooter (){_edag ._edcg .HeaderFooter =nil };
-
-// SetWidth is a no-op.
-func (_adgb TwoCellAnchor )SetWidth (w _acd .Distance ){};
-
-// AddDifferentialStyle adds a new empty differential cell style to the stylesheet.
-func (_aefbba StyleSheet )AddDifferentialStyle ()DifferentialStyle {if _aefbba ._eebc .Dxfs ==nil {_aefbba ._eebc .Dxfs =_acdd .NewCT_Dxfs ();};_fbcdc :=_acdd .NewCT_Dxf ();_aefbba ._eebc .Dxfs .Dxf =append (_aefbba ._eebc .Dxfs .Dxf ,_fbcdc );_aefbba ._eebc .Dxfs .CountAttr =_d .Uint32 (uint32 (len (_aefbba ._eebc .Dxfs .Dxf )));
-return DifferentialStyle {_fbcdc ,_aefbba ._ebacd ,_aefbba ._eebc .Dxfs };};
-
-// Header returns the distance from the page edge to the header, in inches.
-func (_gfd PageMargins )Header ()float64 {if _gfd ._gcbe .PageMargins ==nil {return _ffea ;};return _gfd ._gcbe .PageMargins .HeaderAttr ;};
-
-// PrintTitleRows returns the repeated-rows reference of the sheet, or an empty string.
-func (_geae *Sheet )PrintTitleRows ()string {_efcad ,_ :=_geae .printTitleParts ();return _efcad };func _dbd (_bead _ffe .Time )_ffe .Time {_bead =_bead .UTC ();return _ffe .Date (_bead .Year (),_bead .Month (),_bead .Day (),_bead .Hour (),_bead .Minute (),_bead .Second (),_bead .Nanosecond (),_ffe .Local );
-};
-
-// IsCollapsed reports whether the column carries the collapsed flag, which
-// Excel sets on the summary column of a collapsed group.
-func (_cedb Column )IsCollapsed ()bool {return _cedb ._gaf .CollapsedAttr !=nil &&*_cedb ._gaf .CollapsedAttr ;};
-
-// Reference returns the cell reference (e.g. "A4"). This is not required,
-// however both unioffice and Excel will always set it.
-func (_ecb Cell )Reference ()string {if _ecb ._dc .RAttr !=nil {return *_ecb ._dc .RAttr ;};return "";};
+// FitToHeight returns the fit-to-height page count, defaulting to 1 when unset.
+func (_dfgac PageSetup )FitToHeight ()uint32 {if _ede :=_dfgac ._gbac .PageSetup ;_ede !=nil &&_ede .FitToHeightAttr !=nil {return *_ede .FitToHeightAttr ;};return 1;};
 
 // MoveTo moves the top-left of the anchored object.
-func (_bddg OneCellAnchor )MoveTo (col ,row int32 ){_bddg .TopLeft ().SetCol (col );_bddg .TopLeft ().SetRow (row );};type PatternFill struct{_cfae *_acdd .CT_PatternFill ;_gbca *_acdd .CT_Fill ;};
+func (_eeacb OneCellAnchor )MoveTo (col ,row int32 ){_eeacb .TopLeft ().SetCol (col );_eeacb .TopLeft ().SetRow (row );};
 
-// ClearPageMargins removes any print page margins from the sheet.
-func (_gfagd *Sheet )ClearPageMargins (){_gfagd ._edcg .PageMargins =nil };
+// IsSelectLockedCellsLocked reports whether selecting locked cells is locked
+// (default false: selection is allowed).
+func (_bggb SheetProtection )IsSelectLockedCellsLocked ()bool {return _gf (_bggb ._ddfdd .SelectLockedCellsAttr ,false );};var _dcfg *_bf .Regexp =_bf .MustCompile ("\u005e(\u005ba\u002d\u007a\u005d\u002b\u0029(\u005b\u0030-\u0039\u005d\u002b\u0029\u0024");
+
+
+// Comments returns the comments for a sheet. The comments part is created
+// when the first comment is added.
+func (_dbff *Sheet )Comments ()Comments {_aeac :=*_dbff ;return Comments {_fef :_dbff ._gdgee ,_edc :&_aeac };};
+
+// AddDataValidation adds a data validation rule to a sheet.
+func (_cfde *Sheet )AddDataValidation ()DataValidation {if _cfde ._bcgg .DataValidations ==nil {_cfde ._bcgg .DataValidations =_bb .NewCT_DataValidations ();};_acaa :=_bb .NewCT_DataValidation ();_acaa .ShowErrorMessageAttr =_b .Bool (true );_cfde ._bcgg .DataValidations .DataValidation =append (_cfde ._bcgg .DataValidations .DataValidation ,_acaa );
+_cfde ._bcgg .DataValidations .CountAttr =_b .Uint32 (uint32 (len (_cfde ._bcgg .DataValidations .DataValidation )));return DataValidation {_acaa };};func (_ddcbb Sheet )validateMergedCells ()error {_ebgb :=map[uint64 ]struct{}{};for _ ,_dfgb :=range _ddcbb .MergedCells (){_eabaa ,_feedd ,_gdedc :=_ce .ParseRangeReference (_dfgb .Reference ());
+if _gdedc !=nil {return _gc .Errorf ("\u0073\u0068e\u0065\u0074\u0020\u006e\u0061m\u0065\u0020\u0027\u0025\u0073'\u0020\u0068\u0061\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073",_ddcbb .Name (),_dfgb .Reference ());
+};for _abfa :=_eabaa .RowIdx ;_abfa <=_feedd .RowIdx ;_abfa ++{for _eage :=_eabaa .ColumnIdx ;_eage <=_feedd .ColumnIdx ;_eage ++{_ecaa :=uint64 (_abfa )<<32|uint64 (_eage );if _ ,_eccb :=_ebgb [_ecaa ];_eccb {return _gc .Errorf ("\u0073\u0068\u0065\u0065\u0074\u0020n\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073\u0020\u006f\u0076\u0065\u0072\u006c\u0061\u0070p\u0069\u006e\u0067\u0020\u006d\u0065\u0072\u0067\u0065\u0064\u0020\u0063\u0065\u006cl\u0020r\u0061\u006e\u0067\u0065",_ddcbb .Name ());
+};_ebgb [_ecaa ]=struct{}{};};};};return nil ;};
+
+// SetFitToWidth fits printing to a number of pages horizontally, enabling fit-to-page mode.
+func (_edbf PageSetup )SetFitToWidth (pages uint32 ){_edbf .ensure ().FitToWidthAttr =_b .Uint32 (pages );_edbf .setFitToPage (true );};const (_efgcd ="\u005f\u0078l\u006e\u006d\u002eP\u0072\u0069\u006e\u0074\u005f\u0041\u0072\u0065\u0061";_dcbb ="\u005fx\u006cn\u006d\u002e\u0050\u0072\u0069n\u0074\u005fT\u0069\u0074\u006c\u0065\u0073";
+);
+
+// SharedStrings is a shared strings table, where string data can be placed
+// outside of the sheet contents and referenced from a sheet.
+type SharedStrings struct{_aced *_bb .Sst ;_cgeb map[string ]int ;};
+
+// ClearPrintTitles removes the repeated print title rows and columns of the sheet.
+func (_gccb *Sheet )ClearPrintTitles (){if _gdab ,_ggdb :=_gccb .localDefinedName (_dcbb );_ggdb {_gccb ._gdgee .RemoveDefinedName (_gdab );};};
+
+// SetShowInputMessage controls whether the prompt set with SetPrompt is shown.
+// The text is kept either way.
+func (_fcgb DataValidation )SetShowInputMessage (show bool ){_fcgb ._dgba .ShowInputMessageAttr =_bdd (show );};
+
+// IsInsertColumnsLocked reports whether inserting columns is locked (default true).
+func (_eebf SheetProtection )IsInsertColumnsLocked ()bool {return _gf (_eebf ._ddfdd .InsertColumnsAttr ,true );};const (PageOrderDownThenOver PageOrder =iota ;PageOrderOverThenDown ;);func _baaed (_ffce *_bb .CT_SheetFormatPr ,_cefe outlineAxis )**uint8 {if _cefe ==_gede {return &_ffce .OutlineLevelRowAttr ;
+};return &_ffce .OutlineLevelColAttr ;};
+
+// SetTop sets the top page margin in inches.
+func (_ffca PageMargins )SetTop (inches float64 ){_ffca .ensure ().TopAttr =inches };
+
+// GetOrCreateStandardNumberFormat gets or creates a cell style with a given
+// standard format. This should only be used when you want to perform
+// number/date/time formatting only.  Manipulating the style returned will cause
+// all cells using style returned from this for a given format to be formatted.
+func (_ecfg StyleSheet )GetOrCreateStandardNumberFormat (f StandardFormat )CellStyle {for _ ,_dfdbb :=range _ecfg .CellStyles (){if _dfdbb .HasNumberFormat ()&&_dfdbb .NumberFormat ()==uint32 (f ){return _dfdbb ;};};_efadc :=_ecfg .AddCellStyle ();_efadc .SetNumberFormatStandard (f );
+return _efadc ;};func (_ebacd *Workbook )copySheetScopedDefinedNames (_dafb ,_fdcbc int ,_afebf string ){if _ebacd ._cddfa .DefinedNames ==nil {return ;};_bcgf :=_ebacd ._cddfa .Sheets .Sheet [_dafb ].NameAttr ;_fbefce :=[]*_bb .CT_DefinedName {};for _ ,_addgbe :=range _ebacd ._cddfa .DefinedNames .DefinedName {if _addgbe .LocalSheetIdAttr ==nil ||*_addgbe .LocalSheetIdAttr !=uint32 (_dafb ){continue ;
+};_gefb :=*_addgbe ;_gefb .LocalSheetIdAttr =_b .Uint32 (uint32 (_fdcbc ));if _ga .HasPrefix (_addgbe .NameAttr ,"\u005f\u0078\u006c\u006e\u006d\u002e"){_gefb .Content =_fefdb (_addgbe .Content ,_bcgf ,_afebf );};_fbefce =append (_fbefce ,&_gefb );};_ebacd ._cddfa .DefinedNames .DefinedName =append (_ebacd ._cddfa .DefinedNames .DefinedName ,_fbefce ...);
+};
+
+// Uses1904Dates returns true if the the workbook uses dates relative to
+// 1 Jan 1904. This is uncommon.
+func (_bgdbg *Workbook )Uses1904Dates ()bool {if _bgdbg ._cddfa .WorkbookPr ==nil ||_bgdbg ._cddfa .WorkbookPr .Date1904Attr ==nil {return false ;};return *_bgdbg ._cddfa .WorkbookPr .Date1904Attr ;};
+
+// GetChartByTargetId returns the array of workbook crt.ChartSpace.
+func (_bdcff *Workbook )GetChartByTargetId (targetAttr string )*_ccc .ChartSpace {return _bdcff ._cbegf [targetAttr ];};
+
+// VerticalCentered returns whether content is centered vertically on the printed page.
+func (_bbad PrintOptions )VerticalCentered ()bool {_afgd :=_bbad ._gfcga .PrintOptions ;return _afgd !=nil &&_afgd .VerticalCenteredAttr !=nil &&*_afgd .VerticalCenteredAttr ;};
+
+// SetActiveSheetIndex sets the index of the active sheet (0-n) which will be
+// the tab displayed when the spreadsheet is initially opened.
+func (_edffg *Workbook )SetActiveSheetIndex (idx uint32 ){if _edffg ._cddfa .BookViews ==nil {_edffg ._cddfa .BookViews =_bb .NewCT_BookViews ();};if len (_edffg ._cddfa .BookViews .WorkbookView )==0{_edffg ._cddfa .BookViews .WorkbookView =append (_edffg ._cddfa .BookViews .WorkbookView ,_bb .NewCT_BookView ());
+};_edffg ._cddfa .BookViews .WorkbookView [0].ActiveTabAttr =_b .Uint32 (idx );};
+
+// Operator returns the operator for the rule
+func (_fffe ConditionalFormattingRule )Operator ()_bb .ST_ConditionalFormattingOperator {return _fffe ._fdfa .OperatorAttr ;};type PatternFill struct{_baccf *_bb .CT_PatternFill ;_cged *_bb .CT_Fill ;};func (_aefa *Workbook )dropUnlistedWorksheets (){if _aefa ._cddfa ==nil ||_aefa ._cddfa .Sheets ==nil ||_aefa ._cbebf .X ()==nil {return ;
+};_bcecf :=map[string ]bool {};for _ ,_acegd :=range _aefa ._cddfa .Sheets .Sheet {_bcecf [_acegd .IdAttr ]=true ;};_bgfg :=_aefa ._cbebf .X ();_dacc :=_bgfg .Relationship [:0];for _ ,_gfaeg :=range _bgfg .Relationship {if _gfaeg .TypeAttr !=_b .WorksheetType ||_bcecf [_gfaeg .IdAttr ]{_dacc =append (_dacc ,_gfaeg );
+};};_bgfg .Relationship =_dacc ;};
+
+// AddRule adds and returns a new rule that can be configured.
+func (_gdaa ConditionalFormatting )AddRule ()ConditionalFormattingRule {_dad :=_bb .NewCT_CfRule ();_gdaa ._cefa .CfRule =append (_gdaa ._cefa .CfRule ,_dad );_ccccb :=ConditionalFormattingRule {_dad };_ccccb .InitializeDefaults ();_ccccb .SetPriority (int32 (len (_gdaa ._cefa .CfRule )+1));
+return _ccccb ;};func (_gdggc rowSeq )posAfter (_gdgf uint32 )int {if _gdgf ==_aa .MaxUint32 {return len (_gdggc ._edgfe );};return _gdggc .pos (_gdgf +1);};func (_aeea Font )SetBold (b bool ){if !b {_aeea .removeChoice (_da .FontB );return ;};_aeea .setChoice (&_bb .CT_FontChoice {B :&_bb .CT_BooleanProperty {}});
+};
+
+// SetRight sets the right page margin in inches.
+func (_afead PageMargins )SetRight (inches float64 ){_afead .ensure ().RightAttr =inches };
+
+// Sheets returns the visible worksheets of the workbook. Sheets of other
+// types, such as chartsheets, are left out.
+func (_afcd *Workbook )Sheets ()[]Sheet {_eabe :=[]Sheet {};for _aacbd ,_eafe :=range _afcd ._fcab {if _eafe ==nil {continue ;};_dgde :=_afcd ._cddfa .Sheets .Sheet [_aacbd ];if _dgde .StateAttr ==_bb .ST_SheetStateHidden ||_dgde .StateAttr ==_bb .ST_SheetStateVeryHidden {continue ;
+};_affe :=Sheet {_afcd ,_dgde ,_eafe };_eabe =append (_eabe ,_affe );};return _eabe ;};
+
+// X returns the inner wrapped XML type.
+func (_dea Comment )X ()*_bb .CT_Comment {return _dea ._cbf };func _ebge (_eagg []*_bb .CT_Row ){_gdca (_eagg );for _ ,_edba :=range _eagg {(Row {_begece :_edba }).resolveImplicitCellRefs ();};};
+
+// ClearProtection removes any protections applied to teh sheet.
+func (_dagd *Sheet )ClearProtection (){_dagd ._bcgg .SheetProtection =nil };
+
+// Left returns the left page margin in inches.
+func (_eae PageMargins )Left ()float64 {if _eae ._gddc .PageMargins ==nil {return _egdda ;};return _eae ._gddc .PageMargins .LeftAttr ;};
+
+// HasNumberFormat returns true if the cell style has a number format applied.
+func (_ddbc CellStyle )HasNumberFormat ()bool {return _ddbc ._ddae .NumFmtIdAttr !=nil &&_ddbc ._ddae .ApplyNumberFormatAttr !=nil &&*_ddbc ._ddae .ApplyNumberFormatAttr ;};func (_ffef *rowIndex )rebuildUnlessMatching (_fadbee []*_bb .CT_Row ){_ffef ._eagb .Lock ();
+defer _ffef ._eagb .Unlock ();if !_ffef .matches (_fadbee ){_ffef .rebuild (_fadbee );};};
+
+// FirstFooterRaw returns the raw &-code first-page footer string.
+func (_gefdd HeaderFooter )FirstFooterRaw ()string {if _deee :=_gefdd ._febfd .HeaderFooter ;_deee !=nil {return _dfgg (_deee .FirstFooter );};return "";};
+
+// AddNamedCell adds a new named cell to a row and returns it. You should
+// normally prefer Cell() as it will return the existing cell if the cell
+// already exists, while AddNamedCell will duplicate the cell creating an
+// invaild spreadsheet.
+func (_eafbb Row )AddNamedCell (col string )Cell {_dgacc :=_bb .NewCT_Cell ();_dgacc .RAttr =_b .Stringf ("\u0025\u0073\u0025\u0064",col ,_eafbb .RowNumber ());_gedee :=-1;_cfgf :=_ce .ColumnToIndex (col );_eafbb .resolveImplicitCellRefs ();for _adfb ,_addg :=range _eafbb ._begece .C {if _addg .RAttr ==nil {continue ;
+};_cegc ,_bbfea :=_ce .ParseCellReference (*_addg .RAttr );if _bbfea !=nil {return Cell {};};if _cfgf < _cegc .ColumnIdx {_gedee =_adfb ;break ;};};if _gedee ==-1{_eafbb ._begece .C =append (_eafbb ._begece .C ,_dgacc );}else {_eafbb ._begece .C =append (_eafbb ._begece .C [:_gedee ],append ([]*_bb .CT_Cell {_dgacc },_eafbb ._begece .C [_gedee :]...)...);
+};return Cell {_eafbb ._ccd ,_eafbb ._eged ,_eafbb ._begece ,_dgacc };};
+
+// RemoveSheetByName removes the sheet with the given name from the workbook.
+func (_dcdca *Workbook )RemoveSheetByName (name string )error {_acfec :=_dcdca .sheetIndexByName (name );if _acfec ==-1{return ErrorNotFound ;};return _dcdca .RemoveSheet (_acfec );};
+
+// X returns the inner wrapped XML type.
+func (_cfbb Table )X ()*_bb .Table {return _cfbb ._cdda };
+
+// CellsWithEmpty returns a slice of cells including empty ones from the first column to the last one used in the sheet.
+// The cells can be manipulated, but appending to the slice will have no effect.
+func (_acfe Row )CellsWithEmpty (lastColIdx uint32 )[]Cell {_bdde :=[]Cell {};for _cdace :=uint32 (0);_cdace <=lastColIdx ;_cdace ++{_dgbc :=_acfe .Cell (_ce .IndexToColumn (_cdace ));_bdde =append (_bdde ,_dgbc );};return _bdde ;};
+
+// SetPasswordHash stores a precomputed legacy 16-bit hash, replacing any
+// salted hash.
+func (_edef WorkbookProtection )SetPasswordHash (pwHash string ){_edef ._afadf .WorkbookAlgorithmNameAttr =nil ;_edef ._afadf .WorkbookHashValueAttr =nil ;_edef ._afadf .WorkbookSaltValueAttr =nil ;_edef ._afadf .WorkbookSpinCountAttr =nil ;_edef ._afadf .WorkbookPasswordAttr =_b .String (pwHash );
+};
 
 // AddNumberedRow adds a row with a given row number.  If you reuse a row number
 // the resulting file will fail validation and fail to open in Office programs. Use
 // Row instead which creates a new row or returns an existing row.
-func (_ccfdd *Sheet )AddNumberedRow (rowNum uint32 )Row {_defa :=_acdd .NewCT_Row ();_defa .RAttr =_d .Uint32 (rowNum );_ccfdd ._edcg .SheetData .Row =append (_ccfdd ._edcg .SheetData .Row ,_defa );_eabge (_ccfdd ._edcg .SheetData .Row );_aafb (_ccfdd ._edcg .SheetData .Row );
-return Row {_ccfdd ._ccaaf ,_ccfdd ,_defa };};func _adf (_cgg bool )*bool {if !_cgg {return nil ;};return _d .Bool (true );};
-
-// SetOperator sets the operator for the rule.
-func (_dabb ConditionalFormattingRule )SetOperator (t _acdd .ST_ConditionalFormattingOperator ){_dabb ._aggf .OperatorAttr =t ;};func _cbfge (_fbef uint8 )uint8 {if _fbef > MaxOutlineLevel {return MaxOutlineLevel ;};return _fbef ;};func (_fbde *Workbook )ensureSharedStringsRelationships (){_gcbed :=false ;
-for _ ,_baagb :=range _fbde .ContentTypes .X ().TypesChoice {if _baagb .Override !=nil &&_baagb .Override .ContentTypeAttr ==_d .SharedStringsContentType {_gcbed =true ;break ;};};if !_gcbed {_fbde .ContentTypes .AddOverride (_dcbbf ,_d .SharedStringsContentType );
-};_febefe :=false ;for _ ,_dcda :=range _fbde ._ebced .Relationships (){if _dcda .X ().TargetAttr ==_bgca {_febefe =true ;break ;};};if !_febefe {_fbde ._ebced .AddRelationship (_bgca ,_d .SharedStringsType );};};
-
-// SetNumber sets the cell type to number, and the value to the given number
-func (_dca Cell )SetNumber (v float64 ){_dca .clearValue ();if _ddd .IsNaN (v )||_ddd .IsInf (v ,0){_dca ._dc .TAttr =_acdd .ST_CellTypeE ;_dca ._dc .V =_d .String ("\u0023\u004e\u0055M\u0021");return ;};_dca ._dc .TAttr =_acdd .ST_CellTypeN ;_dca ._dc .V =_d .String (_ae .FormatFloat (v ,'f',-1,64));
-};func (_abga Font )SetName (name string ){_abga .setChoice (&_acdd .CT_FontChoice {Name :&_acdd .CT_FontName {ValAttr :name }});};
-
-// Comments returns the comments for a sheet.
-func (_debcd *Sheet )Comments ()Comments {for _cgabe ,_fbfg :=range _debcd ._ccaaf ._caffg {if _fbfg ==_debcd ._edcg {if _debcd ._ccaaf ._eedea [_cgabe ]==nil {_debcd ._ccaaf ._eedea [_cgabe ]=_acdd .NewComments ();_debcd ._ccaaf ._gada [_cgabe ].AddAutoRelationship (_d .DocTypeSpreadsheet ,_d .WorksheetType ,_cgabe +1,_d .CommentsType );
-_debcd ._ccaaf .ContentTypes .AddOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .CommentsType ,_cgabe +1),_d .CommentsContentType );};if len (_debcd ._ccaaf ._aacf )==0{_debcd ._ccaaf ._aacf =append (_debcd ._ccaaf ._aacf ,_ga .NewCommentDrawing ());
-_aagd :=_debcd ._ccaaf ._gada [_cgabe ].AddAutoRelationship (_d .DocTypeSpreadsheet ,_d .WorksheetType ,1,_d .VMLDrawingType );if _debcd ._edcg .LegacyDrawing ==nil {_debcd ._edcg .LegacyDrawing =_acdd .NewCT_LegacyDrawing ();};_debcd ._edcg .LegacyDrawing .IdAttr =_aagd .ID ();
-};return Comments {_debcd ._ccaaf ,_debcd ._ccaaf ._eedea [_cgabe ]};};};_aa .Log .Debug ("\u0061\u0074\u0074\u0065\u006dp\u0074\u0065\u0064\u0020\u0074\u006f\u0020\u0061\u0063\u0063\u0065\u0073\u0073 \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u006e\u006f\u006e\u002d\u0065\u0078\u0069\u0073\u0074\u0065\u006e\u0074\u0020\u0073\u0068\u0065\u0065t");
-return Comments {};};
-
-// TopLeft is a no-op.
-func (_fb AbsoluteAnchor )TopLeft ()CellMarker {return CellMarker {}};func _fbdcd (_abccf *_acdd .CT_Col )*_acdd .CT_Col {_efgg :=*_abccf ;if _abccf .WidthAttr !=nil {_efgg .WidthAttr =_d .Float64 (*_abccf .WidthAttr );};if _abccf .StyleAttr !=nil {_efgg .StyleAttr =_d .Uint32 (*_abccf .StyleAttr );
-};if _abccf .OutlineLevelAttr !=nil {_efgg .OutlineLevelAttr =_d .Uint8 (*_abccf .OutlineLevelAttr );};_efgg .HiddenAttr =_bcg (_abccf .HiddenAttr );_efgg .BestFitAttr =_bcg (_abccf .BestFitAttr );_efgg .CustomWidthAttr =_bcg (_abccf .CustomWidthAttr );
-_efgg .PhoneticAttr =_bcg (_abccf .PhoneticAttr );_efgg .CollapsedAttr =_bcg (_abccf .CollapsedAttr );return &_efgg ;};
-
-// GetFilename returns the filename of the context's workbook.
-func (_bdea *evalContext )GetFilename ()string {return _bdea ._fbd ._ccaaf .GetFilename ()};
-
-// SetXSplit sets the column split point
-func (_adegd SheetView )SetXSplit (v float64 ){_adegd .ensurePane ();_adegd ._deff .Pane .XSplitAttr =_d .Float64 (v );};
-
-// Cells returns a slice of cells.  The cells can be manipulated, but appending
-// to the slice will have no effect.
-func (_ddfd Row )Cells ()[]Cell {_eacf :=[]Cell {};_aabc :=-1;_ddfd .resolveImplicitCellRefs ();_ebaf :=append ([]*_acdd .CT_Cell {},_ddfd ._ccfdc .C ...);for _ ,_afdbc :=range _ebaf {if _afdbc .RAttr ==nil {_aa .Log .Debug ("\u0052\u0041\u0074tr\u0020\u0069\u0073\u0020\u006e\u0069\u006c\u0020\u0066o\u0072 \u0061 \u0063e\u006c\u006c\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
-continue ;};_dfgc ,_fcfg :=_bdd .ParseCellReference (*_afdbc .RAttr );if _fcfg !=nil {_aa .Log .Debug ("\u0052\u0041\u0074t\u0072\u0020\u0069\u0073 \u0069\u006e\u0063\u006f\u0072\u0072\u0065c\u0074\u0020\u0066\u006f\u0072\u0020\u0061\u0020\u0063\u0065\u006c\u006c\u003a\u0020"+*_afdbc .RAttr +",\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
-continue ;};_bddb :=int (_dfgc .ColumnIdx );if _bddb -_aabc > 1{for _ebee :=_aabc +1;_ebee < _bddb ;_ebee ++{_eacf =append (_eacf ,_ddfd .Cell (_bdd .IndexToColumn (uint32 (_ebee ))));};};_aabc =_bddb ;_eacf =append (_eacf ,Cell {_ddfd ._afaa ,_ddfd ._edda ,_ddfd ._ccfdc ,_afdbc });
-};return _eacf ;};
-
-// SetShowColumnStripes toggles alternating column banding.
-func (_eggdd Table )SetShowColumnStripes (show bool ){_eggdd .ensureStyleInfo ().ShowColumnStripesAttr =_d .Bool (show );};
-
-// AddMergedCells merges cells within a sheet.
-func (_gage *Sheet )AddMergedCells (fromRef ,toRef string )MergedCell {if _gage ._edcg .MergeCells ==nil {_gage ._edcg .MergeCells =_acdd .NewCT_MergeCells ();};_gecd :=_acdd .NewCT_MergeCell ();_gecd .RefAttr =_df .Sprintf ("\u0025\u0073\u003a%\u0073",fromRef ,toRef );
-_gage ._edcg .MergeCells .MergeCell =append (_gage ._edcg .MergeCells .MergeCell ,_gecd );_gage ._edcg .MergeCells .CountAttr =_d .Uint32 (uint32 (len (_gage ._edcg .MergeCells .MergeCell )));return MergedCell {_gage ._ccaaf ,_gage ,_gecd };};var _dcbbf =_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .SharedStringsType ,0);
-
-
-// WorkbookText is an array of extracted text items which has some methods for representing extracted text from a workbook.
-type WorkbookText struct{Sheets []*SheetText ;};
-
-// IsWindowLocked returns whether the workbook windows are locked.
-func (_abgacc WorkbookProtection )IsWindowLocked ()bool {return _abgacc ._gbaa .LockWindowsAttr !=nil &&*_abgacc ._gbaa .LockWindowsAttr ;};
-
-// X returns the inner wrapped XML type.
-func (_ceega SheetProtection )X ()*_acdd .CT_SheetProtection {return _ceega ._bfff };func (_daegc StyleSheet )appendFont ()Font {_cfee :=_acdd .NewCT_Font ();_daegc ._eebc .Fonts .Font =append (_daegc ._eebc .Fonts .Font ,_cfee );_daegc ._eebc .Fonts .CountAttr =_d .Uint32 (uint32 (len (_daegc ._eebc .Fonts .Font )));
-return Font {_cfee ,_daegc ._eebc };};
-
-// SetActiveSheet sets the active sheet which will be the tab displayed when the
-// spreadsheet is initially opened.
-func (_gdgfa *Workbook )SetActiveSheet (s Sheet ){for _bbdfc ,_dcbaa :=range _gdgfa ._caffg {if s ._edcg ==_dcbaa {_gdgfa .SetActiveSheetIndex (uint32 (_bbdfc ));};};};
-
-// LessCells returns true if the lhs value is less than the rhs value. If the
-// cells contain numeric values, their value interpreted as a floating point is
-// compared. Otherwise their string contents are compared. As in Excel, blank
-// cells (including the zero-value Cell) sort last in either order.
-func (_deca Comparer )LessCells (lhs ,rhs Cell )bool {return _deca .lessKeys (lhs .sortKey (),rhs .sortKey ());};type SheetProtection struct{_bfff *_acdd .CT_SheetProtection };func (_bgfg Comments )getOrCreateAuthor (_ffbc string )uint32 {for _aae ,_ddb :=range _bgfg ._afdc .Authors .Author {if _ddb ==_ffbc {return uint32 (_aae );
-};};_eaad :=uint32 (len (_bgfg ._afdc .Authors .Author ));_bgfg ._afdc .Authors .Author =append (_bgfg ._afdc .Authors .Author ,_ffbc );return _eaad ;};
-
-// SetNumberFormatStandard sets the format based off of the ECMA 376 standard formats.  These
-// formats are standardized and don't need to be defined in the styles.
-func (_eb CellStyle )SetNumberFormatStandard (s StandardFormat ){_eb ._ccae .NumFmtIdAttr =_d .Uint32 (uint32 (s ));_eb ._ccae .ApplyNumberFormatAttr =_d .Bool (true );};
-
-// SheetName returns the name of the sheet the context evaluates on.
-func (_cdd *evalContext )SheetName ()string {return _cdd ._fbd .Name ()};
-
-// IconScale maps values to icons.
-type IconScale struct{_fccdg *_acdd .CT_IconSet };
-
-// AddFormatValue adds a format value to be used to determine the cell background.
-func (_dbce ColorScale )AddFormatValue (t _acdd .ST_CfvoType ,val string ){_dgb :=_acdd .NewCT_Cfvo ();_dgb .TypeAttr =t ;_dgb .ValAttr =_d .String (val );_dbce ._deb .Cfvo =append (_dbce ._deb .Cfvo ,_dgb );};func _eabge (_gceb []*_acdd .CT_Row ){_gcbaf :=uint32 (0);
-for _ ,_fgcbb :=range _gceb {_gcbaf =_cbfa (_fgcbb ,_gcbaf );if _fgcbb .RAttr ==nil {_fgcbb .RAttr =_d .Uint32 (_gcbaf );};};};
-
-// HeaderFooter controls the print headers and footers of a sheet.
-type HeaderFooter struct{_geaf *_acdd .Worksheet };
-
-// InsertRow inserts a new row into a spreadsheet at a particular row number.  This
-// row will now be the row number specified, and any rows after it will be renumbed.
-func (_beacg *Sheet )InsertRow (rowNum int )Row {_cegedb :=uint32 (rowNum );for _ ,_dbadc :=range _beacg .Rows (){if _dbadc ._ccfdc .RAttr !=nil &&*_dbadc ._ccfdc .RAttr >=_cegedb {*_dbadc ._ccfdc .RAttr ++;for _ ,_eacd :=range _dbadc .ExistingCells (){_bega ,_cgfc :=_bdd .ParseCellReference (_eacd .Reference ());
-if _cgfc !=nil {continue ;};_bega .RowIdx ++;_eacd ._dc .RAttr =_d .String (_bega .String ());};};};for _ ,_aefe :=range _beacg .Rows (){for _ ,_abaad :=range _aefe .ExistingCells (){_debg :=_abaad ._dc .F ;if _debg ==nil ||_debg .TAttr !=_acdd .ST_CellFormulaTypeShared ||_debg .RefAttr ==nil {continue ;
-};_effda ,_dbba ,_gfagg :=_bdd .ParseRangeReference (*_debg .RefAttr );if _gfagg !=nil {continue ;};if _effda .RowIdx >=_cegedb {_effda .RowIdx ++;};if _dbba .RowIdx >=_cegedb {_dbba .RowIdx ++;};_debg .RefAttr =_d .String (_df .Sprintf ("\u0025\u0073\u003a%\u0073",_effda ,_dbba ));
-};};for _ ,_bfcd :=range _beacg .MergedCells (){_ggcd ,_egdb ,_ccfc :=_bdd .ParseRangeReference (_bfcd .Reference ());if _ccfc !=nil {continue ;};if int (_ggcd .RowIdx )>=rowNum {_ggcd .RowIdx ++;};if int (_egdb .RowIdx )>=rowNum {_egdb .RowIdx ++;};_beff :=_df .Sprintf ("\u0025\u0073\u003a%\u0073",_ggcd ,_egdb );
-_bfcd .SetReference (_beff );};return _beacg .AddNumberedRow (_cegedb );};
-
-// SetFgColor sets the *fill* foreground color.  As an example, the solid pattern foreground color becomes the
-// background color of the cell when applied.
-func (_caff PatternFill )SetFgColor (c _db .Color ){_caff ._cfae .FgColor =_acdd .NewCT_Color ();_caff ._cfae .FgColor .RgbAttr =c .AsRGBAString ();};
-
-// ClearBorder clears any border configuration from the cell style.
-func (_gcd CellStyle )ClearBorder (){_gcd ._ccae .BorderIdAttr =nil ;_gcd ._ccae .ApplyBorderAttr =nil };
-
-// SetWidthCells sets the height the anchored object by moving the right hand
-// side. It is not compatible with SetWidth.
-func (_ddfeg TwoCellAnchor )SetWidthCells (w int32 ){_bgfdf :=_ddfeg .TopLeft ();_fgaaa :=_ddfeg .BottomRight ();_fgaaa .SetCol (_bgfdf .Col ()+w );};
-
-// DeepCopySheet copies the existing sheet at index `ind` and puts its deep copy with the name `copiedSheetName`.
-// Unlike CopySheet, this creates a fully independent copy of all sheet data including cells,
-// so modifying the copy will not affect the original sheet.
-func (_ebbg *Workbook )DeepCopySheet (ind int ,copiedSheetName string )(Sheet ,error ){if ind < 0||_ebbg .SheetCount ()<=ind {return Sheet {},ErrorNotFound ;};_eeba ,_dggbb :=_afce (_ebbg ._caffg [ind ]);if _dggbb !=nil {return Sheet {},_dggbb ;};_ebbg ._caffg =append (_ebbg ._caffg ,_eeba );
-_fcefg :=_d .DocTypeSpreadsheet ;_ffaeb :=len (_ebbg ._caffg );_gcegb :=_ebbg ._ebced .AddAutoRelationship (_fcefg ,_d .OfficeDocumentType ,_ffaeb ,_d .WorksheetType );_ebbg .ContentTypes .AddOverride (_d .AbsoluteFilename (_fcefg ,_d .WorksheetContentType ,_ffaeb ),_d .WorksheetContentType );
-var _bbbd uint32 =0;for _ ,_gbbggc :=range _ebbg ._fbcaa .Sheets .Sheet {if _gbbggc .SheetIdAttr > _bbbd {_bbbd =_gbbggc .SheetIdAttr ;};};_bbbd ++;_bbgfd :=*_ebbg ._fbcaa .Sheets .Sheet [ind ];_bbgfd .IdAttr =_gcegb .ID ();_bbgfd .NameAttr =copiedSheetName ;
-_bbgfd .SheetIdAttr =_bbbd ;_ebbg ._fbcaa .Sheets .Sheet =append (_ebbg ._fbcaa .Sheets .Sheet ,&_bbgfd );_bafbd :=_bef .NewRelationshipsCopy (_ebbg ._gada [ind ]);_ebbg ._gada =append (_ebbg ._gada ,_bafbd );_ebbg ._eedea =append (_ebbg ._eedea ,nil );
-_ebbg .copySheetScopedDefinedNames (ind ,len (_ebbg ._caffg )-1,copiedSheetName );_cbff :=Sheet {_ebbg ,&_bbgfd ,_eeba };return _cbff ,nil ;};
-
-// SetShowRowStripes toggles alternating row banding.
-func (_gddb Table )SetShowRowStripes (show bool ){_gddb .ensureStyleInfo ().ShowRowStripesAttr =_d .Bool (show );};
-
-// ClearPassword removes the password while keeping the lock flags.
-func (_fdgff WorkbookProtection )ClearPassword (){_fdgff ._gbaa .WorkbookPasswordAttr =nil ;_fdgff ._gbaa .WorkbookAlgorithmNameAttr =nil ;_fdgff ._gbaa .WorkbookHashValueAttr =nil ;_fdgff ._gbaa .WorkbookSaltValueAttr =nil ;_fdgff ._gbaa .WorkbookSpinCountAttr =nil ;
-};
-
-// ClearPageSetup removes any print page setup from the sheet.
-func (_bbgfg *Sheet )ClearPageSetup (){_bbgfg ._edcg .PageSetup =nil ;if _bbgfg ._edcg .SheetPr !=nil &&_bbgfg ._edcg .SheetPr .PageSetUpPr !=nil {_bbgfg ._edcg .SheetPr .PageSetUpPr .FitToPageAttr =nil ;};};
-
-// LockPivotTables controls whether using pivot tables is locked.
-func (_efec SheetProtection )LockPivotTables (b bool ){_gdd (&_efec ._bfff .PivotTablesAttr ,b ,true )};
-
-// Reference returns the table reference (the cells within the table).
-func (_egace Table )Reference ()string {return _egace ._dbfa .RefAttr };
-
-// Cell retrieves or adds a new cell to a row. Col is the column (e.g. 'A', 'B')
-func (_bfcf Row )Cell (col string )Cell {if _eaaeg ,_cage :=_bfcf .existingCell (col );_cage {return _eaaeg ;};return _bfcf .AddNamedCell (col );};
-
-// GetFormat returns a cell data format.
-func (_cfd *evalContext )GetFormat (cellRef string )string {return _cfd ._fbd .readCell (cellRef ).getFormat ();};
-
-// Left returns the left page margin in inches.
-func (_bceg PageMargins )Left ()float64 {if _bceg ._gcbe .PageMargins ==nil {return _acgc ;};return _bceg ._gcbe .PageMargins .LeftAttr ;};
-
-// HasNumberFormat returns true if the cell style has a number format applied.
-func (_aec CellStyle )HasNumberFormat ()bool {return _aec ._ccae .NumFmtIdAttr !=nil &&_aec ._ccae .ApplyNumberFormatAttr !=nil &&*_aec ._ccae .ApplyNumberFormatAttr ;};func (_fbade *Sheet )refreshOutlineLevel (_gggg outlineAxis ){_geab :=_fbade ._edcg .SheetFormatPr ;
-if _geab ==nil {return ;};_dgceb :=_fbade .maxOutlineLevel (_gggg );if _dgceb ==_fbade .storedOutlineLevel (_gggg ){return ;};if _dgceb ==0{*_eece (_geab ,_gggg )=nil ;return ;};*_eece (_geab ,_gggg )=_d .Uint8 (_dgceb );};
-
-// CellText is used for keeping text with references to a cell where it is located.
-type CellText struct{Text string ;Cell Cell ;};type Fill struct{_cgdf *_acdd .CT_Fill ;_aefa *_acdd .CT_Fills ;};
-
-// IsSelectLockedCellsLocked reports whether selecting locked cells is locked
-// (default false: selection is allowed).
-func (_dfga SheetProtection )IsSelectLockedCellsLocked ()bool {return _cf (_dfga ._bfff .SelectLockedCellsAttr ,false );};
-
-// SetTooltip sets the text Excel shows when hovering over the link.
-func (_gfef Hyperlink )SetTooltip (s string ){_gfef ._dbfd .TooltipAttr =_bf (s )};
-
-// SetPrintArea sets the print area of the sheet. ref accepts one or more comma-separated
-// ranges (e.g. "$A$1:$H$38"); unqualified ranges are qualified with the sheet name.
-// An empty ref clears the print area.
-func (_ffbf *Sheet )SetPrintArea (ref string ){_dcgg :=[]string {};for _ ,_abgdf :=range _dgac (ref ){if _abgdf ==""{continue ;};if !_fc .Contains (_abgdf ,"\u0021"){_abgdf =_ecage (_ffbf .Name ())+"\u0021"+_abgdf ;};_dcgg =append (_dcgg ,_abgdf );};if len (_dcgg )==0{_ffbf .ClearPrintArea ();
-return ;};_ffbf .setLocalDefinedName (_bffb ,_fc .Join (_dcgg ,"\u002c"));};
-
-// AddFill creates a new empty Fill style.
-func (_bbba Fills )AddFill ()Fill {_bded :=_acdd .NewCT_Fill ();return Fill {_bded ,_bbba ._dcfg }};
-
-// AlignWithMargins returns whether the header/footer aligns with the page margins, defaulting to true.
-func (_gdcb HeaderFooter )AlignWithMargins ()bool {if _cba :=_gdcb ._geaf .HeaderFooter ;_cba !=nil &&_cba .AlignWithMarginsAttr !=nil {return *_cba .AlignWithMarginsAttr ;};return true ;};
-
-// AnchorType is the type of anchor.
-type AnchorType byte ;
-
-// ClearStyle removes any style applied to the table.
-func (_bcgeg Table )ClearStyle (){_bcgeg ._dbfa .TableStyleInfo =nil };
-
-// X returns the inner wrapped XML type.
-func (_gbga Comments )X ()*_acdd .Comments {return _gbga ._afdc };func _efdg (_cfaaf []*_acdd .CT_Row ,_cfcaf uint32 )bool {_gegd :=uint32 (0);for _ ,_bcca :=range _cfaaf {_gegd =_cbfa (_bcca ,_gegd );if _gegd >=_cfcaf {return true ;};};return false ;};
-
-
-// PageOrder returns the order in which pages are printed.
-func (_bedde PageSetup )PageOrder ()PageOrder {if _cad :=_bedde ._fgdb .PageSetup ;_cad !=nil &&_cad .PageOrderAttr ==_acdd .ST_PageOrderOverThenDown {return PageOrderOverThenDown ;};return PageOrderDownThenOver ;};
-
-// ClearProtection clears all workbook protections.
-func (_gfcb *Workbook )ClearProtection (){_gfcb ._fbcaa .WorkbookProtection =nil };
-
-// Orientation is the printed page orientation.
-type Orientation byte ;func (_ebe HeaderFooter )syncDifferentFirst (){_aaee :=_ebe ._geaf .HeaderFooter ;_ebe .SetDifferentFirst (_aaee !=nil &&(_aaee .FirstHeader !=nil ||_aaee .FirstFooter !=nil ));};
-
-// DPI returns the horizontal and vertical print resolution, defaulting to 600.
-func (_aefcf PageSetup )DPI ()(_fbefb ,_ebfc uint32 ){_fbefb ,_ebfc =600,600;if _ecg :=_aefcf ._fgdb .PageSetup ;_ecg !=nil {if _ecg .HorizontalDpiAttr !=nil {_fbefb =*_ecg .HorizontalDpiAttr ;};if _ecg .VerticalDpiAttr !=nil {_ebfc =*_ecg .VerticalDpiAttr ;
-};};return ;};
-
-// SetPassword stores a salted SHA-512 hash of pw in the form written by Excel
-// 2010 and later, replacing any legacy hash. This changed the output from the
-// 16-bit hash earlier versions wrote: Excel 2007 and callers reading the legacy
-// attribute need SetLegacyPassword, and PasswordHash returns "" for the salted
-// form.
-func (_ddgae SheetProtection )SetPassword (pw string ){_gbag :=_ggb .NewSalt ();_eddfb ,_ :=_ggb .Hash (_ggb .DefaultAlgorithm ,pw ,_gbag ,_ggb .DefaultSpinCount );_ddgae ._bfff .PasswordAttr =nil ;_ddgae ._bfff .AlgorithmNameAttr =_d .String (_ggb .DefaultAlgorithm );
-_ddgae ._bfff .HashValueAttr =_d .String (_b .StdEncoding .EncodeToString (_eddfb ));_ddgae ._bfff .SaltValueAttr =_d .String (_b .StdEncoding .EncodeToString (_gbag ));_ddgae ._bfff .SpinCountAttr =_d .Uint32 (_ggb .DefaultSpinCount );};
-
-// Table is a "Format as Table" range on a sheet. It binds a cell range to a
-// named, styled OOXML table — the source-of-truth for banding (alternating row
-// colors) that persists through sorting and filtering.
-type Table struct{_dbfa *_acdd .Table };
-
-// SetFirstPageNumber sets the starting page number and enables its use.
-func (_ddfa PageSetup )SetFirstPageNumber (n uint32 ){_gfag :=_ddfa .ensure ();_gfag .FirstPageNumberAttr =_d .Uint32 (n );_gfag .UseFirstPageNumberAttr =_d .Bool (true );};
-
-// LockSelectUnlockedCells controls whether selecting unlocked cells is locked.
-func (_feaga SheetProtection )LockSelectUnlockedCells (b bool ){_gdd (&_feaga ._bfff .SelectUnlockedCellsAttr ,b ,false );};
-
-// SetFooterRaw sets the page footer to a raw Excel &-code string.
-func (_dgdg HeaderFooter )SetFooterRaw (code string ){_dgdg .ensure ().OddFooter =_d .String (code )};
-
-// CellMarker represents a cell position
-type CellMarker struct{_cbec *_fcg .CT_Marker };func (_ed Border )SetTop (style _acdd .ST_BorderStyle ,c _db .Color ){if _ed ._bda .Top ==nil {_ed ._bda .Top =_acdd .NewCT_BorderPr ();};_ed ._bda .Top .Color =_acdd .NewCT_Color ();_ed ._bda .Top .Color .RgbAttr =c .AsRGBAString ();
-_ed ._bda .Top .StyleAttr =style ;};
-
-// SetWidthCells is a no-op.
-func (_adcc OneCellAnchor )SetWidthCells (int32 ){};func (_dceba Table )ensureStyleInfo ()*_acdd .CT_TableStyleInfo {if _dceba ._dbfa .TableStyleInfo ==nil {_dceba ._dbfa .TableStyleInfo =_acdd .NewCT_TableStyleInfo ();};return _dceba ._dbfa .TableStyleInfo ;
-};
-
-// DataValidationCompare is a view on a data validation rule that is oriented
-// towards value comparisons.
-type DataValidationCompare struct{_aaaa *_acdd .CT_DataValidation };func (_cea DifferentialStyle )Fill ()Fill {if _cea ._afdg .Fill ==nil {_cea ._afdg .Fill =_acdd .NewCT_Fill ();};return Fill {_cea ._afdg .Fill ,nil };};
-
-// Row returns the row of the cell marker.
-func (_edbg CellMarker )Row ()int32 {return _edbg ._cbec .Row };
-
-// LockObject controls the locking of the sheet objects.
-func (_fbge SheetProtection )LockObject (b bool ){_fbge ._bfff .ObjectsAttr =_adf (b )};
-
-// Themes returns the array of workbook dml.Theme.
-func (_fbbe *Workbook )Themes ()[]*_fa .Theme {return _fbbe ._cdfc };func _eagb (_cgbd *_acdd .CT_Cell ,_dgbf uint32 )bool {_fag :=_cgbd .F ;return _fag !=nil &&_fag .TAttr ==_acdd .ST_CellFormulaTypeShared &&_fag .SiAttr !=nil &&*_fag .SiAttr ==_dgbf ;
-};
-
-// AddRowPageBreak adds a manual page break above the given 1-based row.
-func (_aaabb *Sheet )AddRowPageBreak (row uint32 ){if row < 2{return ;};if _aaabb ._edcg .RowBreaks ==nil {_aaabb ._edcg .RowBreaks =_acdd .NewCT_PageBreak ();};_cdfa (_aaabb ._edcg .RowBreaks ,row -1,_ffgaba );};
-
-// AddConditionalFormatting adds conditional formatting to the sheet.
-func (_fdgf *Sheet )AddConditionalFormatting (cellRanges []string )ConditionalFormatting {_babc :=_acdd .NewCT_ConditionalFormatting ();_fdgf ._edcg .ConditionalFormatting =append (_fdgf ._edcg .ConditionalFormatting ,_babc );_gfbca :=make (_acdd .ST_Sqref ,0,0);
-_babc .SqrefAttr =&_gfbca ;for _ ,_eefe :=range cellRanges {*_babc .SqrefAttr =append (*_babc .SqrefAttr ,_eefe );};return ConditionalFormatting {_babc };};func (_gbdb *evalContext )Sheet (name string )_aeb .Context {for _ ,_dcd :=range _gbdb ._fbd ._ccaaf .Sheets (){if _dcd .Name ()==name {return &evalContext {_fbd :&_dcd ,_ffae :_gbdb ._ffae ,_gcc :_gbdb ._gcc };
-};};return _aeb .InvalidReferenceContext ;};
-
-// LockAutoFilter controls whether using autofilters is locked.
-func (_gafg SheetProtection )LockAutoFilter (b bool ){_gdd (&_gafg ._bfff .AutoFilterAttr ,b ,true )};
-
-// GetValueAsBool retrieves the cell's value as a boolean
-func (_ffga Cell )GetValueAsBool ()(bool ,error ){if _ffga ._dc .TAttr !=_acdd .ST_CellTypeB {return false ,_fff .New ("\u0063e\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u006ff\u0020\u0062\u006f\u006f\u006c\u0020\u0074\u0079\u0070\u0065");
-};if _ffga ._dc .V ==nil {return false ,_fff .New ("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065");};return _ae .ParseBool (*_ffga ._dc .V );};func (_cdcf *Sheet )setPrintTitlesPart (_gbeb bool ,_adeff string ){_bgced ,_efbe :=_cdcf .printTitleParts ();
-if _gbeb {_bgced =_adeff ;}else {_efbe =_adeff ;};_bfcb :=_efbe ;if _bgced !=""{if _bfcb !=""{_bfcb +="\u002c";};_bfcb +=_bgced ;};_cdcf .setLocalDefinedName (_dddc ,_bfcb );};
-
-// AddBorder creates a new empty Border style.
-func (_cgcbg StyleSheet )AddBorder ()Border {_edgaa :=_acdd .NewCT_Border ();return Border {_edgaa ,_cgcbg ._eebc .Borders };};func (_acda CellStyle )Index ()uint32 {for _ffa ,_abfd :=range _acda ._egd .Xf {if _acda ._ccae ==_abfd {return uint32 (_ffa );
-};};return 0;};
-
-// AddRun adds a new run of text to the cell.
-func (_dbde RichText )AddRun ()RichTextRun {_ddada :=_acdd .NewCT_RElt ();_dbde ._abgg .R =append (_dbde ._abgg .R ,_ddada );return RichTextRun {_ddada };};
-
-// IsStructureLocked returns whether the workbook structure is locked.
-func (_acba WorkbookProtection )IsStructureLocked ()bool {return _acba ._gbaa .LockStructureAttr !=nil &&*_acba ._gbaa .LockStructureAttr ;};func (_cfeaa *Sheet )setList (_gbbd string ,_cdegf _aeb .Result )error {_adac ,_ccad :=_bdd .ParseCellReference (_gbbd );
-if _ccad !=nil {return _ccad ;};_egg :=_cfeaa .Row (_adac .RowIdx );for _affe ,_gfbf :=range _cdegf .ValueList {_ecdc :=_egg .Cell (_bdd .IndexToColumn (_adac .ColumnIdx +uint32 (_affe )));if _gfbf .Type !=_aeb .ResultTypeEmpty {_gcef (_ecdc ,_gfbf );};
-};return nil ;};func CreateDefaultNumberFormat (id StandardFormat )NumberFormat {_cffb :=NumberFormat {_daf :_acdd .NewCT_NumFmt ()};_cffb ._daf .NumFmtIdAttr =uint32 (id );_cffb ._daf .FormatCodeAttr ="\u0047e\u006e\u0065\u0072\u0061\u006c";switch id {case StandardFormat0 :_cffb ._daf .FormatCodeAttr ="\u0047e\u006e\u0065\u0072\u0061\u006c";
-case StandardFormat1 :_cffb ._daf .FormatCodeAttr ="\u0030";case StandardFormat2 :_cffb ._daf .FormatCodeAttr ="\u0030\u002e\u0030\u0030";case StandardFormat3 :_cffb ._daf .FormatCodeAttr ="\u0023\u002c\u0023#\u0030";case StandardFormat4 :_cffb ._daf .FormatCodeAttr ="\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030";
-case StandardFormat9 :_cffb ._daf .FormatCodeAttr ="\u0030\u0025";case StandardFormat10 :_cffb ._daf .FormatCodeAttr ="\u0030\u002e\u00300\u0025";case StandardFormat11 :_cffb ._daf .FormatCodeAttr ="\u0030\u002e\u0030\u0030\u0045\u002b\u0030\u0030";case StandardFormat12 :_cffb ._daf .FormatCodeAttr ="\u0023\u0020\u003f/\u003f";
-case StandardFormat13 :_cffb ._daf .FormatCodeAttr ="\u0023 \u003f\u003f\u002f\u003f\u003f";case StandardFormat14 :_cffb ._daf .FormatCodeAttr ="\u006d\u002f\u0064\u002f\u0079\u0079";case StandardFormat15 :_cffb ._daf .FormatCodeAttr ="\u0064\u002d\u006d\u006d\u006d\u002d\u0079\u0079";
-case StandardFormat16 :_cffb ._daf .FormatCodeAttr ="\u0064\u002d\u006dm\u006d";case StandardFormat17 :_cffb ._daf .FormatCodeAttr ="\u006d\u006d\u006d\u002d\u0079\u0079";case StandardFormat18 :_cffb ._daf .FormatCodeAttr ="\u0068\u003a\u006d\u006d\u0020\u0041\u004d\u002f\u0050\u004d";
-case StandardFormat19 :_cffb ._daf .FormatCodeAttr ="\u0068\u003a\u006d\u006d\u003a\u0073\u0073\u0020\u0041\u004d\u002f\u0050\u004d";case StandardFormat20 :_cffb ._daf .FormatCodeAttr ="\u0068\u003a\u006d\u006d";case StandardFormat21 :_cffb ._daf .FormatCodeAttr ="\u0068:\u006d\u006d\u003a\u0073\u0073";
-case StandardFormat22 :_cffb ._daf .FormatCodeAttr ="m\u002f\u0064\u002f\u0079\u0079\u0020\u0068\u003a\u006d\u006d";case StandardFormat37 :_cffb ._daf .FormatCodeAttr ="\u0023\u002c\u0023\u0023\u0030\u0020\u003b\u0028\u0023,\u0023\u0023\u0030\u0029";case StandardFormat38 :_cffb ._daf .FormatCodeAttr ="\u0023\u002c\u0023\u00230 \u003b\u005b\u0052\u0065\u0064\u005d\u0028\u0023\u002c\u0023\u0023\u0030\u0029";
-case StandardFormat39 :_cffb ._daf .FormatCodeAttr ="\u0023\u002c\u0023\u00230.\u0030\u0030\u003b\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029";case StandardFormat40 :_cffb ._daf .FormatCodeAttr ="\u0023,\u0023\u0023\u0030\u002e\u0030\u0030\u003b\u005b\u0052\u0065\u0064]\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029";
-case StandardFormat45 :_cffb ._daf .FormatCodeAttr ="\u006d\u006d\u003as\u0073";case StandardFormat46 :_cffb ._daf .FormatCodeAttr ="\u005bh\u005d\u003a\u006d\u006d\u003a\u0073s";case StandardFormat47 :_cffb ._daf .FormatCodeAttr ="\u006dm\u003a\u0073\u0073\u002e\u0030";
-case StandardFormat48 :_cffb ._daf .FormatCodeAttr ="\u0023\u0023\u0030\u002e\u0030\u0045\u002b\u0030";case StandardFormat49 :_cffb ._daf .FormatCodeAttr ="\u0040";};return _cffb ;};func _acge ()*_fcg .CT_AbsoluteAnchor {_dgdb :=_fcg .NewCT_AbsoluteAnchor ();
-return _dgdb };func _cbce (_cfcac string )bool {if _adfgg :=_fc .LastIndexByte (_cfcac ,'$');_adfgg >=0&&_adfgg +1< len (_cfcac ){return _cfcac [_adfgg +1]>='0'&&_cfcac [_adfgg +1]<='9';};return false ;};
+func (_gbfbg *Sheet )AddNumberedRow (rowNum uint32 )Row {return _gbfbg .addNumberedRow (_gbfbg .sortedRows (),rowNum );};func (_fd Cell )getFormat ()string {if _fd ._bde .SAttr ==nil {return "\u0047e\u006e\u0065\u0072\u0061\u006c";};_cdd :=*_fd ._bde .SAttr ;
+_gad :=_fd ._af .StyleSheet .GetCellStyle (_cdd );_ced :=_fd ._af .StyleSheet .GetNumberFormat (_gad .NumberFormat ());return _ced .GetFormat ();};
 
 // AllowBlank reports whether blank values are accepted.
-func (_aebd DataValidation )AllowBlank ()bool {return _aebd ._fagcf .AllowBlankAttr !=nil &&*_aebd ._fagcf .AllowBlankAttr ;};func (_bdfb *Sheet )setArray (_bdbg string ,_cabc _aeb .Result )error {_ccfba ,_fgdag :=_bdd .ParseCellReference (_bdbg );if _fgdag !=nil {return _fgdag ;
-};for _eccd ,_fdfcf :=range _cabc .ValueArray {_gadf :=_bdfb .Row (_ccfba .RowIdx +uint32 (_eccd ));for _gagg ,_gecg :=range _fdfcf {_dagae :=_gadf .Cell (_bdd .IndexToColumn (_ccfba .ColumnIdx +uint32 (_gagg )));if _gecg .Type !=_aeb .ResultTypeEmpty {_gcef (_dagae ,_gecg );
-};};};return nil ;};
+func (_eabgb DataValidation )AllowBlank ()bool {return _eabgb ._dgba .AllowBlankAttr !=nil &&*_eabgb ._dgba .AllowBlankAttr ;};func (_bdgee *Sheet )rowsBetweenDesc (_bcac ,_agade uint32 )func (_defc func (Row )bool ){return func (_cagde func (Row )bool ){_dbab :=_bdgee .rowIndex ();
+for _fcgcb :=_agade ;_fcgcb >=_bcac ;{_cffdc :=_dbab .blockDesc (_bdgee ._bcgg .SheetData .Row ,_bcac ,_fcgcb ,_ececf );if len (_cffdc )==0{return ;};_baced :=uint32 (_aa .MaxUint32 );for _afad :=len (_cffdc )-1;_afad >=0;_afad --{if !_cagde (Row {_bdgee ._gdgee ,_bdgee ,_cffdc [_afad ]}){return ;
+};_baced =min (_baced ,_cggfc (_cffdc [_afad ]));};if _baced <=_bcac {return ;};_fcgcb =_baced -1;};};};func (_cdfb Row )resolveCellRef (_dbbg int ){_afdb :=_cdfb .RowNumber ();if _cdfb ._begece .RAttr ==nil {return ;};_cdab :=uint32 (_dbbg );for _bcfgd :=_dbbg -1;
+_bcfgd >=0;_bcfgd --{if _cdfb ._begece .C [_bcfgd ].RAttr ==nil {continue ;};if _bggg ,_ddbfc :=_ce .ParseCellReference (*_cdfb ._begece .C [_bcfgd ].RAttr );_ddbfc ==nil {_cdab =_bggg .ColumnIdx +uint32 (_dbbg -_bcfgd );break ;};};_cdfb ._begece .C [_dbbg ].RAttr =_b .String (_gc .Sprintf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_cdab ),_afdb ));
+};
 
-// IsDeleteRowsLocked reports whether deleting rows is locked (default true).
-func (_febg SheetProtection )IsDeleteRowsLocked ()bool {return _cf (_febg ._bfff .DeleteRowsAttr ,true )};
+// GetDrawing return the worksheet drawing and its relationships if exists.
+func (_efga *Sheet )GetDrawing ()(*_gce .WsDr ,_cc .Relationships ){if _eefb :=_efga ._bcgg .Drawing ;_eefb !=nil {_gdgfc :=0;for _ ,_gfad :=range _efga ._gdgee ._fcab {if _gfad ==nil {continue ;};if _bbcb :=_gfad .Drawing ;_bbcb !=nil {if _gfad ==_efga ._bcgg {return _efga ._gdgee ._ecbgd [_gdgfc ],_efga ._gdgee ._eceaf [_gdgfc ];
+};_gdgfc ++;};};};return nil ,_cc .Relationships {};};
 
-// SetHeight is a nop-op.
-func (_gcabgg TwoCellAnchor )SetHeight (h _acd .Distance ){};
+// SetRowOffset sets the row offset of the top-left of the image in fixed units.
+func (_caa AbsoluteAnchor )SetRowOffset (m _bdb .Distance ){_caa ._gd .Pos .YAttr .ST_CoordinateUnqualified =_b .Int64 (int64 (m /_bdb .EMU ));};func (_gccd *inProgress )has (_fbc string )bool {_gccd ._gbg .Lock ();_ ,_dadc :=_gccd ._aga [_fbc ];_gccd ._gbg .Unlock ();
+return _dadc ;};
 
-// InitialView returns the first defined sheet view. If there are no views, one
-// is created and returned.
-func (_abaec *Sheet )InitialView ()SheetView {if _abaec ._edcg .SheetViews ==nil ||len (_abaec ._edcg .SheetViews .SheetView )==0{return _abaec .AddView ();};return SheetView {_abaec ._edcg .SheetViews .SheetView [0]};};
+// Workbook returns sheet's parent workbook.
+func (_bggab *Sheet )Workbook ()*Workbook {return _bggab ._gdgee };
 
-// Cell is a single cell within a sheet.
-type Cell struct{_eg *Workbook ;_cgd *Sheet ;_aed *_acdd .CT_Row ;_dc *_acdd .CT_Cell ;};func _abbg (_gdb *Sheet )*evalContext {return &evalContext {_fbd :_gdb ,_ffae :&inProgress {_dfed :map[string ]struct{}{}},_gcc :&sharedAnchors {}};};
+// Content returns the content of the defined range (the range in most cases)/
+func (_bbae DefinedName )Content ()string {return _bbae ._fbca .Content };
 
-// SetLegacyPassword stores the 16-bit hash of pw understood by Excel 2007,
-// replacing any salted hash.
-func (_cfbaa WorkbookProtection )SetLegacyPassword (pw string ){_cfbaa .SetPasswordHash (PasswordHash (pw ));};
+// SetDateWithStyle sets a date with the default date style applied.
+func (_dfda Cell )SetDateWithStyle (d _gg .Time ){_dfda .SetDate (d );for _ ,_def :=range _dfda ._af .StyleSheet .CellStyles (){if _def .HasNumberFormat ()&&_def .NumberFormat ()==uint32 (StandardFormatDate ){_dfda .SetStyle (_def );return ;};};_bfb :=_dfda ._af .StyleSheet .AddCellStyle ();
+_bfb .SetNumberFormatStandard (StandardFormatDate );_dfda .SetStyle (_bfb );};
 
-// ShowInputMessage reports whether the input prompt is shown.
-func (_bffg DataValidation )ShowInputMessage ()bool {return _bffg ._fagcf .ShowInputMessageAttr !=nil &&*_bffg ._fagcf .ShowInputMessageAttr ;};
+// IsPivotTablesLocked reports whether using pivot tables is locked (default true).
+func (_dfcf SheetProtection )IsPivotTablesLocked ()bool {return _gf (_dfcf ._ddfdd .PivotTablesAttr ,true );};type SheetProtection struct{_ddfdd *_bb .CT_SheetProtection };
 
-// StandardFormat is a standard ECMA 376 number format.
-//
-//go:generate stringer -type=StandardFormat
-type StandardFormat uint32 ;
+// SetHidden marks the defined name as hidden.
+func (_efgb DefinedName )SetLocalSheetID (id uint32 ){_efgb ._fbca .LocalSheetIdAttr =_b .Uint32 (id )};
 
-// Sheets returns the sheets from the workbook.
-func (_eagcc *Workbook )Sheets ()[]Sheet {_gbgb :=[]Sheet {};for _dfcf ,_ddaec :=range _eagcc ._caffg {_aaea :=_eagcc ._fbcaa .Sheets .Sheet [_dfcf ];if _aaea .StateAttr ==_acdd .ST_SheetStateHidden ||_aaea .StateAttr ==_acdd .ST_SheetStateVeryHidden {continue ;
-};_ffcc :=Sheet {_eagcc ,_aaea ,_ddaec };_gbgb =append (_gbgb ,_ffcc );};return _gbgb ;};
+// SetBold causes the text to be displayed in bold.
+func (_edee RichTextRun )SetBold (b bool ){_agda :=_edee .choice (func (_dbe *_bb .CT_RPrEltChoice )bool {return _dbe .B !=nil });_agda .B =&_bb .CT_BooleanProperty {ValAttr :_b .Bool (b )};};func _gdca (_dgdgc []*_bb .CT_Row ){_ffcba :=uint32 (0);for _ ,_fbgbb :=range _dgdgc {_ffcba =_cbab (_fbgbb ,_ffcba );
+if _fbgbb .RAttr ==nil {_fbgbb .RAttr =_b .Uint32 (_ffcba );};};};
+
+// BlackAndWhite returns whether black and white printing is enabled.
+func (_aacfd PageSetup )BlackAndWhite ()bool {_gaff :=_aacfd ._gbac .PageSetup ;return _gaff !=nil &&_gaff .BlackAndWhiteAttr !=nil &&*_gaff .BlackAndWhiteAttr ;};
+
+// AddGradientStop adds a color gradient stop.
+func (_adcd ColorScale )AddGradientStop (color _de .Color ){_bba :=_bb .NewCT_Color ();_bba .RgbAttr =color .AsRGBAString ();_adcd ._ggf .Color =append (_adcd ._ggf .Color ,_bba );};func (_cgac rowSeq )window (_fbefc ,_ddbfd uint32 )(_gdaag ,_efge int ){_gdaag ,_efge =_cgac .pos (_fbefc ),_cgac .posAfter (_ddbfd );
+return _gdaag ,max (_efge ,_gdaag );};
+
+// GetEpoch returns a workbook's time epoch.
+func (_febg *evalContext )GetEpoch ()_gg .Time {return _febg ._acff ._gdgee .Epoch ()};
 
 // AddInternalHyperlink links the cell to a location in this workbook, such as
 // 'Sheet2'!A1 or a defined name. Unlike AddHyperlink it writes no
@@ -1867,191 +1448,115 @@ func (_eagcc *Workbook )Sheets ()[]Sheet {_gbgb :=[]Sheet {};for _dfcf ,_ddaec :
 // Hyperlink, is converted in place; for a range link that changes the target
 // of the whole range, as editing it in Excel does. A replaced relationship is
 // removed unless another hyperlink still uses it.
-func (_geea Cell )AddInternalHyperlink (location string )Hyperlink {_eae :=_geea ._cgd ._edcg ;if _eae .Hyperlinks ==nil {_eae .Hyperlinks =_acdd .NewCT_Hyperlinks ();};_aefcg ,_afbc :=_geea .Hyperlink ();if !_afbc {_bbec :=_acdd .NewCT_Hyperlink ();_bbec .RefAttr =_geea .Reference ();
-_eae .Hyperlinks .Hyperlink =append (_eae .Hyperlinks .Hyperlink ,_bbec );_aefcg =Hyperlink {_bbec };};if _aefcg ._dbfd .IdAttr !=nil {_gcfb :=*_aefcg ._dbfd .IdAttr ;_aefcg ._dbfd .IdAttr =nil ;_geea .removeUnusedHyperlinkRel (_gcfb );};_aefcg ._dbfd .LocationAttr =_d .String (location );
-return _aefcg ;};
-
-// BottomRight returns the CellMaker for the bottom right corner of the anchor.
-func (_ddaf TwoCellAnchor )BottomRight ()CellMarker {return CellMarker {_ddaf ._eabf .To }};
-
-// Epoch returns the point at which the dates/times in the workbook are relative to.
-func (_acggf *Workbook )Epoch ()_ffe .Time {if _acggf .Uses1904Dates (){_ffe .Date (1904,1,1,0,0,0,0,_ffe .UTC );};return _ffe .Date (1899,12,30,0,0,0,0,_ffe .UTC );};
-
-// SheetText is an array of extracted text items which has some methods for representing extracted text from a sheet.
-type SheetText struct{Cells []CellText ;};
-
-// SaveToFile writes the workbook out to a file.
-func (_abed *Workbook )SaveToFile (path string )error {return _abed .SaveToFileWithOptions (path ,nil )};
-
-// MakeTable constructs a Table wrapper around an existing schema table.
-func MakeTable (x *_acdd .Table )Table {return Table {x }};func (_cgagf *evalContext )groupKey (_dagb uint32 )string {return _cgagf ._fbd .Name ()+"\u0021\u0073\u0069\u003a"+_ae .FormatUint (uint64 (_dagb ),10);};
-
-// PrintOptions controls print options of a sheet.
-type PrintOptions struct{_feeb *_acdd .Worksheet };
-
-// GetFormula returns the formula for a cell.
-func (_cef Cell )GetFormula ()string {if _cef ._dc .F !=nil {return _cef ._dc .F .Content ;};return "";};
-
-// SetDataBar configures the rule as a data bar, removing existing
-// configuration.
-func (_gceg ConditionalFormattingRule )SetDataBar ()DataBarScale {_gceg .clear ();_gceg .SetType (_acdd .ST_CfTypeDataBar );_gceg ._aggf .DataBar =_acdd .NewCT_DataBar ();_fdcg :=DataBarScale {_gceg ._aggf .DataBar };_fdcg .SetShowValue (true );_fdcg .SetMinLength (10);
-_fdcg .SetMaxLength (90);return _fdcg ;};func _afeb (_bacf *_acdd .CT_Font ,_bcb *_acdd .CT_FontChoice )int {_eedd :=0;for _ ,_ccgb :=range _bacf .FontChoice {if _dd .DeepEqual (_ccgb ,_bcb ){_eedd ++;};};return _eedd ;};
-
-// HorizontalCentered returns whether content is centered horizontally on the printed page.
-func (_eaeg PrintOptions )HorizontalCentered ()bool {_efce :=_eaeg ._feeb .PrintOptions ;return _efce !=nil &&_efce .HorizontalCenteredAttr !=nil &&*_efce .HorizontalCenteredAttr ;};
-
-// SetBottom sets the bottom page margin in inches.
-func (_ecag PageMargins )SetBottom (inches float64 ){_ecag .ensure ().BottomAttr =inches };
-
-// SetDifferentFirst controls whether the first page uses its own header/footer.
-// SetFirstHeader/SetFirstFooter re-derive this flag from first-page content, so
-// call this after them to force an intentionally blank first page.
-func (_eeeg HeaderFooter )SetDifferentFirst (b bool ){if !b {if _gebe :=_eeeg ._geaf .HeaderFooter ;_gebe !=nil {_gebe .DifferentFirstAttr =nil ;};return ;};_eeeg .ensure ().DifferentFirstAttr =_d .Bool (true );};
-
-// GetDrawing return the worksheet drawing and its relationships if exists.
-func (_ebea *Sheet )GetDrawing ()(*_fcg .WsDr ,_bef .Relationships ){if _eddf :=_ebea ._edcg .Drawing ;_eddf !=nil {_dbab :=0;for _ ,_bgab :=range _ebea ._ccaaf ._caffg {if _eabc :=_bgab .Drawing ;_eabc !=nil {if _bgab ==_ebea ._edcg {return _ebea ._ccaaf ._egea [_dbab ],_ebea ._ccaaf ._aega [_dbab ];
-};_dbab ++;};};};return nil ,_bef .Relationships {};};
-
-// SetBorder applies a border to a cell style avoiding redundancy. The function checks if the given border
-// already exists in the saved borders. If found, the existing border is reused; otherwise,
-// the new border is added to the saved borders collection. The border is then applied to the cell style,
-// affecting all styles that reference it by index.
-func (_gfg CellStyle )SetBorder (b Border ){_dfd :=b ._cgc .Border ;for _ ,_ccg :=range _dfd {if _dd .DeepEqual (_ccg ,b ._bda ){b ._bda =_ccg ;_gfg ._ccae .BorderIdAttr =_d .Uint32 (b .Index ());_gfg ._ccae .ApplyBorderAttr =_d .Bool (true );return ;};
-};b ._cgc .Border =append (b ._cgc .Border ,b ._bda );b ._cgc .CountAttr =_d .Uint32 (uint32 (len (b ._cgc .Border )));_gfg ._ccae .BorderIdAttr =_d .Uint32 (b .Index ());_gfg ._ccae .ApplyBorderAttr =_d .Bool (true );};
-
-// PageMargins returns the print page margins for the sheet. The underlying
-// element is created on first write; reading alone does not modify the sheet.
-func (_eaff *Sheet )PageMargins ()PageMargins {return PageMargins {_eaff ._edcg }};
-
-// Strike reports whether the run is struck through.
-func (_ffbe RichTextRun )Strike ()bool {_ffbgf :=_ffbe .findChoice (func (_gfdc *_acdd .CT_RPrEltChoice )bool {return _gfdc .Strike !=nil });return _ffbgf !=nil &&(_ffbgf .Strike .ValAttr ==nil ||*_ffbgf .Strike .ValAttr );};var _adgdg =_ac .MustCompile ("\u005e\u005bR\u0072\u005d\u005cd\u002b\u005b\u0043\u0063\u005d\u005c\u0064\u002b\u0024");
-
-
-// PageOrder controls the order in which multi-page sheets are printed.
-type PageOrder byte ;func (_ega *inProgress )leave (_bgaf string ){_ega ._eabg .Lock ();delete (_ega ._dfed ,_bgaf );_ega ._eabg .Unlock ();};
-
-// PrintOptions returns the print options for the sheet. The underlying
-// element is created on first write; reading alone does not modify the sheet.
-func (_ecbbf *Sheet )PrintOptions ()PrintOptions {return PrintOptions {_ecbbf ._edcg }};const _eedg =15;func (_gafd *evalContext )defaultColumnWidth ()float64 {if _efea :=_gafd ._fbd .X ().SheetFormatPr ;_efea !=nil {if _efea .DefaultColWidthAttr !=nil {return float64 (int (*_efea .DefaultColWidthAttr ));
-};if _efea .BaseColWidthAttr !=nil {return float64 (*_efea .BaseColWidthAttr );};};return 8;};
-
-// ClearFill clears any fill configuration from the cell style.
-func (_gff CellStyle )ClearFill (){_gff ._ccae .FillIdAttr =nil ;_gff ._ccae .ApplyFillAttr =nil };
-
-// GroupRows groups rows from through to (1-based, inclusive) one outline level
-// deeper, nesting inside existing groups. As in Excel, the detail rows carry
-// the level and are hidden when collapsed, and the summary row (after the
-// group when SummaryBelow is true, before it otherwise) is flagged collapsed.
-// Missing rows are created empty, so AddRow continues after them. Ranges past
-// Excel's last row, and groups deeper than MaxOutlineLevel, return an error
-// and leave the sheet unchanged.
-func (_dadfbf *Sheet )GroupRows (from ,to uint32 ,collapsed bool )error {if from ==0||from > to ||to > _gfaa {return _df .Errorf ("\u0069\u006e\u0076al\u0069\u0064\u0020\u0072\u006f\u0077\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025\u0064\u002d\u0025\u0064",from ,to );
-};_ebed :=uint32 (0);if collapsed {if _dadfbf .SummaryBelow (){if to < _gfaa {_ebed =to +1;};}else if from > 1{_ebed =from -1;};};if _dadfbf ._edcg .SheetData ==nil {_dadfbf ._edcg .SheetData =_acdd .NewCT_SheetData ();};_beddc :=_dadfbf .rowsForGroup (from ,to ,_ebed );
-for _bafb :=from ;_bafb <=to ;_bafb ++{if _acbg ,_ebfd :=_beddc [_bafb ];_ebfd &&_acbg .OutlineLevelAttr !=nil &&*_acbg .OutlineLevelAttr >=MaxOutlineLevel {return ErrOutlineLevelExceeded ;};};var _dadcc []*_acdd .CT_Row ;_aecc :=func (_cgcac uint32 )*_acdd .CT_Row {if _agdd ,_ceed :=_beddc [_cgcac ];
-_ceed {return _agdd ;};_ccgbf :=_acdd .NewCT_Row ();_ccgbf .RAttr =_d .Uint32 (_cgcac );_dadcc =append (_dadcc ,_ccgbf );_beddc [_cgcac ]=_ccgbf ;return _ccgbf ;};_dcfe :=uint8 (0);for _cdef :=from ;_cdef <=to ;_cdef ++{_deag :=_aecc (_cdef );_fdfa :=uint8 (1);
-if _deag .OutlineLevelAttr !=nil {_fdfa =*_deag .OutlineLevelAttr +1;};_deag .OutlineLevelAttr =_d .Uint8 (_fdfa );if _fdfa > _dcfe {_dcfe =_fdfa ;};if collapsed {_deag .HiddenAttr =_d .Bool (true );};};if _ebed !=0{_aecc (_ebed ).CollapsedAttr =_d .Bool (true );
-};if len (_dadcc )> 0{_aafb (_dadcc );_dadfbf .insertSortedRows (_dadcc );};_dadfbf .raiseOutlineLevel (_bgfgg ,_dcfe );return nil ;};
-
-// SummaryBelow reports whether summary rows sit below their detail rows, which
-// is Excel's default when the attribute is absent.
-func (_gdfb *Sheet )SummaryBelow ()bool {if _gdfb ._edcg .SheetPr ==nil ||_gdfb ._edcg .SheetPr .OutlinePr ==nil {return true ;};return _cf (_gdfb ._edcg .SheetPr .OutlinePr .SummaryBelowAttr ,true );};
-
-// IsError returns true if the cell is an error type cell.
-func (_fgc Cell )IsError ()bool {return _fgc ._dc .TAttr ==_acdd .ST_CellTypeE };
-
-// Name returns the column name.
-func (_cgeb TableColumn )Name ()string {return _cgeb ._cedaf .NameAttr };
-
-// RemoveSheetByName removes the sheet with the given name from the workbook.
-func (_bgcdc *Workbook )RemoveSheetByName (name string )error {_deafd :=-1;for _bgaef ,_feefd :=range _bgcdc .Sheets (){if name ==_feefd .Name (){_deafd =_bgaef ;break ;};};if _deafd ==-1{return ErrorNotFound ;};return _bgcdc .RemoveSheet (_deafd );};
-
-// X returns the inner XML entity for a stylesheet.
-func (_gdddc StyleSheet )X ()*_acdd .StyleSheet {return _gdddc ._eebc };func (_bcabd *Workbook )copySheetScopedDefinedNames (_dgadc ,_eagcd int ,_eaddb string ){if _bcabd ._fbcaa .DefinedNames ==nil {return ;};_fbcfb :=_bcabd ._fbcaa .Sheets .Sheet [_dgadc ].NameAttr ;
-_eafbc :=[]*_acdd .CT_DefinedName {};for _ ,_efddc :=range _bcabd ._fbcaa .DefinedNames .DefinedName {if _efddc .LocalSheetIdAttr ==nil ||*_efddc .LocalSheetIdAttr !=uint32 (_dgadc ){continue ;};_gebdc :=*_efddc ;_gebdc .LocalSheetIdAttr =_d .Uint32 (uint32 (_eagcd ));
-if _fc .HasPrefix (_efddc .NameAttr ,"\u005f\u0078\u006c\u006e\u006d\u002e"){_gebdc .Content =_cfeca (_efddc .Content ,_fbcfb ,_eaddb );};_eafbc =append (_eafbc ,&_gebdc );};_bcabd ._fbcaa .DefinedNames .DefinedName =append (_bcabd ._fbcaa .DefinedNames .DefinedName ,_eafbc ...);
-};
-
-// LastRow returns the name of last row which contains data in range of context sheet's given columns.
-func (_aafd *evalContext )LastRow (col string )int {_afgd :=_aafd ._fbd ;_aeff :=_bdd .ColumnToIndex (col );_gbad :=1;_eabge (_afgd ._edcg .SheetData .Row );for _ ,_bec :=range _afgd ._edcg .SheetData .Row {if int (*_bec .RAttr )> _gbad &&(Row {_afgd ._ccaaf ,_afgd ,_bec }).hasCellFromColumn (_aeff ){_gbad =int (*_bec .RAttr );
-};};return _gbad ;};func (_ffb Border )SetRight (style _acdd .ST_BorderStyle ,c _db .Color ){if _ffb ._bda .Right ==nil {_ffb ._bda .Right =_acdd .NewCT_BorderPr ();};_ffb ._bda .Right .Color =_acdd .NewCT_Color ();_ffb ._bda .Right .Color .RgbAttr =c .AsRGBAString ();
-_ffb ._bda .Right .StyleAttr =style ;};func (_ecfdg SortOrder )String ()string {if _ecfdg >=SortOrder (len (_cgee )-1){return _df .Sprintf ("\u0053\u006f\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0028\u0025\u0064\u0029",_ecfdg );};return _bdegf [_cgee [_ecfdg ]:_cgee [_ecfdg +1]];
-};func (_gdcf *evalContext )Cell (ref string ,ev _aeb .Evaluator )_aeb .Result {if !_ddg (ref ){return _aeb .MakeErrorResultType (_aeb .ErrorTypeName ,"");};if _gdcf ._egb !=0||_gdcf ._dbee !=0{ref =_gdcf .shift (ref );};_dcg :=_gdcf ._fbd .Name ()+"\u0021"+_fc .ReplaceAll (ref ,"\u0024","");
-if _dcfc ,_bfee :=ev .GetFromCache (_dcg );_bfee {return _dcfc ;};_abbcf ,_aabfg :=_bdd .ParseCellReference (ref );if _aabfg !=nil {return _aeb .MakeErrorResult (_df .Sprintf ("e\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",ref ,_aabfg ));
-};_fdeg ,_fefa :=_gdcf ._fbd .existingCell (_abbcf );if !_fefa {_daae :=_aeb .MakeEmptyResult ();ev .SetCache (_dcg ,_daae );return _daae ;};if _fdeg .HasFormula (){if !_gdcf ._ffae .enter (_dcg ){return _aeb .MakeErrorResult ("r\u0065\u0063\u0075\u0072\u0073\u0069\u006f\u006e\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020d\u0075\u0072\u0069\u006e\u0067\u0020\u0065\u0076\u0061\u006cua\u0074\u0069\u006fn\u0020o\u0066\u0020"+ref );
-};_fade :=_gdcf .evalFormula (_fdeg ,_abbcf ,ev );_gdcf ._ffae .leave (_dcg );ev .SetCache (_dcg ,_fade );return _fade ;};if _fdeg .IsEmpty (){_ggfda :=_aeb .MakeEmptyResult ();ev .SetCache (_dcg ,_ggfda );return _ggfda ;}else if _fdeg .IsNumber (){_bdag ,_ :=_fdeg .GetValueAsNumber ();
-_dadf :=_aeb .MakeNumberResult (_bdag );ev .SetCache (_dcg ,_dadf );return _dadf ;}else if _fdeg .IsBool (){_dabd ,_ :=_fdeg .GetValueAsBool ();_adeg :=_aeb .MakeBoolResult (_dabd );ev .SetCache (_dcg ,_adeg );return _adeg ;};_beef ,_ :=_fdeg .GetRawValue ();
-if _fdeg .IsError (){_fbaa :=_aeb .MakeErrorResult ("");_fbaa .ValueString =_beef ;ev .SetCache (_dcg ,_fbaa );return _fbaa ;};_feag :=_aeb .MakeStringResult (_beef );ev .SetCache (_dcg ,_feag );return _feag ;};func (_eacg StyleSheet )sortFonts (){if _eacg ._eebc .Fonts !=nil {for _ ,_dcbcf :=range _eacg ._eebc .Fonts .Font {_aeg .SortFont (_dcbcf .FontChoice );
-};};if _eacg ._eebc .Dxfs !=nil {for _ ,_gcdc :=range _eacg ._eebc .Dxfs .Dxf {if _gcdc .Font !=nil {_aeg .SortFont (_gcdc .Font .FontChoice );};};};};
-
-// SetMinLength sets the minimum bar length in percent.
-func (_cdc DataBarScale )SetMinLength (l uint32 ){_cdc ._fbga .MinLengthAttr =_d .Uint32 (l )};
-
-// SetHeight sets the height of the anchored object.
-func (_fca AbsoluteAnchor )SetHeight (h _acd .Distance ){_fca ._aebg .Ext .CyAttr =int64 (h /_acd .EMU )};type MergedCell struct{_afca *Workbook ;_fegg *Sheet ;_cgce *_acdd .CT_MergeCell ;};func (_eaa Cell )getLabelPrefix ()string {if _eaa ._dc .SAttr ==nil {return "";
-};_eab :=*_eaa ._dc .SAttr ;_acdb :=_eaa ._eg .StyleSheet .GetCellStyle (_eab );switch _acdb ._ccae .Alignment .HorizontalAttr {case _acdd .ST_HorizontalAlignmentLeft :return "\u0027";case _acdd .ST_HorizontalAlignmentRight :return "\u0022";case _acdd .ST_HorizontalAlignmentCenter :return "\u005e";
-case _acdd .ST_HorizontalAlignmentFill :return "\u005c";default:return "";};};
-
-// NewSharedStrings constructs a new Shared Strings table.
-func NewSharedStrings ()SharedStrings {return SharedStrings {_egfce :_acdd .NewSst (),_ggdd :make (map[string ]int )};};
-
-// LessRows compares two rows based off of a column. As in Excel, a row whose
-// cell in that column is missing or blank sorts last in either order.
-func (_cfb Comparer )LessRows (column string ,lhs ,rhs Row )bool {_aade ,_ :=lhs .existingCell (column );_ebg ,_ :=rhs .existingCell (column );return _cfb .LessCells (_aade ,_ebg );};
-
-// SetHidden hides or unhides the row
-func (_dffa Row )SetHidden (hidden bool ){_dffa ._ccfdc .HiddenAttr =_adf (hidden )};
-
-// ID returns the number format ID.  This is not an index as there are some
-// predefined number formats which can be used in cell styles and don't need a
-// corresponding NumberFormat.
-func (_ebde NumberFormat )ID ()uint32 {return _ebde ._daf .NumFmtIdAttr };
-
-// X returns the inner wrapped XML type.
-func (_fbfde *Workbook )X ()*_acdd .Workbook {return _fbfde ._fbcaa };
-
-// X returns the inner wrapped XML type.
-func (_acbb SheetView )X ()*_acdd .CT_SheetView {return _acbb ._deff };
-
-// ClearPassword removes the password while keeping the lock flags.
-func (_fcebe SheetProtection )ClearPassword (){_fcebe ._bfff .PasswordAttr =nil ;_fcebe ._bfff .AlgorithmNameAttr =nil ;_fcebe ._bfff .HashValueAttr =nil ;_fcebe ._bfff .SaltValueAttr =nil ;_fcebe ._bfff .SpinCountAttr =nil ;};func (_ffgad Row )renumberAs (_efd uint32 ){_eegd :=_ffgad .RowNumber ();
-_ffgad ._ccfdc .RAttr =_d .Uint32 (_efd );for _ ,_ccecc :=range _ffgad .ExistingCells (){_deda ,_dbbg :=_bdd .ParseCellReference (_ccecc .Reference ());if _dbbg ==nil {_cgde :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_deda .Column ,_efd );_ccecc ._dc .RAttr =_d .String (_cgde );
-};if _ccecc ._dc .F !=nil &&_ccecc ._dc .F .RefAttr !=nil {_ccecc ._dc .F .RefAttr =_d .String (_bbgfa (*_ccecc ._dc .F .RefAttr ,_eegd ,_efd ));};};};
-
-// SetHidden controls the visibility of a column.
-func (_ffec Column )SetHidden (b bool ){_ffec ._gaf .HiddenAttr =_adf (b )};
-
-// PasswordHash returns the legacy 16-bit workbook password hash, or "" when
-// the workbook has no password or uses the salted form.
-func (_fece WorkbookProtection )PasswordHash ()string {return _gga (_fece ._gbaa .WorkbookPasswordAttr )};
-
-// X returns the inner wrapped XML type, which is nil until a setting is written.
-func (_dfff PageSetup )X ()*_acdd .CT_PageSetup {return _dfff ._fgdb .PageSetup };const (AnchorTypeAbsolute AnchorType =iota ;AnchorTypeOneCell ;AnchorTypeTwoCell ;);
+func (_fadbe Cell )AddInternalHyperlink (location string )Hyperlink {_aecg :=_fadbe ._eab ._bcgg ;if _aecg .Hyperlinks ==nil {_aecg .Hyperlinks =_bb .NewCT_Hyperlinks ();};_ddbcg ,_fcaec :=_fadbe .Hyperlink ();if !_fcaec {_gba :=_bb .NewCT_Hyperlink ();
+_gba .RefAttr =_fadbe .Reference ();_aecg .Hyperlinks .Hyperlink =append (_aecg .Hyperlinks .Hyperlink ,_gba );_ddbcg =Hyperlink {_gba };};if _ddbcg ._dadb .IdAttr !=nil {_bcfe :=*_ddbcg ._dadb .IdAttr ;_ddbcg ._dadb .IdAttr =nil ;_fadbe .removeUnusedHyperlinkRel (_bcfe );
+};_ddbcg ._dadb .LocationAttr =_b .String (location );return _ddbcg ;};
 
 // Clear clears the cell's value and type.
-func (_fbc Cell )Clear (){_fbc .clearValue ();_fbc ._dc .TAttr =_acdd .ST_CellTypeUnset };
+func (_afd Cell )Clear (){_afd .clearValue ();_afd ._bde .TAttr =_bb .ST_CellTypeUnset };func (_fabfe *Sheet )setPrintTitlesPart (_ccabd bool ,_eebb string ){_bdbef ,_aaacd :=_fabfe .printTitleParts ();if _ccabd {_bdbef =_eebb ;}else {_aaacd =_eebb ;};
+_baed :=_aaacd ;if _bdbef !=""{if _baed !=""{_baed +="\u002c";};_baed +=_bdbef ;};_fabfe .setLocalDefinedName (_dcbb ,_baed );};func (_age Font )SetColor (c _de .Color ){_bfa :=_bb .NewCT_Color ();_ebbd :="\u0066\u0066"+*c .AsRGBString ();_bfa .RgbAttr =&_ebbd ;
+_age .setChoice (&_bb .CT_FontChoice {Color :_bfa });};func (_agee *Sheet )splitColumnBefore (_ebeba uint32 ){if _ebeba < 2{return ;};for _ ,_gdcgge :=range _agee ._bcgg .Cols {for _fccbe ,_egefd :=range _gdcgge .Col {if _egefd .MinAttr < _ebeba &&_egefd .MaxAttr >=_ebeba {_acdg :=_cbad (_egefd );
+_acdg .MinAttr =_ebeba ;_egefd .MaxAttr =_ebeba -1;_gdcgge .Col =append (_gdcgge .Col [:_fccbe +1],append ([]*_bb .CT_Col {_acdg },_gdcgge .Col [_fccbe +1:]...)...);return ;};};};};func (_ggecd Fills )X ()*_bb .CT_Fills {return _ggecd ._gdcg };func (_dbaa Cell )GetRawValue ()(string ,error ){switch _dbaa ._bde .TAttr {case _bb .ST_CellTypeInlineStr :if _dbaa ._bde .Is ==nil {return "",nil ;
+};return _bdba (_dbaa ._bde .Is ),nil ;case _bb .ST_CellTypeS :if _dbaa ._bde .V ==nil {return "",nil ;};_cde ,_eb :=_bc .Atoi (*_dbaa ._bde .V );if _eb !=nil {return "",_eb ;};return _dbaa ._af .SharedStrings .GetString (_cde );case _bb .ST_CellTypeStr :if _dbaa ._bde .F !=nil {return _dbaa ._bde .F .Content ,nil ;
+};};if _dbaa ._bde .V ==nil {return "",nil ;};return *_dbaa ._bde .V ,nil ;};func (_gda CellStyle )Index ()uint32 {for _bgbb ,_ceb :=range _gda ._affb .Xf {if _gda ._ddae ==_ceb {return uint32 (_bgbb );};};return 0;};
 
-// PasswordHash returns the legacy 16-bit password hash, or "" when the sheet
-// has no password or uses the salted form.
-func (_gfaae SheetProtection )PasswordHash ()string {return _gga (_gfaae ._bfff .PasswordAttr )};func _acfc (_fbdf string )int {_dce :=0;for _ ,_bcfc :=range _fbdf {if _bcfc >=0x10000{_dce +=2;}else {_dce ++;};};return _dce ;};
+// SetRowOffset sets the row offset of the top-left anchor.
+func (_geec OneCellAnchor )SetRowOffset (m _bdb .Distance ){_geec .TopLeft ().SetRowOffset (m )};
 
-// FirstHeaderRaw returns the raw &-code first-page header string.
-func (_cbcf HeaderFooter )FirstHeaderRaw ()string {if _faeb :=_cbcf ._geaf .HeaderFooter ;_faeb !=nil {return _gdba (_faeb .FirstHeader );};return "";};
+// Protection controls the protection on an individual sheet.
+func (_gdfbe *Sheet )Protection ()SheetProtection {if _gdfbe ._bcgg .SheetProtection ==nil {_gdfbe ._bcgg .SheetProtection =_bb .NewCT_SheetProtection ();};return SheetProtection {_gdfbe ._bcgg .SheetProtection };};type partRels struct{_agecc string ;_cbedg _cc .Relationships ;
+};func (_bfce *evalContext )fillSharedUp (_fdge sharedAnchor ,_agg uint32 ,_ggag ,_cefc _fbg .Evaluator ,_ecbb *_ce .CellReference ){if !_fdge ._edcc {return ;};_facbc :=_ce .CellReference {ColumnIdx :_fdge ._abc ,RowIdx :_fdge ._gdad };if _ecbb !=nil {_facbc =*_ecbb ;
+};_egcc :=_bfce .groupKey (_agg );_bebg :=[]_ce .CellReference {};_ebfff :for _gbcc :=range _bfce ._acff .rowsBetween (_facbc .RowIdx ,_fdge ._aabd .RowIdx ){for _ ,_gcgb :=range _gbcc .ExistingCells (){if _gcgb ._bde !=_fdge ._fcbf &&!_ebe (_gcgb ._bde ,_agg ){continue ;
+};_gabd ,_efba :=_ce .ParseCellReference (_gcgb .Reference ());if _efba !=nil {continue ;};if _ ,_ ,_gde :=_fdge .offset (_gabd );!_gde {continue ;};if _fddf (_gabd ,_facbc )||_ecbb !=nil &&!_fddf (_facbc ,_gabd ){continue ;};_fada :=_bfce .cellKey (_gabd .ColumnIdx ,_gabd .RowIdx );
+if _ ,_ebbb :=_ggag .GetFromCache (_fada );_ebbb {break _ebfff ;};if _ ,_dfdb :=_bfce ._febb .filled (_egcc ,_fada );_dfdb {break _ebfff ;};if !_bfce ._febb .has (_fada ){_bebg =append (_bebg ,_gabd );};};};for _bdgad :=len (_bebg )-1;_bdgad >=0;_bdgad --{_dgef :=_bebg [_bdgad ];
+_eacd :=_bfce .cellKey (_dgef .ColumnIdx ,_dgef .RowIdx );_cafa ,_debfc ,_ :=_fdge .offset (_dgef );_bfce ._febb .enter (_eacd );_aadd :=_ggag .Eval (_bfce .withOffset (_cafa ,_debfc ),_fdge ._fcbf .F .Content );_bfce ._febb .leave (_eacd );_ggag .SetCache (_eacd ,_aadd );
+if _cefc !=_ggag {_cefc .SetCache (_eacd ,_aadd );};if _ ,_dff :=_ggag .GetFromCache (_eacd );!_dff {_bfce ._febb .setFilled (_egcc ,_eacd ,_aadd );};};};
 
-// LockWindow controls the locking of the workbook windows.
-func (_efcgb WorkbookProtection )LockWindow (b bool ){_efcgb ._gbaa .LockWindowsAttr =_adf (b )};
+// SetBottom sets the bottom page margin in inches.
+func (_ecgc PageMargins )SetBottom (inches float64 ){_ecgc .ensure ().BottomAttr =inches };
 
-// SetHeightAuto sets the row height to be automatically determined.
-func (_abfde Row )SetHeightAuto (){_abfde ._ccfdc .HtAttr =nil ;_abfde ._ccfdc .CustomHeightAttr =nil };func (_dbf sharedAnchor )inRef (_gcfe _bdd .CellReference )bool {return _dbf ._aaf &&_gcfe .ColumnIdx >=_dbf ._debd .ColumnIdx &&_gcfe .ColumnIdx <=_dbf ._eecb .ColumnIdx &&_gcfe .RowIdx >=_dbf ._debd .RowIdx &&_gcfe .RowIdx <=_dbf ._eecb .RowIdx ;
-};func (_feb *evalContext )NamedRange (ref string )_aeb .Reference {for _ ,_affa :=range _feb ._fbd ._ccaaf .DefinedNames (){if _affa .Name ()==ref {return _aeb .MakeRangeReference (_affa .Content ());};};for _ ,_cffg :=range _feb ._fbd ._ccaaf .Tables (){if _cffg .Name ()==ref {return _aeb .MakeRangeReference (_df .Sprintf ("\u0025\u0073\u0021%\u0073",_feb ._fbd .Name (),_cffg .Reference ()));
-};};return _aeb .ReferenceInvalid ;};func (_aegbg DataValidation )SetComparison (t DVCompareType ,op DVCompareOp )DataValidationCompare {_aegbg .clear ();_aegbg ._fagcf .TypeAttr =_acdd .ST_DataValidationType (t );_aegbg ._fagcf .OperatorAttr =_acdd .ST_DataValidationOperator (op );
-return DataValidationCompare {_aegbg ._fagcf };};func (_bced Font )Index ()uint32 {for _fgf ,_ddeda :=range _bced ._bcd .Fonts .Font {if _bced ._gecc ==_ddeda {return uint32 (_fgf );};};return 0;};
+// Type returns the type of anchor
+func (_fbdb TwoCellAnchor )Type ()AnchorType {return AnchorTypeTwoCell };func (_eac *evalContext )fillShared (_dbf sharedAnchor ,_bfegd uint32 ,_fca ,_aee _fbg .Evaluator ,_fggd *_ce .CellReference )bool {if !_dbf ._edcc {return true ;};_bbfa :=_eac .groupKey (_bfegd );
+if !_eac ._febb .enter (_bbfa ){return false ;};defer _eac ._febb .leave (_bbfa );_ccbdb ,_gecb :=_dbf ._efbf .RowIdx ,_dbf ._aabd .RowIdx ;if _fggd !=nil &&_fggd .RowIdx < _gecb {_gecb =_fggd .RowIdx ;};if _fggd !=nil &&_eac .groupCached (_dbf ,_ce .CellReference {ColumnIdx :max (_dbf ._efbf .ColumnIdx ,_dbf ._abc ),RowIdx :_fggd .RowIdx },_fca ,true ){_ccbdb =_fggd .RowIdx ;
+};for _aaec :=range _eac ._acff .rowsBetween (_ccbdb ,_gecb ){for _ ,_fagg :=range _aaec .ExistingCells (){if _fagg ._bde !=_dbf ._fcbf &&!_ebe (_fagg ._bde ,_bfegd ){continue ;};_gceb ,_eeag :=_ce .ParseCellReference (_fagg .Reference ());if _eeag !=nil {continue ;
+};_bcg ,_ceeg ,_gead :=_dbf .offset (_gceb );if !_gead {continue ;};if _fggd !=nil &&_gceb .RowIdx ==_fggd .RowIdx &&_gceb .ColumnIdx >=_fggd .ColumnIdx {return true ;};_bacd :=_eac .cellKey (_gceb .ColumnIdx ,_gceb .RowIdx );if _eac ._febb .has (_bacd ){continue ;
+};if _ ,_dgbd :=_fca .GetFromCache (_bacd );_dgbd {continue ;};if _ ,_edgf :=_eac ._febb .filled (_bbfa ,_bacd );_edgf {continue ;};_eac ._febb .enter (_bacd );_daee :=_fca .Eval (_eac .withOffset (_bcg ,_ceeg ),_dbf ._fcbf .F .Content );_eac ._febb .leave (_bacd );
+_fca .SetCache (_bacd ,_daee );if _aee !=_fca {_aee .SetCache (_bacd ,_daee );};if _ ,_bfgg :=_fca .GetFromCache (_bacd );!_bfgg {_eac ._febb .setFilled (_bbfa ,_bacd ,_daee );};if !_eac ._febb .has (_bbfa ){return false ;};};};return true ;};
 
-// Col returns the column of the cell marker.
-func (_eag CellMarker )Col ()int32 {return _eag ._cbec .Col };
+// SetSummaryBelow controls whether summary rows sit below (true, the default)
+// or above (false) their detail rows. It decides which row GroupRows marks as
+// collapsed, so call it before grouping.
+func (_bbeg *Sheet )SetSummaryBelow (below bool ){if below &&(_bbeg ._bcgg .SheetPr ==nil ||_bbeg ._bcgg .SheetPr .OutlinePr ==nil ){return ;};_ecg (&_bbeg .ensureOutlinePr ().SummaryBelowAttr ,below ,true );};
 
-// SetPrintTitleCols repeats the columns first through last (e.g. "A", "B") at the left
-// of every printed page.
-func (_baffd *Sheet )SetPrintTitleCols (first ,last string ){_baffd .setPrintTitlesPart (false ,_df .Sprintf ("\u0025\u0073\u0021\u0024\u0025\u0073\u003a\u0024\u0025\u0073",_ecage (_baffd .Name ()),_fc .ToUpper (first ),_fc .ToUpper (last )));};
+// IsFormatColumnsLocked reports whether formatting columns is locked (default true).
+func (_adaf SheetProtection )IsFormatColumnsLocked ()bool {return _gf (_adaf ._ddfdd .FormatColumnsAttr ,true );};
+
+// X returns the inner wrapped XML type.
+func (_fafc WorkbookProtection )X ()*_bb .CT_WorkbookProtection {return _fafc ._afadf };
+
+// Row will return a row with a given row number, creating a new row if
+// necessary.
+func (_ggfg *Sheet )Row (rowNum uint32 )Row {if _dfag :=_ggfg ._bcgg .SheetData .Row ;_ggfg .rowIndex ().isSorted (_dfag ){if _fgae ,_cdfbb :=(rowSeq {_edgfe :_dfag }).first (rowNum );_cdfbb {return Row {_ggfg ._gdgee ,_ggfg ,_fgae };};return _ggfg .addNumberedRow (_dfag ,rowNum );
+};if _abdb ,_dbdbd :=_ggfg .existingRow (rowNum );_dbdbd {return _abdb ;};return _ggfg .AddNumberedRow (rowNum );};
+
+// Tooltip returns the hover text.
+func (_egdca Hyperlink )Tooltip ()string {return _facb (_egdca ._dadb .TooltipAttr )};
+
+// ColPageBreaks returns the 1-based columns to the left of which manual page breaks are set.
+func (_addda *Sheet )ColPageBreaks ()[]uint32 {return _aabbc (_addda ._bcgg .ColBreaks )};
+
+// AddFormatValue adds a format value to be used in determining which icons to display.
+func (_bfff IconScale )AddFormatValue (t _bb .ST_CfvoType ,val string ){_fgga :=_bb .NewCT_Cfvo ();_fgga .TypeAttr =t ;_fgga .ValAttr =_b .String (val );_bfff ._dgcb .Cfvo =append (_bfff ._dgcb .Cfvo ,_fgga );};
+
+// ClearPrintArea removes the print area of the sheet.
+func (_ffae *Sheet )ClearPrintArea (){if _fcfdc ,_ccfab :=_ffae .localDefinedName (_efgcd );_ccfab {_ffae ._gdgee .RemoveDefinedName (_fcfdc );};};
+
+// SetState sets the sheet view state (frozen/split/frozen-split)
+func (_fdba SheetView )SetState (st _bb .ST_PaneState ){_fdba .ensurePane ();_fdba ._gedbg .Pane .StateAttr =st ;};type sortKey struct{_gbc bool ;_ceg bool ;_aed float64 ;_bffb string ;};func _effg (_abg string )(_egee ,_fbfd span ,_fcbe bool ){_bdc ,_dbgf ,_ccec :=_ga .Cut (_abg ,"\u003a");
+if !_ccec {_dbgf =_bdc ;};if _fad ,_ccbf :=_ce .ParseCellReference (_bdc );_ccbf ==nil {_ecafa ,_agfd :=_ce .ParseCellReference (_dbgf );if _agfd !=nil {return span {},span {},false ;};_egee =span {int64 (_fad .ColumnIdx ),int64 (_ecafa .ColumnIdx ),_fad .AbsoluteColumn ,_ecafa .AbsoluteColumn };
+_fbfd =span {int64 (_fad .RowIdx ),int64 (_ecafa .RowIdx ),_fad .AbsoluteRow ,_ecafa .AbsoluteRow };return _egee ,_fbfd ,true ;};if !_ccec {return span {},span {},false ;};if _bcae ,_fbfe :=_gebg (_bdc ,_dbgf ,_dcgb );_fbfe {return _bcae ,_bdbgf ,true ;
+};if _fgba ,_cbbc :=_gebg (_bdc ,_dbgf ,_dbcdg );_cbbc {return _bdbgf ,_fgba ,true ;};return span {},span {},false ;};var _ecfaf =[...]uint8 {0,18,37};
+
+// Reference returns the cell reference the hyperlink is attached to.
+func (_ccfb Hyperlink )Reference ()string {return _ccfb ._dadb .RefAttr };
+
+// LockSelectUnlockedCells controls whether selecting unlocked cells is locked.
+func (_fdebe SheetProtection )LockSelectUnlockedCells (b bool ){_ecg (&_fdebe ._ddfdd .SelectUnlockedCellsAttr ,b ,false );};func _feg (_gff string )*string {if _gff ==""{return nil ;};return _b .String (_gff );};func (_gdeg StyleSheet )GetCellStyle (id uint32 )CellStyle {for _ecbfa ,_bfda :=range _gdeg ._aecfb .CellXfs .Xf {if uint32 (_ecbfa )==id {return CellStyle {_gdeg ._acbg ,_bfda ,_gdeg ._aecfb .CellXfs };
+};};return CellStyle {};};
+
+// SetColor sets the text color.
+func (_eccef RichTextRun )SetColor (c _de .Color ){_adfa :="\u0066\u0066"+*c .AsRGBString ();_dfgef :=_eccef .choice (func (_gdge *_bb .CT_RPrEltChoice )bool {return _gdge .Color !=nil });if _dfgef .Color ==nil {_dfgef .Color =&_bb .CT_Color {};};_dfgef .Color .RgbAttr =&_adfa ;
+};func (_cfabf *evalContext )plain ()*evalContext {if _cfabf ._cfg ==0&&_cfabf ._bgdc ==0{return _cfabf ;};return _cfabf .withOffset (0,0);};func (_ecdc PatternFill )ClearFgColor (){_ecdc ._baccf .FgColor =nil };
+
+// SetRichTextString sets the cell to rich string mode and returns a struct that
+// can be used to add formatted text to the cell.
+func (_gef Cell )SetRichTextString ()RichText {_gef .clearValue ();_gef ._bde .Is =_bb .NewCT_Rst ();_gef ._bde .TAttr =_bb .ST_CellTypeInlineStr ;return RichText {_gef ._bde .Is };};func (_ecdb *inProgress )enter (_cafe string )bool {_ecdb ._gbg .Lock ();
+defer _ecdb ._gbg .Unlock ();if _ ,_dcg :=_ecdb ._aga [_cafe ];_dcg {return false ;};_ecdb ._aga [_cafe ]=struct{}{};return true ;};type rowIndexes struct{_ecdae _ba .Map };
+
+// SetHidden controls the visibility of a column.
+func (_egb Column )SetHidden (b bool ){_egb ._gegb .HiddenAttr =_bdd (b )};
+
+// GetFormat returns a cell data format.
+func (_debc *evalContext )GetFormat (cellRef string )string {return _debc ._acff .readCell (cellRef ).getFormat ();};
+
+// SetText sets the text to be displayed.
+func (_agcb RichTextRun )SetText (s string ){_agcb ._ecdce .T =s };
+
+// PrintOptions controls print options of a sheet.
+type PrintOptions struct{_gfcga *_bb .Worksheet };func (_aaaa SheetView )ensurePane (){if _aaaa ._gedbg .Pane ==nil {_aaaa ._gedbg .Pane =_bb .NewCT_Pane ();_aaaa ._gedbg .Pane .ActivePaneAttr =_bb .ST_PaneBottomLeft ;};};
+
+// IsInsertRowsLocked reports whether inserting rows is locked (default true).
+func (_egea SheetProtection )IsInsertRowsLocked ()bool {return _gf (_egea ._ddfdd .InsertRowsAttr ,true )};func (_badf *Sheet )updateAfterRemove (_fegcg uint32 ,_bdcd _eg .UpdateAction )error {_efgcb :=_badf .Name ();_dfeb :=&_eg .UpdateQuery {UpdateType :_bdcd ,ColumnIdx :_fegcg ,SheetToUpdate :_efgcb };
+for _ ,_fbfb :=range _badf ._gdgee .Sheets (){_dfeb .UpdateCurrentSheet =_efgcb ==_fbfb .Name ();for _ ,_bgff :=range _fbfb .Rows (){for _ ,_edgg :=range _bgff .ExistingCells (){if _edgg .X ().F !=nil {_acfd :=_edgg .X ().F .Content ;_cegdge :=_fbg .ParseString (_acfd );
+if _cegdge ==nil {_edgg .SetError ("\u0023\u0052\u0045F\u0021");}else {_dged :=_cegdge .Update (_dfeb );_edgg .X ().F .Content =_dged .String ();};};};};};return nil ;};
+
+// OutlineLevel returns the row's outline (grouping) level, 0 when ungrouped.
+func (_ffeba Row )OutlineLevel ()uint8 {if _ffeba ._begece .OutlineLevelAttr ==nil {return 0;};return *_ffeba ._begece .OutlineLevelAttr ;};
+
+// SetEvenHeader sets a distinct even-page header and enables different-odd-even
+// mode; all-empty sections remove the override instead of leaving a blank header.
+func (_dedc HeaderFooter )SetEvenHeader (left ,center ,right string ){if _dffc :=_dcef (left ,center ,right );_dffc !=nil {_dedc .ensure ().EvenHeader =_dffc ;}else if _dedc ._febfd .HeaderFooter !=nil {_dedc ._febfd .HeaderFooter .EvenHeader =nil ;};_dedc .syncDifferentOddEven ();
+};type inProgress struct{_gbg _ba .Mutex ;_aga map[string ]struct{};_fgg map[string ]map[string ]_fbg .Result ;_ecec int ;_gae []string ;};
 
 // Anchor is the interface implemented by anchors. It's modeled after the most
 // common anchor (Two cell variant with a from/to position), but will also be
@@ -2067,596 +1572,1189 @@ BottomRight ()CellMarker ;
 TopLeft ()CellMarker ;
 
 // MoveTo repositions the anchor without changing the objects size.
-MoveTo (_bg ,_aaa int32 );
+MoveTo (_dg ,_bbg int32 );
 
 // SetWidth sets the width of the anchored object. It is not compatible with
 // SetWidthCells.
-SetWidth (_gb _acd .Distance );
+SetWidth (_fg _bdb .Distance );
 
 // SetWidthCells sets the height the anchored object by moving the right
 // hand side. It is not compatible with SetWidth.
-SetWidthCells (_ffg int32 );
+SetWidthCells (_fbgb int32 );
 
 // SetHeight sets the height of the anchored object. It is not compatible
 // with SetHeightCells.
-SetHeight (_abf _acd .Distance );
+SetHeight (_ded _bdb .Distance );
 
 // SetHeightCells sets the height the anchored object by moving the bottom.
 // It is not compatible with SetHeight.
-SetHeightCells (_eac int32 );
+SetHeightCells (_cag int32 );
 
 // SetColOffset sets the column offset of the top-left anchor.
-SetColOffset (_bab _acd .Distance );
+SetColOffset (_gagd _bdb .Distance );
 
 // SetRowOffset sets the row offset of the top-left anchor.
-SetRowOffset (_dad _acd .Distance );
+SetRowOffset (_cd _bdb .Distance );
 
 // Type returns the type of anchor
 Type ()AnchorType ;};
 
-// Operator returns the operator for the rule
-func (_fdfe ConditionalFormattingRule )Operator ()_acdd .ST_ConditionalFormattingOperator {return _fdfe ._aggf .OperatorAttr ;};
+// SetAuthor sets the author of the comment. If the comment body contains the
+// author's name (as is the case with Excel and Comments.AddCommentWithStyle, it
+// will not be changed).  This method only changes the metadata author of the
+// comment.
+func (_bfg Comment )SetAuthor (author string ){_bfg ._cbf .AuthorIdAttr =_begd (_bfg ._efdb ,author )};
+
+// ClearAutoFilter removes the autofilters from the sheet.
+func (_ebda *Sheet )ClearAutoFilter (){_ebda ._bcgg .AutoFilter =nil ;_dcad :="\u0027"+_ebda .Name ()+"\u0027\u0021";for _ ,_dfcda :=range _ebda ._gdgee .DefinedNames (){if _dfcda .Name ()==_dacd {if _ga .HasPrefix (_dfcda .Content (),_dcad ){_ebda ._gdgee .RemoveDefinedName (_dfcda );
+break ;};};};};func (_gagb *rowIndex )ensure (_fcagb []*_bb .CT_Row ){for {_gagb ._eagb .RLock ();if _gagb .matches (_fcagb ){return ;};_gagb ._eagb .RUnlock ();_gagb .rebuildUnlessMatching (_fcagb );};};
+
+// ClearFill clears any fill configuration from the cell style.
+func (_ffe CellStyle )ClearFill (){_ffe ._ddae .FillIdAttr =nil ;_ffe ._ddae .ApplyFillAttr =nil };
+
+// IsEmpty checks if the cell style contains nothing.
+func (_bgb CellStyle )IsEmpty ()bool {return _bgb ._ffb ==nil ||_bgb ._ddae ==nil ||_bgb ._affb ==nil ||_bgb ._affb .Xf ==nil ;};
+
+// AddHyperlink creates and sets a hyperlink on a cell.
+func (_ccb Cell )AddHyperlink (url string ){if _bdge ,_gea :=_ccb .sheetRels ();_gea {_ccb .SetHyperlink (_bdge .AddHyperlink (url ));};};
+
+// IsFormatCellsLocked reports whether formatting cells is locked (default true).
+func (_beaf SheetProtection )IsFormatCellsLocked ()bool {return _gf (_beaf ._ddfdd .FormatCellsAttr ,true );};func (_abcd RichTextRun )ensureRpr (){if _abcd ._ecdce .RPr ==nil {_abcd ._ecdce .RPr =_bb .NewCT_RPrElt ();};if _abcd ._ecdce .RPr .RPrEltChoice ==nil {_abcd ._ecdce .RPr .RPrEltChoice =[]*_bb .CT_RPrEltChoice {};
+};};
+
+// SetPrintArea sets the print area of the sheet. ref accepts one or more comma-separated
+// ranges (e.g. "$A$1:$H$38"); unqualified ranges are qualified with the sheet name.
+// An empty ref clears the print area.
+func (_aedf *Sheet )SetPrintArea (ref string ){_gbcb :=[]string {};for _ ,_bbdaf :=range _dfdag (ref ){if _bbdaf ==""{continue ;};if !_ga .Contains (_bbdaf ,"\u0021"){_bbdaf =_dgcd (_aedf .Name ())+"\u0021"+_bbdaf ;};_gbcb =append (_gbcb ,_bbdaf );};if len (_gbcb )==0{_aedf .ClearPrintArea ();
+return ;};_aedf .setLocalDefinedName (_efgcd ,_ga .Join (_gbcb ,"\u002c"));};
+
+// X returns the inner wrapped XML type.
+func (_dagg RichText )X ()*_bb .CT_Rst {return _dagg ._dgace };func (_febf *inProgress )filled (_ceef ,_aeg string )(_fbg .Result ,bool ){_febf ._gbg .Lock ();_fae ,_agae :=_febf ._fgg [_ceef ][_aeg ];_febf ._gbg .Unlock ();return _fae ,_agae ;};
+
+// SetWidthCells is a no-op.
+func (_dfc AbsoluteAnchor )SetWidthCells (int32 ){};func (_deed *Workbook )sheetKindNotSupported (_cdfgb string )string {if _deed ._cbebf .X ()!=nil {for _ ,_gcee :=range _deed ._cbebf .X ().Relationship {if _gcee .IdAttr !=_cdfgb {continue ;};switch _a .Base (_gcee .TypeAttr ){case "\u0063\u0068\u0061\u0072\u0074\u0073\u0068\u0065\u0065\u0074":return "\u0063\u0068a\u0072\u0074\u0073\u0068\u0065\u0065\u0074\u0073\u0020\u0061\u0072\u0065\u0020\u006e\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006frt\u0065\u0064";
+case "d\u0069\u0061\u006c\u006f\u0067\u0073\u0068\u0065\u0065\u0074":return "\u0064\u0069\u0061l\u006f\u0067\u0020\u0073h\u0065\u0065\u0074\u0073\u0020\u0061\u0072e\u0020\u006e\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064";case "\u0078\u006c\u004da\u0063\u0072\u006f\u0073\u0068\u0065\u0065\u0074","\u0078\u006cI\u006e\u0074\u006cM\u0061\u0063\u0072\u006f\u0073\u0068\u0065\u0065\u0074":return "\u006d\u0061\u0063\u0072\u006f\u0020\u0073\u0068\u0065\u0065t\u0073\u0020\u0061\u0072\u0065\u0020\u006eo\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064";
+};return "\u006f\u006el\u0079\u0020\u0077\u006f\u0072\u006b\u0073\u0068\u0065\u0065\u0074\u0073\u0020\u0061\u0072\u0065\u0020\u0073\u0075\u0070\u0070\u006frt\u0065\u0064";};};return "\u0074h\u0065\u0020w\u006f\u0072\u006b\u0062o\u006f\u006b\u0020h\u0061\u0073\u0020\u006e\u006f\u0020\u0072\u0065\u006cat\u0069\u006f\u006es\u0068\u0069p\u0020\u0074\u006f\u0020\u0069\u0074s\u0020\u0070a\u0072\u0074";
+};func _ggaea (_fbcgd string ,_bbfb uint32 ,_affa bool )string {_gbcdc ,_fcfbb ,_cdfbd :=_ce .ParseRangeReference (_fbcgd );if _cdfbd ==nil {_adgae ,_dead :=_gbcdc .ColumnIdx ,_fcfbb .ColumnIdx ;if _bbfb >=_adgae &&_bbfb <=_dead {if _adgae ==_dead {if _affa {return "";
+}else {return _fbcgd ;};}else {_gecc :=_fcfbb .Update (_eg .UpdateActionRemoveColumn );return _gc .Sprintf ("\u0025\u0073\u003a%\u0073",_gbcdc .String (),_gecc .String ());};}else if _bbfb < _adgae {_gbbe :=_gbcdc .Update (_eg .UpdateActionRemoveColumn );
+_aafc :=_fcfbb .Update (_eg .UpdateActionRemoveColumn );return _gc .Sprintf ("\u0025\u0073\u003a%\u0073",_gbbe .String (),_aafc .String ());};}else {_ecde ,_bbfce ,_dbbc :=_ce .ParseColumnRangeReference (_fbcgd );if _dbbc !=nil {return "";};_bcdf ,_gfaa :=_ecde .ColumnIdx ,_bbfce .ColumnIdx ;
+if _bbfb >=_bcdf &&_bbfb <=_gfaa {if _bcdf ==_gfaa {if _affa {return "";}else {return _fbcgd ;};}else {_gagdd :=_bbfce .Update (_eg .UpdateActionRemoveColumn );return _gc .Sprintf ("\u0025\u0073\u003a%\u0073",_ecde .String (),_gagdd .String ());};}else if _bbfb < _bcdf {_acaaa :=_ecde .Update (_eg .UpdateActionRemoveColumn );
+_dcca :=_bbfce .Update (_eg .UpdateActionRemoveColumn );return _gc .Sprintf ("\u0025\u0073\u003a%\u0073",_acaaa .String (),_dcca .String ());};};return "";};
+
+// Sort sorts all of the rows within a sheet by the contents of a column. As the
+// file format doesn't suppot indicating that a column should be sorted by the
+// viewing/editing program, we actually need to reorder rows and change cell
+// references during a sort. If the sheet contains formulas, you should call
+// RecalculateFormulas() prior to sorting.  The column is in the form "C" and
+// specifies the column to sort by. The firstRow is a 1-based row number and
+// specifies the first row to include in the sort, allowing skipping over
+// header rows; when no row with that number exists the sort starts at the next
+// stored row, and nothing is sorted when there is none. Rows above firstRow
+// keep their numbers and order. Sorted rows keep the sheet's row numbers, so
+// gaps between rows are preserved. A number two rows share is replaced by a
+// free one, the next after the range or else the first gap after firstRow,
+// and kept only when there is no free number at all; the numbers are then
+// handed back by sorted position like all the others.
+func (_ccgga *Sheet )Sort (column string ,firstRow uint32 ,order SortOrder ){_gacf :=_ccgga ._bcgg .SheetData .Row ;if !_deccd (_gacf ,firstRow ){return ;};_ebge (_gacf );if !_aacg (_gacf ){_gccdb (_gacf );};_bedg :=0;for _bedg < len (_gacf )&&_cggfc (_gacf [_bedg ])< firstRow {_bedg ++;
+};_abdg :=_gacf [_bedg :];_fbaa :=make ([]uint32 ,0,len (_abdg ));_dcbfb :=[]uint32 {};for _eaeg ,_bafe :=range _abdg {if _cbbb :=_cggfc (_bafe );_eaeg ==0||_cbbb !=_fbaa [len (_fbaa )-1]{_fbaa =append (_fbaa ,_cbbb );}else {_dcbfb =append (_dcbfb ,_cbbb );
+};};if len (_dcbfb )> 0{_cfcd :=uint32 (0);if _bedg > 0{_cfcd =_cggfc (_gacf [_bedg -1]);};_affd :=_gbeg (_gacf ,_cfcd ,len (_dcbfb ));_fbaa =append (_fbaa ,_affd ...);_fbaa =append (_fbaa ,_dcbfb [len (_affd ):]...);_fb .Slice (_fbaa ,func (_ebgab ,_bfaea int )bool {return _fbaa [_ebgab ]< _fbaa [_bfaea ]});
+};_cdbc :=Comparer {Order :order };type keyedRow struct{_ddgcc *_bb .CT_Row ;_dffca sortKey ;};_fgcf :=make ([]keyedRow ,len (_abdg ));for _dagbc ,_eeegg :=range _abdg {_dbdbb ,_ :=(Row {_ccgga ._gdgee ,_ccgga ,_eeegg }).existingCell (column );_fgcf [_dagbc ]=keyedRow {_eeegg ,_dbdbb .sortKey ()};
+};_fb .SliceStable (_fgcf ,func (_aegdg ,_eegb int )bool {return _cdbc .lessKeys (_fgcf [_aegdg ]._dffca ,_fgcf [_eegb ]._dffca )});for _bdeff ,_fecb :=range _fgcf {_abdg [_bdeff ]=_fecb ._ddgcc ;if _cggfc (_fecb ._ddgcc )!=_fbaa [_bdeff ]{(Row {_ccgga ._gdgee ,_ccgga ,_fecb ._ddgcc }).renumberAs (_fbaa [_bdeff ]);
+};};_ccgga .recordSorted (_ccgga ._bcgg .SheetData .Row );};func (_ebad *Sheet )columnRange (_efadb ,_effb uint32 )[]*_bb .CT_Col {_ebad .splitColumnBefore (_efadb );_ebad .splitColumnBefore (_effb +1);var _gdbe []*_bb .CT_Col ;for _ ,_fbefb :=range _ebad ._bcgg .Cols {for _ ,_begb :=range _fbefb .Col {if _begb .MinAttr >=_efadb &&_begb .MaxAttr <=_effb {_gdbe =append (_gdbe ,_begb );
+};};};_fb .SliceStable (_gdbe ,func (_bgfc ,_gabec int )bool {return _gdbe [_bgfc ].MinAttr < _gdbe [_gabec ].MinAttr });var _fffg []*_bb .CT_Col ;_baag :=func (_cccd ,_defed uint32 ){_cbga :=_bb .NewCT_Col ();_cbga .MinAttr ,_cbga .MaxAttr =_cccd ,_defed ;
+_fffg =append (_fffg ,_cbga );};_agbd :=_efadb ;for _ ,_fdab :=range _gdbe {if _fdab .MinAttr > _agbd {_baag (_agbd ,_fdab .MinAttr -1);};if _fdab .MaxAttr +1> _agbd {_agbd =_fdab .MaxAttr +1;};};if _agbd <=_effb {_baag (_agbd ,_effb );};if len (_fffg )==0{return _gdbe ;
+};if len (_ebad ._bcgg .Cols )==0{_ebad ._bcgg .Cols =append (_ebad ._bcgg .Cols ,_bb .NewCT_Cols ());};_aggba :=_ebad ._bcgg .Cols [0];_aggba .Col =append (_aggba .Col ,_fffg ...);_fb .SliceStable (_aggba .Col ,func (_dbfe ,_cada int )bool {return _aggba .Col [_dbfe ].MinAttr < _aggba .Col [_cada ].MinAttr });
+_ffggb :=append (_gdbe ,_fffg ...);_fb .SliceStable (_ffggb ,func (_cbcf ,_cadb int )bool {return _ffggb [_cbcf ].MinAttr < _ffggb [_cadb ].MinAttr });return _ffggb ;};func (_gfcf *Workbook )sheetIndexByName (_ebfbc string )int {for _adfab ,_deeec :=range _gfcf ._cddfa .Sheets .Sheet {_cabab :=_deeec .StateAttr ==_bb .ST_SheetStateHidden ||_deeec .StateAttr ==_bb .ST_SheetStateVeryHidden ;
+if _cabab &&_adfab < len (_gfcf ._fcab )&&_gfcf ._fcab [_adfab ]!=nil {continue ;};if _deeec .NameAttr ==_ebfbc {return _adfab ;};};return -1;};
+
+// SetPageOrder sets the order in which pages are printed.
+func (_caec PageSetup )SetPageOrder (o PageOrder ){if o ==PageOrderOverThenDown {_caec .ensure ().PageOrderAttr =_bb .ST_PageOrderOverThenDown ;}else {_caec .ensure ().PageOrderAttr =_bb .ST_PageOrderDownThenOver ;};};func _ggbg (_adda string )error {if _adda ==""{return _gc .Errorf ("\u006e\u0061\u006d\u0065 m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006d\u0070t\u0079");
+};if _adda [0]>='0'&&_adda [0]<='9'{return _gc .Errorf ("\u006e\u0061\u006d\u0065\u0020\u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062e\u0067i\u006e\u0020\u0077\u0069\u0074\u0068\u0020\u0061\u0020\u0064\u0069\u0067\u0069\u0074");};if _ga .ContainsRune (_adda ,' '){return _gc .Errorf ("\u006e\u0061\u006d\u0065 \u006d\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0063o\u006et\u0061\u0069\u006e\u0020\u0073\u0070\u0061c\u0065\u0073");
+};return nil ;};
+
+// OneCellAnchor is anchored to a top-left cell with a fixed with/height
+// in distance.
+type OneCellAnchor struct{_bfbd *_gce .CT_OneCellAnchor };
+
+// SetProtectedAndHidden sets protected and hidden for given cellStyle
+func (_cccb CellStyle )SetProtection (protected bool ,hidden bool ){_cccb ._ddae .Protection =&_bb .CT_CellProtection {LockedAttr :&protected ,HiddenAttr :&hidden };};func (_fede DataValidationCompare )SetValue2 (v string ){_fede ._bddd .Formula2 =&v };
+
+
+// Copies returns the number of copies to print, defaulting to 1.
+func (_fgge PageSetup )Copies ()uint32 {if _ebdge :=_fgge ._gbac .PageSetup ;_ebdge !=nil &&_ebdge .CopiesAttr !=nil {return *_ebdge .CopiesAttr ;};return 1;};
+
+// SetXSplit sets the column split point
+func (_ageag SheetView )SetXSplit (v float64 ){_ageag .ensurePane ();_ageag ._gedbg .Pane .XSplitAttr =_b .Float64 (v );};
+
+// SetPrintTitleCols repeats the columns first through last (e.g. "A", "B") at the left
+// of every printed page.
+func (_ddfd *Sheet )SetPrintTitleCols (first ,last string ){_ddfd .setPrintTitlesPart (false ,_gc .Sprintf ("\u0025\u0073\u0021\u0024\u0025\u0073\u003a\u0024\u0025\u0073",_dgcd (_ddfd .Name ()),_ga .ToUpper (first ),_ga .ToUpper (last )));};
+
+// ClearPassword removes the password while keeping the lock flags.
+func (_edaf WorkbookProtection )ClearPassword (){_edaf ._afadf .WorkbookPasswordAttr =nil ;_edaf ._afadf .WorkbookAlgorithmNameAttr =nil ;_edaf ._afadf .WorkbookHashValueAttr =nil ;_edaf ._afadf .WorkbookSaltValueAttr =nil ;_edaf ._afadf .WorkbookSpinCountAttr =nil ;
+};
+
+// AddView adds a sheet view.
+func (_facdb *Sheet )AddView ()SheetView {if _facdb ._bcgg .SheetViews ==nil {_facdb ._bcgg .SheetViews =_bb .NewCT_SheetViews ();};_fffb :=_bb .NewCT_SheetView ();_facdb ._bcgg .SheetViews .SheetView =append (_facdb ._bcgg .SheetViews .SheetView ,_fffb );
+return SheetView {_fffb };};
+
+// SetName sets both the table's internal name and display name. Excel requires
+// the display name to be unique across the workbook, contain no spaces, and
+// not begin with a digit.
+func (_dabec Table )SetName (name string ){_dabec ._cdda .NameAttr =_b .String (name );_dabec ._cdda .DisplayNameAttr =name ;};func (_gcaea *Sheet )comments ()*_bb .Comments {_aeacc :=_gcaea .sheetIndex ();if _aeacc < 0{return nil ;};return _gcaea ._gdgee ._dgage [_aeacc ];
+};const MaxOutlineLevel uint8 =7;func (_eccd *evalContext )defaultColumnWidth ()float64 {if _eag :=_eccd ._acff .X ().SheetFormatPr ;_eag !=nil {if _eag .DefaultColWidthAttr !=nil {return float64 (int (*_eag .DefaultColWidthAttr ));};if _eag .BaseColWidthAttr !=nil {return float64 (*_eag .BaseColWidthAttr );
+};};return 8;};func (_cagca *rowIndex )block (_bbee []*_bb .CT_Row ,_gbacb ,_agbfa uint32 ,_fcce int )[]*_bb .CT_Row {_cagca .ensure (_bbee );defer _cagca ._eagb .RUnlock ();_geag :=_cagca .seq (_bbee );_afbd ,_cfbc :=_geag .window (_gbacb ,_agbfa );if _cfbc -_afbd > _fcce {_bcgbg :=_afbd +_fcce ;
+for _bcgbg < _cfbc &&_cggfc (_geag .at (_bcgbg ))==_cggfc (_geag .at (_bcgbg -1)){_bcgbg ++;};_cfbc =_bcgbg ;};_dfgfe :=make ([]*_bb .CT_Row ,0,_cfbc -_afbd );for _fffgb :=_afbd ;_fffgb < _cfbc ;_fffgb ++{_dfgfe =append (_dfgfe ,_geag .at (_fffgb ));};
+return _dfgfe ;};
+
+// DisplayName returns the user-visible table name.
+func (_ecgb Table )DisplayName ()string {return _ecgb ._cdda .DisplayNameAttr };
+
+// SetWidth sets the width of the anchored object.
+func (_dfddd OneCellAnchor )SetWidth (w _bdb .Distance ){_dfddd ._bfbd .Ext .CxAttr =int64 (w /_bdb .EMU )};
+
+// MoveTo repositions the anchor without changing the objects size.
+func (_eaadf TwoCellAnchor )MoveTo (col ,row int32 ){_dccd :=_eaadf .TopLeft ();_gebcb :=_eaadf .BottomRight ();_cceed :=_gebcb .Col ()-_dccd .Col ();_feggb :=_gebcb .Row ()-_dccd .Row ();_dccd .SetCol (col );_dccd .SetRow (row );_gebcb .SetCol (col +_cceed );
+_gebcb .SetRow (row +_feggb );};
+
+// RichText is a container for the rich text within a cell. It's similar to a
+// paragaraph for a document, except a cell can only contain one rich text item.
+type RichText struct{_dgace *_bb .CT_Rst };
+
+// MoveTo is a no-op.
+func (_cccg AbsoluteAnchor )MoveTo (x ,y int32 ){};
+
+// ConditionalFormatting controls the formatting styles and rules for a range of
+// cells with the same conditional formatting.
+type ConditionalFormatting struct{_cefa *_bb .CT_ConditionalFormatting };func (_afbg *Sheet )ensureComments ()*_bb .Comments {_bbdcg :=_afbg .sheetIndex ();if _bbdcg < 0{_gag .Log .Debug ("\u0061\u0074\u0074\u0065\u006dp\u0074\u0065\u0064\u0020\u0074\u006f\u0020\u0061\u0063\u0063\u0065\u0073\u0073 \u0063\u006f\u006d\u006d\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u006e\u006f\u006e\u002d\u0065\u0078\u0069\u0073\u0074\u0065\u006e\u0074\u0020\u0073\u0068\u0065\u0065t");
+return nil ;};if _afbg ._gdgee ._dgage [_bbdcg ]==nil {_afbg ._gdgee ._dgage [_bbdcg ]=_bb .NewComments ();_afbg ._gdgee ._fbdgc [_bbdcg ].AddAutoRelationship (_b .DocTypeSpreadsheet ,_b .WorksheetType ,_bbdcg +1,_b .CommentsType );};if _afbg .commentDrawing ()==nil {_afbg ._gdgee ._ggdgd =append (_afbg ._gdgee ._ggdgd ,_ea .NewCommentDrawing ());
+_afbg ._gdgee ._eaca =append (_afbg ._gdgee ._eaca ,_cc .NewRelationships ());_ccdf :=_afbg ._gdgee ._fbdgc [_bbdcg ].AddAutoRelationship (_b .DocTypeSpreadsheet ,_b .WorksheetType ,len (_afbg ._gdgee ._ggdgd ),_b .VMLDrawingType );if _afbg ._bcgg .LegacyDrawing ==nil {_afbg ._bcgg .LegacyDrawing =_bb .NewCT_LegacyDrawing ();
+};_afbg ._bcgg .LegacyDrawing .IdAttr =_ccdf .ID ();};return _afbg ._gdgee ._dgage [_bbdcg ];};func (_ffbc DataValidation )SetComparison (t DVCompareType ,op DVCompareOp )DataValidationCompare {_ffbc .clear ();_ffbc ._dgba .TypeAttr =_bb .ST_DataValidationType (t );
+_ffbc ._dgba .OperatorAttr =_bb .ST_DataValidationOperator (op );return DataValidationCompare {_ffbc ._dgba };};
+
+// CellMarker represents a cell position
+type CellMarker struct{_bbdd *_gce .CT_Marker };func (_ege Cell )getLocked ()bool {if _ege ._bde .SAttr ==nil {return false ;};_efb :=*_ege ._bde .SAttr ;_dfgf :=_ege ._af .StyleSheet .GetCellStyle (_efb );return *_dfgf ._ddae .Protection .LockedAttr ;
+};type ConditionalFormattingRule struct{_fdfa *_bb .CT_CfRule };
+
+// IsCollapsed reports whether the column carries the collapsed flag, which
+// Excel sets on the summary column of a collapsed group.
+func (_bab Column )IsCollapsed ()bool {return _bab ._gegb .CollapsedAttr !=nil &&*_bab ._gegb .CollapsedAttr ;};
+
+// AddChart adds an chart to a drawing, returning the chart and an anchor that
+// can be used to position the chart within the sheet.
+func (_bcec Drawing )AddChart (at AnchorType )(_dab .Chart ,Anchor ){_gagad :=_ccc .NewChartSpace ();_bcec ._cfd ._eeab =append (_bcec ._cfd ._eeab ,_gagad );_bcec ._cfd ._eebe =append (_bcec ._cfd ._eebe ,_cc .NewRelationships ());_bcaa :=_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .ChartContentType ,len (_bcec ._cfd ._eeab ));
+_bcec ._cfd .ContentTypes .AddOverride (_bcaa ,_b .ChartContentType );var _ggca string ;for _gded ,_gedb :=range _bcec ._cfd ._ecbgd {if _gedb ==_bcec ._fggcb {_cbdc :=_b .RelativeFilename (_b .DocTypeSpreadsheet ,_b .DrawingType ,_b .ChartType ,len (_bcec ._cfd ._eeab ));
+_abga :=_bcec ._cfd ._eceaf [_gded ].AddRelationship (_cbdc ,_b .ChartType );_ggca =_abga .ID ();break ;};};var _decgc Anchor ;var _abaff *_gce .CT_GraphicalObjectFrame ;switch at {case AnchorTypeAbsolute :_ggccb :=_dfbdd ();_bcec ._fggcb .EG_Anchor =append (_bcec ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {AbsoluteAnchor :_ggccb }});
+_ggccb .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};_ggccb .ObjectChoicesChoice .GraphicFrame =_gce .NewCT_GraphicalObjectFrame ();_abaff =_ggccb .ObjectChoicesChoice .GraphicFrame ;_decgc =AbsoluteAnchor {_ggccb };case AnchorTypeOneCell :_eacb :=_ebbab ();
+_bcec ._fggcb .EG_Anchor =append (_bcec ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {OneCellAnchor :_eacb }});_eacb .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};_eacb .ObjectChoicesChoice .GraphicFrame =_gce .NewCT_GraphicalObjectFrame ();
+_abaff =_eacb .ObjectChoicesChoice .GraphicFrame ;_decgc =OneCellAnchor {_eacb };case AnchorTypeTwoCell :_adgf :=_gdebe ();_bcec ._fggcb .EG_Anchor =append (_bcec ._fggcb .EG_Anchor ,&_gce .EG_Anchor {AnchorChoice :&_gce .EG_AnchorChoice {TwoCellAnchor :_adgf }});
+_adgf .ObjectChoicesChoice =&_gce .EG_ObjectChoicesChoice {};_adgf .ObjectChoicesChoice .GraphicFrame =_gce .NewCT_GraphicalObjectFrame ();_abaff =_adgf .ObjectChoicesChoice .GraphicFrame ;_decgc =TwoCellAnchor {_adgf };};_abaff .NvGraphicFramePr =_gce .NewCT_GraphicalObjectFrameNonVisual ();
+_abaff .NvGraphicFramePr .CNvPr .IdAttr =uint32 (len (_bcec ._fggcb .EG_Anchor ));_abaff .NvGraphicFramePr .CNvPr .NameAttr ="\u0043\u0068\u0061r\u0074";_abaff .Graphic =_gcf .NewGraphic ();_abaff .Graphic .GraphicData .UriAttr ="\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0073\u0063\u0068\u0065\u006d\u0061\u0073\u002eo\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006d\u0061\u0074\u0073.\u006f\u0072\u0067\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067\u006dl/\u0032\u0030\u0030\u0036\u002f\u0063\u0068\u0061\u0072\u0074";
+_aafb :=_ccc .NewChart ();_aafb .IdAttr =_ggca ;_abaff .Graphic .GraphicData .Any =[]_b .Any {_aafb };_gceg :=_dab .MakeChart (_gagad );_gceg .Properties ().SetSolidFill (_de .White );_gceg .SetDisplayBlanksAs (_ccc .ST_DispBlanksAsGap );return _gceg ,_decgc ;
+};
+
+// NumberFormat returns the number format that the cell style uses, or zero if
+// it is not set.
+func (_bbbab CellStyle )NumberFormat ()uint32 {if _bbbab ._ddae .NumFmtIdAttr ==nil {return 0;};return *_bbbab ._ddae .NumFmtIdAttr ;};
+
+// PrintArea returns the print area of the sheet, or an empty string if none is set.
+func (_egaca *Sheet )PrintArea ()string {if _fgdfe ,_bdbfe :=_egaca .localDefinedName (_efgcd );_bdbfe {return _fgdfe .Content ();};return "";};func (_cbedf *Workbook )shiftActiveTab (_ececgc *_bb .CT_BookView ,_dccf int ){_cfaaa :=_cbedf ._cddfa .Sheets .Sheet ;
+_aacfa :=0;if _ececgc .ActiveTabAttr !=nil {_aacfa =int (*_ececgc .ActiveTabAttr );};if _aacfa !=_dccf {_efdcb (_ececgc .ActiveTabAttr ,_dccf ,len (_cfaaa ));return ;};_cebd :=func (_gaad int )bool {return _cfaaa [_gaad ].StateAttr !=_bb .ST_SheetStateHidden &&_cfaaa [_gaad ].StateAttr !=_bb .ST_SheetStateVeryHidden ;
+};_abef :=-1;for _fcdbb :=_dccf ;_fcdbb < len (_cfaaa )&&_abef < 0;_fcdbb ++{if _cebd (_fcdbb ){_abef =_fcdbb ;};};for _gddg :=min (_dccf ,len (_cfaaa ))-1;_gddg >=0&&_abef < 0;_gddg --{if _cebd (_gddg ){_abef =_gddg ;};};if _abef < 0{_abef =max (min (_dccf ,len (_cfaaa )-1),0);
+};if _ececgc .ActiveTabAttr ==nil &&_abef ==0{return ;};_ececgc .ActiveTabAttr =_b .Uint32 (uint32 (_abef ));};func (_dbcf Sheet )validateRowCellNumbers ()error {_eeega :=map[uint32 ]struct{}{};for _ ,_facfb :=range _dbcf ._bcgg .SheetData .Row {if _facfb .RAttr !=nil {if _ ,_adge :=_eeega [*_facfb .RAttr ];
+_adge {return _gc .Errorf ("\u0027%\u0073'\u0020\u0072\u0065\u0075\u0073e\u0064\u0020r\u006f\u0077\u0020\u0025\u0064",_dbcf .Name (),*_facfb .RAttr );};_eeega [*_facfb .RAttr ]=struct{}{};};_dcaf :=map[string ]struct{}{};for _ ,_agdf :=range _facfb .C {if _agdf .RAttr ==nil {continue ;
+};if _ ,_aefc :=_dcaf [*_agdf .RAttr ];_aefc {return _gc .Errorf ("\u0027\u0025\u0073\u0027 r\u0065\u0075\u0073\u0065\u0064\u0020\u0063\u0065\u006c\u006c\u0020\u0025\u0073",_dbcf .Name (),*_agdf .RAttr );};_dcaf [*_agdf .RAttr ]=struct{}{};};};return nil ;
+};
+
+// SetStyle sets the style to be used for conditional rules
+func (_cdg ConditionalFormattingRule )SetStyle (d DifferentialStyle ){_cdg ._fdfa .DxfIdAttr =_b .Uint32 (d .Index ());};func (_gebe span )reach (_fege ,_dbcd ,_cfab ,_bbf int64 )(int64 ,int64 ,bool ){_abag ,_gccg :=_gebe ._ebebc ,_gebe ._egdd ;if !_gebe ._bgg {_abag +=_fege ;
+};if !_gebe ._bfeg {_gccg +=_fege ;};if _abag > _gccg {_abag ,_gccg =_gccg ,_abag ;};if !_gebe ._bgg &&!_gebe ._bfeg {_cfab ,_bbf =_dbcd -(_bbf -_cfab ),_dbcd +(_bbf -_cfab );};_abag ,_gccg =max (_abag ,_cfab ),min (_gccg ,_bbf );return _abag ,_gccg ,_abag <=_gccg ;
+};
+
+// SetHeader sets the distance from the page edge to the header, in inches.
+func (_dgaef PageMargins )SetHeader (inches float64 ){_dgaef .ensure ().HeaderAttr =inches };func (_abf *evalContext )Sheet (name string )_fbg .Context {for _ ,_dege :=range _abf ._acff ._gdgee .Sheets (){if _dege .Name ()==name {return &evalContext {_acff :&_dege ,_febb :_abf ._febb ,_ffg :_abf ._ffg };
+};};return _fbg .InvalidReferenceContext ;};
+
+// GetFilename returns the name of file from which workbook was opened with full path to it
+func (_eecb *Workbook )GetFilename ()string {return _eecb ._fadaf };
+
+// SetColor sets teh color of the databar.
+func (_adf DataBarScale )SetColor (c _de .Color ){_adf ._eaabb .Color =_bb .NewCT_Color ();_adf ._eaabb .Color .RgbAttr =c .AsRGBAString ();};const (AnchorTypeAbsolute AnchorType =iota ;AnchorTypeOneCell ;AnchorTypeTwoCell ;);
+
+// SetShowValue controls if the cell value is displayed.
+func (_cabd DataBarScale )SetShowValue (b bool ){_cabd ._eaabb .ShowValueAttr =_b .Bool (b )};func (_agbfe Font )Index ()uint32 {for _efad ,_ddgd :=range _agbfe ._gdffe .Fonts .Font {if _agbfe ._ecbce ==_ddgd {return uint32 (_efad );};};return 0;};
+
+// SetSize sets the text size for a rich text run.
+func (_bgdcc RichTextRun )SetSize (m _bdb .Distance ){_begc :=_bgdcc .choice (func (_bfddad *_bb .CT_RPrEltChoice )bool {return _bfddad .Sz !=nil });_begc .Sz =&_bb .CT_FontSize {ValAttr :float64 (m /_bdb .Point )};};
+
+// SetHeight sets the height of the anchored object.
+func (_ccg AbsoluteAnchor )SetHeight (h _bdb .Distance ){_ccg ._gd .Ext .CyAttr =int64 (h /_bdb .EMU )};
+
+// SetNumberWithStyle sets a number and applies a standard format to the cell.
+func (_egd Cell )SetNumberWithStyle (v float64 ,f StandardFormat ){_egd .SetNumber (v );_egd .SetStyle (_egd ._af .StyleSheet .GetOrCreateStandardNumberFormat (f ));};
+
+// SetHeaderRowVisible toggles the table's header row. When hidden, the first
+// row of the table reference is treated as data instead of headers.
+func (_bbca Table )SetHeaderRowVisible (visible bool ){var _facg uint32 ;if visible {_facg =1;};_bbca ._cdda .HeaderRowCountAttr =_b .Uint32 (_facg );};
+
+// SetUnderline controls if the run is underlined.
+func (_gfab RichTextRun )SetUnderline (u _bb .ST_UnderlineValues ){_ddee :=_gfab .choice (func (_aaac *_bb .CT_RPrEltChoice )bool {return _aaac .U !=nil });_ddee .U =&_bb .CT_UnderlineProperty {ValAttr :u };};
+
+// X returns the inner wrapped XML type.
+func (_ccfd ColorScale )X ()*_bb .CT_ColorScale {return _ccfd ._ggf };func (_dfba Border )SetTop (style _bb .ST_BorderStyle ,c _de .Color ){if _dfba ._dfbf .Top ==nil {_dfba ._dfbf .Top =_bb .NewCT_BorderPr ();};_dfba ._dfbf .Top .Color =_bb .NewCT_Color ();
+_dfba ._dfbf .Top .Color .RgbAttr =c .AsRGBAString ();_dfba ._dfbf .Top .StyleAttr =style ;};
+
+// ClearPassword removes the password while keeping the lock flags.
+func (_cbda SheetProtection )ClearPassword (){_cbda ._ddfdd .PasswordAttr =nil ;_cbda ._ddfdd .AlgorithmNameAttr =nil ;_cbda ._ddfdd .HashValueAttr =nil ;_cbda ._ddfdd .SaltValueAttr =nil ;_cbda ._ddfdd .SpinCountAttr =nil ;};type WorkbookProtection struct{_afadf *_bb .CT_WorkbookProtection };
+
+
+// SetRow set the row of the cell marker.
+func (_ddb CellMarker )SetRow (row int32 ){_ddb ._bbdd .Row =row };func _gdae (_fbge ,_bgab *_bb .CT_Font )bool {if len (_fbge .FontChoice )!=len (_bgab .FontChoice ){return false ;};for _ ,_caad :=range _fbge .FontChoice {if _cefcg (_fbge ,_caad )!=_cefcg (_bgab ,_caad ){return false ;
+};};return true ;};
+
+// GetValueAsNumber retrieves the cell's value as a number
+func (_fcg Cell )GetValueAsNumber ()(float64 ,error ){if _fcg ._bde .V ==nil &&_fcg ._bde .Is ==nil {return 0,nil ;};if _fcg ._bde .TAttr ==_bb .ST_CellTypeS ||!_baf .IsNumber (*_fcg ._bde .V ){return _aa .NaN (),_bg .New ("\u0063\u0065\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020t\u0079\u0070\u0065");
+};return _bc .ParseFloat (*_fcg ._bde .V ,64);};
+
+// AddNumberFormat adds a new blank number format to the stylesheet.
+func (_egbg StyleSheet )AddNumberFormat ()NumberFormat {if _egbg ._aecfb .NumFmts ==nil {_egbg ._aecfb .NumFmts =_bb .NewCT_NumFmts ();};_efedc :=_bb .NewCT_NumFmt ();_efedc .NumFmtIdAttr =uint32 (200+len (_egbg ._aecfb .NumFmts .NumFmt ));_egbg ._aecfb .NumFmts .NumFmt =append (_egbg ._aecfb .NumFmts .NumFmt ,_efedc );
+_egbg ._aecfb .NumFmts .CountAttr =_b .Uint32 (uint32 (len (_egbg ._aecfb .NumFmts .NumFmt )));return NumberFormat {_egbg ._acbg ,_efedc };};
+
+// Column returns or creates a column that with a given index (1-N).  Columns
+// can span multiple column indices, this method will return the column that
+// applies to a column index if it exists or create a new column that only
+// applies to the index passed in otherwise.
+func (_bebc *Sheet )Column (idx uint32 )Column {for _ ,_bcgd :=range _bebc ._bcgg .Cols {for _ ,_agebc :=range _bcgd .Col {if idx >=_agebc .MinAttr &&idx <=_agebc .MaxAttr {return Column {_bebc ,_agebc };};};};var _efaa *_bb .CT_Cols ;if len (_bebc ._bcgg .Cols )==0{_efaa =_bb .NewCT_Cols ();
+_bebc ._bcgg .Cols =append (_bebc ._bcgg .Cols ,_efaa );}else {_efaa =_bebc ._bcgg .Cols [0];};_adgee :=_bb .NewCT_Col ();_adgee .MinAttr =idx ;_adgee .MaxAttr =idx ;_efaa .Col =append (_efaa .Col ,_adgee );return Column {_bebc ,_adgee };};
+
+// ExistingCells returns the cells stored in the row in stored order, without
+// creating any missing cells (unlike Cells, which gap-fills the row). A cell
+// stored without a reference gets the one OOXML implies for its position.
+func (_adfcb Row )ExistingCells ()[]Cell {_gcfcf :=[]Cell {};_adfcb .resolveImplicitCellRefs ();for _ ,_bdcf :=range _adfcb ._begece .C {if _bdcf .RAttr ==nil {continue ;};_gcfcf =append (_gcfcf ,Cell {_adfcb ._ccd ,_adfcb ._eged ,_adfcb ._begece ,_bdcf });
+};return _gcfcf ;};
+
+// TopLeft is a no-op.
+func (_gcdg AbsoluteAnchor )TopLeft ()CellMarker {return CellMarker {}};
+
+// SetBlackAndWhite controls black and white printing.
+func (_addd PageSetup )SetBlackAndWhite (b bool ){if !b {if _dbgfb :=_addd ._gbac .PageSetup ;_dbgfb !=nil {_dbgfb .BlackAndWhiteAttr =nil ;};return ;};_addd .ensure ().BlackAndWhiteAttr =_b .Bool (true );};
+
+// Font allows editing fonts within a spreadsheet stylesheet.
+type Font struct{_ecbce *_bb .CT_Font ;_gdffe *_bb .StyleSheet ;};
+
+// SetTopLeft sets the top left visible cell after the split.
+func (_bfea SheetView )SetTopLeft (cellRef string ){_bfea .ensurePane ();_bfea ._gedbg .Pane .TopLeftCellAttr =&cellRef ;};
 
 // RangeReference converts a range reference of the form 'A1:A5' to 'Sheet
 // 1'!$A$1:$A$5 . Renaming a sheet after calculating a range reference will
 // invalidate the reference.
-func (_gaeg Sheet )RangeReference (n string )string {_cefeb :=_fc .Split (n ,"\u003a");_dfgd ,_ :=_bdd .ParseCellReference (_cefeb [0]);_feba :=_df .Sprintf ("\u0024\u0025\u0073\u0024\u0025\u0064",_dfgd .Column ,_dfgd .RowIdx );if len (_cefeb )==1{return _df .Sprintf ("\u0027%\u0073\u0027\u0021\u0025\u0073",_gaeg .Name (),_feba );
-};_ggbg ,_ :=_bdd .ParseCellReference (_cefeb [1]);_fceb :=_df .Sprintf ("\u0024\u0025\u0073\u0024\u0025\u0064",_ggbg .Column ,_ggbg .RowIdx );return _df .Sprintf ("\u0027\u0025\u0073\u0027\u0021\u0025\u0073\u003a\u0025\u0073",_gaeg .Name (),_feba ,_fceb );
-};
+func (_accd Sheet )RangeReference (n string )string {_fgdde :=_ga .Split (n ,"\u003a");_dfaga ,_ :=_ce .ParseCellReference (_fgdde [0]);_daeeg :=_gc .Sprintf ("\u0024\u0025\u0073\u0024\u0025\u0064",_dfaga .Column ,_dfaga .RowIdx );if len (_fgdde )==1{return _gc .Sprintf ("\u0027%\u0073\u0027\u0021\u0025\u0073",_accd .Name (),_daeeg );
+};_cebcc ,_ :=_ce .ParseCellReference (_fgdde [1]);_gadad :=_gc .Sprintf ("\u0024\u0025\u0073\u0024\u0025\u0064",_cebcc .Column ,_cebcc .RowIdx );return _gc .Sprintf ("\u0027\u0025\u0073\u0027\u0021\u0025\u0073\u003a\u0025\u0073",_accd .Name (),_daeeg ,_gadad );
+};func (_bgdcd *Workbook )arrayFormulas ()bool {for _ ,_dbfbf :=range _bgdcd .Sheets (){for _ ,_fegge :=range _dbfbf .Rows (){for _ ,_gaafb :=range _fegge .ExistingCells (){if _gegec :=_gaafb .X ().F ;_gegec !=nil &&_gegec .TAttr ==_bb .ST_CellFormulaTypeArray {return true ;
+};};};};return false ;};const (_egdda =0.7;_gbcd =0.75;_gebf =0.3;);
 
-// PaperSize returns the paper size, defaulting to Letter when unset.
-func (_bacfg PageSetup )PaperSize ()PaperSize {if _fabf :=_bacfg ._fgdb .PageSetup ;_fabf !=nil &&_fabf .PaperSizeAttr !=nil {return PaperSize (*_fabf .PaperSizeAttr );};return PaperSizeLetter ;};func (_gfbe SheetView )ensurePane (){if _gfbe ._deff .Pane ==nil {_gfbe ._deff .Pane =_acdd .NewCT_Pane ();
-_gfbe ._deff .Pane .ActivePaneAttr =_acdd .ST_PaneBottomLeft ;};};func (_ebcbd Sheet )IsValid ()bool {return _ebcbd ._edcg !=nil };func (_defd *Sheet )setLocalDefinedName (_fefd ,_dgfbg string ){_fbbg :=_defd .sheetIndex ();if _fbbg < 0{return ;};if _bdcbe ,_fgddf :=_defd .localDefinedName (_fefd );
-_fgddf {_bdcbe .SetContent (_dgfbg );return ;};_ceaeb :=_defd ._ccaaf .AddDefinedName (_fefd ,_dgfbg );_ceaeb .SetLocalSheetID (uint32 (_fbbg ));};func (_ebf *sharedAnchors )index (_edcf *Sheet ){_dcb :=map[uint32 ]sharedAnchor {};for _ ,_ade :=range _edcf .Rows (){for _ ,_acgb :=range _ade .ExistingCells (){_bfgc :=_acgb ._dc .F ;
-if _bfgc ==nil ||_bfgc .TAttr !=_acdd .ST_CellFormulaTypeShared ||_bfgc .SiAttr ==nil {continue ;};_dadc ,_eba :=_dcb [*_bfgc .SiAttr ];if !_eba {_dcb [*_bfgc .SiAttr ]=sharedAnchor {};};if !_dbeec (_acgb ._dc ,*_bfgc .SiAttr ){continue ;};_aabb ,_bedg :=_bdd .ParseCellReference (_acgb .Reference ());
-if _bedg !=nil {continue ;};_aea :=sharedAnchor {_beea :_acgb ._dc ,_cfa :_aabb .ColumnIdx ,_caf :_aabb .RowIdx ,_gbc :_agaa (_acgb ._dc )};if _bfgc .RefAttr !=nil {_aea ._debd ,_aea ._eecb ,_bedg =_bdd .ParseRangeReference (*_bfgc .RefAttr );_aea ._aaf =_bedg ==nil ;
-};if _eba &&_dadc ._beea !=nil &&(_dadc ._aaf ||!_aea ._aaf ){continue ;};_dcb [*_bfgc .SiAttr ]=_aea ;};};if _ebf ._ebb ==nil {_ebf ._ebb =map[*_acdd .Worksheet ]map[uint32 ]sharedAnchor {};};_ebf ._ebb [_edcf ._edcg ]=_dcb ;};
+// SetOrientation sets the printed page orientation.
+func (_decfb PageSetup )SetOrientation (o Orientation ){switch o {case OrientationPortrait :_decfb .ensure ().OrientationAttr =_bb .ST_OrientationPortrait ;case OrientationLandscape :_decfb .ensure ().OrientationAttr =_bb .ST_OrientationLandscape ;default:_decfb .ensure ().OrientationAttr =_bb .ST_OrientationDefault ;
+};};
 
-// ClearSheetViews clears the list of sheet views.  This will clear the results
-// of AddView() or SetFrozen.
-func (_abcgc *Sheet )ClearSheetViews (){_abcgc ._edcg .SheetViews =nil };
+// GetString retrieves a string from the shared strings table by index.
+func (_aebbb SharedStrings )GetString (id int )(string ,error ){if id < 0{return "",_gc .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0073\u0074\u0072\u0069ng \u0069nd\u0065\u0078\u0020\u0025\u0064\u002c\u0020mu\u0073\u0074\u0020\u0062\u0065\u0020\u003e \u0030",id );
+};if id > len (_aebbb ._aced .Si )-1{return "",_gc .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078\u0020\u0025\u0064\u002c\u0020\u0074\u0061b\u006c\u0065\u0020\u006f\u006e\u006c\u0079\u0020\u0068\u0061\u0073\u0020\u0025\u0064 \u0076a\u006c\u0075\u0065\u0073",id ,len (_aebbb ._aced .Si ));
+};_bfgbe :=_aebbb ._aced .Si [id ];if _bfgbe .T !=nil {return *_bfgbe .T ,nil ;};_bdee :="";for _ ,_egedf :=range _bfgbe .R {if _egedf .T !=""{_bdee +=_egedf .T ;};};return _bdee ,nil ;};func _aacg (_dbbf []*_bb .CT_Row )bool {for _dfgab :=1;_dfgab < len (_dbbf );
+_dfgab ++{if _cggfc (_dbbf [_dfgab -1])> _cggfc (_dbbf [_dfgab ]){return false ;};};return true ;};
 
-// FirstFooterRaw returns the raw &-code first-page footer string.
-func (_dbfe HeaderFooter )FirstFooterRaw ()string {if _egdac :=_dbfe ._geaf .HeaderFooter ;_egdac !=nil {return _gdba (_egdac .FirstFooter );};return "";};
+// IsDBCS returns if a workbook's default language is among DBCS.
+func (_ecba *evalContext )IsDBCS ()bool {_egba :=_ecba ._acff ._gdgee .CoreProperties .X ().Language ;if _egba ==nil {return false ;};_efgd :=string (_egba .Data );for _ ,_agaf :=range _gfcg {if _efgd ==_agaf {return true ;};};return false ;};func (_acgc *rowIndex )inOrder (_abeab []*_bb .CT_Row )([]*_bb .CT_Row ,bool ){_acgc .ensure (_abeab );
+defer _acgc ._eagb .RUnlock ();if _acgc ._afdbd {return _abeab ,true ;};_dbbfb :=make ([]*_bb .CT_Row ,len (_abeab ));for _eeafa ,_fbde :=range _acgc ._gcgbc {_dbbfb [_eeafa ]=_abeab [_fbde ];};return _dbbfb ,false ;};
 
-// DefinedNames returns a slice of all defined names in the workbook.
-func (_geebb *Workbook )DefinedNames ()[]DefinedName {if _geebb ._fbcaa .DefinedNames ==nil {return nil ;};_cbgfg :=[]DefinedName {};for _ ,_ecccd :=range _geebb ._fbcaa .DefinedNames .DefinedName {_cbgfg =append (_cbgfg ,DefinedName {_ecccd });};return _cbgfg ;
-};
-
-// IsInsertRowsLocked reports whether inserting rows is locked (default true).
-func (_dgcb SheetProtection )IsInsertRowsLocked ()bool {return _cf (_dgcb ._bfff .InsertRowsAttr ,true )};func (_aecdf *Sheet )updateAfterRemove (_cgfa uint32 ,_aaabe _ce .UpdateAction )error {_bcaaa :=_aecdf .Name ();_fbcg :=&_ce .UpdateQuery {UpdateType :_aaabe ,ColumnIdx :_cgfa ,SheetToUpdate :_bcaaa };
-for _ ,_ddba :=range _aecdf ._ccaaf .Sheets (){_fbcg .UpdateCurrentSheet =_bcaaa ==_ddba .Name ();for _ ,_eegg :=range _ddba .Rows (){for _ ,_aagbf :=range _eegg .ExistingCells (){if _aagbf .X ().F !=nil {_baeff :=_aagbf .X ().F .Content ;_facd :=_aeb .ParseString (_baeff );
-if _facd ==nil {_aagbf .SetError ("\u0023\u0052\u0045F\u0021");}else {_gdagf :=_facd .Update (_fbcg );_aagbf .X ().F .Content =_gdagf .String ();};};};};};return nil ;};func (_gfff *inProgress )has (_cdfd string )bool {_gfff ._eabg .Lock ();_ ,_add :=_gfff ._dfed [_cdfd ];
-_gfff ._eabg .Unlock ();return _add ;};
-
-// Sheet is a single sheet within a workbook.
-type Sheet struct{_ccaaf *Workbook ;_bacd *_acdd .CT_Sheet ;_edcg *_acdd .Worksheet ;};
-
-// BlackAndWhite returns whether black and white printing is enabled.
-func (_fcef PageSetup )BlackAndWhite ()bool {_gdff :=_fcef ._fgdb .PageSetup ;return _gdff !=nil &&_gdff .BlackAndWhiteAttr !=nil &&*_gdff .BlackAndWhiteAttr ;};
-
-// LockStructure controls the locking of the workbook structure.
-func (_ggcf WorkbookProtection )LockStructure (b bool ){_ggcf ._gbaa .LockStructureAttr =_adf (b )};
-
-// SortOrder is a column sort order.
-//
-//go:generate stringer -type=SortOrder
-type SortOrder byte ;
-
-// Row will return a row with a given row number, creating a new row if
-// necessary.
-func (_gaed *Sheet )Row (rowNum uint32 )Row {if _fgbcf ,_bbcff :=_gaed .existingRow (rowNum );_bbcff {return _fgbcf ;};return _gaed .AddNumberedRow (rowNum );};
-
-// LockSort controls whether sorting is locked.
-func (_begeb SheetProtection )LockSort (b bool ){_gdd (&_begeb ._bfff .SortAttr ,b ,true )};
-
-// AddRule adds and returns a new rule that can be configured.
-func (_ecbc ConditionalFormatting )AddRule ()ConditionalFormattingRule {_ebda :=_acdd .NewCT_CfRule ();_ecbc ._cgga .CfRule =append (_ecbc ._cgga .CfRule ,_ebda );_fcbe :=ConditionalFormattingRule {_ebda };_fcbe .InitializeDefaults ();_fcbe .SetPriority (int32 (len (_ecbc ._cgga .CfRule )+1));
-return _fcbe ;};
-
-// X returns the inner wrapped XML type.
-func (_aegfb TableColumn )X ()*_acdd .CT_TableColumn {return _aegfb ._cedaf };func (_eefb *Sheet )removeColumnFromMergedCells (_fbgfg uint32 )error {if _eefb ._edcg .MergeCells ==nil ||_eefb ._edcg .MergeCells .MergeCell ==nil {return nil ;};_aaag :=[]*_acdd .CT_MergeCell {};
-for _ ,_ebafe :=range _eefb .MergedCells (){_bdfc :=_ddee (_ebafe .Reference (),_fbgfg ,true );if _bdfc !=""{_ebafe .SetReference (_bdfc );_aaag =append (_aaag ,_ebafe .X ());};};_eefb ._edcg .MergeCells .MergeCell =_aaag ;return nil ;};
-
-// AddView adds a sheet view.
-func (_ddgg *Sheet )AddView ()SheetView {if _ddgg ._edcg .SheetViews ==nil {_ddgg ._edcg .SheetViews =_acdd .NewCT_SheetViews ();};_fcdc :=_acdd .NewCT_SheetView ();_ddgg ._edcg .SheetViews .SheetView =append (_ddgg ._edcg .SheetViews .SheetView ,_fcdc );
-return SheetView {_fcdc };};
-
-// AddNamedCell adds a new named cell to a row and returns it. You should
-// normally prefer Cell() as it will return the existing cell if the cell
-// already exists, while AddNamedCell will duplicate the cell creating an
-// invaild spreadsheet.
-func (_eeed Row )AddNamedCell (col string )Cell {_bfec :=_acdd .NewCT_Cell ();_bfec .RAttr =_d .Stringf ("\u0025\u0073\u0025\u0064",col ,_eeed .RowNumber ());_cbgcd :=-1;_ecaf :=_bdd .ColumnToIndex (col );_eeed .resolveImplicitCellRefs ();for _fgbad ,_ecdd :=range _eeed ._ccfdc .C {if _ecdd .RAttr ==nil {continue ;
-};_cabb ,_fceg :=_bdd .ParseCellReference (*_ecdd .RAttr );if _fceg !=nil {return Cell {};};if _ecaf < _cabb .ColumnIdx {_cbgcd =_fgbad ;break ;};};if _cbgcd ==-1{_eeed ._ccfdc .C =append (_eeed ._ccfdc .C ,_bfec );}else {_eeed ._ccfdc .C =append (_eeed ._ccfdc .C [:_cbgcd ],append ([]*_acdd .CT_Cell {_bfec },_eeed ._ccfdc .C [_cbgcd :]...)...);
-};return Cell {_eeed ._afaa ,_eeed ._edda ,_eeed ._ccfdc ,_bfec };};
-
-// SetScaleWithDoc controls scaling the header/footer with the document print scale.
-// The attribute defaults to true, so an explicit false must be written out.
-func (_eeca HeaderFooter )SetScaleWithDoc (b bool ){_eeca .ensure ().ScaleWithDocAttr =_d .Bool (b )};
-
-// SetShowErrorMessage controls whether the alert set with SetError is shown.
-// The text is kept either way; with the alert off Excel accepts any input.
-func (_aadc DataValidation )SetShowErrorMessage (show bool ){_aadc ._fagcf .ShowErrorMessageAttr =_adf (show );};func (_fdd Fill )Index ()uint32 {if _fdd ._aefa ==nil {return 0;};for _accd ,_aefc :=range _fdd ._aefa .Fill {if _fdd ._cgdf ==_aefc {return uint32 (_accd );
-};};return 0;};
-
-// Text returns text from the workbook as one string separated with line breaks.
-func (_eagc *WorkbookText )Text ()string {_dadfb :=_ffc .NewBuffer ([]byte {});for _ ,_fcge :=range _eagc .Sheets {_dadfb .WriteString (_fcge .Text ());};return _dadfb .String ();};
-
-// Tables returns a slice of all defined tables in the workbook.
-func (_bagfa *Workbook )Tables ()[]Table {if _bagfa ._eace ==nil {return nil ;};_efee :=[]Table {};for _ ,_badbg :=range _bagfa ._eace {_efee =append (_efee ,Table {_badbg });};return _efee ;};
-
-// SheetViews returns the sheet views defined.  This is where splits and frozen
-// rows/cols are configured.  Multiple sheet views are allowed, but I'm not
-// aware of there being a use for more than a single sheet view.
-func (_egdfe *Sheet )SheetViews ()[]SheetView {if _egdfe ._edcg .SheetViews ==nil {return nil ;};_gbbgg :=[]SheetView {};for _ ,_debfd :=range _egdfe ._edcg .SheetViews .SheetView {_gbbgg =append (_gbbgg ,SheetView {_debfd });};return _gbbgg ;};
-
-// RowNumber returns the row number (1-N). A row stored without r gets the
-// number OOXML implies, the previous row's + 1, through its sheet; zero is
-// returned for a row stored with r="0" or belonging to no sheet.
-func (_eaggf Row )RowNumber ()uint32 {if _eaggf ._ccfdc .RAttr ==nil &&_eaggf ._edda !=nil {_eabge (_eaggf ._edda ._edcg .SheetData .Row );};if _eaggf ._ccfdc .RAttr !=nil {return *_eaggf ._ccfdc .RAttr ;};return 0;};
-
-// SetState sets the sheet view state (frozen/split/frozen-split)
-func (_facda SheetView )SetState (st _acdd .ST_PaneState ){_facda .ensurePane ();_facda ._deff .Pane .StateAttr =st ;};func (_dbc Cell )getRawSortValue ()(string ,bool ){if _dbc .HasFormula (){_fde :=_dbc .GetCachedFormulaResult ();return _fde ,_ba .IsNumber (_fde );
-};_ffd ,_ :=_dbc .GetRawValue ();return _ffd ,_ba .IsNumber (_ffd );};
-
-// SetFitToHeight fits printing to a number of pages vertically, enabling fit-to-page mode.
-func (_fbaf PageSetup )SetFitToHeight (pages uint32 ){_fbaf .ensure ().FitToHeightAttr =_d .Uint32 (pages );_fbaf .setFitToPage (true );};
-
-// SetSummaryRight controls whether summary columns sit right of (true, the
-// default) or left of (false) their detail columns. It decides which column
-// GroupColumns marks as collapsed, so call it before grouping.
-func (_cae *Sheet )SetSummaryRight (right bool ){if right &&(_cae ._edcg .SheetPr ==nil ||_cae ._edcg .SheetPr .OutlinePr ==nil ){return ;};_gdd (&_cae .ensureOutlinePr ().SummaryRightAttr ,right ,true );};
-
-// SetItalic causes the text to be displayed in italic.
-func (_acabf RichTextRun )SetItalic (b bool ){_cfbc :=_acabf .choice (func (_adagd *_acdd .CT_RPrEltChoice )bool {return _adagd .I !=nil });_cfbc .I =&_acdd .CT_BooleanProperty {ValAttr :_d .Bool (b )};};
-
-// IsHidden reports whether the column is hidden.
-func (_abfa Column )IsHidden ()bool {return _abfa ._gaf .HiddenAttr !=nil &&*_abfa ._gaf .HiddenAttr };
-
-// SetDPI sets the horizontal and vertical print resolution.
-func (_fffc PageSetup )SetDPI (horizontal ,vertical uint32 ){_ggbf :=_fffc .ensure ();_ggbf .HorizontalDpiAttr =_d .Uint32 (horizontal );_ggbf .VerticalDpiAttr =_d .Uint32 (vertical );};type WorkbookProtection struct{_gbaa *_acdd .CT_WorkbookProtection };
-func _cbfa (_cdgg *_acdd .CT_Row ,_dgeae uint32 )uint32 {if _cdgg .RAttr ==nil {return _dgeae +1;};return *_cdgg .RAttr ;};
-
-// SetHorizontalCentered controls centering the content horizontally on the printed page.
-func (_deage PrintOptions )SetHorizontalCentered (b bool ){if !b {if _dbfbd :=_deage ._feeb .PrintOptions ;_dbfbd !=nil {_dbfbd .HorizontalCenteredAttr =nil ;};return ;};_deage .ensure ().HorizontalCenteredAttr =_d .Bool (true );};
-
-// X returns the inner wrapped XML type.
-func (_adc CellMarker )X ()*_fcg .CT_Marker {return _adc ._cbec };func (_bfdg *Workbook )onNewRelationship (_aagbc *_cg .DecodeMap ,_cbdef ,_bbcbbf string ,_aage []*_ge .File ,_deafg *_da .Relationship ,_eebdf _cg .Target )error {_bcdbd :=_d .DocTypeSpreadsheet ;
-switch _bbcbbf {case _d .OfficeDocumentType :_bfdg ._fbcaa =_acdd .NewWorkbook ();_aagbc .AddTarget (_cbdef ,_bfdg ._fbcaa ,_bbcbbf ,0);_bfdg ._ebced =_bef .NewRelationships ();_aagbc .AddTarget (_cg .RelationsPathFor (_cbdef ),_bfdg ._ebced .X (),_bbcbbf ,0);
-_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .CorePropertiesType :_aagbc .AddTarget (_cbdef ,_bfdg .CoreProperties .X (),_bbcbbf ,0);_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .CustomPropertiesType :_aagbc .AddTarget (_cbdef ,_bfdg .CustomProperties .X (),_bbcbbf ,0);
-_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .ExtendedPropertiesType :_aagbc .AddTarget (_cbdef ,_bfdg .AppProperties .X (),_bbcbbf ,0);_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .WorksheetType :_ebdge :=_acdd .NewWorksheet ();
-_dggbbc ,_afged :=_acc .StringToNumbers (_cbdef );if !_afged {_dggbbc =len (_bfdg ._caffg );};_aagbc .AddTarget (_cbdef ,_ebdge ,_bbcbbf ,uint32 (_dggbbc ));_bcdg :=_bef .NewRelationships ();_aagbc .AddTarget (_cg .RelationsPathFor (_cbdef ),_bcdg .X (),_bbcbbf ,0);
-_bfdg ._gada =append (_bfdg ._gada ,_bcdg );_bfdg ._eedea =append (_bfdg ._eedea ,nil );_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,_dggbbc );if _bfdg ._fbcaa .Sheets !=nil {if len (_bfdg ._caffg )< 1{_bfdg ._caffg =make ([]*_acdd .Worksheet ,len (_bfdg ._fbcaa .Sheets .Sheet ));
-};for _bbbba ,_cega :=range _bfdg ._fbcaa .Sheets .Sheet {if _cega .IdAttr ==_deafg .IdAttr {_bfdg ._caffg [_bbbba ]=_ebdge ;};};}else {_bfdg ._caffg =append (_bfdg ._caffg ,_ebdge );};case _d .StylesType :_bfdg .StyleSheet =NewStyleSheet (_bfdg );_aagbc .AddTarget (_cbdef ,_bfdg .StyleSheet .X (),_bbcbbf ,0);
-_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .ThemeType :_ffbec :=_fa .NewTheme ();_bfdg ._cdfc =append (_bfdg ._cdfc ,_ffbec );_aagbc .AddTarget (_cbdef ,_ffbec ,_bbcbbf ,0);_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg ._cdfc ));
-case _d .SharedStringsType :_bfdg .SharedStrings =NewSharedStrings ();_aagbc .AddTarget (_cbdef ,_bfdg .SharedStrings .X (),_bbcbbf ,0);_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,0);case _d .ThumbnailType :for _acabd ,_fdgbg :=range _aage {if _fdgbg ==nil {continue ;
-};if _fdgbg .Name ==_cbdef {_agbeb ,_cfaf :=_fdgbg .Open ();if _cfaf !=nil {return _df .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_cfaf );};_bfdg .Thumbnail ,_ ,_cfaf =_f .Decode (_agbeb );
-_agbeb .Close ();if _cfaf !=nil {return _df .Errorf ("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073",_cfaf );};_aage [_acabd ]=nil ;};};case _d .ImageType :if _deafg .TargetModeAttr ==_da .ST_TargetModeExternal {return nil ;
-};if _bbcba ,_egcee :=_aagbc .TargetFor (_g .Clean (_cbdef ));_egcee {_deafg .TargetAttr =_bbcba ;return nil ;};_gdagd :=_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg .Images )+1);_fgbcd :=false ;for _dafb ,_bbcc :=range _aage {if _bbcc ==nil {continue ;
-};if _bbcc .Name ==_g .Clean (_cbdef ){_fgbcd =true ;_ccbcd ,_ffeac :=_cg .ExtractToDiskTmp (_bbcc ,_bfdg .TmpPath );if _ffeac !=nil {return _ffeac ;};_gdfbc ,_ffeac :=_bef .ImageFromStorage (_ccbcd );if _ffeac !=nil {return _ffeac ;};_ccgba :=_fc .ToLower (_fc .TrimPrefix (_g .Ext (_bbcc .Name ),"\u002e"));
-_ecfgf :=_bef .ImageContentType (_ccgba )==_bef .ImageContentType (_gdfbc .Format );if _ecfgf {_gdfbc .Format =_ccgba ;};_gccde :=_fc .ToLower (_gdfbc .Format );_gdagd =_d .RelativeImageFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg .Images )+1,_gccde );
-_affeg :=_bef .MakeImageRef (_gdfbc ,&_bfdg .DocBase ,_bfdg ._ebced );_affeg .SetTarget (_gdagd );if _dbdbg ,_bbcee :=_bfdg .ContentTypes .TakeOverride (_bbcc .Name );_bbcee &&_ecfgf {_affeg .SetContentType (_dbdbg );};_aagbc .RecordTarget (_bbcc .Name ,_gdagd );
-_bfdg .Images =append (_bfdg .Images ,_affeg );_aage [_dafb ]=nil ;};};if _fgbcd {_deafg .TargetAttr =_gdagd ;};case _d .DrawingType :_adgc :=_fcg .NewWsDr ();_egeba :=uint32 (len (_bfdg ._egea ));_aagbc .AddTarget (_cbdef ,_adgc ,_bbcbbf ,_egeba );_bfdg ._egea =append (_bfdg ._egea ,_adgc );
-_abaag :=_bef .NewRelationships ();_aagbc .AddTarget (_cg .RelationsPathFor (_cbdef ),_abaag .X (),_bbcbbf ,_egeba );_bfdg ._aega =append (_bfdg ._aega ,_abaag );_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg ._egea ));
-case _d .VMLDrawingType :_fcca :=_ga .NewContainer ();_dgddf :=uint32 (len (_bfdg ._aacf ));_aagbc .AddTarget (_cbdef ,_fcca ,_bbcbbf ,_dgddf );_bfdg ._aacf =append (_bfdg ._aacf ,_fcca );case _d .CommentsType :_bfdg ._eedea [_eebdf .Index ]=_acdd .NewComments ();
-_aagbc .AddTarget (_cbdef ,_bfdg ._eedea [_eebdf .Index ],_bbcbbf ,_eebdf .Index );_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg ._eedea ));case _d .ChartType :_cbdef =_g .Clean (_cbdef );if _dfefd :=_aagbc .IndexFor (_cbdef );
-_dfefd > 0{_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,_dfefd );return nil ;};_geeg :=_fcc .NewChartSpace ();_eecg :=uint32 (len (_bfdg ._ebeab ));_aagbc .AddTarget (_cbdef ,_geeg ,_bbcbbf ,_eecg );_bfdg ._ebeab =append (_bfdg ._ebeab ,_geeg );
-_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg ._ebeab ));_aagbc .RecordIndex (_cbdef ,len (_bfdg ._ebeab ));_bfdg .ContentTypes .TakeOverride (_cbdef );_fgad :=_bef .NewRelationships ();_aagbc .AddTarget (_cg .RelationsPathFor (_cbdef ),_fgad .X (),_bbcbbf ,_eecg );
-_bfdg ._ecaee =append (_bfdg ._ecaee ,_fgad );if _bfdg ._fffge ==nil {_bfdg ._fffge =make (map[string ]*_fcc .ChartSpace );};_bfdg ._fffge [_deafg .TargetAttr ]=_geeg ;case _d .TableType :_ggffc :=_acdd .NewTable ();_decd :=uint32 (len (_bfdg ._eace ));
-_aagbc .AddTarget (_cbdef ,_ggffc ,_bbcbbf ,_decd );_bfdg ._eace =append (_bfdg ._eace ,_ggffc );_deafg .TargetAttr =_d .RelativeFilename (_bcdbd ,_eebdf .Typ ,_bbcbbf ,len (_bfdg ._eace ));default:_aa .Log .Debug ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0072\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068\u0069\u0070\u0020\u0025\u0073\u0020\u0025\u0073",_cbdef ,_bbcbbf );
-};return nil ;};
-
-// GetOrCreateStandardNumberFormat gets or creates a cell style with a given
-// standard format. This should only be used when you want to perform
-// number/date/time formatting only.  Manipulating the style returned will cause
-// all cells using style returned from this for a given format to be formatted.
-func (_ggbgd StyleSheet )GetOrCreateStandardNumberFormat (f StandardFormat )CellStyle {for _ ,_agca :=range _ggbgd .CellStyles (){if _agca .HasNumberFormat ()&&_agca .NumberFormat ()==uint32 (f ){return _agca ;};};_efecf :=_ggbgd .AddCellStyle ();_efecf .SetNumberFormatStandard (f );
-return _efecf ;};func _dbeec (_cfff *_acdd .CT_Cell ,_faed uint32 )bool {return _eagb (_cfff ,_faed )&&_cfff .F .Content !="";};
-
-// GetValueAsNumber retrieves the cell's value as a number
-func (_cbc Cell )GetValueAsNumber ()(float64 ,error ){if _cbc ._dc .V ==nil &&_cbc ._dc .Is ==nil {return 0,nil ;};if _cbc ._dc .TAttr ==_acdd .ST_CellTypeS ||!_ba .IsNumber (*_cbc ._dc .V ){return _ddd .NaN (),_fff .New ("\u0063\u0065\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u006f\u0066\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020t\u0079\u0070\u0065");
-};return _ae .ParseFloat (*_cbc ._dc .V ,64);};func (_abb Cell )clearValue (){_abb ._dc .F =nil ;_abb ._dc .Is =nil ;_abb ._dc .V =nil ;_abb ._dc .TAttr =_acdd .ST_CellTypeUnset ;};
-
-// ScaleWithDoc returns whether the header/footer scales with the document, defaulting to true.
-func (_acea HeaderFooter )ScaleWithDoc ()bool {if _gdcfc :=_acea ._geaf .HeaderFooter ;_gdcfc !=nil &&_gdcfc .ScaleWithDocAttr !=nil {return *_gdcfc .ScaleWithDocAttr ;};return true ;};
-
-// SetYSplit sets the row split point
-func (_ebedd SheetView )SetYSplit (v float64 ){_ebedd .ensurePane ();_ebedd ._deff .Pane .YSplitAttr =_d .Float64 (v );};func (_eeea Row )hasCellFromColumn (_addf uint32 )bool {_eeea .resolveImplicitCellRefs ();for _ ,_ccaec :=range _eeea ._ccfdc .C {if _ccaec .RAttr ==nil {continue ;
-};if _gedg ,_gfce :=_bdd .ParseCellReference (*_ccaec .RAttr );_gfce ==nil &&_gedg .ColumnIdx >=_addf {return true ;};};return false ;};const (_dfdf =32;_acfa =255;_eecf =225;);func (_egaec Cell )removeUnusedHyperlinkRel (_feefe string ){for _ ,_dggf :=range _egaec ._cgd ._edcg .Hyperlinks .Hyperlink {if _dggf .IdAttr !=nil &&*_dggf .IdAttr ==_feefe {return ;
-};};_fgbe ,_bdfad :=_egaec .sheetRels ();if !_bdfad {return ;};if _cebd :=_fgbe .GetByRelId (_feefe );_cebd .X ()!=nil &&_cebd .Type ()==_d .HyperLinkType {_fgbe .Remove (_cebd );};};func _ddg (_bbad string )bool {_bbad =_fc .Replace (_bbad ,"\u0024","",-1);
-if _bbgf :=_gcbad .FindStringSubmatch (_fc .ToLower (_bbad ));len (_bbgf )> 2{_deae :=_bbgf [1];_ebce ,_gadba :=_ae .Atoi (_bbgf [2]);if _gadba !=nil {return false ;};return _ebce <=int (_gfaa )&&_deae <="\u007a\u007a";};return false ;};func (_baed *sharedAnchors )find (_ece *Sheet ,_fecc uint32 )(sharedAnchor ,bool ){_baed ._aee .Lock ();
-defer _baed ._aee .Unlock ();_afb ,_fdce :=_baed ._ebb [_ece ._edcg ][_fecc ];if !_fdce ||_afb ._beea !=nil &&(!_dbeec (_afb ._beea ,_fecc )||_edec (_afb ._beea )!=_bdd .IndexToColumn (_afb ._cfa )+_ae .FormatUint (uint64 (_afb ._caf ),10)||_agaa (_afb ._beea )!=_afb ._gbc ){_baed .index (_ece );
-_afb ,_fdce =_baed ._ebb [_ece ._edcg ][_fecc ];};return _afb ,_fdce &&_afb ._beea !=nil ;};func (_bdfe PatternFill )X ()*_acdd .CT_PatternFill {return _bdfe ._cfae };
-
-// DefinedName is a named range, formula, etc.
-type DefinedName struct{_agdg *_acdd .CT_DefinedName };
-
-// X returns the inner wrapped XML type.
-func (_cedbf SharedStrings )X ()*_acdd .Sst {return _cedbf ._egfce };
-
-// Border is a cell border configuraton.
-type Border struct{_bda *_acdd .CT_Border ;_cgc *_acdd .CT_Borders ;};const (_gfaa uint32 =_bc .MaxRowIdx +1;_efb uint32 =_bc .MaxColIdx +1;);
-
-// LastColumn returns the name of last column which contains data in range of context sheet's given rows.
-func (_eddg *evalContext )LastColumn (rowFrom ,rowTo int )string {_agdc :=_eddg ._fbd ;_ggab :=1;_eabge (_agdc ._edcg .SheetData .Row );for _ ,_dfedd :=range _agdc ._edcg .SheetData .Row {if int (*_dfedd .RAttr )< rowFrom ||int (*_dfedd .RAttr )> rowTo {continue ;
-};if _eabd ,_dfab :=(Row {_agdc ._ccaaf ,_agdc ,_dfedd }).maxColumnIdx ();_dfab &&int (_eabd )+1> _ggab {_ggab =int (_eabd )+1;};};return _bdd .IndexToColumn (uint32 (_ggab -1));};
-
-// X returns the inner wrapped XML type.
-func (_edcab RichTextRun )X ()*_acdd .CT_RElt {return _edcab ._faa };
-
-// TwoCellAnchor is an anchor that is attached to a top-left cell with a fixed
-// width/height in cells.
-type TwoCellAnchor struct{_eabf *_fcg .CT_TwoCellAnchor };
-
-// SetFormulaRaw sets the cell type to formula, and the raw formula to the given
-// string. Functions Excel stores with the _xlfn. prefix may be spelled either
-// way; the stored formula always carries the prefix.
-func (_cca Cell )SetFormulaRaw (s string ){_adfc :=_aeb .ParseString (s );if _adfc ==nil {return ;};_cca .clearValue ();_cca ._dc .TAttr =_acdd .ST_CellTypeStr ;_cca ._dc .F =_acdd .NewCT_CellFormula ();_cca ._dc .F .Content =_aeb .AddXlfnPrefix (s );};
-
-
-// SetWidthCells is a no-op.
-func (_gd AbsoluteAnchor )SetWidthCells (int32 ){};
-
-// X returns the inner wrapped XML type.
-func (_gcdg Column )X ()*_acdd .CT_Col {return _gcdg ._gaf };func (_eaba *Workbook )arrayFormulas ()bool {for _ ,_bgaa :=range _eaba .Sheets (){for _ ,_cgfb :=range _bgaa .Rows (){for _ ,_dfecb :=range _cgfb .ExistingCells (){if _abgac :=_dfecb .X ().F ;
-_abgac !=nil &&_abgac .TAttr ==_acdd .ST_CellFormulaTypeArray {return true ;};};};};return false ;};func (_fbb sharedAnchor )offset (_cgaa _bdd .CellReference )(_bff ,_edeg uint32 ,_dcbc bool ){if _fbb ._beea ==nil ||!_fbb .inRef (_cgaa )||_cgaa .ColumnIdx < _fbb ._cfa ||_cgaa .RowIdx < _fbb ._caf {return 0,0,false ;
-};return _cgaa .ColumnIdx -_fbb ._cfa ,_cgaa .RowIdx -_fbb ._caf ,true ;};func (_bgad *Sheet )existingCell (_egbf _bdd .CellReference )(Cell ,bool ){_agcc ,_dgdd :=_bgad .existingRow (_egbf .RowIdx );if !_dgdd {return Cell {},false ;};return _agcc .existingCell (_egbf .Column );
-};func (_ebfe Row )existingCell (_dgfb string )(Cell ,bool ){_fgef :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_dgfb ,_ebfe .RowNumber ());_ebfe .resolveImplicitCellRefs ();for _ ,_abef :=range _ebfe ._ccfdc .C {if _abef .RAttr !=nil &&*_abef .RAttr ==_fgef {return Cell {_ebfe ._afaa ,_ebfe ._edda ,_ebfe ._ccfdc ,_abef },true ;
-};};return Cell {},false ;};
-
-// SetValues sets the possible values. This is incompatible with SetRange.
-func (_dbcg DataValidationList )SetValues (values []string ){_dbcg ._fegb .Formula1 =_d .String ("\u0022"+_fc .Join (values ,"\u002c")+"\u0022");_dbcg ._fegb .Formula2 =_d .String ("\u0030");};func _edec (_ccf *_acdd .CT_Cell )string {if _ccf .RAttr !=nil {return *_ccf .RAttr ;
-};return "";};
-
-// X returns the inner wrapped XML type.
-func (_fdcgd Sheet )X ()*_acdd .Worksheet {return _fdcgd ._edcg };
-
-// Reference returns the cell reference the hyperlink is attached to.
-func (_eadf Hyperlink )Reference ()string {return _eadf ._dbfd .RefAttr };
-
-// X returns the inner wrapped XML type.
-func (_ggff Drawing )X ()*_fcg .WsDr {return _ggff ._cagb };func (_bfac *inProgress )startFill (_efg string )bool {_bfac ._eabg .Lock ();defer _bfac ._eabg .Unlock ();if _ ,_acf :=_bfac ._cefef [_efg ];_acf {return false ;};if _bfac ._cefef ==nil {_bfac ._cefef =map[string ]map[string ]_aeb .Result {};
-};_bfac ._cefef [_efg ]=map[string ]_aeb .Result {};return true ;};func (_gafff *Sheet )removeColumnFromNamedRanges (_acfd uint32 )error {for _ ,_ceab :=range _gafff ._ccaaf .DefinedNames (){_dcgd :=_ceab .Name ();if _fc .HasPrefix (_dcgd ,"\u005f\u0078\u006c\u006e\u006d\u002e"){continue ;
-};_cdge :=_ceab .Content ();_bafca :=_fc .Split (_cdge ,"\u0021");if len (_bafca )!=2{return _fff .New ("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u006e\u0061\u006d\u0065\u0064\u0020\u0072\u0061\u006e\u0067e\u003a"+_cdge );};_ccbc :=_bafca [0];
-if _gafff .Name ()==_ccbc {_ecbb :=_gafff ._ccaaf .RemoveDefinedName (_ceab );if _ecbb !=nil {return _ecbb ;};_bgadd :=_ddee (_bafca [1],_acfd ,true );if _bgadd !=""{_fddc :=_ccbc +"\u0021"+_bgadd ;_gafff ._ccaaf .AddDefinedName (_dcgd ,_fddc );};};};_fafd :=0;
-if _gafff ._edcg .TableParts !=nil &&_gafff ._edcg .TableParts .TablePart !=nil {_fafd =len (_gafff ._edcg .TableParts .TablePart );};if _fafd !=0{_aaaeb :=0;for _ ,_aegge :=range _gafff ._ccaaf .Sheets (){if _aegge .Name ()==_gafff .Name (){break ;}else {if _aegge ._edcg .TableParts !=nil &&_aegge ._edcg .TableParts .TablePart !=nil {_aaaeb +=len (_aegge ._edcg .TableParts .TablePart );
-};};};_fbcd :=_gafff ._ccaaf ._eace [_aaaeb :_aaaeb +_fafd ];for _feaa ,_gdea :=range _fbcd {_abfac :=_gdea ;_abfac .RefAttr =_ddee (_abfac .RefAttr ,_acfd ,false );_gafff ._ccaaf ._eace [_aaaeb +_feaa ]=_abfac ;};};return nil ;};
-
-// IsBool returns true if the cell is a boolean type cell.
-func (_egcf Cell )IsBool ()bool {return _egcf ._dc .TAttr ==_acdd .ST_CellTypeB };
-
-// X returns the inner wrapped XML type.
-func (_ggeb Cell )X ()*_acdd .CT_Cell {return _ggeb ._dc };
-
-// CellsWithEmpty returns a slice of cells including empty ones from the first column to the last one used in the sheet.
-// The cells can be manipulated, but appending to the slice will have no effect.
-func (_ggbfd Row )CellsWithEmpty (lastColIdx uint32 )[]Cell {_bbgb :=[]Cell {};for _babdg :=uint32 (0);_babdg <=lastColIdx ;_babdg ++{_eeb :=_ggbfd .Cell (_bdd .IndexToColumn (_babdg ));_bbgb =append (_bbgb ,_eeb );};return _bbgb ;};
-
-// NewStyleSheet constructs a new default stylesheet.
-func NewStyleSheet (wb *Workbook )StyleSheet {_bgbgb :=_acdd .NewStyleSheet ();_bgbgb .CellStyleXfs =_acdd .NewCT_CellStyleXfs ();_bgbgb .CellXfs =_acdd .NewCT_CellXfs ();_bgbgb .CellStyles =_acdd .NewCT_CellStyles ();_begd :=_acdd .NewCT_CellStyle ();
-_begd .NameAttr =_d .String ("\u004e\u006f\u0072\u006d\u0061\u006c");_begd .XfIdAttr =0;_begd .BuiltinIdAttr =_d .Uint32 (0);_bgbgb .CellStyles .CellStyle =append (_bgbgb .CellStyles .CellStyle ,_begd );_bgbgb .CellStyles .CountAttr =_d .Uint32 (uint32 (len (_bgbgb .CellStyles .CellStyle )));
-_agbea :=_acdd .NewCT_Xf ();_agbea .NumFmtIdAttr =_d .Uint32 (0);_agbea .FontIdAttr =_d .Uint32 (0);_agbea .FillIdAttr =_d .Uint32 (0);_agbea .BorderIdAttr =_d .Uint32 (0);_bgbgb .CellStyleXfs .Xf =append (_bgbgb .CellStyleXfs .Xf ,_agbea );_bgbgb .CellStyleXfs .CountAttr =_d .Uint32 (uint32 (len (_bgbgb .CellStyleXfs .Xf )));
-_bgcba :=NewFills ();_bgbgb .Fills =_bgcba .X ();_bafa :=_bgcba .appendFill ().SetPatternFill ();_bafa .SetPattern (_acdd .ST_PatternTypeNone );_bafa =_bgcba .appendFill ().SetPatternFill ();_bafa .SetPattern (_acdd .ST_PatternTypeGray125 );_bgbgb .Fonts =_acdd .NewCT_Fonts ();
-_bgbgb .Borders =_acdd .NewCT_Borders ();_fdcgf :=StyleSheet {wb ,_bgbgb };_fdcgf .appendBorder ().InitializeDefaults ();_ebaea :=_fdcgf .appendFont ();_ebaea .SetName ("\u0043a\u006c\u0069\u0062\u0072\u0069");_ebaea .SetSize (11);_gcbb :=_acdd .NewCT_Xf ();
-*_gcbb =*_agbea ;_gcbb .XfIdAttr =_d .Uint32 (0);_bgbgb .CellXfs .Xf =append (_bgbgb .CellXfs .Xf ,_gcbb );_bgbgb .CellXfs .CountAttr =_d .Uint32 (uint32 (len (_bgbgb .CellXfs .Xf )));return _fdcgf ;};
-
-// SetHidden marks the defined name as hidden.
-func (_gfbg DefinedName )SetLocalSheetID (id uint32 ){_gfbg ._agdg .LocalSheetIdAttr =_d .Uint32 (id )};
-
-// SetDateWithStyle sets a date with the default date style applied.
-func (_cd Cell )SetDateWithStyle (d _ffe .Time ){_cd .SetDate (d );for _ ,_gba :=range _cd ._eg .StyleSheet .CellStyles (){if _gba .HasNumberFormat ()&&_gba .NumberFormat ()==uint32 (StandardFormatDate ){_cd .SetStyle (_gba );return ;};};_beac :=_cd ._eg .StyleSheet .AddCellStyle ();
-_beac .SetNumberFormatStandard (StandardFormatDate );_cd .SetStyle (_beac );};func (_bgce Comparer )lessKeys (_baef ,_ged sortKey )bool {if _baef ._dac ||_ged ._dac {return !_baef ._dac &&_ged ._dac ;};if _bgce .Order ==SortOrderDescending {_baef ,_ged =_ged ,_baef ;
-};switch {case _baef ._fcf &&_ged ._fcf :return _baef ._cce < _ged ._cce ;case _baef ._fcf :return true ;case _ged ._fcf :return false ;};return _baef ._bfg < _ged ._bfg ;};
-
-// Index returns the index of the differential style.
-func (_aaab DifferentialStyle )Index ()uint32 {for _ffdge ,_daeg :=range _aaab ._acbf .Dxf {if _aaab ._afdg ==_daeg {return uint32 (_ffdge );};};return 0;};
-
-// Reference returns the region of cells that are merged.
-func (_aadg MergedCell )Reference ()string {return _aadg ._cgce .RefAttr };
-
-// Protection allows control over the workbook protections.
-func (_fbfgb *Workbook )Protection ()WorkbookProtection {if _fbfgb ._fbcaa .WorkbookProtection ==nil {_fbfgb ._fbcaa .WorkbookProtection =_acdd .NewCT_WorkbookProtection ();};return WorkbookProtection {_fbfgb ._fbcaa .WorkbookProtection };};
-
-// MoveTo repositions the anchor without changing the objects size.
-func (_cfgd TwoCellAnchor )MoveTo (col ,row int32 ){_bcbe :=_cfgd .TopLeft ();_eaffe :=_cfgd .BottomRight ();_ccge :=_eaffe .Col ()-_bcbe .Col ();_edde :=_eaffe .Row ()-_bcbe .Row ();_bcbe .SetCol (col );_bcbe .SetRow (row );_eaffe .SetCol (col +_ccge );
-_eaffe .SetRow (row +_edde );};
-
-// AddCommentWithStyle adds a new comment styled in a default way
-func (_fbgc Comments )AddCommentWithStyle (cellRef string ,author string ,comment string )error {_bbb :=_fbgc .AddComment (cellRef ,author );_dae :=_bbb .AddRun ();_dae .SetBold (true );_dae .SetSize (10);_dae .SetColor (_db .Black );_dae .SetFont ("\u0043a\u006c\u0069\u0062\u0072\u0069");
-_dae .SetText (author +"\u003a");_dae =_bbb .AddRun ();_dae .SetSize (10);_dae .SetFont ("\u0043a\u006c\u0069\u0062\u0072\u0069");_dae .SetColor (_db .Black );_dae .SetText ("\u000d\u000a"+comment +"\u000d\u000a");_cdea ,_ddag :=_bdd .ParseCellReference (cellRef );
-if _ddag !=nil {return _ddag ;};_fbgc ._bde ._aacf [0].Shape =append (_fbgc ._bde ._aacf [0].Shape ,_ga .NewCommentShape (int64 (_cdea .ColumnIdx ),int64 (_cdea .RowIdx -1)));return nil ;};
-
-// SetName sets the column name. Excel requires column names to be unique
-// within a table.
-func (_badg TableColumn )SetName (name string ){_badg ._cedaf .NameAttr =name };
-
-// CellReference returns the cell reference within a sheet that a comment refers
-// to (e.g. "A1")
-func (_aefb Comment )CellReference ()string {return _aefb ._gffa .RefAttr };
-
-// X returns the inner wrapped XML type.
-func (_efadc IconScale )X ()*_acdd .CT_IconSet {return _efadc ._fccdg };
-
-// AbsoluteAnchor has a fixed top-left corner in distance units as well as a
-// fixed height/width.
-type AbsoluteAnchor struct{_aebg *_fcg .CT_AbsoluteAnchor };
-
-// SetVerticalAlignment sets the vertical alignment of a cell style.
-func (_fea CellStyle )SetVerticalAlignment (a _acdd .ST_VerticalAlignment ){if _fea ._ccae .Alignment ==nil {_fea ._ccae .Alignment =_acdd .NewCT_CellAlignment ();};_fea ._ccae .ApplyAlignmentAttr =_d .Bool (true );_fea ._ccae .Alignment .VerticalAttr =a ;
-};
+// SetTotalsRow toggles the table's totals row. When enabled, Excel reserves
+// the last row of the table reference for totals and shrinks the AutoFilter
+// to exclude that row.
+func (_afbdc Table )SetTotalsRow (show bool ){var _gdfee uint32 ;if show {_gdfee =1;};_afbdc ._cdda .TotalsRowCountAttr =_b .Uint32 (_gdfee );_afbdc ._cdda .TotalsRowShownAttr =_b .Bool (show );_afbdc .syncAutoFilter ();};
 
 // PageSetup returns the print page setup for the sheet. The underlying
 // element is created on first write; reading alone does not modify the sheet.
-func (_bbef *Sheet )PageSetup ()PageSetup {return PageSetup {_bbef ._edcg }};
+func (_ebae *Sheet )PageSetup ()PageSetup {return PageSetup {_ebae ._bcgg }};
 
-// SetHorizontalAlignment sets the horizontal alignment of a cell style.
-func (_ddae CellStyle )SetHorizontalAlignment (a _acdd .ST_HorizontalAlignment ){if _ddae ._ccae .Alignment ==nil {_ddae ._ccae .Alignment =_acdd .NewCT_CellAlignment ();};_ddae ._ccae .Alignment .HorizontalAttr =a ;_ddae ._ccae .ApplyAlignmentAttr =_d .Bool (true );
+// ClearStyle removes any style applied to the table.
+func (_gfef Table )ClearStyle (){_gfef ._cdda .TableStyleInfo =nil };func (_fccee *Sheet )readCell (_bgdcca string )Cell {if _cgacd ,_ccda :=_ce .ParseCellReference (_bgdcca );_ccda ==nil {if _aeaf ,_dacg :=_fccee .existingCell (_cgacd );_dacg {return _aeaf ;
+};};return Cell {_fccee ._gdgee ,_fccee ,nil ,_bb .NewCT_Cell ()};};
+
+// NewSharedStrings constructs a new Shared Strings table.
+func NewSharedStrings ()SharedStrings {return SharedStrings {_aced :_bb .NewSst (),_cgeb :make (map[string ]int )};};
+
+// Tables returns a slice of all defined tables in the workbook.
+func (_degg *Workbook )Tables ()[]Table {if _degg ._ddffc ==nil {return nil ;};_acbaa :=[]Table {};for _ ,_aabdb :=range _degg ._ddffc {_acbaa =append (_acbaa ,Table {_aabdb });};return _acbaa ;};func (_eeee *rowIndex )lookup (_afde []*_bb .CT_Row ,_cgea uint32 )(*_bb .CT_Row ,bool ){_eeee .ensure (_afde );
+defer _eeee ._eagb .RUnlock ();return _eeee .seq (_afde ).first (_cgea );};
+
+// LockSelectLockedCells controls whether selecting locked cells is locked.
+func (_fdaa SheetProtection )LockSelectLockedCells (b bool ){_ecg (&_fdaa ._ddfdd .SelectLockedCellsAttr ,b ,false );};
+
+// Table looks up a table by its display name (preferred) or internal name.
+// The second return is true when a match is found.
+func (_gfgf *Workbook )Table (name string )(Table ,bool ){for _ ,_aegbd :=range _gfgf ._ddffc {if _aegbd .DisplayNameAttr ==name {return Table {_aegbd },true ;};};for _ ,_dceca :=range _gfgf ._ddffc {if _dceca .NameAttr !=nil &&*_dceca .NameAttr ==name {return Table {_dceca },true ;
+};};return Table {},false ;};
+
+// X returns the inner wrapped XML type.
+func (_gbgc SheetProtection )X ()*_bb .CT_SheetProtection {return _gbgc ._ddfdd };
+
+// SetBorder applies a border to a cell style avoiding redundancy. The function checks if the given border
+// already exists in the saved borders. If found, the existing border is reused; otherwise,
+// the new border is added to the saved borders collection. The border is then applied to the cell style,
+// affecting all styles that reference it by index.
+func (_bad CellStyle )SetBorder (b Border ){_ada :=b ._acb .Border ;for _ ,_ddbf :=range _ada {if _fc .DeepEqual (_ddbf ,b ._dfbf ){b ._dfbf =_ddbf ;_bad ._ddae .BorderIdAttr =_b .Uint32 (b .Index ());_bad ._ddae .ApplyBorderAttr =_b .Bool (true );return ;
+};};b ._acb .Border =append (b ._acb .Border ,b ._dfbf );b ._acb .CountAttr =_b .Uint32 (uint32 (len (b ._acb .Border )));_bad ._ddae .BorderIdAttr =_b .Uint32 (b .Index ());_bad ._ddae .ApplyBorderAttr =_b .Bool (true );};func _febd (_bdedd ,_fbga any )error {_edfcb ,_adfd :=_bd .Marshal (_bdedd );
+if _adfd !=nil {return _gc .Errorf ("\u0065\u0072r\u006f\u0072\u0020\u006da\u0072\u0073h\u0061\u006c\u0069\u006e\u0067\u0020\u0025\u0054 \u0066\u006f\u0072\u0020\u0064\u0065\u0065\u0070\u0020\u0063\u006f\u0070y\u003a\u0020\u0025\u0076",_bdedd ,_adfd );
+};if _fddg :=_bd .Unmarshal (_edfcb ,_fbga );_fddg !=nil {return _gc .Errorf ("\u0065\u0072\u0072\u006f\u0072\u0020\u0075\u006e\u006d\u0061\u0072\u0073\u0068a\u006c\u0069\u006e\u0067\u0020\u0025T\u0020\u0066\u006f\u0072\u0020\u0064\u0065\u0065\u0070\u0020\u0063\u006f\u0070y\u003a\u0020\u0025\u0076",_fbga ,_fddg );
+};return nil ;};
+
+// Type returns the type of anchor
+func (_gcc AbsoluteAnchor )Type ()AnchorType {return AnchorTypeAbsolute };
+
+// X returns the inner wrapped XML type.
+func (_efa CellMarker )X ()*_gce .CT_Marker {return _efa ._bbdd };
+
+// ExtractText returns text from the sheet as a SheetText object.
+func (_acgg *Sheet )ExtractText ()*SheetText {_cfb :=[]CellText {};for _ ,_effgf :=range _acgg .Rows (){for _ ,_faec :=range _effgf .ExistingCells (){if !_faec .IsEmpty (){if _eeff :=_faec .GetFormattedValue ();_eeff !=""{_cfb =append (_cfb ,CellText {Text :_eeff ,Cell :_faec });
+};};};};return &SheetText {Cells :_cfb };};
+
+// AddString adds a string to the shared string cache.
+func (_fdff SharedStrings )AddString (v string )int {if _ecee ,_ecagc :=_fdff ._cgeb [v ];_ecagc {return _ecee ;};_cbfc :=_bb .NewCT_Rst ();_cbfc .T =_b .String (v );_fdff ._aced .Si =append (_fdff ._aced .Si ,_cbfc );_gdebd :=len (_fdff ._aced .Si )-1;
+_fdff ._cgeb [v ]=_gdebd ;_fdff ._aced .CountAttr =_b .Uint32 (uint32 (len (_fdff ._aced .Si )));_fdff ._aced .UniqueCountAttr =_fdff ._aced .CountAttr ;return _gdebd ;};func _dfgg (_ebde *string )string {if _ebde ==nil {return "";};return *_ebde ;};
+
+// Themes returns the array of workbook dml.Theme.
+func (_gfbba *Workbook )Themes ()[]*_gcf .Theme {return _gfbba ._cead };func (_fdgf *evalContext )groupCached (_cbgb sharedAnchor ,_defe _ce .CellReference ,_aacf _fbg .Evaluator ,_efg bool )bool {if !_cbgb ._edcc {return false ;};_ccef :=*_cbgb ._fcbf .F .SiAttr ;
+_bgbe ,_fgde :=max (_cbgb ._efbf .ColumnIdx ,_cbgb ._abc ),max (_cbgb ._efbf .RowIdx ,_cbgb ._gdad );_gfdf :=func (_facd ,_gcbf uint32 )bool {_eceg :=_fdgf .cellKey (_facd ,_gcbf );if _ ,_ffga :=_fdgf ._febb .filled (_fdgf .groupKey (_ccef ),_eceg );_ffga {return true ;
+};_ ,_bdgb :=_aacf .GetFromCache (_eceg );return _bdgb ;};_face ,_ggb :=_defe .ColumnIdx ,_defe .RowIdx ;switch {case _efg &&_face > _bgbe :_face --;case _efg :_face ,_ggb =_cbgb ._aabd .ColumnIdx ,_ggb -1;case _face < _cbgb ._aabd .ColumnIdx :_face ++;
+default:_face ,_ggb =_bgbe ,_ggb +1;};if _ggb < _fgde ||_ggb > _cbgb ._aabd .RowIdx {return true ;};if _beef ,_gec :=_fdgf ._acff .existingCell (_ce .CellReference {ColumnIdx :_face ,RowIdx :_ggb ,Column :_ce .IndexToColumn (_face )});_gec &&(_beef ._bde ==_cbgb ._fcbf ||_ebe (_beef ._bde ,_ccef )){return _gfdf (_face ,_ggb );
+};if !_efg {return false ;};for _bbgg :=range _fdgf ._acff .rowsBetweenDesc (_fgde ,_defe .RowIdx ){_ebg ,_defg :=false ,uint32 (0);for _ ,_cfc :=range _bbgg .ExistingCells (){if _cfc ._bde !=_cbgb ._fcbf &&!_ebe (_cfc ._bde ,_ccef ){continue ;};_ddab ,_fbeb :=_ce .ParseCellReference (_cfc .Reference ());
+if _fbeb !=nil ||_ddab .ColumnIdx < _bgbe ||_ddab .ColumnIdx > _cbgb ._aabd .ColumnIdx ||_ddab .RowIdx ==_defe .RowIdx &&_ddab .ColumnIdx >=_defe .ColumnIdx {continue ;};if !_ebg ||_ddab .ColumnIdx > _defg {_ebg ,_defg =true ,_ddab .ColumnIdx ;};};if _ebg {return _gfdf (_defg ,_bbgg .RowNumber ());
+};};return true ;};
+
+// ShowInputMessage reports whether the input prompt is shown.
+func (_cgeg DataValidation )ShowInputMessage ()bool {return _cgeg ._dgba .ShowInputMessageAttr !=nil &&*_cgeg ._dgba .ShowInputMessageAttr ;};
+
+// GroupRows groups rows from through to (1-based, inclusive) one outline level
+// deeper, nesting inside existing groups. As in Excel, the detail rows carry
+// the level and are hidden when collapsed, and the summary row (after the
+// group when SummaryBelow is true, before it otherwise) is flagged collapsed.
+// Missing rows are created empty, so AddRow continues after them. Ranges past
+// Excel's last row, and groups deeper than MaxOutlineLevel, return an error
+// and leave the sheet unchanged.
+func (_egfa *Sheet )GroupRows (from ,to uint32 ,collapsed bool )error {if from ==0||from > to ||to > _cbadd {return _gc .Errorf ("\u0069\u006e\u0076al\u0069\u0064\u0020\u0072\u006f\u0077\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025\u0064\u002d\u0025\u0064",from ,to );
+};_gabc :=uint32 (0);if collapsed {if _egfa .SummaryBelow (){if to < _cbadd {_gabc =to +1;};}else if from > 1{_gabc =from -1;};};if _egfa ._bcgg .SheetData ==nil {_egfa ._bcgg .SheetData =_bb .NewCT_SheetData ();};_ccbg ,_ffee :=_egfa .rowIndex ().inOrder (_egfa ._bcgg .SheetData .Row );
+if !_ffee &&!_aacg (_ccbg ){_gccdb (_ccbg );};_dffb :=uint32 (0);for _ ,_bccec :=range _ddgg (_ccbg ,from ,to ){_ecgfa :=_cggfc (_bccec );if _ecgfa !=_dffb &&_bccec .OutlineLevelAttr !=nil &&*_bccec .OutlineLevelAttr >=MaxOutlineLevel {return ErrOutlineLevelExceeded ;
+};_dffb =_ecgfa ;};if !_ffee {copy (_egfa ._bcgg .SheetData .Row ,_ccbg );_ccbg =_egfa ._bcgg .SheetData .Row ;_egfa .recordSorted (_ccbg );};_eedf :=_bfdda (_ccbg ,from ,to ,_gabc );var _eaad []*_bb .CT_Row ;_dcecd :=func (_ffea uint32 )*_bb .CT_Row {if _ebdg ,_dgeb :=_eedf [_ffea ];
+_dgeb {return _ebdg ;};_gbbbg :=_bb .NewCT_Row ();_gbbbg .RAttr =_b .Uint32 (_ffea );_eaad =append (_eaad ,_gbbbg );_eedf [_ffea ]=_gbbbg ;return _gbbbg ;};_ggbf :=uint8 (0);for _ddfg :=from ;_ddfg <=to ;_ddfg ++{_cgef :=_dcecd (_ddfg );_ffgbe :=uint8 (1);
+if _cgef .OutlineLevelAttr !=nil {_ffgbe =*_cgef .OutlineLevelAttr +1;};_cgef .OutlineLevelAttr =_b .Uint8 (_ffgbe );if _ffgbe > _ggbf {_ggbf =_ffgbe ;};if collapsed {_cgef .HiddenAttr =_b .Bool (true );};};if _gabc !=0{_dcecd (_gabc ).CollapsedAttr =_b .Bool (true );
+};if len (_eaad )> 0{_gccdb (_eaad );_egfa .insertSortedRows (_ccbg ,_eaad );};_egfa .raiseOutlineLevel (_gede ,_ggbf );return nil ;};func _dda (_gbf _gg .Time )_gg .Time {_gbf =_gbf .Local ();return _gg .Date (_gbf .Year (),_gbf .Month (),_gbf .Day (),_gbf .Hour (),_gbf .Minute (),_gbf .Second (),_gbf .Nanosecond (),_gg .UTC );
 };
 
-// VerticalAlignment returns the run's vertical alignment, baseline when unset.
-func (_bfeb RichTextRun )VerticalAlignment ()_fdf .ST_VerticalAlignRun {_adaa :=_bfeb .findChoice (func (_dfbd *_acdd .CT_RPrEltChoice )bool {return _dfbd .VertAlign !=nil });if _adaa ==nil ||_adaa .VertAlign .ValAttr ==_fdf .ST_VerticalAlignRunUnset {return _fdf .ST_VerticalAlignRunBaseline ;
-};return _adaa .VertAlign .ValAttr ;};func NewFills ()Fills {return Fills {_acdd .NewCT_Fills ()}};
+// IsFormatRowsLocked reports whether formatting rows is locked (default true).
+func (_bgca SheetProtection )IsFormatRowsLocked ()bool {return _gf (_bgca ._ddfdd .FormatRowsAttr ,true )};
 
-// SetPasswordHash stores a precomputed legacy 16-bit hash, replacing any
-// salted hash.
-func (_gcca SheetProtection )SetPasswordHash (pwHash string ){_gcca ._bfff .AlgorithmNameAttr =nil ;_gcca ._bfff .HashValueAttr =nil ;_gcca ._bfff .SaltValueAttr =nil ;_gcca ._bfff .SpinCountAttr =nil ;_gcca ._bfff .PasswordAttr =_d .String (pwHash );};
-func (_fbcb Table )autoFilterRange ()string {_ccfec :=_fbcb ._dbfa .RefAttr ;if _fbcb ._dbfa .TotalsRowCountAttr ==nil ||*_fbcb ._dbfa .TotalsRowCountAttr ==0{return _ccfec ;};_ggdb :=*_fbcb ._dbfa .TotalsRowCountAttr ;_gbaeb ,_bcfaf ,_dfgaf :=_bdd .ParseRangeReference (_ccfec );
-if _dfgaf !=nil ||_bcfaf .RowIdx <=_gbaeb .RowIdx +_ggdb {return _ccfec ;};_bcfaf .RowIdx -=_ggdb ;return _df .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_bdd .IndexToColumn (_gbaeb .ColumnIdx ),_gbaeb .RowIdx ,_bdd .IndexToColumn (_bcfaf .ColumnIdx ),_bcfaf .RowIdx );
+// X returns the inner wrapped XML type.
+func (_baae DifferentialStyle )X ()*_bb .CT_Dxf {return _baae ._ffeg };type span struct{_ebebc ,_egdd int64 ;_bgg ,_bfeg bool ;};
+
+// MakeComments constructs a new Comments wrapper.
+func MakeComments (w *Workbook ,x *_bb .Comments )Comments {return Comments {_fef :w ,_bddg :x }};func (_aacfe *rowIndex )rebuild (_cdde []*_bb .CT_Row ){_gdca (_cdde );_aacfe ._afdbd ,_aacfe ._gcgbc =_aacg (_cdde ),nil ;if !_aacfe ._afdbd {_adcee :=make ([]int32 ,len (_cdde ));
+for _gaba :=range _adcee {_adcee [_gaba ]=int32 (_gaba );};_fb .SliceStable (_adcee ,func (_dbfb ,_accgcg int )bool {return _cggfc (_cdde [_adcee [_dbfb ]])< _cggfc (_cdde [_adcee [_accgcg ]])});_aacfe ._gcgbc =_adcee ;};_aacfe .record (_cdde );_aacfe ._dccc =true ;
 };
 
-// SetRowOffset sets the row offset of the two cell anchor
-func (_dcfcd TwoCellAnchor )SetRowOffset (m _acd .Distance ){_agcae :=m -_dcfcd .TopLeft ().RowOffset ();_dcfcd .TopLeft ().SetRowOffset (m );_dcfcd .BottomRight ().SetRowOffset (_dcfcd .BottomRight ().RowOffset ()+_agcae );};
+// ShowErrorMessage reports whether the error alert is shown.
+func (_cbac DataValidation )ShowErrorMessage ()bool {return _cbac ._dgba .ShowErrorMessageAttr !=nil &&*_cbac ._dgba .ShowErrorMessageAttr ;};
 
-// SetRange sets the cell or range of cells that the validation should apply to.
-// It can be a single cell (e.g. "A1") or a range of cells (e.g. "A1:B5")
-func (_bafe DataValidation )SetRange (cellRange string ){_bafe ._fagcf .SqrefAttr =_acdd .ST_Sqref {cellRange };};var _gcbad *_ac .Regexp =_ac .MustCompile ("\u005e(\u005ba\u002d\u007a\u005d\u002b\u0029(\u005b\u0030-\u0039\u005d\u002b\u0029\u0024");
+// RemoveDefinedName removes an existing defined name.
+func (_gggb *Workbook )RemoveDefinedName (dn DefinedName )error {if dn .X ()==nil {return _bg .New ("\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0072\u0065\u006d\u006f\u0076\u0065\u0020\u006e\u0069l\u0020\u0044\u0065\u0066\u0069\u006e\u0065d\u004e\u0061\u006d\u0065");
+};if _gggb ._cddfa .DefinedNames ==nil {return _bg .New ("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");};for _dgfgf ,_bfde :=range _gggb ._cddfa .DefinedNames .DefinedName {if _bfde ==dn .X (){copy (_gggb ._cddfa .DefinedNames .DefinedName [_dgfgf :],_gggb ._cddfa .DefinedNames .DefinedName [_dgfgf +1:]);
+_gggb ._cddfa .DefinedNames .DefinedName [len (_gggb ._cddfa .DefinedNames .DefinedName )-1]=nil ;_gggb ._cddfa .DefinedNames .DefinedName =_gggb ._cddfa .DefinedNames .DefinedName [:len (_gggb ._cddfa .DefinedNames .DefinedName )-1];if len (_gggb ._cddfa .DefinedNames .DefinedName )==0{_gggb ._cddfa .DefinedNames =nil ;
+};return nil ;};};return _bg .New ("\u0064\u0065\u0066\u0069ne\u0064\u0020\u006e\u0061\u006d\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");};
 
-// SetHidden marks the defined name as hidden.
-func (_cag DefinedName )SetHidden (b bool ){_cag ._agdg .HiddenAttr =_d .Bool (b )};
+// LockFormatRows controls whether formatting rows is locked.
+func (_adad SheetProtection )LockFormatRows (b bool ){_ecg (&_adad ._ddfdd .FormatRowsAttr ,b ,true )};
+
+// Text returns text from the workbook as one string separated with line breaks.
+func (_egae *WorkbookText )Text ()string {_edfc :=_ff .NewBuffer ([]byte {});for _ ,_agafc :=range _egae .Sheets {_edfc .WriteString (_agafc .Text ());};return _edfc .String ();};
+
+// AddColPageBreak adds a manual page break to the left of the given 1-based column.
+func (_aaeg *Sheet )AddColPageBreak (col uint32 ){if col < 2{return ;};if _aaeg ._bcgg .ColBreaks ==nil {_aaeg ._bcgg .ColBreaks =_bb .NewCT_PageBreak ();};_ggdc (_aaeg ._bcgg .ColBreaks ,col -1,_egfb );};
+
+// RecalculateFormulas re-computes any computed formula values that are stored
+// in the sheet. As unioffice formula support is still new and not all functins are
+// supported, if formula execution fails either due to a parse error or missing
+// function, or erorr in the result (even if expected) the cached value will be
+// left empty allowing Excel to recompute it on load.
+func (_eafef *Workbook )RecalculateFormulas (){_eeefd :=!_eafef .arrayFormulas ();for _ ,_afcdf :=range _eafef .Sheets (){_afcdf .recalculate (_eeefd );};};
+
+// PrintOptions returns the print options for the sheet. The underlying
+// element is created on first write; reading alone does not modify the sheet.
+func (_bfaeaf *Sheet )PrintOptions ()PrintOptions {return PrintOptions {_bfaeaf ._bcgg }};func (_ccff Cell )sortKey ()sortKey {if _ccff .isSortBlank (){return sortKey {_gbc :true };};if _ecd ,_caf :=_ccff .getRawSortValue ();_caf {_edag ,_ :=_bc .ParseFloat (_ecd ,64);
+return sortKey {_ceg :true ,_aed :_edag };};return sortKey {_bffb :_ccff .GetFormattedValue ()};};
+
+// ExtractText returns text from the workbook as a WorkbookText object.
+func (_dgbb *Workbook )ExtractText ()*WorkbookText {_bgdb :=[]*SheetText {};for _ ,_ggec :=range _dgbb .Sheets (){_bgdb =append (_bgdb ,&SheetText {Cells :_ggec .ExtractText ().Cells });};return &WorkbookText {Sheets :_bgdb };};
+
+// Table is a "Format as Table" range on a sheet. It binds a cell range to a
+// named, styled OOXML table — the source-of-truth for banding (alternating row
+// colors) that persists through sorting and filtering.
+type Table struct{_cdda *_bb .Table };func (_fee Border )SetRight (style _bb .ST_BorderStyle ,c _de .Color ){if _fee ._dfbf .Right ==nil {_fee ._dfbf .Right =_bb .NewCT_BorderPr ();};_fee ._dfbf .Right .Color =_bb .NewCT_Color ();_fee ._dfbf .Right .Color .RgbAttr =c .AsRGBAString ();
+_fee ._dfbf .Right .StyleAttr =style ;};
+
+// SetWrapped configures the cell to wrap text.
+func (_fbgg CellStyle )SetWrapped (b bool ){if _fbgg ._ddae .Alignment ==nil {_fbgg ._ddae .Alignment =_bb .NewCT_CellAlignment ();};if !b {_fbgg ._ddae .Alignment .WrapTextAttr =nil ;}else {_fbgg ._ddae .Alignment .WrapTextAttr =_b .Bool (true );_fbgg ._ddae .ApplyAlignmentAttr =_b .Bool (true );
+};};
+
+// PasswordHash returns the legacy 16-bit workbook password hash, or "" when
+// the workbook has no password or uses the salted form.
+func (_cbfef WorkbookProtection )PasswordHash ()string {return _facb (_cbfef ._afadf .WorkbookPasswordAttr );};func (_agad *Sheet )raiseOutlineLevel (_dagf outlineAxis ,_gbba uint8 ){if _gbba <=_agad .storedOutlineLevel (_dagf ){return ;};if _faabc ,_ccffb :=_agad .outlineFormatPr ();
+_ccffb {*_baaed (_faabc ,_dagf )=_b .Uint8 (_gbba );};};func (_ebbe *evalContext )NamedRange (ref string )_fbg .Reference {for _ ,_gagf :=range _ebbe ._acff ._gdgee .DefinedNames (){if _gagf .Name ()==ref {return _fbg .MakeRangeReference (_gagf .Content ());
+};};for _ ,_ade :=range _ebbe ._acff ._gdgee .Tables (){if _ade .Name ()==ref {return _fbg .MakeRangeReference (_gc .Sprintf ("\u0025\u0073\u0021%\u0073",_ebbe ._acff .Name (),_ade .Reference ()));};};return _fbg .ReferenceInvalid ;};
+
+// SetFooter sets the page footer from left/center/right sections.
+func (_ddfb HeaderFooter )SetFooter (left ,center ,right string ){if _cfebe :=_dcef (left ,center ,right );_cfebe !=nil {_ddfb .ensure ().OddFooter =_cfebe ;}else if _ddfb ._febfd .HeaderFooter !=nil {_ddfb ._febfd .HeaderFooter .OddFooter =nil ;};};
+
+// GetLocked returns true if the cell is locked.
+func (_cafeb *evalContext )GetLocked (cellRef string )bool {return _cafeb ._acff .readCell (cellRef ).getLocked ();};
+
+// SetLegacyPassword stores the 16-bit hash of pw understood by Excel 2007,
+// replacing any salted hash.
+func (_ebgaf WorkbookProtection )SetLegacyPassword (pw string ){_ebgaf .SetPasswordHash (PasswordHash (pw ));};
+
+// RowPageBreaks returns the 1-based rows above which manual page breaks are set.
+func (_efed *Sheet )RowPageBreaks ()[]uint32 {return _aabbc (_efed ._bcgg .RowBreaks )};
+
+// X returns the inner wrapped XML type.
+func (_cbag SheetView )X ()*_bb .CT_SheetView {return _cbag ._gedbg };
+
+// SetShowColumnStripes toggles alternating column banding.
+func (_dcac Table )SetShowColumnStripes (show bool ){_dcac .ensureStyleInfo ().ShowColumnStripesAttr =_b .Bool (show );};var ErrOutlineLevelExceeded =_bg .New ("\u006f\u0075\u0074\u006ci\u006e\u0065\u0020\u006c\u0065\u0076\u0065\u006c\u0020\u0077o\u0075l\u0064\u0020\u0065\u0078\u0063\u0065\u0065d\u0020\u0037");
+
+
+// AddRun adds a new run of text to the cell.
+func (_agdg RichText )AddRun ()RichTextRun {_aca :=_bb .NewCT_RElt ();_agdg ._dgace .R =append (_agdg ._dgace .R ,_aca );return RichTextRun {_aca };};
+
+// ClearPageSetup removes any print page setup from the sheet.
+func (_gdgc *Sheet )ClearPageSetup (){_gdgc ._bcgg .PageSetup =nil ;if _gdgc ._bcgg .SheetPr !=nil &&_gdgc ._bcgg .SheetPr .PageSetUpPr !=nil {_gdgc ._bcgg .SheetPr .PageSetUpPr .FitToPageAttr =nil ;};};func _fcfd (_fgdb *_bb .CT_Cell )string {if _fgdb .F !=nil &&_fgdb .F .RefAttr !=nil {return *_fgdb .F .RefAttr ;
+};return "";};func (_ecbag *Workbook )onNewRelationship (_eeafd *_fcb .DecodeMap ,_gdea ,_gcdegg string ,_ceeec []*_fa .File ,_cadc *_fce .Relationship ,_cdcba _fcb .Target )error {_acdad :=_b .DocTypeSpreadsheet ;switch _gcdegg {case _b .OfficeDocumentType :_ecbag ._cddfa =_bb .NewWorkbook ();
+_ecbag ._adcfa =_a .Dir (_gdea );_eeafd .AddTarget (_gdea ,_ecbag ._cddfa ,_gcdegg ,0);_ecbag ._cbebf =_cc .NewRelationships ();_eeafd .AddTarget (_fcb .RelationsPathFor (_gdea ),_ecbag ._cbebf .X (),_gcdegg ,0);_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,0);
+case _b .CorePropertiesType ,_b .CorePropertiesAltType :_eeafd .AddTarget (_gdea ,_ecbag .CoreProperties .X (),_b .CorePropertiesType ,0);_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_b .CorePropertiesType ,0);case _b .CustomPropertiesType :_eeafd .AddTarget (_gdea ,_ecbag .CustomProperties .X (),_gcdegg ,0);
+_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,0);case _b .ExtendedPropertiesType :_eeafd .AddTarget (_gdea ,_ecbag .AppProperties .X (),_gcdegg ,0);_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,0);case _b .WorksheetType :_bgag :=_bb .NewWorksheet ();
+_gdfc ,_aebcc :=_bdbg .StringToNumbers (_gdea );if !_aebcc {_gdfc =len (_ecbag ._fcab );};_ddba :=_cc .NewRelationships ();_bbdfa :=-1;if _ecbag ._cddfa .Sheets !=nil {_ecbag .padSheetSlots ();for _cafde ,_adgag :=range _ecbag ._cddfa .Sheets .Sheet {if _adgag .IdAttr ==_cadc .IdAttr {_bbdfa =_cafde ;
+break ;};};if _bbdfa < 0{return nil ;};_ecbag ._fcab [_bbdfa ]=_bgag ;_ecbag ._fbdgc [_bbdfa ]=_ddba ;}else {_bbdfa =len (_ecbag ._fcab );_ecbag ._fcab =append (_ecbag ._fcab ,_bgag );_ecbag ._fbdgc =append (_ecbag ._fbdgc ,_ddba );_ecbag ._dgage =append (_ecbag ._dgage ,nil );
+};_eeafd .AddTarget (_gdea ,_bgag ,_gcdegg ,uint32 (_gdfc ));_eeafd .AddTarget (_fcb .RelationsPathFor (_gdea ),_ddba .X (),_gcdegg ,uint32 (_bbdfa ));_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,_gdfc );case _b .StylesType :_ecbag .StyleSheet =NewStyleSheet (_ecbag );
+_eeafd .AddTarget (_gdea ,_ecbag .StyleSheet .X (),_gcdegg ,0);_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,0);case _b .ThemeType :_dfff :=_gcf .NewTheme ();_ecbag ._cead =append (_ecbag ._cead ,_dfff );_eeafd .AddTarget (_gdea ,_dfff ,_gcdegg ,0);
+_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,len (_ecbag ._cead ));case _b .SharedStringsType :_ecbag .SharedStrings =NewSharedStrings ();_eeafd .AddTarget (_gdea ,_ecbag .SharedStrings .X (),_gcdegg ,0);_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,0);
+case _b .ThumbnailType :for _bdedg ,_ffbg :=range _ceeec {if _ffbg ==nil {continue ;};if _ffbg .Name ==_gdea {_aabcb ,_geecc :=_ffbg .Open ();if _geecc !=nil {return _gc .Errorf ("e\u0072\u0072\u006f\u0072\u0020\u0072e\u0061\u0064\u0069\u006e\u0067\u0020\u0074\u0068\u0075m\u0062\u006e\u0061i\u006c:\u0020\u0025\u0073",_geecc );
+};_ecbag .Thumbnail ,_ ,_geecc =_g .Decode (_aabcb );_aabcb .Close ();if _geecc !=nil {return _gc .Errorf ("\u0065\u0072\u0072\u006fr\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020t\u0068u\u006d\u0062\u006e\u0061\u0069\u006c\u003a \u0025\u0073",_geecc );
+};_ceeec [_bdedg ]=nil ;};};case _b .ImageType :if _cadc .TargetModeAttr ==_fce .ST_TargetModeExternal {return nil ;};if _defce ,_accc :=_eeafd .TargetFor (_a .Clean (_gdea ));_accc {_cadc .TargetAttr =_bafcc (_cdcba ,_defce );return nil ;};_deegb :="";
+_dbcg :=false ;for _fgaaf ,_gbec :=range _ceeec {if _gbec ==nil {continue ;};if _gbec .Name ==_a .Clean (_gdea ){_dbcg =true ;_agdgc ,_ddcc :=_fcb .ExtractToDiskTmp (_gbec ,_ecbag .TmpPath );if _ddcc !=nil {return _ddcc ;};_dafgd ,_ddcc :=_cc .ImageFromStorage (_agdgc );
+if _ddcc !=nil {return _ddcc ;};_aadgg :=_ga .ToLower (_ga .TrimPrefix (_a .Ext (_gbec .Name ),"\u002e"));_eegca :=_cc .ImageContentType (_aadgg )==_cc .ImageContentType (_dafgd .Format );if _eegca {_dafgd .Format =_aadgg ;};_dbdfa :=_ga .ToLower (_dafgd .Format );
+_cgbcg :=_b .AbsoluteImageFilename (_acdad ,len (_ecbag .Images )+1,_dbdfa );_deegb =_bafcc (_cdcba ,_cgbcg );_dfage :=_cc .MakeImageRef (_dafgd ,&_ecbag .DocBase ,_ecbag ._cbebf );_dfage .SetTarget (_b .RelativeImageFilename (_acdad ,_b .DrawingType ,_gcdegg ,len (_ecbag .Images )+1,_dbdfa ));
+if _bead ,_efdd :=_ecbag .ContentTypes .TakeOverride (_gbec .Name );_efdd &&_eegca {_dfage .SetContentType (_bead );};_eeafd .RecordTarget (_gbec .Name ,_cgbcg );_ecbag .Images =append (_ecbag .Images ,_dfage );_ceeec [_fgaaf ]=nil ;};};if _dbcg {_cadc .TargetAttr =_deegb ;
+};case _b .DrawingType :_edbba :=_gce .NewWsDr ();_bcddf :=uint32 (len (_ecbag ._ecbgd ));_eeafd .AddTarget (_gdea ,_edbba ,_gcdegg ,_bcddf );_ecbag ._ecbgd =append (_ecbag ._ecbgd ,_edbba );_ecbag .ContentTypes .TakeOverride (_a .Clean (_gdea ));_bcbg :=_cc .NewRelationships ();
+_eeafd .AddTarget (_fcb .RelationsPathFor (_gdea ),_bcbg .X (),_gcdegg ,_bcddf );_ecbag ._eceaf =append (_ecbag ._eceaf ,_bcbg );_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,len (_ecbag ._ecbgd ));case _b .VMLDrawingType :_gdea =_a .Clean (_gdea );
+if _ddaeg :=_eeafd .IndexFor (_gdea );_ddaeg > 0{_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,_ddaeg );return nil ;};_bdabc :=_ea .NewContainer ();_cbecdc :=uint32 (len (_ecbag ._ggdgd ));_eeafd .AddTarget (_gdea ,_bdabc ,_gcdegg ,_cbecdc );
+_ecbag ._ggdgd =append (_ecbag ._ggdgd ,_bdabc );_aceaba :=_cc .NewRelationships ();_eeafd .AddTarget (_fcb .RelationsPathFor (_gdea ),_aceaba .X (),_gcdegg ,_cbecdc );_ecbag ._eaca =append (_ecbag ._eaca ,_aceaba );_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,len (_ecbag ._ggdgd ));
+_eeafd .RecordIndex (_gdea ,len (_ecbag ._ggdgd ));_ecbag .ContentTypes .TakeOverride (_gdea );case _b .CommentsType :if int (_cdcba .Index )>=len (_ecbag ._fcab )||_ecbag ._fcab [_cdcba .Index ]==nil {return nil ;};_ecbag ._dgage [_cdcba .Index ]=_bb .NewComments ();
+_eeafd .AddTarget (_gdea ,_ecbag ._dgage [_cdcba .Index ],_gcdegg ,_cdcba .Index );_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,int (_cdcba .Index )+1);case _b .ChartType :_gdea =_a .Clean (_gdea );if _agdb :=_eeafd .IndexFor (_gdea );
+_agdb > 0{_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,_agdb );return nil ;};_gddde :=_ccc .NewChartSpace ();_aaeaf :=uint32 (len (_ecbag ._eeab ));_eeafd .AddTarget (_gdea ,_gddde ,_gcdegg ,_aaeaf );_ecbag ._eeab =append (_ecbag ._eeab ,_gddde );
+_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,len (_ecbag ._eeab ));_eeafd .RecordIndex (_gdea ,len (_ecbag ._eeab ));_ecbag .ContentTypes .TakeOverride (_gdea );_fecd :=_cc .NewRelationships ();_eeafd .AddTarget (_fcb .RelationsPathFor (_gdea ),_fecd .X (),_gcdegg ,_aaeaf );
+_ecbag ._eebe =append (_ecbag ._eebe ,_fecd );if _ecbag ._cbegf ==nil {_ecbag ._cbegf =make (map[string ]*_ccc .ChartSpace );};_ecbag ._cbegf [_cadc .TargetAttr ]=_gddde ;case _b .TableType :_defdg :=_bb .NewTable ();_bbafb :=uint32 (len (_ecbag ._ddffc ));
+_eeafd .AddTarget (_gdea ,_defdg ,_gcdegg ,_bbafb );_ecbag ._ddffc =append (_ecbag ._ddffc ,_defdg );_cadc .TargetAttr =_b .RelativeFilename (_acdad ,_cdcba .Typ ,_gcdegg ,len (_ecbag ._ddffc ));case _efae :_decd :=_ga .TrimPrefix (_fcb .RelationsPathFor (_a .Clean (_gdea )),"\u002f");
+_fdef :=_cc .NewRelationships ();if _eeafd .AddTarget (_decd ,_fdef .X (),_gcdegg ,0){_ecbag ._bfad =append (_ecbag ._bfad ,partRels {_decd ,_fdef });};default:_gag .Log .Debug ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0072\u0065\u006c\u0061\u0074\u0069o\u006e\u0073\u0068\u0069\u0070\u0020\u0025\u0073\u0020\u0025\u0073",_gdea ,_gcdegg );
+};return nil ;};
+
+// Columns returns the table's columns in left-to-right order.
+func (_afab Table )Columns ()[]TableColumn {if _afab ._cdda .TableColumns ==nil {return nil ;};_ecfb :=make ([]TableColumn ,0,len (_afab ._cdda .TableColumns .TableColumn ));for _ ,_gbgff :=range _afab ._cdda .TableColumns .TableColumn {_ecfb =append (_ecfb ,TableColumn {_gbgff });
+};return _ecfb ;};func (_adfcc Sheet )validateSheetNames ()error {_febgd :=len ([]rune (_adfcc .Name ()));if _febgd > 31{return _gc .Errorf ("\u0073\u0068\u0065\u0065\u0074 \u006e\u0061\u006d\u0065\u0020\u0027\u0025\u0073\u0027\u0020\u0068\u0061\u0073 \u0025\u0064\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u002c\u0020\u006d\u0061\u0078\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0069\u0073\u0020\u00331",_adfcc .Name (),_febgd );
+};return nil ;};
+
+// LockSort controls whether sorting is locked.
+func (_efadd SheetProtection )LockSort (b bool ){_ecg (&_efadd ._ddfdd .SortAttr ,b ,true )};func _debf (_cda *_bb .CT_Cell )string {if _cda .RAttr !=nil {return *_cda .RAttr ;};return "";};
+
+// SetValue sets the first value to be used in the comparison.  For comparisons
+// that need only one value, this is the only value used.  For comparisons like
+// 'between' that require two values, SetValue2 must also be used.
+func (_ecbc DataValidationCompare )SetValue (v string ){_ecbc ._bddd .Formula1 =&v };type rowSeq struct{_edgfe []*_bb .CT_Row ;_fcadd []int32 ;};
+
+// GetSheet returns a sheet by name, or an error if a sheet by the given name
+// was not found.
+func (_dfbe *Workbook )GetSheet (name string )(Sheet ,error ){for _ ,_ccbcf :=range _dfbe .Sheets (){if _ccbcf .Name ()==name {return _ccbcf ,nil ;};};return Sheet {},ErrorNotFound ;};func (_fccd *groupProbe )Sheet (name string )_fbg .Context {if name ==_fccd ._acff .Name (){return _fccd ;
+};return _fbg .InvalidReferenceContext ;};var _ecgff =_b .RelativeFilename (_b .DocTypeSpreadsheet ,_b .OfficeDocumentType ,_b .SharedStringsType ,0);func (_dag Border )SetDiagonal (style _bb .ST_BorderStyle ,c _de .Color ,up ,down bool ){if _dag ._dfbf .Diagonal ==nil {_dag ._dfbf .Diagonal =_bb .NewCT_BorderPr ();
+};_dag ._dfbf .Diagonal .Color =_bb .NewCT_Color ();_dag ._dfbf .Diagonal .Color .RgbAttr =c .AsRGBAString ();_dag ._dfbf .Diagonal .StyleAttr =style ;if up {_dag ._dfbf .DiagonalUpAttr =_b .Bool (true );};if down {_dag ._dfbf .DiagonalDownAttr =_b .Bool (true );
+};};
+
+// SetCollapsed sets the collapsed flag. Excel expects it on the summary column
+// (the column after a collapsed group when SummaryRight is true, before it
+// otherwise), not on the hidden detail columns.
+func (_bgbd Column )SetCollapsed (collapsed bool ){_bgbd ._gegb .CollapsedAttr =_bdd (collapsed )};func (_feef *Sheet )refreshOutlineLevel (_bdbe outlineAxis ){_dffaa :=_feef ._bcgg .SheetFormatPr ;if _dffaa ==nil {return ;};_dfdf :=_feef .maxOutlineLevel (_bdbe );
+if _dfdf ==_feef .storedOutlineLevel (_bdbe ){return ;};if _dfdf ==0{*_baaed (_dffaa ,_bdbe )=nil ;return ;};*_baaed (_dffaa ,_bdbe )=_b .Uint8 (_dfdf );};const (DVCompareOpEqual =DVCompareOp (_bb .ST_DataValidationOperatorEqual );DVCompareOpBetween =DVCompareOp (_bb .ST_DataValidationOperatorBetween );
+DVCompareOpNotBetween =DVCompareOp (_bb .ST_DataValidationOperatorNotBetween );DVCompareOpNotEqual =DVCompareOp (_bb .ST_DataValidationOperatorNotEqual );DVCompareOpGreater =DVCompareOp (_bb .ST_DataValidationOperatorGreaterThan );DVCompareOpGreaterEqual =DVCompareOp (_bb .ST_DataValidationOperatorGreaterThanOrEqual );
+DVCompareOpLess =DVCompareOp (_bb .ST_DataValidationOperatorLessThan );DVCompareOpLessEqual =DVCompareOp (_bb .ST_DataValidationOperatorLessThanOrEqual ););
+
+// ClearPageMargins removes any print page margins from the sheet.
+func (_eagc *Sheet )ClearPageMargins (){_eagc ._bcgg .PageMargins =nil };func (_fdcfe *Workbook )removeExtraPart (_dgaea string ){_ccae :=_fdcfe ._adcfa ;if _ccae ==""{_ccae ="\u0078\u006c";};_cccgg :=map[string ]bool {};_gcba :=[]string {_dgaea };if _efgcbb ,_fgage :=_df .PathUnescape (_dgaea );
+_fgage ==nil &&_efgcbb !=_dgaea {_gcba =append (_gcba ,_efgcbb );};for _ ,_gcecf :=range _gcba {_ecaeg :=_fdcbb (_ccae ,_gcecf );_cccgg [_ga .ToLower (_ecaeg )]=true ;_cccgg [_ga .ToLower (_fcb .RelationsPathFor (_ecaeg ))]=true ;_fdcfe .ContentTypes .TakeOverride (_ecaeg );
+};_fgfaf :=_fdcfe .ExtraFiles [:0];for _ ,_bcaaa :=range _fdcfe .ExtraFiles {if !_cccgg [_ga .ToLower (_bcaaa .ZipPath )]{_fgfaf =append (_fgfaf ,_bcaaa );};};_fdcfe .ExtraFiles =_fgfaf ;};func _dcef (_egef ,_gaa ,_decaa string )*string {if _egef ==""&&_gaa ==""&&_decaa ==""{return nil ;
+};_ebd :=_ga .Builder {};if _egef !=""{_ebd .WriteString ("\u0026\u004c");_ebd .WriteString (_egef );};if _gaa !=""{_ebd .WriteString ("\u0026\u0043");_ebd .WriteString (_gaa );};if _decaa !=""{_ebd .WriteString ("\u0026\u0052");_ebd .WriteString (_decaa );
+};return _b .String (_ebd .String ());};func (_gfba Cell )removeUnusedHyperlinkRel (_dceg string ){for _ ,_debb :=range _gfba ._eab ._bcgg .Hyperlinks .Hyperlink {if _debb .IdAttr !=nil &&*_debb .IdAttr ==_dceg {return ;};};_bdegg ,_dcee :=_gfba .sheetRels ();
+if !_dcee {return ;};if _gbbg :=_bdegg .GetByRelId (_dceg );_gbbg .X ()!=nil &&_gbbg .Type ()==_b .HyperLinkType {_bdegg .Remove (_gbbg );};};
+
+// ColOffset returns the offset from the row cell.
+func (_bfe CellMarker )ColOffset ()_bdb .Distance {if _bfe ._bbdd .RowOff .ST_CoordinateUnqualified ==nil {return 0;};return _bdb .Distance (float64 (*_bfe ._bbdd .ColOff .ST_CoordinateUnqualified )*_bdb .EMU );};func _dbcdg (_fcfa string )(int64 ,bool ){_bgaf ,_gcg :=_bc .ParseUint (_fcfa ,10,32);
+return int64 (_bgaf ),_gcg ==nil ;};
+
+// SetNumber sets the cell type to number, and the value to the given number
+func (_agf Cell )SetNumber (v float64 ){_agf .clearValue ();if _aa .IsNaN (v )||_aa .IsInf (v ,0){_agf ._bde .TAttr =_bb .ST_CellTypeE ;_agf ._bde .V =_b .String ("\u0023\u004e\u0055M\u0021");return ;};_agf ._bde .TAttr =_bb .ST_CellTypeN ;_agf ._bde .V =_b .String (_bc .FormatFloat (v ,'f',-1,64));
+};func (_aaca HeaderFooter )syncDifferentOddEven (){_dcc :=_aaca ._febfd .HeaderFooter ;_aaca .SetDifferentOddEven (_dcc !=nil &&(_dcc .EvenHeader !=nil ||_dcc .EvenFooter !=nil ));};
+
+// X returns the inner wrapped XML type, which is nil until a setting is written.
+func (_adage PageSetup )X ()*_bb .CT_PageSetup {return _adage ._gbac .PageSetup };
+
+// PageOrder controls the order in which multi-page sheets are printed.
+type PageOrder byte ;func (_gced *Workbook )checkSheetsSavable ()error {if _gced ._cddfa ==nil ||_gced ._cddfa .Sheets ==nil {return nil ;};for _gaecd :=range _gced ._cddfa .Sheets .Sheet {if _geed :=_gced .checkWorksheet (_gaecd ,"\u0073\u0061\u0076\u0065");
+_geed !=nil {return _geed ;};};return nil ;};
+
+// X returns the inner wrapped XML type.
+func (_feed Column )X ()*_bb .CT_Col {return _feed ._gegb };
+
+// ValidateWithPath validates the sheet passing path informaton for a better
+// error message
+func (_gbfg Sheet )ValidateWithPath (path string )error {return _gbfg ._bcgg .ValidateWithPath (path )};func _gcb (_dgdc *_bb .CT_Cell ,_ffdc uint32 )bool {return _edf (_dgdc ,_ffdc )&&_dgdc .F .Content !=""};
+
+// SummaryRight reports whether summary columns sit right of their detail
+// columns, which is Excel's default when the attribute is absent.
+func (_ffcb *Sheet )SummaryRight ()bool {if _ffcb ._bcgg .SheetPr ==nil ||_ffcb ._bcgg .SheetPr .OutlinePr ==nil {return true ;};return _gf (_ffcb ._bcgg .SheetPr .OutlinePr .SummaryRightAttr ,true );};
+
+// SetIcons configures the rule as an icon scale, removing existing
+// configuration.
+func (_gfd ConditionalFormattingRule )SetIcons ()IconScale {_gfd .clear ();_gfd .SetType (_bb .ST_CfTypeIconSet );_gfd ._fdfa .IconSet =_bb .NewCT_IconSet ();_gdf :=IconScale {_gfd ._fdfa .IconSet };_gdf .SetIcons (_bb .ST_IconSetType3TrafficLights1 );
+return _gdf ;};func (_dcfb *Sheet )hasDefaultNormalFont ()bool {if _dcfb ._gdgee ==nil ||_dcfb ._gdgee .StyleSheet .X ()==nil ||_dcfb ._gdgee .StyleSheet .X ().Fonts ==nil {return false ;};_febfa :=0;if _geab :=_dcfb ._gdgee .StyleSheet .X ().CellXfs ;
+_geab !=nil &&len (_geab .Xf )> 0&&_geab .Xf [0].FontIdAttr !=nil {_febfa =int (*_geab .Xf [0].FontIdAttr );};_efdc :=_dcfb ._gdgee .StyleSheet .X ().Fonts .Font ;if _febfa >=len (_efdc ){return false ;};_dgae ,_feea :="",0.0;for _ ,_cgab :=range _efdc [_febfa ].FontChoice {if _cgab .Name !=nil {_dgae =_cgab .Name .ValAttr ;
+};if _cgab .Sz !=nil {_feea =_cgab .Sz .ValAttr ;};};return _dgae =="\u0043a\u006c\u0069\u0062\u0072\u0069"&&_feea ==11;};func CreateDefaultNumberFormat (id StandardFormat )NumberFormat {_aafe :=NumberFormat {_aggb :_bb .NewCT_NumFmt ()};_aafe ._aggb .NumFmtIdAttr =uint32 (id );
+_aafe ._aggb .FormatCodeAttr ="\u0047e\u006e\u0065\u0072\u0061\u006c";switch id {case StandardFormat0 :_aafe ._aggb .FormatCodeAttr ="\u0047e\u006e\u0065\u0072\u0061\u006c";case StandardFormat1 :_aafe ._aggb .FormatCodeAttr ="\u0030";case StandardFormat2 :_aafe ._aggb .FormatCodeAttr ="\u0030\u002e\u0030\u0030";
+case StandardFormat3 :_aafe ._aggb .FormatCodeAttr ="\u0023\u002c\u0023#\u0030";case StandardFormat4 :_aafe ._aggb .FormatCodeAttr ="\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030";case StandardFormat9 :_aafe ._aggb .FormatCodeAttr ="\u0030\u0025";case StandardFormat10 :_aafe ._aggb .FormatCodeAttr ="\u0030\u002e\u00300\u0025";
+case StandardFormat11 :_aafe ._aggb .FormatCodeAttr ="\u0030\u002e\u0030\u0030\u0045\u002b\u0030\u0030";case StandardFormat12 :_aafe ._aggb .FormatCodeAttr ="\u0023\u0020\u003f/\u003f";case StandardFormat13 :_aafe ._aggb .FormatCodeAttr ="\u0023 \u003f\u003f\u002f\u003f\u003f";
+case StandardFormat14 :_aafe ._aggb .FormatCodeAttr ="\u006d\u002f\u0064\u002f\u0079\u0079";case StandardFormat15 :_aafe ._aggb .FormatCodeAttr ="\u0064\u002d\u006d\u006d\u006d\u002d\u0079\u0079";case StandardFormat16 :_aafe ._aggb .FormatCodeAttr ="\u0064\u002d\u006dm\u006d";
+case StandardFormat17 :_aafe ._aggb .FormatCodeAttr ="\u006d\u006d\u006d\u002d\u0079\u0079";case StandardFormat18 :_aafe ._aggb .FormatCodeAttr ="\u0068\u003a\u006d\u006d\u0020\u0041\u004d\u002f\u0050\u004d";case StandardFormat19 :_aafe ._aggb .FormatCodeAttr ="\u0068\u003a\u006d\u006d\u003a\u0073\u0073\u0020\u0041\u004d\u002f\u0050\u004d";
+case StandardFormat20 :_aafe ._aggb .FormatCodeAttr ="\u0068\u003a\u006d\u006d";case StandardFormat21 :_aafe ._aggb .FormatCodeAttr ="\u0068:\u006d\u006d\u003a\u0073\u0073";case StandardFormat22 :_aafe ._aggb .FormatCodeAttr ="m\u002f\u0064\u002f\u0079\u0079\u0020\u0068\u003a\u006d\u006d";
+case StandardFormat37 :_aafe ._aggb .FormatCodeAttr ="\u0023\u002c\u0023\u0023\u0030\u0020\u003b\u0028\u0023,\u0023\u0023\u0030\u0029";case StandardFormat38 :_aafe ._aggb .FormatCodeAttr ="\u0023\u002c\u0023\u00230 \u003b\u005b\u0052\u0065\u0064\u005d\u0028\u0023\u002c\u0023\u0023\u0030\u0029";
+case StandardFormat39 :_aafe ._aggb .FormatCodeAttr ="\u0023\u002c\u0023\u00230.\u0030\u0030\u003b\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029";case StandardFormat40 :_aafe ._aggb .FormatCodeAttr ="\u0023,\u0023\u0023\u0030\u002e\u0030\u0030\u003b\u005b\u0052\u0065\u0064]\u0028\u0023\u002c\u0023\u0023\u0030\u002e\u0030\u0030\u0029";
+case StandardFormat45 :_aafe ._aggb .FormatCodeAttr ="\u006d\u006d\u003as\u0073";case StandardFormat46 :_aafe ._aggb .FormatCodeAttr ="\u005bh\u005d\u003a\u006d\u006d\u003a\u0073s";case StandardFormat47 :_aafe ._aggb .FormatCodeAttr ="\u006dm\u003a\u0073\u0073\u002e\u0030";
+case StandardFormat48 :_aafe ._aggb .FormatCodeAttr ="\u0023\u0023\u0030\u002e\u0030\u0045\u002b\u0030";case StandardFormat49 :_aafe ._aggb .FormatCodeAttr ="\u0040";};return _aafe ;};func (_fedd Comments )drawing (_ecce *_bb .Comments )*_ea .Container {if _fedd ._edc !=nil {return _fedd ._edc .commentDrawing ();
+};for _egaa ,_fagd :=range _fedd ._fef ._dgage {if _fagd ==_ecce {_ggad :=Sheet {_fedd ._fef ,_fedd ._fef ._cddfa .Sheets .Sheet [_egaa ],_fedd ._fef ._fcab [_egaa ]};return _ggad .commentDrawing ();};};return nil ;};func _ead (_gacb *_bb .Comments ,_gfac string ,_eade string )RichText {_dbd :=_bb .NewCT_Comment ();
+_gacb .CommentList .Comment =append (_gacb .CommentList .Comment ,_dbd );_dbd .RefAttr =_gfac ;if _fcc ,_gbfb :=_ce .ParseCellReference (_gfac );_gbfb ==nil {_dbd .RefAttr =_gc .Sprintf ("\u0025\u0073\u0025\u0064",_ga .ToUpper (_fcc .Column ),_fcc .RowIdx );
+};_dbd .AuthorIdAttr =_begd (_gacb ,_eade );_dbd .Text =_bb .NewCT_Rst ();return RichText {_dbd .Text };};
+
+// ClearSheetViews clears the list of sheet views.  This will clear the results
+// of AddView() or SetFrozen.
+func (_fbgbg *Sheet )ClearSheetViews (){_fbgbg ._bcgg .SheetViews =nil };
+
+// ClearCachedFormulaResults clears any computed formula values that are stored
+// in the sheet. This may be required if you modify cells that are used as a
+// formula input to force the formulas to be recomputed the next time the sheet
+// is opened in Excel.
+func (_cdgb *Workbook )ClearCachedFormulaResults (){for _ ,_agfae :=range _cdgb .Sheets (){_agfae .ClearCachedFormulaResults ();};};
+
+// SheetName returns the name of the sheet the context evaluates on.
+func (_gbe *evalContext )SheetName ()string {return _gbe ._acff .Name ()};func (_bdca *Sheet )printTitleParts ()(_gcabc ,_bbcgf string ){_dadcb ,_bdaa :=_bdca .localDefinedName (_dcbb );if !_bdaa {return "","";};for _ ,_dcag :=range _dfdag (_dadcb .Content ()){if _bbbgg (_dcag ){_gcabc =_dcag ;
+}else {_bbcgf =_dcag ;};};return _gcabc ,_bbcgf ;};
+
+// Comparer is used to compare rows based off a column and cells based off of
+// their value.
+type Comparer struct{Order SortOrder ;};
+
+// SetPassword stores a salted SHA-512 hash of pw in the form written by Excel
+// 2010 and later, replacing any legacy hash. This changed the output from the
+// 16-bit hash earlier versions wrote: Excel 2007 and callers reading the legacy
+// attribute need SetLegacyPassword, and PasswordHash returns "" for the salted
+// form.
+func (_adcfc WorkbookProtection )SetPassword (pw string ){_faef :=_ae .NewSalt ();_defedd ,_ :=_ae .Hash (_ae .DefaultAlgorithm ,pw ,_faef ,_ae .DefaultSpinCount );_adcfc ._afadf .WorkbookPasswordAttr =nil ;_adcfc ._afadf .WorkbookAlgorithmNameAttr =_b .String (_ae .DefaultAlgorithm );
+_adcfc ._afadf .WorkbookHashValueAttr =_b .String (_f .StdEncoding .EncodeToString (_defedd ));_adcfc ._afadf .WorkbookSaltValueAttr =_b .String (_f .StdEncoding .EncodeToString (_faef ));_adcfc ._afadf .WorkbookSpinCountAttr =_b .Uint32 (_ae .DefaultSpinCount );
+};func (_dgff *Sheet )storedOutlineLevel (_acead outlineAxis )uint8 {if _dgff ._bcgg .SheetFormatPr ==nil {return 0;};if _bcfc :=*_baaed (_dgff ._bcgg .SheetFormatPr ,_acead );_bcfc !=nil {return *_bcfc ;};return 0;};func _eee (_accg string )bool {_accg =_ga .Replace (_accg ,"\u0024","",-1);
+if _ebed :=_dcfg .FindStringSubmatch (_ga .ToLower (_accg ));len (_ebed )> 2{_gabe :=_ebed [1];_fcgf ,_gage :=_bc .Atoi (_ebed [2]);if _gage !=nil {return false ;};return _fcgf <=int (_cbadd )&&_gabe <="\u007a\u007a";};return false ;};func _dfbdd ()*_gce .CT_AbsoluteAnchor {_beae :=_gce .NewCT_AbsoluteAnchor ();
+return _beae };
+
+// X returns the inner wrapped XML type.
+func (_gagae SharedStrings )X ()*_bb .Sst {return _gagae ._aced };func (_edfd Sheet )ExtentsIndex ()(string ,uint32 ,string ,uint32 ){var _ffegd ,_dacge ,_beffa ,_bbda uint32 =1,1,0,0;for _ ,_aeafd :=range _edfd .Rows (){if _aeafd .RowNumber ()< _ffegd {_ffegd =_aeafd .RowNumber ();
+}else if _aeafd .RowNumber ()> _dacge {_dacge =_aeafd .RowNumber ();};for _ ,_bdefb :=range _aeafd .ExistingCells (){_bfegc ,_ccged :=_ce .ParseCellReference (_bdefb .Reference ());if _ccged ==nil {if _bfegc .ColumnIdx < _beffa {_beffa =_bfegc .ColumnIdx ;
+}else if _bfegc .ColumnIdx > _bbda {_bbda =_bfegc .ColumnIdx ;};};};};return _ce .IndexToColumn (_beffa ),_ffegd ,_ce .IndexToColumn (_bbda ),_dacge ;};
+
+// DataValidationList is just a view on a DataValidation configured as a list.
+// It presents a drop-down combo box for spreadsheet users to select values. The
+// contents of the dropdown can either pull from a rang eof cells (SetRange) or
+// specified directly (SetValues).
+type DataValidationList struct{_dbace *_bb .CT_DataValidation };func (_aeff rowSeq )pos (_cdba uint32 )int {return _fb .Search (len (_aeff ._edgfe ),func (_cdcb int )bool {return _cggfc (_aeff .at (_cdcb ))>=_cdba });};
+
+// Rows returns all of the rows in a sheet. A row stored without r gets the
+// number OOXML implies for it.
+func (_cfgg *Sheet )Rows ()[]Row {_gaage :=make ([]Row ,0,len (_cfgg ._bcgg .SheetData .Row ));_gdca (_cfgg ._bcgg .SheetData .Row );for _ ,_cabg :=range _cfgg ._bcgg .SheetData .Row {_gaage =append (_gaage ,Row {_cfgg ._gdgee ,_cfgg ,_cabg });};return _gaage ;
+};func (_adddf StyleSheet )sortFonts (){if _adddf ._aecfb .Fonts !=nil {for _ ,_beee :=range _adddf ._aecfb .Fonts .Font {_da .SortFont (_beee .FontChoice );};};if _adddf ._aecfb .Dxfs !=nil {for _ ,_bdega :=range _adddf ._aecfb .Dxfs .Dxf {if _bdega .Font !=nil {_da .SortFont (_bdega .Font .FontChoice );
+};};};};
+
+// Protection allows control over the workbook protections.
+func (_dcfdg *Workbook )Protection ()WorkbookProtection {if _dcfdg ._cddfa .WorkbookProtection ==nil {_dcfdg ._cddfa .WorkbookProtection =_bb .NewCT_WorkbookProtection ();};return WorkbookProtection {_dcfdg ._cddfa .WorkbookProtection };};
+
+// AddDrawing adds a drawing to a workbook.  However the drawing is not actually
+// displayed or used until it's set on a sheet.
+func (_dbbfc *Workbook )AddDrawing ()Drawing {_fccbf :=_gce .NewWsDr ();_dbbfc ._ecbgd =append (_dbbfc ._ecbgd ,_fccbf );_afdc :=_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .DrawingType ,len (_dbbfc ._ecbgd ));_dbbfc .ContentTypes .AddOverride (_afdc ,_b .DrawingContentType );
+_dbbfc ._eceaf =append (_dbbfc ._eceaf ,_cc .NewRelationships ());return Drawing {_dbbfc ,_fccbf };};
+
+// Author returns the author of the comment
+func (_cgbe Comment )Author ()string {if _cgbe ._cbf .AuthorIdAttr < uint32 (len (_cgbe ._efdb .Authors .Author )){return _cgbe ._efdb .Authors .Author [_cgbe ._cbf .AuthorIdAttr ];};return "";};
+
+// PageMargins controls the print page margins of a sheet, in inches.
+type PageMargins struct{_gddc *_bb .Worksheet };var _adde =false ;
+
+// RemoveFont removes a font from the style sheet.  It *does not* update styles that refer
+// to this font.
+func (_fccce StyleSheet )RemoveFont (f Font )error {for _dgbdd ,_gabdb :=range _fccce ._aecfb .Fonts .Font {if _gabdb ==f .X (){_fccce ._aecfb .Fonts .Font =append (_fccce ._aecfb .Fonts .Font [:_dgbdd ],_fccce ._aecfb .Fonts .Font [_dgbdd +1:]...);return nil ;
+};};return _bg .New ("\u0066\u006f\u006e\u0074\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");};func (_ecea *Sheet )removeColumnFromMergedCells (_afeadb uint32 )error {if _ecea ._bcgg .MergeCells ==nil ||_ecea ._bcgg .MergeCells .MergeCell ==nil {return nil ;
+};_gcgf :=[]*_bb .CT_MergeCell {};for _ ,_ababb :=range _ecea .MergedCells (){_fdaf :=_ggaea (_ababb .Reference (),_afeadb ,true );if _fdaf !=""{_ababb .SetReference (_fdaf );_gcgf =append (_gcgf ,_ababb .X ());};};_ecea ._bcgg .MergeCells .MergeCell =_gcgf ;
+return nil ;};const _dacd ="_\u0078\u006c\u006e\u006d._\u0046i\u006c\u0074\u0065\u0072\u0044a\u0074\u0061\u0062\u0061\u0073\u0065";
+
+// AnchorType is the type of anchor.
+type AnchorType byte ;
+
+// SetHidden hides or unhides the row
+func (_caadb Row )SetHidden (hidden bool ){_caadb ._begece .HiddenAttr =_bdd (hidden )};func (_gab CellStyle )SetShrinkToFit (b bool ){if _gab ._ddae .Alignment ==nil {_gab ._ddae .Alignment =_bb .NewCT_CellAlignment ();};_gab ._ddae .ApplyAlignmentAttr =_b .Bool (true );
+if !b {_gab ._ddae .Alignment .ShrinkToFitAttr =nil ;}else {_gab ._ddae .Alignment .ShrinkToFitAttr =_b .Bool (b );};};const (_ccfeb =32;_bgbdb =255;_cbfdb =225;);
+
+// AlignWithMargins returns whether the header/footer aligns with the page margins, defaulting to true.
+func (_ddbe HeaderFooter )AlignWithMargins ()bool {if _dcge :=_ddbe ._febfd .HeaderFooter ;_dcge !=nil &&_dcge .AlignWithMarginsAttr !=nil {return *_dcge .AlignWithMarginsAttr ;};return true ;};
+
+// SetFirstFooter sets a distinct first-page footer and enables different-first-page
+// mode; all-empty sections remove the override instead of leaving a blank footer.
+func (_gcdd HeaderFooter )SetFirstFooter (left ,center ,right string ){if _edff :=_dcef (left ,center ,right );_edff !=nil {_gcdd .ensure ().FirstFooter =_edff ;}else if _gcdd ._febfd .HeaderFooter !=nil {_gcdd ._febfd .HeaderFooter .FirstFooter =nil ;
+};_gcdd .syncDifferentFirst ();};
+
+// Borders returns the list of borders defined in the stylesheet.
+func (_ddeg StyleSheet )Borders ()[]Border {_afce :=[]Border {};for _ ,_adabb :=range _ddeg ._aecfb .Borders .Border {_afce =append (_afce ,Border {_dfbf :_adabb });};return _afce ;};const _dcea =255;
+
+// Sheet is a single sheet within a workbook.
+type Sheet struct{_gdgee *Workbook ;_eceb *_bb .CT_Sheet ;_bcgg *_bb .Worksheet ;};func _bdec (_ggcd ,_ecff string ,_bbc int )error {if _cddb :=_fgfa (_ecff );_cddb > _bbc {return _gc .Errorf ("\u0064\u0061\u0074\u0061\u0020\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e \u0025\u0073\u0020\u0069\u0073\u0020\u0025\u0064\u0020\u0055\u0054\u0046\u002d1\u0036\u0020\u0075\u006e\u0069\u0074\u0073\u002c\u0020\u0045\u0078\u0063el\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020\u0025\u0064",_ggcd ,_cddb ,_bbc );
+};return nil ;};
+
+// LockObject controls the locking of the sheet objects.
+func (_afgfa SheetProtection )LockObject (b bool ){_afgfa ._ddfdd .ObjectsAttr =_bdd (b )};
+
+// Display returns the recorded display text.
+func (_cedfg Hyperlink )Display ()string {return _facb (_cedfg ._dadb .DisplayAttr )};func _bbd (_ccce bool )int {if _ccce {return 1;};return 0;};
+
+// MakeTable constructs a Table wrapper around an existing schema table.
+func MakeTable (x *_bb .Table )Table {return Table {x }};func (_cgcaa *Workbook )vmlDrawingIndex (_afaa string )int {_ddgf ,_cbcfa :=_bdbg .StringToNumbers (_a .Base (_afaa ));if !_cbcfa ||_ddgf < 1||_ddgf > len (_cgcaa ._ggdgd ){return -1;};return _ddgf -1;
+};func (_cafd Table )syncAutoFilter (){if _cafd ._cdda .AutoFilter ==nil {return ;};_cafd ._cdda .AutoFilter .RefAttr =_b .String (_cafd .autoFilterRange ());};
+
+// ClearFont clears any font configuration from the cell style.
+func (_fga CellStyle )ClearFont (){_fga ._ddae .FontIdAttr =nil ;_fga ._ddae .ApplyFontAttr =nil };
+
+// StandardFormat is a standard ECMA 376 number format.
+//
+//go:generate stringer -type=StandardFormat
+type StandardFormat uint32 ;var _cabb =_b .AbsoluteFilename (_b .DocTypeSpreadsheet ,_b .SharedStringsType ,0);
+
+// SetOperator sets the operator for the rule.
+func (_deaa ConditionalFormattingRule )SetOperator (t _bb .ST_ConditionalFormattingOperator ){_deaa ._fdfa .OperatorAttr =t ;};
+
+// X returns the inner wrapped XML type.
+func (_fcadg Row )X ()*_bb .CT_Row {return _fcadg ._begece };
+
+// SetEvenFooter sets a distinct even-page footer and enables different-odd-even
+// mode; all-empty sections remove the override instead of leaving a blank footer.
+func (_cgec HeaderFooter )SetEvenFooter (left ,center ,right string ){if _edfg :=_dcef (left ,center ,right );_edfg !=nil {_cgec .ensure ().EvenFooter =_edfg ;}else if _cgec ._febfd .HeaderFooter !=nil {_cgec ._febfd .HeaderFooter .EvenFooter =nil ;};_cgec .syncDifferentOddEven ();
+};
+
+// SetConditionValue sets the condition value to be used for style applicaton.
+func (_eaf ConditionalFormattingRule )SetConditionValue (v string ){_eaf ._fdfa .Formula =[]string {v }};func (_bccf *rowIndex )recordSorted (_cffe []*_bb .CT_Row ){_bccf ._eagb .Lock ();defer _bccf ._eagb .Unlock ();_bccf ._afdbd ,_bccf ._gcgbc =true ,nil ;
+_bccf .record (_cffe );_bccf ._dccc =true ;};
+
+// Priority returns the rule priority
+func (_fdg ConditionalFormattingRule )Priority ()int32 {return _fdg ._fdfa .PriorityAttr };
+
+// SetLegacyPassword stores the 16-bit hash of pw understood by Excel 2007,
+// replacing any salted hash.
+func (_aedfe SheetProtection )SetLegacyPassword (pw string ){_aedfe .SetPasswordHash (PasswordHash (pw ))};
+
+// SetDPI sets the horizontal and vertical print resolution.
+func (_fage PageSetup )SetDPI (horizontal ,vertical uint32 ){_aaea :=_fage .ensure ();_aaea .HorizontalDpiAttr =_b .Uint32 (horizontal );_aaea .VerticalDpiAttr =_b .Uint32 (vertical );};
 
 // SetStyle applies a named table style. Pass any of the built-in
 // TableStyle{Light,Medium,Dark}N constants, or the name of a custom style
 // defined in the workbook's tableStyles part.
-func (_fbae Table )SetStyle (name string ){_fbae .ensureStyleInfo ().NameAttr =_d .String (name )};
+func (_aacgg Table )SetStyle (name string ){_aacgg .ensureStyleInfo ().NameAttr =_b .String (name )};const (OrientationDefault Orientation =iota ;OrientationPortrait ;OrientationLandscape ;);func (_ega Cell )getRawSortValue ()(string ,bool ){if _ega .HasFormula (){_fbf :=_ega .GetCachedFormulaResult ();
+return _fbf ,_baf .IsNumber (_fbf );};_eabb ,_ :=_ega .GetRawValue ();return _eabb ,_baf .IsNumber (_eabb );};func (_dffg *Sheet )removeColumnFromNamedRanges (_aecf uint32 )error {for _ ,_fgbbd :=range _dffg ._gdgee .DefinedNames (){_ebac :=_fgbbd .Name ();
+if _ga .HasPrefix (_ebac ,"\u005f\u0078\u006c\u006e\u006d\u002e"){continue ;};_geefga :=_fgbbd .Content ();_eeeee :=_ga .Split (_geefga ,"\u0021");if len (_eeeee )!=2{return _bg .New ("\u0049\u006e\u0063\u006frr\u0065\u0063\u0074\u0020\u006e\u0061\u006d\u0065\u0064\u0020\u0072\u0061\u006e\u0067e\u003a"+_geefga );
+};_cafaa :=_eeeee [0];if _dffg .Name ()==_cafaa {_gaafc :=_dffg ._gdgee .RemoveDefinedName (_fgbbd );if _gaafc !=nil {return _gaafc ;};_cfcff :=_ggaea (_eeeee [1],_aecf ,true );if _cfcff !=""{_abfb :=_cafaa +"\u0021"+_cfcff ;_dffg ._gdgee .AddDefinedName (_ebac ,_abfb );
+};};};_fabc :=0;if _dffg ._bcgg .TableParts !=nil &&_dffg ._bcgg .TableParts .TablePart !=nil {_fabc =len (_dffg ._bcgg .TableParts .TablePart );};if _fabc !=0{_gdced :=0;for _ ,_cegab :=range _dffg ._gdgee .Sheets (){if _cegab .Name ()==_dffg .Name (){break ;
+}else {if _cegab ._bcgg .TableParts !=nil &&_cegab ._bcgg .TableParts .TablePart !=nil {_gdced +=len (_cegab ._bcgg .TableParts .TablePart );};};};_fdbdg :=_dffg ._gdgee ._ddffc [_gdced :_gdced +_fabc ];for _daca ,_geaf :=range _fdbdg {_ecddd :=_geaf ;
+_ecddd .RefAttr =_ggaea (_ecddd .RefAttr ,_aecf ,false );_dffg ._gdgee ._ddffc [_gdced +_daca ]=_ecddd ;};};return nil ;};
 
-// ClearFont clears any font configuration from the cell style.
-func (_ebdg CellStyle )ClearFont (){_ebdg ._ccae .FontIdAttr =nil ;_ebdg ._ccae .ApplyFontAttr =nil };
-
-// MakeComments constructs a new Comments wrapper.
-func MakeComments (w *Workbook ,x *_acdd .Comments )Comments {return Comments {w ,x }};func (_eaaa PageSetup )ensure ()*_acdd .CT_PageSetup {if _eaaa ._fgdb .PageSetup ==nil {_eaaa ._fgdb .PageSetup =_acdd .NewCT_PageSetup ();};return _eaaa ._fgdb .PageSetup ;
-};
-
-// ExtractText returns text from the sheet as a SheetText object.
-func (_dgg *Sheet )ExtractText ()*SheetText {_bbdc :=[]CellText {};for _ ,_ggecc :=range _dgg .Rows (){for _ ,_dfdc :=range _ggecc .ExistingCells (){if !_dfdc .IsEmpty (){if _cfea :=_dfdc .GetFormattedValue ();_cfea !=""{_bbdc =append (_bbdc ,CellText {Text :_cfea ,Cell :_dfdc });
-};};};};return &SheetText {Cells :_bbdc };};
-
-// SetType sets the type of the rule.
-func (_ede ConditionalFormattingRule )SetType (t _acdd .ST_CfType ){_ede ._aggf .TypeAttr =t };
-
-// AddCellStyle creates a new empty cell style.
-func (_eaagg StyleSheet )AddCellStyle ()CellStyle {_bdcfb :=_acdd .NewCT_Xf ();return CellStyle {_eaagg ._ebacd ,_bdcfb ,_eaagg ._eebc .CellXfs };};
-
-// SetIcons configures the rule as an icon scale, removing existing
-// configuration.
-func (_gbb ConditionalFormattingRule )SetIcons ()IconScale {_gbb .clear ();_gbb .SetType (_acdd .ST_CfTypeIconSet );_gbb ._aggf .IconSet =_acdd .NewCT_IconSet ();_bbf :=IconScale {_gbb ._aggf .IconSet };_bbf .SetIcons (_acdd .ST_IconSetType3TrafficLights1 );
-return _bbf ;};func _aafb (_cbbg []*_acdd .CT_Row ){_fd .SliceStable (_cbbg ,func (_gdcad ,_egef int )bool {return _ebdgg (_cbbg [_gdcad ])< _ebdgg (_cbbg [_egef ])});};const MaxOutlineLevel uint8 =7;
-
-// SetTop sets the top page margin in inches.
-func (_fgee PageMargins )SetTop (inches float64 ){_fgee .ensure ().TopAttr =inches };
-
-// SetFormulaShared sets the cell type to formula shared, and the raw formula to
-// the given string. The range is the range of cells that the formula applies
-// to, and is used to conserve disk space.
-func (_dab Cell )SetFormulaShared (formulaStr string ,rows ,cols uint32 )error {_gda :=_aeb .ParseString (formulaStr );if _gda ==nil {return _fff .New (_df .Sprintf ("\u0043a\u006en\u006f\u0074\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0025\u0073",formulaStr ));
-};_dab .clearValue ();_dab ._dc .TAttr =_acdd .ST_CellTypeStr ;_dab ._dc .F =_acdd .NewCT_CellFormula ();_dab ._dc .F .TAttr =_acdd .ST_CellFormulaTypeShared ;_dab ._dc .F .Content =_aeb .AddXlfnPrefix (formulaStr );_beab ,_cbd :=_bdd .ParseCellReference (_dab .Reference ());
-if _cbd !=nil {return _cbd ;};_bae :=uint32 (0);for _ ,_dda :=range _dab ._cgd .Rows (){for _ ,_aef :=range _dda ._ccfdc .C {if _aef .F !=nil &&_aef .F .SiAttr !=nil &&*_aef .F .SiAttr >=_bae {_bae =*_aef .F .SiAttr ;};};};_bae ++;_bgc :=_df .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_beab .Column ,_beab .RowIdx ,_bdd .IndexToColumn (_beab .ColumnIdx +cols ),_beab .RowIdx +rows );
-_dab ._dc .F .RefAttr =_d .String (_bgc );_dab ._dc .F .SiAttr =_d .Uint32 (_bae );_dbg :=Sheet {_dab ._eg ,_dab ._cgd ._bacd ,_dab ._cgd ._edcg };for _aff :=_beab .RowIdx ;_aff <=_beab .RowIdx +rows ;_aff ++{for _bddf :=_beab .ColumnIdx ;_bddf <=_beab .ColumnIdx +cols ;
-_bddf ++{if _aff ==_beab .RowIdx &&_bddf ==_beab .ColumnIdx {continue ;};_fcb :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_bddf ),_aff );_dbg .Cell (_fcb ).Clear ();_dbg .Cell (_fcb ).X ().F =_acdd .NewCT_CellFormula ();_dbg .Cell (_fcb ).X ().F .TAttr =_acdd .ST_CellFormulaTypeShared ;
-_dbg .Cell (_fcb ).X ().F .SiAttr =_d .Uint32 (_bae );};};return nil ;};func (_edd *inProgress )endFill (_efgb string ){_edd ._eabg .Lock ();delete (_edd ._cefef ,_efgb );_edd ._eabg .Unlock ();};
-
-// Hyperlink returns the hyperlink that applies to the cell: one attached to
-// the cell itself, otherwise one whose range (e.g. A1:B2, as Excel writes for
-// a link inserted on a selection) contains the cell.
-func (_ggeec Cell )Hyperlink ()(Hyperlink ,bool ){_cabf :=_ggeec ._cgd ._edcg ;if _cabf .Hyperlinks ==nil {return Hyperlink {},false ;};_bfgfe :=_ggeec .Reference ();for _ ,_bcbc :=range _cabf .Hyperlinks .Hyperlink {if _bcbc .RefAttr ==_bfgfe {return Hyperlink {_bcbc },true ;
-};};_fafe ,_egfc :=_bdd .ParseCellReference (_bfgfe );if _egfc !=nil {return Hyperlink {},false ;};for _ ,_dfc :=range _cabf .Hyperlinks .Hyperlink {if !_fc .Contains (_dfc .RefAttr ,"\u003a"){continue ;};_egfb ,_fafg ,_cbad :=_bdd .ParseRangeReference (_dfc .RefAttr );
-if _cbad !=nil {continue ;};if _fafe .RowIdx >=_egfb .RowIdx &&_fafe .RowIdx <=_fafg .RowIdx &&_fafe .ColumnIdx >=_egfb .ColumnIdx &&_fafe .ColumnIdx <=_fafg .ColumnIdx {return Hyperlink {_dfc },true ;};};return Hyperlink {},false ;};func (_bfc ConditionalFormattingRule )InitializeDefaults (){_bfc .SetType (_acdd .ST_CfTypeCellIs );
-_bfc .SetOperator (_acdd .ST_ConditionalFormattingOperatorGreaterThan );_bfc .SetPriority (1);};
-
-// SetFormat sets the number format code.
-func (_abfc NumberFormat )SetFormat (f string ){_abfc ._daf .FormatCodeAttr =f };
-
-// Display returns the recorded display text.
-func (_ffdc Hyperlink )Display ()string {return _gga (_ffdc ._dbfd .DisplayAttr )};
-
-// X returns the inner wrapped XML type.
-func (_abgd NumberFormat )X ()*_acdd .CT_NumFmt {return _abgd ._daf };
-
-// SetUnderline controls if the run is underlined.
-func (_ddaee RichTextRun )SetUnderline (u _acdd .ST_UnderlineValues ){_cgff :=_ddaee .choice (func (_fbce *_acdd .CT_RPrEltChoice )bool {return _fbce .U !=nil });_cgff .U =&_acdd .CT_UnderlineProperty {ValAttr :u };};func _degf ()*_fcg .CT_TwoCellAnchor {_fdebc :=_fcg .NewCT_TwoCellAnchor ();
-_fdebc .EditAsAttr =_fcg .ST_EditAsOneCell ;_fdebc .From .Col =5;_fdebc .From .Row =0;_fdebc .From .ColOff .ST_CoordinateUnqualified =_d .Int64 (0);_fdebc .From .RowOff .ST_CoordinateUnqualified =_d .Int64 (0);_fdebc .To .Col =10;_fdebc .To .Row =20;_fdebc .To .ColOff .ST_CoordinateUnqualified =_d .Int64 (0);
-_fdebc .To .RowOff .ST_CoordinateUnqualified =_d .Int64 (0);return _fdebc ;};
-
-// Images returns the images referenced by the sheet's drawing, in
-// relationship order. Images embedded via VML/legacy drawings (e.g. comment
-// backgrounds) are not included.
-func (_fgcf *Sheet )Images ()[]_bef .ImageRef {_ ,_afae :=_fgcf .GetDrawing ();if _afae .X ()==nil {return nil ;};var _fgfd []_bef .ImageRef ;for _ ,_bade :=range _afae .Relationships (){if _bade .Type ()!=_d .ImageType {continue ;};for _ ,_cggc :=range _fgcf ._ccaaf .Images {if _cggc .Target ()==_bade .Target (){_fgfd =append (_fgfd ,_cggc );
-break ;};};};return _fgfd ;};
-
-// SetScale sets the print scale percentage (10-400, clamped) and disables fit-to-page.
-func (_degac PageSetup )SetScale (pct uint32 ){if pct < 10{pct =10;}else if pct > 400{pct =400;};_degac .ensure ().ScaleAttr =_d .Uint32 (pct );_degac .setFitToPage (false );};
-
-// GetChartByTargetId returns the array of workbook crt.ChartSpace.
-func (_acga *Workbook )GetChartByTargetId (targetAttr string )*_fcc .ChartSpace {return _acga ._fffge [targetAttr ];};const (_acgc =0.7;_eagf =0.75;_ffea =0.3;);
-
-// Type returns the type of anchor
-func (_gfgef TwoCellAnchor )Type ()AnchorType {return AnchorTypeTwoCell };
-
-// ShowErrorMessage reports whether the error alert is shown.
-func (_bgbf DataValidation )ShowErrorMessage ()bool {return _bgbf ._fagcf .ShowErrorMessageAttr !=nil &&*_bgbf ._fagcf .ShowErrorMessageAttr ;};func (_deef *Sheet )sheetIndex ()int {for _ffbfd ,_dfggc :=range _deef ._ccaaf ._caffg {if _dfggc ==_deef ._edcg {return _ffbfd ;
-};};return -1;};
-
-// SetDisplay sets the display text Excel records for the link. It mirrors the
-// cell's text and does not replace the cell value, so set the value as well.
-func (_fecb Hyperlink )SetDisplay (s string ){_fecb ._dbfd .DisplayAttr =_bf (s )};
-
-// IsSortLocked reports whether sorting is locked (default true).
-func (_bdef SheetProtection )IsSortLocked ()bool {return _cf (_bdef ._bfff .SortAttr ,true )};
-
-// IsCollapsed reports whether the row carries the collapsed flag, which Excel
-// sets on the summary row of a collapsed group.
-func (_fcab Row )IsCollapsed ()bool {return _fcab ._ccfdc .CollapsedAttr !=nil &&*_fcab ._ccfdc .CollapsedAttr ;};
-
-// GetValueAsTime retrieves the cell's value as a time.  There is no difference
-// in SpreadsheetML between a time/date cell other than formatting, and that
-// typically a date cell won't have a fractional component. GetValueAsTime will
-// work for date cells as well.
-func (_ggf Cell )GetValueAsTime ()(_ffe .Time ,error ){if _ggf ._dc .TAttr !=_acdd .ST_CellTypeUnset {return _ffe .Time {},_fff .New ("\u0063e\u006c\u006c\u0020\u0074y\u0070\u0065\u0020\u0073\u0068o\u0075l\u0064 \u0062\u0065\u0020\u0075\u006e\u0073\u0065t");
-};if _ggf ._dc .V ==nil {return _ffe .Time {},_fff .New ("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065");};_edb ,_ ,_bcgc :=_e .ParseFloat (*_ggf ._dc .V ,10,128,_e .ToNearestEven );if _bcgc !=nil {return _ffe .Time {},_bcgc ;
-};_gfb :=new (_e .Float );_gfb .SetUint64 (uint64 (24*_ffe .Hour ));_edb .Mul (_edb ,_gfb );_acdg ,_ :=_edb .Uint64 ();_gdcd :=_ggf ._eg .Epoch ().Add (_ffe .Duration (_acdg ));return _dbd (_gdcd ),nil ;};
-
-// SetRowOffset sets the row offset of the top-left anchor.
-func (_fafb OneCellAnchor )SetRowOffset (m _acd .Distance ){_fafb .TopLeft ().SetRowOffset (m )};
-
-// X returns the inner wrapped XML type.
-func (_bdgc DifferentialStyle )X ()*_acdd .CT_Dxf {return _bdgc ._afdg };
-
-// Column returns the cell column
-func (_dg Cell )Column ()(string ,error ){_eec ,_ddf :=_bdd .ParseCellReference (_dg .Reference ());if _ddf !=nil {return "",_ddf ;};return _eec .Column ,nil ;};
+// SetHeight is a nop-op.
+func (_daed TwoCellAnchor )SetHeight (h _bdb .Distance ){};
 
 // Save writes the workbook out to a writer in the zipped xlsx format. It
 // puts stylesheet fonts and chart data labels in schema order in place, so
 // it must not run concurrently with other use of the workbook.
-func (_ebgcd *Workbook )Save (w _de .Writer )error {const _feabe ="\u0073\u0070\u0072\u0065ad\u0073\u0068\u0065\u0065\u0074\u003a\u0077\u0062\u002e\u0053\u0061\u0076\u0065";if !_be .GetLicenseKey ().IsLicensed ()&&!_eceb {_df .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
-_df .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
-return _fff .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};_fcgab :="\u0075n\u006b\u006e\u006f\u0077\u006e";if _ccggd ,_dgag :=w .(*_ff .File );
-_dgag {_fcgab =_ccggd .Name ();};if len (_ebgcd ._feaad )==0{_dcde ,_feaeg :=_be .GenRefId ("\u0073\u0077");if _feaeg !=nil {_aa .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_feaeg );return _feaeg ;};_ebgcd ._feaad =_dcde ;};if _ceef :=_be .Track (_ebgcd ._feaad ,_feabe ,_fcgab );
-_ceef !=nil {_aa .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_ceef );return _ceef ;};_fdceb :=_cg .NewWriter (w );defer _fdceb .Close ();_cccc :=_d .DocTypeSpreadsheet ;if _ecgg :=_fdceb .WriteXML (_d .BaseRelsFilename ,_ebgcd .Rels .X ());
-_ecgg !=nil {return _ecgg ;};if _cadb :=_fdceb .WriteXMLByType (_cccc ,_d .ExtendedPropertiesType ,_ebgcd .AppProperties .X ());_cadb !=nil {return _cadb ;};if _fgece :=_fdceb .WriteXMLByType (_cccc ,_d .CorePropertiesType ,_ebgcd .CoreProperties .X ());
-_fgece !=nil {return _fgece ;};_fdcaec :=_d .AbsoluteFilename (_cccc ,_d .OfficeDocumentType ,0);if _ecga :=_fdceb .WriteXML (_fdcaec ,_ebgcd ._fbcaa );_ecga !=nil {return _ecga ;};if _cbcfb :=_fdceb .WriteXML (_cg .RelationsPathFor (_fdcaec ),_ebgcd ._ebced .X ());
-_cbcfb !=nil {return _cbcfb ;};_ebgcd .StyleSheet .sortFonts ();if _dabdf :=_fdceb .WriteXMLByType (_cccc ,_d .StylesType ,_ebgcd .StyleSheet .X ());_dabdf !=nil {return _dabdf ;};for _defbf ,_fecbg :=range _ebgcd ._cdfc {if _gabg :=_fdceb .WriteXMLByTypeIndex (_cccc ,_d .ThemeType ,_defbf +1,_fecbg );
-_gabg !=nil {return _gabg ;};};for _abcgb ,_gggga :=range _ebgcd ._caffg {if _gggga .Dimension ==nil {_gggga .Dimension =_acdd .NewCT_SheetDimension ();};_ebcdg :=&Sheet {_ebgcd ,nil ,_gggga };_gggga .Dimension .RefAttr =_ebcdg .Extents ();_ebcdg .refreshOutlineLevel (_bgfgg );
-_ebcdg .refreshOutlineLevel (_dadca );_beeag :=_d .AbsoluteFilename (_cccc ,_d .WorksheetType ,_abcgb +1);if _fgeec :=_fdceb .WriteXML (_beeag ,_gggga );_fgeec !=nil {return _fgeec ;};if _effad :=_fdceb .WriteXML (_cg .RelationsPathFor (_beeag ),_ebgcd ._gada [_abcgb ].X ());
-_effad !=nil {return _effad ;};};if _abfb :=_fdceb .WriteXMLByType (_cccc ,_d .SharedStringsType ,_ebgcd .SharedStrings .X ());_abfb !=nil {return _abfb ;};if _ebgcd .CustomProperties .X ()!=nil {if _cgeeg :=_fdceb .WriteXMLByType (_cccc ,_d .CustomPropertiesType ,_ebgcd .CustomProperties .X ());
-_cgeeg !=nil {return _cgeeg ;};};if _ebgcd .Thumbnail !=nil {_ceac :=_d .AbsoluteFilename (_cccc ,_d .ThumbnailType ,0);_geecf ,_cbga :=_fdceb .Create (_ceac );if _cbga !=nil {return _cbga ;};if _bbgbf :=_c .Encode (_geecf ,_ebgcd .Thumbnail ,nil );_bbgbf !=nil {return _bbgbf ;
-};};for _ddbf ,_cefbc :=range _ebgcd ._ebeab {_aeg .SortDataLabels (_cefbc );_geeca :=_d .AbsoluteFilename (_cccc ,_d .ChartType ,_ddbf +1);if _dgceg :=_fdceb .WriteXML (_geeca ,_cefbc );_dgceg !=nil {return _dgceg ;};_ebgcd .ContentTypes .EnsureOverride ("\u002f"+_geeca ,_d .ChartContentType );
-if !_ebgcd ._ecaee [_ddbf ].IsEmpty (){if _bgdcf :=_fdceb .WriteXML (_cg .RelationsPathFor (_geeca ),_ebgcd ._ecaee [_ddbf ].X ());_bgdcf !=nil {return _bgdcf ;};};};for _fadbe ,_ggefg :=range _ebgcd ._eace {_eabcf :=_d .AbsoluteFilename (_cccc ,_d .TableType ,_fadbe +1);
-if _ebdf :=_fdceb .WriteXML (_eabcf ,_ggefg );_ebdf !=nil {return _ebdf ;};};for _dggac ,_aaga :=range _ebgcd ._egea {_fefda :=_d .AbsoluteFilename (_cccc ,_d .DrawingType ,_dggac +1);if _fafc :=_fdceb .WriteXML (_fefda ,_aaga );_fafc !=nil {return _fafc ;
-};if !_ebgcd ._aega [_dggac ].IsEmpty (){if _ebdgc :=_fdceb .WriteXML (_cg .RelationsPathFor (_fefda ),_ebgcd ._aega [_dggac ].X ());_ebdgc !=nil {return _ebdgc ;};};};for _gcaab ,_dffgd :=range _ebgcd ._aacf {if _ecbda :=_fdceb .WriteXML (_d .AbsoluteFilename (_cccc ,_d .VMLDrawingType ,_gcaab +1),_dffgd );
-_ecbda !=nil {return _ecbda ;};};_bcgcf :=make ([]string ,0,len (_ebgcd .Images ));for _gbagf ,_fafef :=range _ebgcd .Images {_gcaed ,_fgfeb :=_bef .AddImageToWriter (_fdceb ,_fafef ,_gbagf +1,_d .DocTypeSpreadsheet );if _fgfeb !=nil {return _fgfeb ;};
-_ebgcd .ContentTypes .EnsureImageContentType (_gcaed ,_fafef .ContentType ());_bcgcf =append (_bcgcf ,_gcaed );};_ebgcd .DropStaleMediaOverrides ("\u0078l\u002f\u006d\u0065\u0064\u0069\u0061/",_bcgcf );if _ggfce :=_fdceb .WriteXML (_d .ContentTypesFilename ,_ebgcd .ContentTypes .X ());
-_ggfce !=nil {return _ggfce ;};for _eacge ,_abcgbc :=range _ebgcd ._eedea {if _abcgbc ==nil {continue ;};if _dadgc :=_fdceb .WriteXML (_d .AbsoluteFilename (_cccc ,_d .CommentsType ,_eacge +1),_abcgbc );_dadgc !=nil {return _dadgc ;};};if _aeafa :=_ebgcd .WriteExtraFilesTo (_fdceb );
-_aeafa !=nil {return _aeafa ;};return _fdceb .Close ();};
+func (_ebbea *Workbook )Save (w _dc .Writer )error {const _egdgb ="\u0073\u0070\u0072\u0065ad\u0073\u0068\u0065\u0065\u0074\u003a\u0077\u0062\u002e\u0053\u0061\u0076\u0065";if !_abd .GetLicenseKey ().IsLicensed ()&&!_adde {_gc .Println ("\u0055\u006e\u006ci\u0063\u0065\u006e\u0073e\u0064\u0020\u0076\u0065\u0072\u0073\u0069o\u006e\u0020\u006f\u0066\u0020\u0055\u006e\u0069\u004f\u0066\u0066\u0069\u0063\u0065");
+_gc .Println ("\u002d\u0020\u0047e\u0074\u0020\u0061\u0020\u0074\u0072\u0069\u0061\u006c\u0020\u006c\u0069\u0063\u0065\u006e\u0073\u0065\u0020\u006f\u006e\u0020\u0068\u0074\u0074\u0070\u0073\u003a\u002f\u002fu\u006e\u0069\u0064\u006f\u0063\u002e\u0069\u006f");
+return _bg .New ("\u0075\u006e\u0069\u006f\u0066\u0066\u0069\u0063\u0065\u0020\u006ci\u0063\u0065\u006e\u0073\u0065\u0020\u0072\u0065\u0071\u0075i\u0072\u0065\u0064");};if _ebgbf :=_ebbea .checkSheetsSavable ();_ebgbf !=nil {return _ebgbf ;};_gdbg :="\u0075n\u006b\u006e\u006f\u0077\u006e";
+if _ccfgb ,_cbdac :=w .(*_fe .File );_cbdac {_gdbg =_ccfgb .Name ();};if len (_ebbea ._dbdg )==0{_efgfce ,_aaacg :=_abd .GenRefId ("\u0073\u0077");if _aaacg !=nil {_gag .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_aaacg );return _aaacg ;
+};_ebbea ._dbdg =_efgfce ;};if _aedgg :=_abd .Track (_ebbea ._dbdg ,_egdgb ,_gdbg );_aedgg !=nil {_gag .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_aedgg );return _aedgg ;};_efec :=_fcb .NewWriter (w );defer _efec .Close ();_afaba :=_b .DocTypeSpreadsheet ;
+if _ceec :=_efec .WriteXML (_b .BaseRelsFilename ,_ebbea .Rels .X ());_ceec !=nil {return _ceec ;};if _agbda :=_efec .WriteXMLByType (_afaba ,_b .ExtendedPropertiesType ,_ebbea .AppProperties .X ());_agbda !=nil {return _agbda ;};if _beded :=_efec .WriteXMLByType (_afaba ,_b .CorePropertiesType ,_ebbea .CoreProperties .X ());
+_beded !=nil {return _beded ;};_ebbea .namePartsByPosition ();_feeca :=_b .AbsoluteFilename (_afaba ,_b .OfficeDocumentType ,0);if _dcgea :=_efec .WriteXML (_feeca ,_ebbea ._cddfa );_dcgea !=nil {return _dcgea ;};if _bcga :=_efec .WriteXML (_fcb .RelationsPathFor (_feeca ),_ebbea ._cbebf .X ());
+_bcga !=nil {return _bcga ;};_ebbea .StyleSheet .sortFonts ();if _afgda :=_efec .WriteXMLByType (_afaba ,_b .StylesType ,_ebbea .StyleSheet .X ());_afgda !=nil {return _afgda ;};for _bdbc ,_acec :=range _ebbea ._cead {if _gdgb :=_efec .WriteXMLByTypeIndex (_afaba ,_b .ThemeType ,_bdbc +1,_acec );
+_gdgb !=nil {return _gdgb ;};};for _gfeff ,_bdff :=range _ebbea ._fcab {if _bdff .Dimension ==nil {_bdff .Dimension =_bb .NewCT_SheetDimension ();};_cfead :=&Sheet {_ebbea ,nil ,_bdff };_bdff .Dimension .RefAttr =_cfead .Extents ();_cfead .refreshOutlineLevel (_gede );
+_cfead .refreshOutlineLevel (_fgec );_aead :=_b .AbsoluteFilename (_afaba ,_b .WorksheetType ,_gfeff +1);if _caca :=_efec .WriteXML (_aead ,_bdff );_caca !=nil {return _caca ;};if _ggbge :=_efec .WriteXML (_fcb .RelationsPathFor (_aead ),_ebbea ._fbdgc [_gfeff ].X ());
+_ggbge !=nil {return _ggbge ;};};if _ggcce :=_efec .WriteXMLByType (_afaba ,_b .SharedStringsType ,_ebbea .SharedStrings .X ());_ggcce !=nil {return _ggcce ;};if _ebbea .CustomProperties .X ()!=nil {if _ebag :=_efec .WriteXMLByType (_afaba ,_b .CustomPropertiesType ,_ebbea .CustomProperties .X ());
+_ebag !=nil {return _ebag ;};};if _ebbea .Thumbnail !=nil {_fegf :=_b .AbsoluteFilename (_afaba ,_b .ThumbnailType ,0);_gegf ,_bdgaba :=_efec .Create (_fegf );if _bdgaba !=nil {return _bdgaba ;};if _acgbe :=_ab .Encode (_gegf ,_ebbea .Thumbnail ,nil );
+_acgbe !=nil {return _acgbe ;};};for _efggf ,_ddfc :=range _ebbea ._eeab {_da .SortDataLabels (_ddfc );_bbce :=_b .AbsoluteFilename (_afaba ,_b .ChartType ,_efggf +1);if _bcdbb :=_efec .WriteXML (_bbce ,_ddfc );_bcdbb !=nil {return _bcdbb ;};_ebbea .ContentTypes .EnsureOverride ("\u002f"+_bbce ,_b .ChartContentType );
+if _eece :=_ebbea .writeLoadedPartRels (_efec ,_bbce ,_ebbea ._eebe [_efggf ]);_eece !=nil {return _eece ;};};for _fccef ,_dadbd :=range _ebbea ._ddffc {_ecgbf :=_b .AbsoluteFilename (_afaba ,_b .TableType ,_fccef +1);if _bdebb :=_efec .WriteXML (_ecgbf ,_dadbd );
+_bdebb !=nil {return _bdebb ;};};_geccd :=make ([]string ,0,len (_ebbea ._ecbgd ));for _bdag ,_dfebb :=range _ebbea ._ecbgd {_aacge :=_b .AbsoluteFilename (_afaba ,_b .DrawingType ,_bdag +1);if _eefa :=_efec .WriteXML (_aacge ,_dfebb );_eefa !=nil {return _eefa ;
+};_ebbea .ContentTypes .EnsureOverride ("\u002f"+_aacge ,_b .DrawingContentType );_geccd =append (_geccd ,_aacge );if _egcea :=_ebbea .writeLoadedPartRels (_efec ,_aacge ,_ebbea ._eceaf [_bdag ]);_egcea !=nil {return _egcea ;};};_ebbea .DropStaleMediaOverrides ("\u0078\u006c\u002f\u0064ra\u0077\u0069\u006e\u0067\u0073\u002f\u0064\u0072\u0061\u0077\u0069\u006e\u0067",_geccd );
+for _debbg ,_caaea :=range _ebbea ._ggdgd {_feaf :=_b .AbsoluteFilename (_afaba ,_b .VMLDrawingType ,_debbg +1);if _ddde :=_efec .WriteXML (_feaf ,_caaea );_ddde !=nil {return _ddde ;};if _fabg :=_ebbea .writeLoadedPartRels (_efec ,_feaf ,_ebbea ._eaca [_debbg ]);
+_fabg !=nil {return _fabg ;};};_bddgd :=make ([]string ,0,len (_ebbea .Images ));for _beeg ,_gffec :=range _ebbea .Images {_cgba ,_eadbd :=_cc .AddImageToWriter (_efec ,_gffec ,_beeg +1,_b .DocTypeSpreadsheet );if _eadbd !=nil {return _eadbd ;};_ebbea .ContentTypes .EnsureImageContentType (_cgba ,_gffec .ContentType ());
+_bddgd =append (_bddgd ,_cgba );};_ebbea .DropStaleMediaOverrides ("\u0078l\u002f\u006d\u0065\u0064\u0069\u0061/",_bddgd );for _ ,_ffacg :=range _ebbea ._bfad {if _ffacg ._cbedg .IsEmpty (){continue ;};if _cedg :=_efec .WriteXML (_ffacg ._agecc ,_ffacg ._cbedg .X ());
+_cedg !=nil {return _cedg ;};};if _aabg :=_efec .WriteXML (_b .ContentTypesFilename ,_ebbea .ContentTypes .X ());_aabg !=nil {return _aabg ;};for _eedd ,_gcfe :=range _ebbea ._dgage {if _gcfe ==nil {continue ;};if _fdag :=_efec .WriteXML (_b .AbsoluteFilename (_afaba ,_b .CommentsType ,_eedd +1),_gcfe );
+_fdag !=nil {return _fdag ;};};if _ddbce :=_ebbea .WriteExtraFilesTo (_efec );_ddbce !=nil {return _ddbce ;};return _efec .Close ();};
 
-// SetOrientation sets the printed page orientation.
-func (_cgbb PageSetup )SetOrientation (o Orientation ){switch o {case OrientationPortrait :_cgbb .ensure ().OrientationAttr =_acdd .ST_OrientationPortrait ;case OrientationLandscape :_cgbb .ensure ().OrientationAttr =_acdd .ST_OrientationLandscape ;default:_cgbb .ensure ().OrientationAttr =_acdd .ST_OrientationDefault ;
-};};func (_bgadg Table )syncAutoFilter (){if _bgadg ._dbfa .AutoFilter ==nil {return ;};_bgadg ._dbfa .AutoFilter .RefAttr =_d .String (_bgadg .autoFilterRange ());};func (_bag *Sheet )raiseOutlineLevel (_ege outlineAxis ,_fbgb uint8 ){if _fbgb <=_bag .storedOutlineLevel (_ege ){return ;
-};if _gcgd ,_gdbc :=_bag .outlineFormatPr ();_gdbc {*_eece (_gcgd ,_ege )=_d .Uint8 (_fbgb );};};func (_bdcf PageMargins )ensure ()*_acdd .CT_PageMargins {if _bdcf ._gcbe .PageMargins ==nil {_fcbd :=_acdd .NewCT_PageMargins ();_fcbd .LeftAttr =_acgc ;_fcbd .RightAttr =_acgc ;
-_fcbd .TopAttr =_eagf ;_fcbd .BottomAttr =_eagf ;_fcbd .HeaderAttr =_ffea ;_fcbd .FooterAttr =_ffea ;_bdcf ._gcbe .PageMargins =_fcbd ;};return _bdcf ._gcbe .PageMargins ;};func (_fgce *Sheet )addNumberedRowFast (_bcff uint32 )Row {_edefc :=_acdd .NewCT_Row ();
-_edefc .RAttr =_d .Uint32 (_bcff );_fgce ._edcg .SheetData .Row =append (_fgce ._edcg .SheetData .Row ,_edefc );return Row {_fgce ._ccaaf ,_fgce ,_edefc };};
+// Cell creates or returns a cell given a cell reference of the form 'A10'
+func (_cbgf *Sheet )Cell (cellRef string )Cell {_gcdcd ,_ebaa :=_ce .ParseCellReference (cellRef );if _ebaa !=nil {_gag .Log .Debug ("\u0065\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0063e\u006cl\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u0025\u0073",_ebaa );
+return _cbgf .AddRow ().AddCell ();};return _cbgf .Row (_gcdcd .RowIdx ).Cell (_gcdcd .Column );};
 
-// SetDrawing sets the worksheet drawing.  A worksheet can have a reference to a
-// single drawing, but the drawing can have many charts.
-func (_ffca *Sheet )SetDrawing (d Drawing ){var _abec _bef .Relationships ;for _cfbe ,_fadc :=range _ffca ._ccaaf ._caffg {if _fadc ==_ffca ._edcg {_abec =_ffca ._ccaaf ._gada [_cfbe ];break ;};};var _geabe string ;for _bbfc ,_ecca :=range d ._bdfd ._egea {if _ecca ==d ._cagb {_eda :=_abec .AddAutoRelationship (_d .DocTypeSpreadsheet ,_d .WorksheetType ,_bbfc +1,_d .DrawingType );
-_geabe =_eda .ID ();break ;};};_ffca ._edcg .Drawing =_acdd .NewCT_Drawing ();_ffca ._edcg .Drawing .IdAttr =_geabe ;};
+// SetHidden marks the defined name as hidden.
+func (_gdc DefinedName )SetHidden (b bool ){_gdc ._fbca .HiddenAttr =_b .Bool (b )};
 
-// ClearNumberFormat removes any number formatting from the style.
-func (_egcc CellStyle )ClearNumberFormat (){_egcc ._ccae .NumFmtIdAttr =nil ;_egcc ._ccae .ApplyNumberFormatAttr =nil ;};
+// BottomRight is a no-op.
+func (_aede OneCellAnchor )BottomRight ()CellMarker {return CellMarker {}};
 
-// LockSelectLockedCells controls whether selecting locked cells is locked.
-func (_caed SheetProtection )LockSelectLockedCells (b bool ){_gdd (&_caed ._bfff .SelectLockedCellsAttr ,b ,false );};
+// SetPrintTitleRows repeats the 1-based rows first through last at the top of every printed page.
+func (_ebffe *Sheet )SetPrintTitleRows (first ,last uint32 ){_ebffe .setPrintTitlesPart (true ,_gc .Sprintf ("\u0025\u0073\u0021\u0024\u0025\u0064\u003a\u0024\u0025\u0064",_dgcd (_ebffe .Name ()),first ,last ));};
 
-// AddTable creates a "Format as Table" range on the sheet. rangeRef is of the
-// form "A1:D10" and must cover at least the header row plus one data row.
-// name is the table's display name; Excel requires it to be unique across the
-// workbook, contain no spaces, and not begin with a digit.
-//
-// Column names are derived from the first row of the range; empty header
-// cells fall through to "Column1", "Column2", and duplicates are de-duped
-// with a numeric suffix. The new table is created with an AutoFilter on the
-// header row and TableStyleMedium2 with row stripes enabled — change either
-// via the returned Table.
-func (_fega *Sheet )AddTable (rangeRef ,name string )Table {if _bgaec :=_cebdd (name );_bgaec !=nil {_aa .Log .Debug ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0074\u0061\u0062\u006ce\u0020n\u0061m\u0065\u0020\u0025\u0071\u003a\u0020\u0025s",name ,_bgaec );
-return Table {};};for _ ,_fcffd :=range _fega ._ccaaf ._eace {if _fc .EqualFold (_fcffd .DisplayNameAttr ,name )||(_fcffd .NameAttr !=nil &&_fc .EqualFold (*_fcffd .NameAttr ,name )){_aa .Log .Debug ("\u0074\u0061\u0062l\u0065\u0020\u006e\u0061m\u0065\u0020\u0025\u0071\u0020\u0069\u0073 \u0061\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0069\u006e\u0020\u0075\u0073\u0065",name );
-return Table {};};};rangeRef =_fc .Replace (rangeRef ,"\u0024","",-1);_cedc ,_dgfba ,_cdcdb :=_bdd .ParseRangeReference (rangeRef );if _cdcdb !=nil {_aa .Log .Debug ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0074\u0061\u0062l\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0025\u0071:\u0020\u0025\u0073",rangeRef ,_cdcdb );
-return Table {};};if _dgfba .RowIdx <=_cedc .RowIdx ||_dgfba .ColumnIdx < _cedc .ColumnIdx {_aa .Log .Debug ("\u0074\u0061\u0062\u006c\u0065\u0020\u0072\u0061\u006eg\u0065\u0020%\u0071\u0020\u006d\u0075\u0073\u0074\u0020\u0073\u0070a\u006e\u0020\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u0072\u006f\u0077\u0073\u0020\u0061\u006e\u0064\u0020\u0068\u0061\u0076\u0065\u0020\u0074\u006f\u0020\u003e\u003d\u0020f\u0072\u006f\u006d \u0069\u006e\u0020\u0062\u006f\u0074\u0068\u0020\u0061\u0078\u0065\u0073",rangeRef );
-return Table {};};_fbbdd :=-1;for _gaa ,_ecbg :=range _fega ._ccaaf ._caffg {if _ecbg ==_fega ._edcg {_fbbdd =_gaa ;break ;};};if _fbbdd ==-1{_aa .Log .Debug ("\u0061\u0074\u0074\u0065\u006d\u0070t\u0065\u0064\u0020t\u006f\u0020\u0061d\u0064\u0020\u0061\u0020\u0074\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0020\u0073he\u0065\u0074\u0020\u006e\u006f\u0074\u0020\u0069\u006e\u0020\u0074\u0068\u0069\u0073\u0020\u0077\u006f\u0072\u006b\u0062\u006f\u006f\u006b");
-return Table {};};_cffc :=len (_fega ._ccaaf ._eace )+1;_dfaa :=_acdd .NewTable ();_dfaa .IdAttr =uint32 (_cffc );_dfaa .DisplayNameAttr =name ;_dfaa .NameAttr =_d .String (name );_dfaa .RefAttr =rangeRef ;var _ccfddd *_acdd .CT_Row ;for _ ,_cegee :=range _fega ._edcg .SheetData .Row {if _cegee .RAttr !=nil &&*_cegee .RAttr ==_cedc .RowIdx {_ccfddd =_cegee ;
-break ;};};_bgaff :=_dgfba .ColumnIdx -_cedc .ColumnIdx +1;var _aeaa map[string ]*_acdd .CT_Cell ;if _ccfddd !=nil {_aeaa =make (map[string ]*_acdd .CT_Cell ,len (_ccfddd .C ));for _ ,_bfbfe :=range (Row {_fega ._ccaaf ,_fega ,_ccfddd }).ExistingCells (){_aeaa [*_bfbfe ._dc .RAttr ]=_bfbfe ._dc ;
-};};_cfg :=make (map[string ]int ,_bgaff );for _dgfg :=uint32 (0);_dgfg < _bgaff ;_dgfg ++{_bfdeb :=_cedc .ColumnIdx +_dgfg ;_agcb :="";if _aeaa !=nil {_ebfee :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_bdd .IndexToColumn (_bfdeb ),_cedc .RowIdx );if _bbcb ,_abbcc :=_aeaa [_ebfee ];
-_abbcc {_agcb =_fc .TrimSpace (Cell {_eg :_fega ._ccaaf ,_cgd :_fega ,_aed :_ccfddd ,_dc :_bbcb }.GetString ());};};if _agcb ==""{_agcb =_df .Sprintf ("\u0043\u006f\u006c\u0075\u006d\u006e\u0025\u0064",_dgfg +1);};_dgbac :=_agcb ;if _cfg [_dgbac ]> 0{for _edaf :=_cfg [_dgbac ]+1;
-;_edaf ++{_ddadf :=_df .Sprintf ("\u0025\u0073\u0025\u0064",_dgbac ,_edaf );if _cfg [_ddadf ]==0{_agcb =_ddadf ;_cfg [_dgbac ]=_edaf ;break ;};};};_cfg [_agcb ]++;_fgaa :=_acdd .NewCT_TableColumn ();_fgaa .IdAttr =_dgfg +1;_fgaa .NameAttr =_agcb ;_dfaa .TableColumns .TableColumn =append (_dfaa .TableColumns .TableColumn ,_fgaa );
-};_eccc :=_bgaff ;_dfaa .TableColumns .CountAttr =&_eccc ;_dfaa .AutoFilter =_acdd .NewCT_AutoFilter ();_dfaa .AutoFilter .RefAttr =_d .String (rangeRef );_dfaa .TableStyleInfo =_acdd .NewCT_TableStyleInfo ();_dfaa .TableStyleInfo .NameAttr =_d .String (TableStyleMedium2 );
-_dfaa .TableStyleInfo .ShowRowStripesAttr =_d .Bool (true );_fega ._ccaaf ._eace =append (_fega ._ccaaf ._eace ,_dfaa );_dada :=_fega ._ccaaf ._gada [_fbbdd ].AddAutoRelationship (_d .DocTypeSpreadsheet ,_d .WorksheetType ,_cffc ,_d .TableType );_fega ._ccaaf .ContentTypes .AddOverride (_d .AbsoluteFilename (_d .DocTypeSpreadsheet ,_d .TableType ,_cffc ),_d .TableContentType );
-if _fega ._edcg .TableParts ==nil {_fega ._edcg .TableParts =_acdd .NewCT_TableParts ();};_edfe :=_acdd .NewCT_TablePart ();_edfe .IdAttr =_dada .ID ();_fega ._edcg .TableParts .TablePart =append (_fega ._edcg .TableParts .TablePart ,_edfe );_bcebc :=uint32 (len (_fega ._edcg .TableParts .TablePart ));
-_fega ._edcg .TableParts .CountAttr =&_bcebc ;return Table {_dfaa };};func (_cbgf Font )SetSize (size float64 ){_cbgf .setChoice (&_acdd .CT_FontChoice {Sz :&_acdd .CT_FontSize {ValAttr :size }});};
+// AbsoluteAnchor has a fixed top-left corner in distance units as well as a
+// fixed height/width.
+type AbsoluteAnchor struct{_gd *_gce .CT_AbsoluteAnchor };func (_bea *sharedAnchors )find (_cfgc *Sheet ,_afge uint32 )(sharedAnchor ,bool ){_bea ._bbgb .Lock ();defer _bea ._bbgb .Unlock ();_abe ,_dgbf :=_bea ._edbd [_cfgc ._bcgg ][_afge ];if !_dgbf ||_abe ._fcbf !=nil &&(!_gcb (_abe ._fcbf ,_afge )||_debf (_abe ._fcbf )!=_ce .IndexToColumn (_abe ._abc )+_bc .FormatUint (uint64 (_abe ._gdad ),10)||_fcfd (_abe ._fcbf )!=_abe ._ffc ){_bea .index (_cfgc );
+_abe ,_dgbf =_bea ._edbd [_cfgc ._bcgg ][_afge ];};return _abe ,_dgbf &&_abe ._fcbf !=nil ;};
 
-// GetFilename returns the name of file from which workbook was opened with full path to it
-func (_eabab *Workbook )GetFilename ()string {return _eabab ._caab };
+// ClearCachedFormulaResults clears any computed formula values that are stored
+// in the sheet. This may be required if you modify cells that are used as a
+// formula input to force the formulas to be recomputed the next time the sheet
+// is opened in Excel.
+func (_abde *Sheet )ClearCachedFormulaResults (){for _ ,_cafff :=range _abde .Rows (){for _ ,_abab :=range _cafff .ExistingCells (){if _abab .X ().F !=nil {_abab .X ().V =nil ;};};};};
 
-// MergedCells returns the merged cell regions within the sheet.
-func (_gfefa *Sheet )MergedCells ()[]MergedCell {if _gfefa ._edcg .MergeCells ==nil {return nil ;};_gabbe :=[]MergedCell {};for _ ,_bdgdc :=range _gfefa ._edcg .MergeCells .MergeCell {_gabbe =append (_gabbe ,MergedCell {_gfefa ._ccaaf ,_gfefa ,_bdgdc });
-};return _gabbe ;};
+// SetStyle applies a style to a cell avoiding redundancy. The function checks if the given style
+// already exists in the saved styles. If found, the existing style is reused; otherwise,
+// the new style is added to the saved styles collection. The style is then applied to the cell.
+// This style is referenced in the generated XML via CellStyle.Index().
+func (_gfae Cell )SetStyle (cs CellStyle ){_gfae .SetStyleIndex (cs .ensureIndex ())};func (_bed *Sheet )maxOutlineLevel (_fcda outlineAxis )uint8 {_gcaf :=uint8 (0);_ccge :=func (_gbge *uint8 ){if _gbge !=nil &&*_gbge > _gcaf {_gcaf =*_gbge ;};};if _fcda ==_gede {if _bed ._bcgg .SheetData !=nil {for _ ,_feeg :=range _bed ._bcgg .SheetData .Row {_ccge (_feeg .OutlineLevelAttr );
+};};return _gcaf ;};for _ ,_ebbbg :=range _bed ._bcgg .Cols {for _ ,_cgaf :=range _ebbbg .Col {_ccge (_cgaf .OutlineLevelAttr );};};return _gcaf ;};func _dfdag (_addae string )[]string {return _ec .SplitTopLevelRefs (_addae )};func (_dde *evalContext )Cell (ref string ,ev _fbg .Evaluator )_fbg .Result {if !_eee (ref ){return _fbg .MakeErrorResultType (_fbg .ErrorTypeName ,"");
+};if _dde ._cfg !=0||_dde ._bgdc !=0{ref =_dde .shift (ref );};_ebfe :=_dde ._acff .Name ()+"\u0021"+_ga .ReplaceAll (ref ,"\u0024","");if _bdbf ,_ddce :=ev .GetFromCache (_ebfe );_ddce {return _bdbf ;};_abafa ,_gege :=_ce .ParseCellReference (ref );if _gege !=nil {return _fbg .MakeErrorResult (_gc .Sprintf ("e\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",ref ,_gege ));
+};_aedb ,_cfgcd :=_dde ._acff .existingCell (_abafa );if !_cfgcd {_cec :=_fbg .MakeEmptyResult ();ev .SetCache (_ebfe ,_cec );return _cec ;};if _aedb .HasFormula (){if !_dde ._febb .enter (_ebfe ){return _fbg .MakeErrorResult ("r\u0065\u0063\u0075\u0072\u0073\u0069\u006f\u006e\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020d\u0075\u0072\u0069\u006e\u0067\u0020\u0065\u0076\u0061\u006cua\u0074\u0069\u006fn\u0020o\u0066\u0020"+ref );
+};_dbbb :=_dde .evalFormula (_aedb ,_abafa ,ev );_dde ._febb .leave (_ebfe );ev .SetCache (_ebfe ,_dbbb );return _dbbb ;};if _aedb .IsEmpty (){_cagd :=_fbg .MakeEmptyResult ();ev .SetCache (_ebfe ,_cagd );return _cagd ;}else if _aedb .IsNumber (){_abea ,_ :=_aedb .GetValueAsNumber ();
+_eafb :=_fbg .MakeNumberResult (_abea );ev .SetCache (_ebfe ,_eafb );return _eafb ;}else if _aedb .IsBool (){_egf ,_ :=_aedb .GetValueAsBool ();_ffgb :=_fbg .MakeBoolResult (_egf );ev .SetCache (_ebfe ,_ffgb );return _ffgb ;};_fgc ,_ :=_aedb .GetRawValue ();
+if _aedb .IsError (){_ggba :=_fbg .MakeErrorResult ("");_ggba .ValueString =_fgc ;ev .SetCache (_ebfe ,_ggba );return _ggba ;};_eeafe :=_fbg .MakeStringResult (_fgc );ev .SetCache (_ebfe ,_eeafe );return _eeafe ;};
 
-// SetHeight sets the row height in points.
-func (_ccgbc Row )SetHeight (d _acd .Distance ){_ccgbc ._ccfdc .HtAttr =_d .Float64 (float64 (d ));_ccgbc ._ccfdc .CustomHeightAttr =_d .Bool (true );};
-
-// Text returns text from the sheet as one string separated with line breaks.
-func (_gebf *SheetText )Text ()string {_bgg :=_ffc .NewBuffer ([]byte {});for _ ,_cafg :=range _gebf .Cells {if _cafg .Text !=""{_bgg .WriteString (_cafg .Text );_bgg .WriteString ("\u000a");};};return _bgg .String ();};
-
-// SetString sets the cell type to string, and the value to the given string,
-// returning an ID from the shared strings table. To reuse a string, call
-// SetStringByID with the ID returned.
-func (_abd Cell )SetString (s string )int {_abd ._eg .ensureSharedStringsRelationships ();_abd .clearValue ();_edg :=_abd ._eg .SharedStrings .AddString (s );_abd ._dc .V =_d .String (_ae .Itoa (_edg ));_abd ._dc .TAttr =_acdd .ST_CellTypeS ;return _edg ;
-};
+// AddMergedCells merges cells within a sheet.
+func (_ffcg *Sheet )AddMergedCells (fromRef ,toRef string )MergedCell {if _ffcg ._bcgg .MergeCells ==nil {_ffcg ._bcgg .MergeCells =_bb .NewCT_MergeCells ();};_dgebb :=_bb .NewCT_MergeCell ();_dgebb .RefAttr =_gc .Sprintf ("\u0025\u0073\u003a%\u0073",fromRef ,toRef );
+_ffcg ._bcgg .MergeCells .MergeCell =append (_ffcg ._bcgg .MergeCells .MergeCell ,_dgebb );_ffcg ._bcgg .MergeCells .CountAttr =_b .Uint32 (uint32 (len (_ffcg ._bcgg .MergeCells .MergeCell )));return MergedCell {_ffcg ._gdgee ,_ffcg ,_dgebb };};func (_adcf StyleSheet )appendBorder ()Border {_bfaeb :=_bb .NewCT_Border ();
+_adcf ._aecfb .Borders .Border =append (_adcf ._aecfb .Borders .Border ,_bfaeb );_adcf ._aecfb .Borders .CountAttr =_b .Uint32 (uint32 (len (_adcf ._aecfb .Borders .Border )));return Border {_bfaeb ,_adcf ._aecfb .Borders };};
 
 // X returns the inner wrapped XML type.
-func (_egda DataBarScale )X ()*_acdd .CT_DataBar {return _egda ._fbga };
+func (_bcce IconScale )X ()*_bb .CT_IconSet {return _bcce ._dgcb };func _efdcb (_agbfg *uint32 ,_bbag ,_eeegc int ){if _agbfg ==nil {return ;};if int (*_agbfg )> _bbag {*_agbfg --;};if _eeegc > 0&&int (*_agbfg )>=_eeegc {*_agbfg =uint32 (_eeegc -1);};};
 
-// RichTextRun is a segment of text within a cell that is directly formatted.
-type RichTextRun struct{_faa *_acdd .CT_RElt };type inProgress struct{_eabg _bd .Mutex ;_dfed map[string ]struct{};_cefef map[string ]map[string ]_aeb .Result ;};
 
-// Extents returns the sheet extents in the form "A1:B15". This requires
-// scanning the entire sheet.
-func (_fgfa Sheet )Extents ()string {_cfbdd ,_fdced ,_eaaae ,_eea :=_fgfa .ExtentsIndex ();return _df .Sprintf ("\u0025s\u0025\u0064\u003a\u0025\u0073\u0025d",_cfbdd ,_fdced ,_eaaae ,_eea );};
+// SetScaleWithDoc controls scaling the header/footer with the document print scale.
+// The attribute defaults to true, so an explicit false must be written out.
+func (_eeeg HeaderFooter )SetScaleWithDoc (b bool ){_eeeg .ensure ().ScaleWithDocAttr =_b .Bool (b )};
 
 // DeepCopySheetByName copies the existing sheet with the name `name` and puts its deep copy with the name `copiedSheetName`.
 // Unlike CopySheetByName, this creates a fully independent copy of all sheet data including cells.
-func (_fbfc *Workbook )DeepCopySheetByName (name ,copiedSheetName string )(Sheet ,error ){_facdg :=-1;for _bcgg ,_bbga :=range _fbfc .Sheets (){if name ==_bbga .Name (){_facdg =_bcgg ;break ;};};if _facdg ==-1{return Sheet {},ErrorNotFound ;};return _fbfc .DeepCopySheet (_facdg ,copiedSheetName );
-};func (_gbfa *groupProbe )Cell (ref string ,ev _aeb .Evaluator )_aeb .Result {if _gbfa ._egb !=0||_gbfa ._dbee !=0{ref =_gbfa .shift (ref );};_dcf ,_fadf :=_bdd .ParseCellReference (_fc .ReplaceAll (ref ,"\u0024",""));if _fadf ==nil &&_dcf .ColumnIdx >=_gbfa ._dfda .ColumnIdx &&_dcf .ColumnIdx <=_gbfa ._baf .ColumnIdx &&_dcf .RowIdx >=_gbfa ._dfda .RowIdx &&_dcf .RowIdx <=_gbfa ._baf .RowIdx {_gbfa ._bbbg =_gbfa ._bbbg ||_gdac (_dcf ,_gbfa ._cfca );
-_gbfa ._aabf =_gbfa ._aabf ||_gdac (_gbfa ._cfca ,_dcf );};return _aeb .MakeEmptyResult ();};
+func (_dfbg *Workbook )DeepCopySheetByName (name ,copiedSheetName string )(Sheet ,error ){_dfada :=_dfbg .sheetIndexByName (name );if _dfada ==-1{return Sheet {},ErrorNotFound ;};return _dfbg .DeepCopySheet (_dfada ,copiedSheetName );};func (_ece ConditionalFormattingRule )InitializeDefaults (){_ece .SetType (_bb .ST_CfTypeCellIs );
+_ece .SetOperator (_bb .ST_ConditionalFormattingOperatorGreaterThan );_ece .SetPriority (1);};
 
-// SetColOffset sets the column offset of the two cell anchor.
-func (_ddfec TwoCellAnchor )SetColOffset (m _acd .Distance ){_fcdca :=m -_ddfec .TopLeft ().ColOffset ();_ddfec .TopLeft ().SetColOffset (m );_ddfec .BottomRight ().SetColOffset (_ddfec .BottomRight ().ColOffset ()+_fcdca );};
+// FitToWidth returns the fit-to-width page count, defaulting to 1 when unset.
+func (_debg PageSetup )FitToWidth ()uint32 {if _dfefa :=_debg ._gbac .PageSetup ;_dfefa !=nil &&_dfefa .FitToWidthAttr !=nil {return *_dfefa .FitToWidthAttr ;};return 1;};func (_ddcg *rowIndex )matches (_dfabe []*_bb .CT_Row )bool {if !_ddcg ._dccc ||_ddcg ._ccdd !=len (_dfabe ){return false ;
+};return len (_dfabe )==0||(_ddcg ._ccgg ==_dfabe [0]&&_ddcg ._ggaa ==_dfabe [len (_dfabe )-1]);};func _bbbgg (_cffg string )bool {if _fcggg :=_ga .LastIndexByte (_cffg ,'$');_fcggg >=0&&_fcggg +1< len (_cffg ){return _cffg [_fcggg +1]>='0'&&_cffg [_fcggg +1]<='9';
+};return false ;};
 
-// SetWidth controls the width of a column.
-func (_ccb Column )SetWidth (w _acd .Distance ){_ccb ._gaf .WidthAttr =_d .Float64 (float64 (w /_acd .Character ));};func _agaa (_dbdb *_acdd .CT_Cell )string {if _dbdb .F !=nil &&_dbdb .F .RefAttr !=nil {return *_dbdb .F .RefAttr ;};return "";};const (TableStyleLight1 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0031";
-TableStyleLight2 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0032";TableStyleLight3 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0033";TableStyleLight4 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0034";
-TableStyleLight5 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0035";TableStyleLight6 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0036";TableStyleLight7 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0037";
-TableStyleLight8 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0038";TableStyleLight9 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u004c\u0069\u0067\u0068\u0074\u0039";TableStyleLight10 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0030";
-TableStyleLight11 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0031";TableStyleLight12 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0032";TableStyleLight13 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0033";
-TableStyleLight14 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0034";TableStyleLight15 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0035";TableStyleLight16 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0036";
-TableStyleLight17 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0037";TableStyleLight18 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0038";TableStyleLight19 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0031\u0039";
-TableStyleLight20 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0032\u0030";TableStyleLight21 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004c\u0069g\u0068\u0074\u0032\u0031";TableStyleMedium1 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0031";
-TableStyleMedium2 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0032";TableStyleMedium3 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0033";TableStyleMedium4 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0034";
-TableStyleMedium5 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0035";TableStyleMedium6 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0036";TableStyleMedium7 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0037";
-TableStyleMedium8 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0038";TableStyleMedium9 ="\u0054\u0061\u0062\u006c\u0065\u0053\u0074\u0079\u006c\u0065\u004d\u0065d\u0069\u0075\u006d\u0039";TableStyleMedium10 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0030";
-TableStyleMedium11 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0031";TableStyleMedium12 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0032";TableStyleMedium13 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0033";
-TableStyleMedium14 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0034";TableStyleMedium15 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0035";TableStyleMedium16 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0036";
-TableStyleMedium17 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0037";TableStyleMedium18 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0038";TableStyleMedium19 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0031\u0039";
-TableStyleMedium20 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0030";TableStyleMedium21 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0031";TableStyleMedium22 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0032";
-TableStyleMedium23 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0033";TableStyleMedium24 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0034";TableStyleMedium25 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0035";
-TableStyleMedium26 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0036";TableStyleMedium27 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0037";TableStyleMedium28 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006ce\u004d\u0065d\u0069\u0075\u006d\u0032\u0038";
-TableStyleDark1 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031";TableStyleDark2 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0032";TableStyleDark3 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0033";
-TableStyleDark4 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0034";TableStyleDark5 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0035";TableStyleDark6 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0036";
-TableStyleDark7 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0037";TableStyleDark8 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0038";TableStyleDark9 ="\u0054a\u0062l\u0065\u0053\u0074\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0039";
-TableStyleDark10 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031\u0030";TableStyleDark11 ="\u0054\u0061b\u006c\u0065\u0053t\u0079\u006c\u0065\u0044\u0061\u0072\u006b\u0031\u0031";);func _bece (_eaf ,_cgdd string ,_ccfd int )error {if _abg :=_acfc (_cgdd );
-_abg > _ccfd {return _df .Errorf ("\u0064\u0061\u0074\u0061\u0020\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e \u0025\u0073\u0020\u0069\u0073\u0020\u0025\u0064\u0020\u0055\u0054\u0046\u002d1\u0036\u0020\u0075\u006e\u0069\u0074\u0073\u002c\u0020\u0045\u0078\u0063el\u0020\u0061\u006c\u006c\u006f\u0077\u0073\u0020\u0025\u0064",_eaf ,_abg ,_ccfd );
-};return nil ;};
+// SetName sets the sheet name.
+func (_gfbab *Sheet )SetName (name string ){_ecfdd :=_gfbab ._eceb .NameAttr ;_gfbab ._eceb .NameAttr =name ;if _gfbab ._gdgee ==nil ||_ecfdd ==name {return ;};for _ ,_fgfb :=range []string {_efgcd ,_dcbb ,_dacd }{if _bbcc ,_aadfb :=_gfbab .localDefinedName (_fgfb );
+_aadfb {_bbcc .SetContent (_fefdb (_bbcc .Content (),_ecfdd ,name ));};};};
 
-// SetActiveSheetIndex sets the index of the active sheet (0-n) which will be
-// the tab displayed when the spreadsheet is initially opened.
-func (_eead *Workbook )SetActiveSheetIndex (idx uint32 ){if _eead ._fbcaa .BookViews ==nil {_eead ._fbcaa .BookViews =_acdd .NewCT_BookViews ();};if len (_eead ._fbcaa .BookViews .WorkbookView )==0{_eead ._fbcaa .BookViews .WorkbookView =append (_eead ._fbcaa .BookViews .WorkbookView ,_acdd .NewCT_BookView ());
-};_eead ._fbcaa .BookViews .WorkbookView [0].ActiveTabAttr =_d .Uint32 (idx );};
+// DPI returns the horizontal and vertical print resolution, defaulting to 600.
+func (_ffbcd PageSetup )DPI ()(_egaf ,_fade uint32 ){_egaf ,_fade =600,600;if _ffcab :=_ffbcd ._gbac .PageSetup ;_ffcab !=nil {if _ffcab .HorizontalDpiAttr !=nil {_egaf =*_ffcab .HorizontalDpiAttr ;};if _ffcab .VerticalDpiAttr !=nil {_fade =*_ffcab .VerticalDpiAttr ;
+};};return ;};
 
-// SetReference sets the regin of cells that the merged cell applies to.
-func (_bbbe MergedCell )SetReference (ref string ){_bbbe ._cgce .RefAttr =ref };
+// AddDefinedName adds a name for a cell or range reference that can be used in
+// formulas and charts.
+func (_egace *Workbook )AddDefinedName (name ,ref string )DefinedName {if _egace ._cddfa .DefinedNames ==nil {_egace ._cddfa .DefinedNames =_bb .NewCT_DefinedNames ();};_edgfg :=_bb .NewCT_DefinedName ();_edgfg .Content =ref ;_edgfg .NameAttr =name ;_egace ._cddfa .DefinedNames .DefinedName =append (_egace ._cddfa .DefinedNames .DefinedName ,_edgfg );
+return DefinedName {_edgfg };};
+
+// ScaleWithDoc returns whether the header/footer scales with the document, defaulting to true.
+func (_fdcf HeaderFooter )ScaleWithDoc ()bool {if _fgaf :=_fdcf ._febfd .HeaderFooter ;_fgaf !=nil &&_fgaf .ScaleWithDocAttr !=nil {return *_fgaf .ScaleWithDocAttr ;};return true ;};
+
+// SetDisplay sets the display text Excel records for the link. It mirrors the
+// cell's text and does not replace the cell value, so set the value as well.
+func (_bfdg Hyperlink )SetDisplay (s string ){_bfdg ._dadb .DisplayAttr =_feg (s )};
+
+// HeaderFooter controls the print headers and footers of a sheet.
+type HeaderFooter struct{_febfd *_bb .Worksheet };func (_eggfd *rowIndex )seq (_febe []*_bb .CT_Row )rowSeq {if _eggfd ._afdbd {return rowSeq {_edgfe :_febe };};return rowSeq {_edgfe :_febe ,_fcadd :_eggfd ._gcgbc };};func _eggb (_gefe string ,_aceb ,_cfdff uint32 )string {if !_ga .Contains (_gefe ,"\u003a"){_egff ,_ggcf :=_ce .ParseCellReference (_gefe );
+if _ggcf !=nil ||_egff .RowIdx !=_aceb {return _gefe ;};_egff .RowIdx =_cfdff ;return _egff .String ();};_bbge ,_gbbbc ,_bbdc :=_ce .ParseRangeReference (_gefe );if _bbdc !=nil ||_bbge .RowIdx !=_aceb ||_gbbbc .RowIdx !=_aceb {return _gefe ;};_bbge .RowIdx ,_gbbbc .RowIdx =_cfdff ,_cfdff ;
+return _bbge .String ()+"\u003a"+_gbbbc .String ();};
+
+// SaveWithOptions writes the workbook, encrypting it with agile AES when
+// opts.Password is set. Only agile encryption is written. The password is the
+// only secret; no key is stored by the library.
+func (_bfdf *Workbook )SaveWithOptions (w _dc .Writer ,opts *_ae .SaveOptions )error {if opts ==nil ||opts .Password ==""{return _bfdf .Save (w );};var _cdef _ff .Buffer ;if _bfca :=_bfdf .Save (&_cdef );_bfca !=nil {return _bfca ;};_eaga ,_acee ,_facc :=_dfg .Encrypt (_cdef .Bytes (),opts .Password ,opts .Encryption );
+if _facc !=nil {return _facc ;};return _ge .Write (w ,[]_ge .NamedStream {{Name :"\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0049\u006e\u0066\u006f",Data :_eaga },{Name :"\u0045\u006ec\u0072\u0079\u0070t\u0065\u0064\u0050\u0061\u0063\u006b\u0061\u0067\u0065",Data :_acee }});
+};func _gccdb (_adfc []*_bb .CT_Row ){_fb .SliceStable (_adfc ,func (_dgg ,_caba int )bool {return _cggfc (_adfc [_dgg ])< _cggfc (_adfc [_caba ])});};func (_gfgab *Workbook )ensureSharedStringsRelationships (){_becfe :=false ;for _ ,_egffd :=range _gfgab .ContentTypes .X ().TypesChoice {if _egffd .Override !=nil &&_egffd .Override .ContentTypeAttr ==_b .SharedStringsContentType {_becfe =true ;
+break ;};};if !_becfe {_gfgab .ContentTypes .AddOverride (_cabb ,_b .SharedStringsContentType );};_gdda :=false ;for _ ,_babc :=range _gfgab ._cbebf .Relationships (){if _babc .X ().TargetAttr ==_ecgff {_gdda =true ;break ;};};if !_gdda {_gfgab ._cbebf .AddRelationship (_ecgff ,_b .SharedStringsType );
+};};
+
+// GetVerticalAlignment sets the vertical alignment of a cell style.
+func (_bege CellStyle )GetVerticalAlignment ()_bb .ST_VerticalAlignment {if _bege ._ddae .Alignment ==nil {return _bb .ST_VerticalAlignmentUnset ;};return _bege ._ddae .Alignment .VerticalAttr ;};const _dfdda ="\u0053\u006fr\u0074\u004f\u0072\u0064e\u0072\u0041s\u0063\u0065\u006e\u0064\u0069\u006e\u0067\u0053o\u0072\u0074\u004f\u0072\u0064\u0065\u0072\u0044\u0065\u0073\u0063\u0065n\u0064\u0069\u006e\u0067";
+func (_eedfa StandardFormat )String ()string {switch {case 0<=_eedfa &&_eedfa <=4:return _bcacb [_cfgfc [_eedfa ]:_cfgfc [_eedfa +1]];case 9<=_eedfa &&_eedfa <=22:_eedfa -=9;return _gdee [_gaae [_eedfa ]:_gaae [_eedfa +1]];case 37<=_eedfa &&_eedfa <=40:_eedfa -=37;
+return _aefb [_ebcbc [_eedfa ]:_ebcbc [_eedfa +1]];case 45<=_eedfa &&_eedfa <=49:_eedfa -=45;return _dgffg [_eaaf [_eedfa ]:_eaaf [_eedfa +1]];default:return _gc .Sprintf ("\u0053t\u0061n\u0064\u0061\u0072\u0064\u0046o\u0072\u006da\u0074\u0028\u0025\u0064\u0029",_eedfa );
+};};func (_cce Cell )isSortBlank ()bool {if _cce .X ()==nil {return true ;};if _cce .HasFormula (){return false ;};_gadb ,_ :=_cce .GetRawValue ();return _gadb =="";};
+
+// SetHeight sets the height of the anchored object.
+func (_gcae OneCellAnchor )SetHeight (h _bdb .Distance ){_gcae ._bfbd .Ext .CyAttr =int64 (h /_bdb .EMU )};
+
+// SetPriority sets the rule priority
+func (_cgd ConditionalFormattingRule )SetPriority (p int32 ){_cgd ._fdfa .PriorityAttr =p };
+
+// SetFont applies a font to a cell style avoiding redundancy. The function checks if the given font
+// already exists in the saved fonts. If found, the existing font is reused; otherwise,
+// the new font is added to the saved fonts collection. The font is then applied to the cell style,
+// affecting all styles that reference it by index.
+func (_fbd CellStyle )SetFont (f Font ){_eaae :=f ._gdffe .Fonts .Font ;for _ ,_dfbd :=range _eaae {if _gdae (_dfbd ,f ._ecbce ){f ._ecbce =_dfbd ;_fbd ._ddae .FontIdAttr =_b .Uint32 (f .Index ());_fbd ._ddae .ApplyFontAttr =_b .Bool (true );return ;};
+};f ._gdffe .Fonts .Font =append (f ._gdffe .Fonts .Font ,f ._ecbce );f ._gdffe .Fonts .CountAttr =_b .Uint32 (uint32 (len (f ._gdffe .Fonts .Font )));_fbd ._ddae .FontIdAttr =_b .Uint32 (f .Index ());_fbd ._ddae .ApplyFontAttr =_b .Bool (true );};func _cgg (_geb *bool )*bool {if _geb ==nil {return nil ;
+};return _b .Bool (*_geb );};
+
+// SetReference updates the cell range the table covers.
+func (_dgbac Table )SetReference (ref string ){_dgbac ._cdda .RefAttr =ref ;_dgbac .syncAutoFilter ()};
+
+// SetFormulaRaw sets the cell type to formula, and the raw formula to the given
+// string. Functions Excel stores with the _xlfn. prefix may be spelled either
+// way; the stored formula always carries the prefix.
+func (_facf Cell )SetFormulaRaw (s string ){_acg :=_fbg .ParseString (s );if _acg ==nil {return ;};_facf .clearValue ();_facf ._bde .TAttr =_bb .ST_CellTypeStr ;_facf ._bde .F =_bb .NewCT_CellFormula ();_facf ._bde .F .Content =_fbg .AddXlfnPrefix (s );
+};type sharedAnchor struct{_fcbf *_bb .CT_Cell ;_abc ,_gdad uint32 ;_ffc string ;_efbf ,_aabd _ce .CellReference ;_edcc bool ;};
+
+// GetFont gets a Font from a cell style.
+func (_fag CellStyle )GetFont ()*_bb .CT_Font {if _cbb :=_fag ._ddae .FontIdAttr ;_cbb !=nil {_cga :=_fag ._ffb .StyleSheet .Fonts ();if int (*_cbb )< len (_cga ){return _cga [int (*_cbb )].X ();};};return nil ;};
+
+// Wrapped returns true if the cell will wrap text.
+func (_ccfe CellStyle )Wrapped ()bool {if _ccfe ._ddae .Alignment ==nil {return false ;};if _ccfe ._ddae .Alignment .WrapTextAttr ==nil {return false ;};return *_ccfe ._ddae .Alignment .WrapTextAttr ;};
+
+// SetPattern sets the pattern of the fill.
+func (_cedcb PatternFill )SetPattern (p _bb .ST_PatternType ){_cedcb ._baccf .PatternTypeAttr =p };
+
+// LockDeleteRows controls whether deleting rows is locked.
+func (_ccdae SheetProtection )LockDeleteRows (b bool ){_ecg (&_ccdae ._ddfdd .DeleteRowsAttr ,b ,true )};func (_ffad Table )ensureStyleInfo ()*_bb .CT_TableStyleInfo {if _ffad ._cdda .TableStyleInfo ==nil {_ffad ._cdda .TableStyleInfo =_bb .NewCT_TableStyleInfo ();
+};return _ffad ._cdda .TableStyleInfo ;};
+
+// LockSheet controls the locking of the sheet.
+func (_becc SheetProtection )LockSheet (b bool ){_becc ._ddfdd .SheetAttr =_bdd (b )};func _dggb (_fddff *_bb .CT_Cell ,_bebea _fbg .Result ){_fddff .Is =nil ;if _bebea .Type ==_fbg .ResultTypeError {_fddff .TAttr =_bb .ST_CellTypeUnset ;_fddff .V =nil ;
+return ;};if _bebea .Type ==_fbg .ResultTypeNumber {_fddff .TAttr =_bb .ST_CellTypeN ;}else {_fddff .TAttr =_bb .ST_CellTypeInlineStr ;};_fddff .V =_b .String (_bebea .Value ());};
+
+// PasswordHash returns the legacy 16-bit password hash, or "" when the sheet
+// has no password or uses the salted form.
+func (_afeb SheetProtection )PasswordHash ()string {return _facb (_afeb ._ddfdd .PasswordAttr )};
+
+// ClearPrintOptions removes any print options from the sheet.
+func (_ccfgc *Sheet )ClearPrintOptions (){_ccfgc ._bcgg .PrintOptions =nil };
+
+// SetColOffset sets the column offset of the top-left of the image in fixed units.
+func (_bgd AbsoluteAnchor )SetColOffset (m _bdb .Distance ){_bgd ._gd .Pos .XAttr .ST_CoordinateUnqualified =_b .Int64 (int64 (m /_bdb .EMU ));};
+
+// BottomRight is a no-op.
+func (_ee AbsoluteAnchor )BottomRight ()CellMarker {return CellMarker {}};
+
+// IsEmpty returns true if the cell is empty.
+func (_cfe Cell )IsEmpty ()bool {return _cfe ._bde .TAttr ==_bb .ST_CellTypeUnset &&_cfe ._bde .V ==nil &&_cfe ._bde .F ==nil ;};
+
+// SetDate sets the cell value to a date. It's stored as the number of days past
+// th sheet epoch. When we support v5 strict, we can store an ISO 8601 date
+// string directly, however that's not allowed with v5 transitional  (even
+// though it works in Excel). The cell is not styled via this method, so it will
+// display as a number. SetDateWithStyle should normally be used instead.
+func (_bdbd Cell )SetDate (d _gg .Time ){_bdbd .clearValue ();d =_dda (d );_fcgc :=_bdbd ._af .Epoch ();if d .Before (_fcgc ){_gag .Log .Debug ("d\u0061\u0074\u0065\u0073\u0020\u0062e\u0066\u006f\u0072\u0065\u0020\u00319\u0030\u0030\u0020\u0061\u0072\u0065\u0020n\u006f\u0074\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074e\u0064");
+return ;};_dfd :=d .Sub (_fcgc );_cff :=new (_e .Float );_acgf :=new (_e .Float );_acgf .SetPrec (128);_acgf .SetUint64 (uint64 (_dfd ));_ecf :=new (_e .Float );_ecf .SetUint64 (24*60*60*1e9);_cff .Quo (_acgf ,_ecf );_bdga ,_ :=_cff .Uint64 ();_bdbd ._bde .V =_b .Stringf ("\u0025\u0064",_bdga );
+};func (_cdbf *evalContext )readsDown (_cfff sharedAnchor )bool {_dbc :=_cdbf ._ffg ;_dbc ._bbgb .Lock ();_ccee ,_aaed :=_dbc ._bbgfb [_cfff ._fcbf .F ];_dbc ._bbgb .Unlock ();if _aaed &&_ccee ._abdc ==_cfff ._fcbf .F .Content {return _ccee ._ggd ;};if !_cfff ._edcc {return false ;
+};_dcf :=false ;if _ccca :=_fbg .ParseString (_cfff ._fcbf .F .Content );_ccca !=nil {_cfa ,_aabb :=_fbg .Refs (_ccca );_aba ,_fgef :=_cdbf .refsRead (_cfff ,_cfa );if !_aabb &&!_aba {_bacee ,_caff :=_cdbf .probeReads (_cfff ,_ccca );_aba ,_fgef =_aba ||_bacee ,_fgef ||_caff ;
+};_dcf =_fgef &&!_aba ;};_dbc ._bbgb .Lock ();if _dbc ._bbgfb ==nil {_dbc ._bbgfb =map[*_bb .CT_CellFormula ]readsDown {};};_dbc ._bbgfb [_cfff ._fcbf .F ]=readsDown {_cfff ._fcbf .F .Content ,_dcf };_dbc ._bbgb .Unlock ();return _dcf ;};
+
+// SetHeightCells is a no-op.
+func (_gcd AbsoluteAnchor )SetHeightCells (int32 ){};func (_caaa DifferentialStyle )Fill ()Fill {if _caaa ._ffeg .Fill ==nil {_caaa ._ffeg .Fill =_bb .NewCT_Fill ();};return Fill {_caaa ._ffeg .Fill ,nil };};
+
+// X returns the inner wrapped XML type.
+func (_bdf Hyperlink )X ()*_bb .CT_Hyperlink {return _bdf ._dadb };
+
+// Reference returns the table reference (the cells within the table).
+func (_cbee Table )Reference ()string {return _cbee ._cdda .RefAttr };
+
+// Right returns the right page margin in inches.
+func (_cea PageMargins )Right ()float64 {if _cea ._gddc .PageMargins ==nil {return _egdda ;};return _cea ._gddc .PageMargins .RightAttr ;};
+
+// SetZoom controls the zoom level of the sheet and is measured in percent. The
+// default value is 100.
+func (_beddf SheetView )SetZoom (pct uint32 ){_beddf ._gedbg .ZoomScaleAttr =&pct };
+
+// SetPasswordHash stores a precomputed legacy 16-bit hash, replacing any
+// salted hash.
+func (_ddga SheetProtection )SetPasswordHash (pwHash string ){_ddga ._ddfdd .AlgorithmNameAttr =nil ;_ddga ._ddfdd .HashValueAttr =nil ;_ddga ._ddfdd .SaltValueAttr =nil ;_ddga ._ddfdd .SpinCountAttr =nil ;_ddga ._ddfdd .PasswordAttr =_b .String (pwHash );
+};
+
+// PasswordHash returns the password hash for a workbook using the modified
+// spreadsheetML password hash that is compatible with Excel.
+func PasswordHash (s string )string {_afcb :=uint16 (0);if len (s )> 0{for _adcdd :=len (s )-1;_adcdd >=0;_adcdd --{_beag :=s [_adcdd ];_afcb =((_afcb >>14)&0x01)|((_afcb <<1)&0x7fff);_afcb ^=uint16 (_beag );};_afcb =((_afcb >>14)&0x01)|((_afcb <<1)&0x7fff);
+_afcb ^=uint16 (len (s ));_afcb ^=(0x8000|('N'<<8)|'K');};return _gc .Sprintf ("\u0025\u0030\u0034\u0058",uint64 (_afcb ));};func (_gbbgf PageSetup )setFitToPage (_gcce bool ){if !_gcce {if _gbbgf ._gbac .SheetPr !=nil &&_gbbgf ._gbac .SheetPr .PageSetUpPr !=nil {_gbbgf ._gbac .SheetPr .PageSetUpPr .FitToPageAttr =nil ;
+};return ;};_dbbfa :=_dffa (_gbbgf ._gbac );if _dbbfa .PageSetUpPr ==nil {_dbbfa .PageSetUpPr =_bb .NewCT_PageSetUpPr ();};_dbbfa .PageSetUpPr .FitToPageAttr =_b .Bool (true );};
+
+// IsNumber returns true if the cell is a number type cell.
+func (_afgf Cell )IsNumber ()bool {switch _afgf ._bde .TAttr {case _bb .ST_CellTypeN :return true ;case _bb .ST_CellTypeS ,_bb .ST_CellTypeB :return false ;};return _afgf ._bde .V !=nil &&_baf .IsNumber (*_afgf ._bde .V );};
+
+// SheetView is a view of a sheet. There is typically one per sheet, though more
+// are supported.
+type SheetView struct{_gedbg *_bb .CT_SheetView };func (_fdfac rowSeq )first (_fdga uint32 )(*_bb .CT_Row ,bool ){if _bgga :=_fdfac .pos (_fdga );_bgga < len (_fdfac ._edgfe ){if _bdegf :=_fdfac .at (_bgga );_cggfc (_bdegf )==_fdga {return _bdegf ,true ;
+};};return nil ,false ;};
+
+// SetPrompt sets the input message shown when a validated cell is selected and
+// turns the message on. Excel limits the title to 32 and the body to 255
+// characters; longer text returns an error and leaves the validation unchanged.
+func (_gbgf DataValidation )SetPrompt (title ,body string )error {if _aeeb :=_bdec ("\u0070\u0072\u006fm\u0070\u0074\u0020\u0074\u0069\u0074\u006c\u0065",title ,_ccfeb );_aeeb !=nil {return _aeeb ;};if _caac :=_bdec ("\u0070\u0072\u006f\u006d\u0070\u0074",body ,_bgbdb );
+_caac !=nil {return _caac ;};_gbgf ._dgba .PromptTitleAttr =_b .String (title );_gbgf ._dgba .PromptAttr =_b .String (body );_gbgf .SetShowInputMessage (true );return nil ;};
+
+// DefinedNames returns a slice of all defined names in the workbook.
+func (_fcca *Workbook )DefinedNames ()[]DefinedName {if _fcca ._cddfa .DefinedNames ==nil {return nil ;};_dbfga :=[]DefinedName {};for _ ,_ccgea :=range _fcca ._cddfa .DefinedNames .DefinedName {_dbfga =append (_dbfga ,DefinedName {_ccgea });};return _dbfga ;
+};
+
+// MaxColumnIdx returns the max used column of the sheet.
+func (_cegae Sheet )MaxColumnIdx ()uint32 {_afcc :=uint32 (0);for _ ,_bbfc :=range _cegae .Rows (){if _beaec ,_cfdfa :=_bbfc .maxColumnIdx ();_cfdfa &&_beaec > _afcc {_afcc =_beaec ;};};return _afcc ;};func (_fbcae Font )setChoice (_egeb *_bb .CT_FontChoice ){_fbcae ._ecbce .FontChoice =_da .SetFont (_fbcae ._ecbce .FontChoice ,_egeb );
+};func (_ceba *inProgress )leave (_cedag string ){_ceba ._gbg .Lock ();delete (_ceba ._aga ,_cedag );_ceba ._gbg .Unlock ();};func (_fea *evalContext )probeReads (_dbb sharedAnchor ,_ffab _fbg .Expression )(_ccga ,_ddd bool ){_dedd ,_aea :=_dbb ._efbf ,_dbb ._aabd ;
+_dedd .ColumnIdx ,_dedd .RowIdx =max (_dedd .ColumnIdx ,_dbb ._abc ),max (_dedd .RowIdx ,_dbb ._gdad );_aegc :=_ce .CellReference {ColumnIdx :_dedd .ColumnIdx +(_aea .ColumnIdx -_dedd .ColumnIdx )/2,RowIdx :_dedd .RowIdx +(_aea .RowIdx -_dedd .RowIdx )/2};
+_bfbb :=&groupProbe {evalContext :_fea .withOffset (_aegc .ColumnIdx -_dbb ._abc ,_aegc .RowIdx -_dbb ._gdad ),_eeadc :_dedd ,_ebgc :_aea ,_ebc :_aegc };_cdfg :=make (chan struct{});go func (){_ffab .Eval (_bfbb ,_fbg .NewEvaluator ());close (_cdfg )}();
+select{case <-_cdfg :return _bfbb ._cbcc ,_bfbb ._aegd ;case <-_gg .After (_fab ):return true ,false ;};};
+
+// IsError returns true if the cell is an error type cell.
+func (_cef Cell )IsError ()bool {return _cef ._bde .TAttr ==_bb .ST_CellTypeE };func (_ddebe *Sheet )setList (_dbfg string ,_cade _fbg .Result )error {_adfba ,_dacb :=_ce .ParseCellReference (_dbfg );if _dacb !=nil {return _dacb ;};_eadc :=_ddebe .Row (_adfba .RowIdx );
+for _aacbf ,_fffae :=range _cade .ValueList {_cedac :=_eadc .Cell (_ce .IndexToColumn (_adfba .ColumnIdx +uint32 (_aacbf )));if _fffae .Type !=_fbg .ResultTypeEmpty {_dcaa (_cedac ,_fffae );};};return nil ;};
+
+// IsInsertHyperlinksLocked reports whether inserting hyperlinks is locked (default true).
+func (_cdcce SheetProtection )IsInsertHyperlinksLocked ()bool {return _gf (_cdcce ._ddfdd .InsertHyperlinksAttr ,true );};
+
+// ClearPageBreaks removes all row and column page breaks from the sheet,
+// both manual and automatic.
+func (_bgbbe *Sheet )ClearPageBreaks (){_bgbbe ._bcgg .RowBreaks =nil ;_bgbbe ._bcgg .ColBreaks =nil };
+
+// X returns the inner wrapped XML type.
+func (_eeaf ConditionalFormatting )X ()*_bb .CT_ConditionalFormatting {return _eeaf ._cefa };
+
+// SetTotalsRowFunction sets the totals-row aggregate function for this column
+// (sum, average, count, etc.). Mutually exclusive with SetTotalsRowLabel.
+func (_bacea TableColumn )SetTotalsRowFunction (fn _bb .ST_TotalsRowFunction ){_bacea ._bece .TotalsRowFunctionAttr =fn ;_bacea ._bece .TotalsRowLabelAttr =nil ;};
+
+// PrintTitleRows returns the repeated-rows reference of the sheet, or an empty string.
+func (_dgagb *Sheet )PrintTitleRows ()string {_edad ,_ :=_dgagb .printTitleParts ();return _edad };
+
+// SetHeader sets the page header from left/center/right sections. Sections may contain
+// HF* tokens; escape literal ampersands with EscapeHeaderFooterText.
+func (_fccdf HeaderFooter )SetHeader (left ,center ,right string ){if _daec :=_dcef (left ,center ,right );_daec !=nil {_fccdf .ensure ().OddHeader =_daec ;}else if _fccdf ._febfd .HeaderFooter !=nil {_fccdf ._febfd .HeaderFooter .OddHeader =nil ;};};func (_bcaaf *Sheet )ensureOutlinePr ()*_bb .CT_OutlinePr {_ceca :=_dffa (_bcaaf ._bcgg );
+if _ceca .OutlinePr ==nil {_ceca .OutlinePr =_bb .NewCT_OutlinePr ();};return _ceca .OutlinePr ;};
+
+// AddCell adds a cell to a spreadsheet.
+func (_bgdg Row )AddCell ()Cell {_bgdg .resolveImplicitCellRefs ();_effgd :=uint32 (len (_bgdg ._begece .C ));var _eefd *string ;if _effgd > 0{_ccefe :=_b .Stringf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_effgd -1),_bgdg .RowNumber ());if _bgdg ._begece .C [_effgd -1].RAttr !=nil &&*_bgdg ._begece .C [_effgd -1].RAttr ==*_ccefe {_eefd =_b .Stringf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_effgd ),_bgdg .RowNumber ());
+};};_febfg :=_bb .NewCT_Cell ();_bgdg ._begece .C =append (_bgdg ._begece .C ,_febfg );if _eefd ==nil {_fcgcd :=uint32 (0);for _ ,_bedf :=range _bgdg ._begece .C [:_effgd ]{if _bedf .RAttr ==nil {continue ;};_cdce ,_ :=_ce .ParseCellReference (*_bedf .RAttr );
+if _cdce .ColumnIdx >=_fcgcd {_fcgcd =_cdce .ColumnIdx +1;};};_eefd =_b .Stringf ("\u0025\u0073\u0025\u0064",_ce .IndexToColumn (_fcgcd ),_bgdg .RowNumber ());};_febfg .RAttr =_eefd ;return Cell {_bgdg ._ccd ,_bgdg ._eged ,_bgdg ._begece ,_febfg };};
+
+// SetShowDropDown controls whether a list validation shows the in-cell
+// dropdown, matching Excel's "In-cell dropdown" checkbox. The OOXML attribute
+// is inverted: showDropDown="1" hides the dropdown, so show=false writes it
+// and show=true removes it.
+func (_baff DataValidation )SetShowDropDown (show bool ){_baff ._dgba .ShowDropDownAttr =_bdd (!show )};
+
+// RemoveCalcChain removes the cached caculation chain. This is sometimes needed
+// as we don't update it when rows are added/removed.
+func (_cfaba *Workbook )RemoveCalcChain (){var _bbfd string ;for _ ,_dbbce :=range _cfaba ._cbebf .Relationships (){if _dbbce .Type ()=="ht\u0074\u0070\u003a\u002f\u002f\u0073\u0063he\u006d\u0061\u0073\u002e\u006f\u0070\u0065\u006e\u0078\u006d\u006c\u0066\u006f\u0072\u006da\u0074\u0073\u002e\u006f\u0072\u0067\u002f\u006f\u0066\u0066\u0069\u0063\u0065\u0044\u006f\u0063\u0075\u006d\u0065\u006et\u002f\u0032\u0030\u0030\u0036\u002fr\u0065\u006c\u0061\u0074\u0069\u006f\u006e\u0073\u0068i\u0070s\u002f\u0063\u0061\u006c\u0063\u0043\u0068\u0061\u0069\u006e"{_bbfd ="\u0078\u006c\u002f"+_dbbce .Target ();
+_cfaba ._cbebf .Remove (_dbbce );break ;};};if _bbfd ==""{return ;};_cfaba .ContentTypes .RemoveOverride (_bbfd );for _bag ,_dfaa :=range _cfaba .ExtraFiles {if _dfaa .ZipPath ==_bbfd {_cfaba .ExtraFiles [_bag ]=_cfaba .ExtraFiles [len (_cfaba .ExtraFiles )-1];
+_cfaba .ExtraFiles =_cfaba .ExtraFiles [:len (_cfaba .ExtraFiles )-1];return ;};};};func _begd (_dcec *_bb .Comments ,_degc string )uint32 {for _cbaf ,_eecc :=range _dcec .Authors .Author {if _eecc ==_degc {return uint32 (_cbaf );};};_fcfe :=uint32 (len (_dcec .Authors .Author ));
+_dcec .Authors .Author =append (_dcec .Authors .Author ,_degc );return _fcfe ;};
+
+// SetStrike controls whether the run is struck through.
+func (_feegf RichTextRun )SetStrike (b bool ){_dcfba :=_feegf .choice (func (_ddea *_bb .CT_RPrEltChoice )bool {return _ddea .Strike !=nil });_dcfba .Strike =&_bb .CT_BooleanProperty {ValAttr :_b .Bool (b )};};
+
+// Name returns the name of the defined name.
+func (_acge DefinedName )Name ()string {return _acge ._fbca .NameAttr };const _daa ="\u00320\u0030\u0036\u002d\u00301\u002d\u0030\u0032\u0054\u00315\u003a0\u0034:\u0030\u0035\u005a\u0030\u0037\u003a\u00300";
+
+// Name returns the name of the table.
+func (_ddbb Table )Name ()string {if _ddbb ._cdda .NameAttr !=nil {return *_ddbb ._cdda .NameAttr ;};return "";};
+
+// LockWindow controls the locking of the workbook windows.
+func (_bfddda WorkbookProtection )LockWindow (b bool ){_bfddda ._afadf .LockWindowsAttr =_bdd (b )};
+
+// SetColOffset sets a column offset in absolute distance.
+func (_effe CellMarker )SetColOffset (m _bdb .Distance ){_effe ._bbdd .ColOff .ST_CoordinateUnqualified =_b .Int64 (int64 (m /_bdb .EMU ));};
+
+// SetFormat sets the number format code.
+func (_gfeb NumberFormat )SetFormat (f string ){_gfeb ._aggb .FormatCodeAttr =f };
+
+// SaveToFileWithOptions writes the workbook to a file, encrypting it when
+// opts.Password is set.
+func (_fcgbc *Workbook )SaveToFileWithOptions (path string ,opts *_ae .SaveOptions )error {if _ecfd :=_fcgbc .checkSheetsSavable ();_ecfd !=nil {return _ecfd ;};_fcbc ,_agge :=_fe .Create (path );if _agge !=nil {return _agge ;};if _ebcb :=_fcgbc .SaveWithOptions (_fcbc ,opts );
+_ebcb !=nil {_ =_fcbc .Close ();return _ebcb ;};return _fcbc .Close ();};
+
+// InitializeDefaults initializes a border to its defaulte empty values.
+func (_gfb Border )InitializeDefaults (){_gfb ._dfbf .Left =_bb .NewCT_BorderPr ();_gfb ._dfbf .Bottom =_bb .NewCT_BorderPr ();_gfb ._dfbf .Right =_bb .NewCT_BorderPr ();_gfb ._dfbf .Top =_bb .NewCT_BorderPr ();_gfb ._dfbf .Diagonal =_bb .NewCT_BorderPr ();
+};
+
+// Footer returns the distance from the page edge to the footer, in inches.
+func (_cebca PageMargins )Footer ()float64 {if _cebca ._gddc .PageMargins ==nil {return _gebf ;};return _cebca ._gddc .PageMargins .FooterAttr ;};
+
+// VerifyPassword reports whether pw matches the stored salted or legacy hash.
+// It returns false when no password is set.
+func (_ceefb SheetProtection )VerifyPassword (pw string )bool {_eeeea :=_ceefb ._ddfdd ;if _eeeea .AlgorithmNameAttr !=nil &&_eeeea .HashValueAttr !=nil &&_eeeea .SaltValueAttr !=nil {_adcef :=0;if _eeeea .SpinCountAttr !=nil {_ggbcb ,_afcba :=_ae .SpinCount (int64 (*_eeeea .SpinCountAttr ));
+if !_afcba {return false ;};_adcef =_ggbcb ;};return _ae .Verify (*_eeeea .AlgorithmNameAttr ,pw ,*_eeeea .SaltValueAttr ,*_eeeea .HashValueAttr ,_adcef );};if _eeeea .PasswordAttr !=nil {return _ga .EqualFold (*_eeeea .PasswordAttr ,PasswordHash (pw ));
+};return false ;};
+
+// EndRangeRead drops the fills kept since the outermost StartRangeRead, so a
+// later evaluation sees cell edits.
+func (_egbb *evalContext )EndRangeRead (){_fagdb :=_egbb ._febb ;_fagdb ._gbg .Lock ();_fagdb ._ecec --;if _fagdb ._ecec ==0{for _ ,_ebb :=range _fagdb ._gae {delete (_fagdb ._fgg ,_ebb );};_fagdb ._gae =nil ;};_fagdb ._gbg .Unlock ();};func (_fffd sharedAnchor )offset (_fdc _ce .CellReference )(_eef ,_gebdd uint32 ,_ebff bool ){if _fffd ._fcbf ==nil ||!_fffd .inRef (_fdc )||_fdc .ColumnIdx < _fffd ._abc ||_fdc .RowIdx < _fffd ._gdad {return 0,0,false ;
+};return _fdc .ColumnIdx -_fffd ._abc ,_fdc .RowIdx -_fffd ._gdad ,true ;};
+
+// SetPassword stores a salted SHA-512 hash of pw in the form written by Excel
+// 2010 and later, replacing any legacy hash. This changed the output from the
+// 16-bit hash earlier versions wrote: Excel 2007 and callers reading the legacy
+// attribute need SetLegacyPassword, and PasswordHash returns "" for the salted
+// form.
+func (_dgeg SheetProtection )SetPassword (pw string ){_fdad :=_ae .NewSalt ();_gfga ,_ :=_ae .Hash (_ae .DefaultAlgorithm ,pw ,_fdad ,_ae .DefaultSpinCount );_dgeg ._ddfdd .PasswordAttr =nil ;_dgeg ._ddfdd .AlgorithmNameAttr =_b .String (_ae .DefaultAlgorithm );
+_dgeg ._ddfdd .HashValueAttr =_b .String (_f .StdEncoding .EncodeToString (_gfga ));_dgeg ._ddfdd .SaltValueAttr =_b .String (_f .StdEncoding .EncodeToString (_fdad ));_dgeg ._ddfdd .SpinCountAttr =_b .Uint32 (_ae .DefaultSpinCount );};
+
+// PrintTitleCols returns the repeated-columns reference of the sheet, or an empty string.
+func (_eedg *Sheet )PrintTitleCols ()string {_ ,_gbed :=_eedg .printTitleParts ();return _gbed };func (_fdfb StyleSheet )GetNumberFormat (id uint32 )NumberFormat {if id >=0&&id < 50{return CreateDefaultNumberFormat (StandardFormat (id ));};for _ ,_ddgce :=range _fdfb ._aecfb .NumFmts .NumFmt {if _ddgce .NumFmtIdAttr ==id {return NumberFormat {_fdfb ._acbg ,_ddgce };
+};};return NumberFormat {};};
+
+// Location returns the in-workbook target ('Sheet2'!A1 or a defined name),
+// or "" for an external link.
+func (_acef Hyperlink )Location ()string {return _facb (_acef ._dadb .LocationAttr )};func _deccd (_gebc []*_bb .CT_Row ,_bdbge uint32 )bool {_dgbg :=uint32 (0);for _ ,_gdde :=range _gebc {_dgbg =_cbab (_gdde ,_dgbg );if _dgbg >=_bdbge {return true ;};
+};return false ;};func (_bddda Row )renumberAs (_fegb uint32 ){_cdcc :=_bddda .RowNumber ();_bddda ._begece .RAttr =_b .Uint32 (_fegb );for _ ,_agaeb :=range _bddda .ExistingCells (){_gffcc ,_beff :=_ce .ParseCellReference (_agaeb .Reference ());if _beff ==nil {_ebdd :=_gc .Sprintf ("\u0025\u0073\u0025\u0064",_gffcc .Column ,_fegb );
+_agaeb ._bde .RAttr =_b .String (_ebdd );};if _agaeb ._bde .F !=nil &&_agaeb ._bde .F .RefAttr !=nil {_agaeb ._bde .F .RefAttr =_b .String (_eggb (*_agaeb ._bde .F .RefAttr ,_cdcc ,_fegb ));};};};func _aabbc (_febgeb *_bb .CT_PageBreak )[]uint32 {if _febgeb ==nil {return nil ;
+};_fdda :=[]uint32 {};for _ ,_cbfcc :=range _febgeb .Brk {if _cbfcc .IdAttr !=nil &&_cbfcc .ManAttr !=nil &&*_cbfcc .ManAttr {_fdda =append (_fdda ,*_cbfcc .IdAttr +1);};};return _fdda ;};
+
+// PaperSize is an ECMA-376 paper size code as used by Excel's pageSetup paperSize attribute.
+type PaperSize uint32 ;
+
+// X returns the inner wrapped XML type.
+func (_ggbd DataBarScale )X ()*_bb .CT_DataBar {return _ggbd ._eaabb };
+
+// LockInsertRows controls whether inserting rows is locked.
+func (_cddbd SheetProtection )LockInsertRows (b bool ){_ecg (&_cddbd ._ddfdd .InsertRowsAttr ,b ,true )};func _dgcd (_aceef string )string {_fdcb :=len (_aceef )==0;for _cdcca ,_fcfdf :=range _aceef {if _fcfdf =='_'||_ad .IsLetter (_fcfdf )||(_ad .IsDigit (_fcfdf )&&_cdcca > 0){continue ;
+};_fdcb =true ;break ;};if !_fdcb {if _cdcg ,_egeec :=_ce .ParseCellReference (_aceef );_egeec ==nil &&_cdcg .ColumnIdx <=_fccec &&_cdcg .RowIdx <=_egfb +1{_fdcb =true ;}else if _ebdca .MatchString (_aceef ){_fdcb =true ;};};if !_fdcb {return _aceef ;};
+return "\u0027"+_ga .ReplaceAll (_aceef ,"\u0027","\u0027\u0027")+"\u0027";};
+
+// SetType sets the type of the rule.
+func (_gdac ConditionalFormattingRule )SetType (t _bb .ST_CfType ){_gdac ._fdfa .TypeAttr =t };
+
+// VerticalAlignment returns the run's vertical alignment, baseline when unset.
+func (_fegc RichTextRun )VerticalAlignment ()_gaf .ST_VerticalAlignRun {_afgff :=_fegc .findChoice (func (_debgb *_bb .CT_RPrEltChoice )bool {return _debgb .VertAlign !=nil });if _afgff ==nil ||_afgff .VertAlign .ValAttr ==_gaf .ST_VerticalAlignRunUnset {return _gaf .ST_VerticalAlignRunBaseline ;
+};return _afgff .VertAlign .ValAttr ;};
+
+// LockStructure controls the locking of the workbook structure.
+func (_bgfa WorkbookProtection )LockStructure (b bool ){_bgfa ._afadf .LockStructureAttr =_bdd (b )};
+
+// GetBorder gets a Border from a cell style.
+func (_cfea CellStyle )GetBorder ()*_bb .CT_Border {if _beb :=_cfea ._ddae .BorderIdAttr ;_beb !=nil {_bca :=_cfea ._ffb .StyleSheet .Borders ();if int (*_beb )< len (_bca ){return _bca [int (*_beb )].X ();};};return nil ;};
+
+// SetFooter sets the distance from the page edge to the footer, in inches.
+func (_eaea PageMargins )SetFooter (inches float64 ){_eaea .ensure ().FooterAttr =inches };
+
+// X returns the inner wrapped XML type.
+func (_cedc Drawing )X ()*_gce .WsDr {return _cedc ._fggcb };var _bdbgf =span {0,_aa .MaxUint32 ,true ,true };func (_faac *Sheet )existingRow (_ccggb uint32 )(Row ,bool ){if _gcfcb ,_gafab :=_faac .rowIndex ().lookup (_faac ._bcgg .SheetData .Row ,_ccggb );
+_gafab {return Row {_faac ._gdgee ,_faac ,_gcfcb },true ;};return Row {},false ;};func _cggfc (_agdcd *_bb .CT_Row )uint32 {if _agdcd .RAttr ==nil {return 0;};return *_agdcd .RAttr ;};
+
+// Name returns the sheet name
+func (_cgdb Sheet )Name ()string {return _cgdb ._eceb .NameAttr };
+
+// SetStringByID sets the cell type to string, and the value a string in the
+// shared strings table.
+func (_gcde Cell )SetStringByID (id int ){_gcde ._af .ensureSharedStringsRelationships ();_gcde .clearValue ();_gcde ._bde .V =_b .String (_bc .Itoa (id ));_gcde ._bde .TAttr =_bb .ST_CellTypeS ;};
+
+// Reference returns the region of cells that are merged.
+func (_gged MergedCell )Reference ()string {return _gged ._eeac .RefAttr };
+
+// IconScale maps values to icons.
+type IconScale struct{_dgcb *_bb .CT_IconSet };const (DVOpGreater =_bb .ST_DataValidationOperatorGreaterThanOrEqual ;);
+
+// SetAutoFilter creates autofilters on the sheet. These are the automatic
+// filters that are common for a header row.  The RangeRef should be of the form
+// "A1:C5" and cover the entire range of cells to be filtered, not just the
+// header. SetAutoFilter replaces any existing auto filter on the sheet.
+func (_gggf *Sheet )SetAutoFilter (rangeRef string ){rangeRef =_ga .Replace (rangeRef ,"\u0024","",-1);_gggf ._bcgg .AutoFilter =_bb .NewCT_AutoFilter ();_gggf ._bcgg .AutoFilter .RefAttr =_b .String (rangeRef );_cgae :="\u0027"+_gggf .Name ()+"\u0027\u0021";
+var _ffaba DefinedName ;for _ ,_debfa :=range _gggf ._gdgee .DefinedNames (){if _debfa .Name ()==_dacd {if _ga .HasPrefix (_debfa .Content (),_cgae ){_ffaba =_debfa ;_ffaba .SetContent (_gggf .RangeReference (rangeRef ));break ;};};};if _ffaba .X ()==nil {_ffaba =_gggf ._gdgee .AddDefinedName (_dacd ,_gggf .RangeReference (rangeRef ));
+};for _dafc ,_cccab :=range _gggf ._gdgee ._fcab {if _cccab ==_gggf ._bcgg {_ffaba .SetLocalSheetID (uint32 (_dafc ));};};};
+
+// EndRangeRead does nothing: a probe keeps no fills.
+func (_dgbfc *groupProbe )EndRangeRead (){};
+
+// StartRangeRead keeps every shared formula fill that ends before the
+// outermost EndRangeRead, so that the later cells of a range read reuse it.
+func (_afe *evalContext )StartRangeRead (){_begf :=_afe ._febb ;_begf ._gbg .Lock ();_begf ._ecec ++;_begf ._gbg .Unlock ();};
+
+// RemoveMergedCell removes merging from a cell range within a sheet.  The cells
+// that made up the merged cell remain, but are no lon merged.
+func (_dbcdb *Sheet )RemoveMergedCell (mc MergedCell ){for _fefge ,_gegac :=range _dbcdb ._bcgg .MergeCells .MergeCell {if _gegac ==mc .X (){copy (_dbcdb ._bcgg .MergeCells .MergeCell [_fefge :],_dbcdb ._bcgg .MergeCells .MergeCell [_fefge +1:]);_dbcdb ._bcgg .MergeCells .MergeCell [len (_dbcdb ._bcgg .MergeCells .MergeCell )-1]=nil ;
+_dbcdb ._bcgg .MergeCells .MergeCell =_dbcdb ._bcgg .MergeCells .MergeCell [:len (_dbcdb ._bcgg .MergeCells .MergeCell )-1];};};};
+
+// SetScale sets the print scale percentage (10-400, clamped) and disables fit-to-page.
+func (_gdaaf PageSetup )SetScale (pct uint32 ){if pct < 10{pct =10;}else if pct > 400{pct =400;};_gdaaf .ensure ().ScaleAttr =_b .Uint32 (pct );_gdaaf .setFitToPage (false );};
+
+// IsWindowLocked returns whether the workbook windows are locked.
+func (_addeg WorkbookProtection )IsWindowLocked ()bool {return _addeg ._afadf .LockWindowsAttr !=nil &&*_addeg ._afadf .LockWindowsAttr ;};
+
+// OutlineLevel returns the column's outline (grouping) level, 0 when ungrouped.
+func (_cgbg Column )OutlineLevel ()uint8 {if _cgbg ._gegb .OutlineLevelAttr ==nil {return 0;};return *_cgbg ._gegb .OutlineLevelAttr ;};
+
+// AddRow adds a new row to a sheet.  You can mix this with numbered rows,
+// however it will get confusing. You should prefer to use either automatically
+// numbered rows with AddRow or manually numbered rows with Row/AddNumberedRow
+func (_beebc *Sheet )AddRow ()Row {_eefc :=_beebc .sortedRows ();_adec :=uint32 (1);if len (_eefc )> 0{_adec =_cggfc (_eefc [len (_eefc )-1])+1;};return _beebc .addNumberedRow (_eefc ,_adec );};
+
+// SetOutlineLevel sets the outline (grouping) level of every column index the
+// definition spans, 0 to ungroup. Levels above MaxOutlineLevel are clamped.
+// Prefer Sheet.GroupColumns, which also applies Excel's hidden/collapsed
+// conventions.
+func (_deb Column )SetOutlineLevel (level uint8 ){level =_ebdc (level );if level ==0{_deb ._gegb .OutlineLevelAttr =nil ;}else {_deb ._gegb .OutlineLevelAttr =_b .Uint8 (level );};if _deb ._cgca !=nil {_deb ._cgca .raiseOutlineLevel (_fgec ,level );};};
+
+
+// RecalculateFormulas re-computes any computed formula values that are stored
+// in the sheet. As unioffice formula support is still new and not all functins are
+// supported,  if formula execution fails either due to a parse error or missing
+// function, or erorr in the result (even if expected) the cached value will be
+// left empty allowing Excel to recompute it on load.
+func (_aaef *Sheet )RecalculateFormulas (){_aaef .recalculate (!_aaef ._gdgee .arrayFormulas ())};func _facb (_cdb *string )string {if _cdb ==nil {return "";};return *_cdb ;};
+
+// GetValueAsBool retrieves the cell's value as a boolean
+func (_fed Cell )GetValueAsBool ()(bool ,error ){if _fed ._bde .TAttr !=_bb .ST_CellTypeB {return false ,_bg .New ("\u0063e\u006c\u006c\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u006ff\u0020\u0062\u006f\u006f\u006c\u0020\u0074\u0079\u0070\u0065");
+};if _fed ._bde .V ==nil {return false ,_bg .New ("\u0063\u0065\u006c\u006c\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020v\u0061\u006c\u0075\u0065");};return _bc .ParseBool (*_fed ._bde .V );};
+
+// GetHorizontalAlignment sets the horizontal alignment of a cell style.
+func (_cgc CellStyle )GetHorizontalAlignment ()_bb .ST_HorizontalAlignment {if _cgc ._ddae .Alignment ==nil {return _bb .ST_HorizontalAlignmentUnset ;};return _cgc ._ddae .Alignment .HorizontalAttr ;};func (_aaad RichTextRun )findChoice (_ceac func (*_bb .CT_RPrEltChoice )bool )*_bb .CT_RPrEltChoice {if _aaad ._ecdce .RPr ==nil {return nil ;
+};for _ ,_gcef :=range _aaad ._ecdce .RPr .RPrEltChoice {if _ceac (_gcef ){return _gcef ;};};return nil ;};
+
+// SetFont sets the font name for a rich text run.
+func (_bafd RichTextRun )SetFont (s string ){_cfaf :=_bafd .choice (func (_bbbg *_bb .CT_RPrEltChoice )bool {return _bbbg .RFont !=nil });_cfaf .RFont =&_bb .CT_FontName {ValAttr :s };};
+
+// FitToPage returns whether fit-to-page printing is enabled.
+func (_bcfff PageSetup )FitToPage ()bool {return _bcfff ._gbac .SheetPr !=nil &&_bcfff ._gbac .SheetPr .PageSetUpPr !=nil &&_bcfff ._gbac .SheetPr .PageSetUpPr .FitToPageAttr !=nil &&*_bcfff ._gbac .SheetPr .PageSetUpPr .FitToPageAttr ;};func _gegd (_dfga *Sheet )*evalContext {return &evalContext {_acff :_dfga ,_febb :&inProgress {_aga :map[string ]struct{}{}},_ffg :&sharedAnchors {}};
+};
+
+// LockDeleteColumns controls whether deleting columns is locked.
+func (_dfbbc SheetProtection )LockDeleteColumns (b bool ){_ecg (&_dfbbc ._ddfdd .DeleteColumnsAttr ,b ,true );};
+
+// X returns the inner wrapped XML type.
+func (_effec MergedCell )X ()*_bb .CT_MergeCell {return _effec ._eeac };
+
+// Strike reports whether the run is struck through.
+func (_dfdg RichTextRun )Strike ()bool {_babg :=_dfdg .findChoice (func (_daf *_bb .CT_RPrEltChoice )bool {return _daf .Strike !=nil });return _babg !=nil &&(_babg .Strike .ValAttr ==nil ||*_babg .Strike .ValAttr );};
+
+// SetGridLines controls printing of cell grid lines.
+func (_dbdb PrintOptions )SetGridLines (b bool ){if !b {if _acda :=_dbdb ._gfcga .PrintOptions ;_acda !=nil {_acda .GridLinesAttr =nil ;_acda .GridLinesSetAttr =nil ;};return ;};_gcdc :=_dbdb .ensure ();_gcdc .GridLinesAttr =_b .Bool (true );_gcdc .GridLinesSetAttr =_b .Bool (true );
+};
