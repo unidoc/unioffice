@@ -9,7 +9,7 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package docstorage ;import _a "github.com/unidoc/unioffice/v2/common/tempstorage";func (_af *Registered )Add (path string )error {if _d :=_a .Add (path );_d !=nil {return _d ;};_af ._g =append (_af ._g ,path );return nil ;};func TempDir (tmpPath *string ,pattern string )(string ,error ){if *tmpPath ==""{_b ,_ag :=_a .TempDir (pattern );
-if _ag !=nil {return "",_ag ;};*tmpPath =_b ;};return *tmpPath ,nil ;};func Restore (tmpPath *string ,before string ,copies []string ){if before ==""&&*tmpPath !=""{if _a .RemoveAll (*tmpPath )==nil {*tmpPath ="";};return ;};for _ ,_ce :=range copies {_a .RemoveAll (_ce );
-};};type Registered struct{_g []string };func (_da *Registered )Close (tmpPath *string )error {var _e error ;for _ ,_ga :=range _da ._g {if _c :=_a .Release (_ga );_c !=nil &&_e ==nil {_e =_c ;};};_da ._g =nil ;if *tmpPath !=""{if _afc :=_a .RemoveAll (*tmpPath );
-_afc !=nil &&_e ==nil {_e =_afc ;};*tmpPath ="";};return _e ;};
+package docstorage ;import _b "github.com/unidoc/unioffice/v2/common/tempstorage";func (_g *Registered )Add (path string )error {if _ae :=_b .Add (path );_ae !=nil {return _ae ;};_g ._a =append (_g ._a ,path );return nil ;};func TempDir (tmpPath *string ,pattern string )(string ,error ){if *tmpPath ==""{_ggc ,_fg :=_b .TempDir (pattern );
+if _fg !=nil {return "",_fg ;};*tmpPath =_ggc ;};return *tmpPath ,nil ;};func Restore (tmpPath *string ,before string ,copies []string ){if before ==""&&*tmpPath !=""{if _b .RemoveAll (*tmpPath )==nil {*tmpPath ="";};return ;};for _ ,_d :=range copies {_b .RemoveAll (_d );
+};};func (_c *Registered )Close (tmpPath *string )error {var _ca error ;for _ ,_gg :=range _c ._a {if _ag :=_b .Release (_gg );_ag !=nil &&_ca ==nil {_ca =_ag ;};};_c ._a =nil ;if *tmpPath !=""{if _fb :=_b .RemoveAll (*tmpPath );_fb !=nil &&_ca ==nil {_ca =_fb ;
+};*tmpPath ="";};return _ca ;};type Registered struct{_a []string };

@@ -7,8 +7,8 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/unidoc/emf v0.3.0
 	github.com/unidoc/unichart v0.5.2
-	github.com/unidoc/unipdf/v5 v5.3.1
-	github.com/unidoc/unitype v0.5.1
+	github.com/unidoc/unipdf/v5 v5.4.0
+	github.com/unidoc/unitype v0.6.0
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
 )
@@ -23,7 +23,7 @@ require (
 	github.com/unidoc/garabic v0.0.0-20220702200334-8c7cb25baa11 // indirect
 	github.com/unidoc/pkcs7 v0.5.0 // indirect
 	github.com/unidoc/timestamp v0.0.0-20200412005513-91597fd3793a // indirect
-	github.com/unidoc/typesetting v0.1.1 // indirect
+	github.com/unidoc/typesetting v0.4.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/crypto v0.55.0 // indirect
 	golang.org/x/sync v0.22.0 // indirect

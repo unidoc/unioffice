@@ -9,43 +9,47 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package elements ;import (_g "encoding/xml";_d "fmt";_c "github.com/unidoc/unioffice/v2";_ge "github.com/unidoc/unioffice/v2/common/logger";);func (_gag *Any )UnmarshalXML (d *_g .Decoder ,start _g .StartElement )error {_gag .SimpleLiteral =*NewSimpleLiteral ();
-for {_b ,_dc :=d .Token ();if _dc !=nil {return _d .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0041\u006e\u0079\u003a\u0020\u0025\u0073",_dc );};if _gb ,_cg :=_b .(_g .EndElement );_cg &&_gb .Name ==start .Name {break ;};};return nil ;};
-
-// ValidateWithPath validates the SimpleLiteral and its children, prefixing error messages with path
-func (_eg *SimpleLiteral )ValidateWithPath (path string )error {return nil };
-
-// ValidateWithPath validates the ElementsGroup and its children, prefixing error messages with path
-func (_db *ElementsGroup )ValidateWithPath (path string )error {if _db .Any !=nil {if _fea :=_db .Any .ValidateWithPath (path +"\u002f\u0041\u006e\u0079");_fea !=nil {return _fea ;};};return nil ;};func (_gg *ElementContainer )UnmarshalXML (d *_g .Decoder ,start _g .StartElement )error {_a :for {_fdf ,_gf :=d .Token ();
-if _gf !=nil {return _gf ;};switch _ad :=_fdf .(type ){case _g .StartElement :switch _ad .Name {case _g .Name {Space :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f",Local :"\u0061\u006e\u0079"}:_gg .Any =NewAny ();
-if _fga :=d .DecodeElement (_gg .Any ,&_ad );_fga !=nil {return _fga ;};default:_ge .Log .Debug ("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072\u0020\u0025v",_ad .Name );
-if _bc :=d .Skip ();_bc !=nil {return _bc ;};};case _g .EndElement :break _a ;case _g .CharData :};};return nil ;};type ElementContainer struct{Any *Any ;};func NewElementContainer ()*ElementContainer {_ba :=&ElementContainer {};return _ba };func (_ab *ElementsGroup )UnmarshalXML (d *_g .Decoder ,start _g .StartElement )error {_dcf :for {_af ,_fdb :=d .Token ();
-if _fdb !=nil {return _fdb ;};switch _abc :=_af .(type ){case _g .StartElement :switch _abc .Name {case _g .Name {Space :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f",Local :"\u0061\u006e\u0079"}:_ab .Any =NewAny ();
-if _gbd :=d .DecodeElement (_ab .Any ,&_abc );_gbd !=nil {return _gbd ;};default:_ge .Log .Debug ("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006de\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070 \u0025\u0076",_abc .Name );
-if _abb :=d .Skip ();_abb !=nil {return _abb ;};};case _g .EndElement :break _dcf ;case _g .CharData :};};return nil ;};func (_ga *Any )MarshalXML (e *_g .Encoder ,start _g .StartElement )error {return _ga .SimpleLiteral .MarshalXML (e ,start );};func (_cf *SimpleLiteral )UnmarshalXML (d *_g .Decoder ,start _g .StartElement )error {for {_cad ,_ed :=d .Token ();
-if _ed !=nil {return _d .Errorf ("\u0070a\u0072\u0073\u0069\u006eg\u0020\u0053\u0069\u006d\u0070l\u0065L\u0069t\u0065\u0072\u0061\u006c\u003a\u0020\u0025s",_ed );};if _dbe ,_bd :=_cad .(_g .EndElement );_bd &&_dbe .Name ==start .Name {break ;};};return nil ;
-};type SimpleLiteral struct{};
-
-// Validate validates the ElementContainer and its children
-func (_dg *ElementContainer )Validate ()error {return _dg .ValidateWithPath ("\u0045\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072");};func NewElementsGroup ()*ElementsGroup {_fe :=&ElementsGroup {};return _fe };func (_fd *ElementContainer )MarshalXML (e *_g .Encoder ,start _g .StartElement )error {start .Name .Local ="\u0065\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072";
-e .EncodeToken (start );if _fd .Any !=nil {_fdc :=_g .StartElement {Name :_g .Name {Local :"\u0061\u006e\u0079"}};e .EncodeElement (_fd .Any ,_fdc );};e .EncodeToken (_g .EndElement {Name :start .Name });return nil ;};
-
-// Validate validates the SimpleLiteral and its children
-func (_fbe *SimpleLiteral )Validate ()error {return _fbe .ValidateWithPath ("\u0053\u0069\u006d\u0070\u006c\u0065\u004c\u0069\u0074\u0065\u0072\u0061\u006c");};
+package elements ;import (_b "encoding/xml";_g "fmt";_f "github.com/unidoc/unioffice/v2";_a "github.com/unidoc/unioffice/v2/common/logger";);func (_gc *ElementContainer )MarshalXML (e *_b .Encoder ,start _b .StartElement )error {start .Name .Local ="\u0065\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072";
+e .EncodeToken (start );if _gc .Any !=nil {_da :=_b .StartElement {Name :_b .Name {Local :"\u0061\u006e\u0079"}};e .EncodeElement (_gc .Any ,_da );};e .EncodeToken (_b .EndElement {Name :start .Name });return nil ;};type ElementContainer struct{Any *Any ;
+};
 
 // ValidateWithPath validates the Any and its children, prefixing error messages with path
-func (_ef *Any )ValidateWithPath (path string )error {if _eb :=_ef .SimpleLiteral .ValidateWithPath (path );_eb !=nil {return _eb ;};return nil ;};type Any struct{SimpleLiteral };
+func (_ed *Any )ValidateWithPath (path string )error {if _af :=_ed .SimpleLiteral .ValidateWithPath (path );_af !=nil {return _af ;};return nil ;};func (_afa *ElementsGroup )UnmarshalXML (d *_b .Decoder ,start _b .StartElement )error {_ge :for {_bcc ,_gd :=d .Token ();
+if _gd !=nil {return _gd ;};switch _edg :=_bcc .(type ){case _b .StartElement :switch _edg .Name {case _b .Name {Space :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f",Local :"\u0061\u006e\u0079"}:_afa .Any =NewAny ();
+if _bcf :=d .DecodeElement (_afa .Any ,&_edg );_bcf !=nil {return _bcf ;};default:_a .Log .Debug ("\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006de\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070 \u0025\u0076",_edg .Name );
+if _bcg :=d .Skip ();_bcg !=nil {return _bcg ;};};case _b .EndElement :break _ge ;case _b .CharData :};};return nil ;};func (_agd *ElementContainer )UnmarshalXML (d *_b .Decoder ,start _b .StartElement )error {_cd :for {_ga ,_dec :=d .Token ();if _dec !=nil {return _dec ;
+};switch _bfb :=_ga .(type ){case _b .StartElement :switch _bfb .Name {case _b .Name {Space :"\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f",Local :"\u0061\u006e\u0079"}:_agd .Any =NewAny ();
+if _ce :=d .DecodeElement (_agd .Any ,&_bfb );_ce !=nil {return _ce ;};default:_a .Log .Debug ("\u0073\u006b\u0069\u0070\u0070i\u006e\u0067\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006f\u006e\u0020\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072\u0020\u0025v",_bfb .Name );
+if _edf :=d .Skip ();_edf !=nil {return _edf ;};};case _b .EndElement :break _cd ;case _b .CharData :};};return nil ;};func (_fd *Any )MarshalXML (e *_b .Encoder ,start _b .StartElement )error {return _fd .SimpleLiteral .MarshalXML (e ,start );};type SimpleLiteral struct{};
+func NewElementContainer ()*ElementContainer {_bf :=&ElementContainer {};return _bf };
 
-// Validate validates the Any and its children
-func (_fg *Any )Validate ()error {return _fg .ValidateWithPath ("\u0041\u006e\u0079")};func NewAny ()*Any {_e :=&Any {};_e .SimpleLiteral =*NewSimpleLiteral ();return _e };
+// ValidateWithPath validates the SimpleLiteral and its children, prefixing error messages with path
+func (_bfbf *SimpleLiteral )ValidateWithPath (path string )error {return nil };type ElementsGroup struct{Any *Any ;};func (_ccf *SimpleLiteral )MarshalXML (e *_b .Encoder ,start _b .StartElement )error {e .EncodeToken (start );e .EncodeToken (_b .EndElement {Name :start .Name });
+return nil ;};func (_cgc *ElementsGroup )MarshalXML (e *_b .Encoder ,start _b .StartElement )error {if _cgc .Any !=nil {_bc :=_b .StartElement {Name :_b .Name {Local :"\u0064\u0063\u003a\u0061\u006e\u0079"}};e .EncodeElement (_cgc .Any ,_bc );};return nil ;
+};
+
+// Validate validates the SimpleLiteral and its children
+func (_cf *SimpleLiteral )Validate ()error {return _cf .ValidateWithPath ("\u0053\u0069\u006d\u0070\u006c\u0065\u004c\u0069\u0074\u0065\u0072\u0061\u006c");};func (_e *Any )UnmarshalXML (d *_b .Decoder ,start _b .StartElement )error {_e .SimpleLiteral =*NewSimpleLiteral ();
+for {_df ,_de :=d .Token ();if _de !=nil {return _g .Errorf ("\u0070a\u0072s\u0069\u006e\u0067\u0020\u0041\u006e\u0079\u003a\u0020\u0025\u0073",_de );};if _fc ,_ag :=_df .(_b .EndElement );_ag &&_fc .Name ==start .Name {break ;};};return nil ;};
+
+// Validate validates the ElementContainer and its children
+func (_bd *ElementContainer )Validate ()error {return _bd .ValidateWithPath ("\u0045\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072");};
 
 // ValidateWithPath validates the ElementContainer and its children, prefixing error messages with path
-func (_bad *ElementContainer )ValidateWithPath (path string )error {if _bad .Any !=nil {if _fa :=_bad .Any .ValidateWithPath (path +"\u002f\u0041\u006e\u0079");_fa !=nil {return _fa ;};};return nil ;};func NewSimpleLiteral ()*SimpleLiteral {_cc :=&SimpleLiteral {};
-return _cc };func (_adb *SimpleLiteral )MarshalXML (e *_g .Encoder ,start _g .StartElement )error {e .EncodeToken (start );e .EncodeToken (_g .EndElement {Name :start .Name });return nil ;};func (_fb *ElementsGroup )MarshalXML (e *_g .Encoder ,start _g .StartElement )error {if _fb .Any !=nil {_ca :=_g .StartElement {Name :_g .Name {Local :"\u0064\u0063\u003a\u0061\u006e\u0079"}};
-e .EncodeElement (_fb .Any ,_ca );};return nil ;};
+func (_cg *ElementContainer )ValidateWithPath (path string )error {if _cg .Any !=nil {if _ced :=_cg .Any .ValidateWithPath (path +"\u002f\u0041\u006e\u0079");_ced !=nil {return _ced ;};};return nil ;};func NewAny ()*Any {_d :=&Any {};_d .SimpleLiteral =*NewSimpleLiteral ();
+return _d };
+
+// Validate validates the Any and its children
+func (_ff *Any )Validate ()error {return _ff .ValidateWithPath ("\u0041\u006e\u0079")};
+
+// ValidateWithPath validates the ElementsGroup and its children, prefixing error messages with path
+func (_cc *ElementsGroup )ValidateWithPath (path string )error {if _cc .Any !=nil {if _ba :=_cc .Any .ValidateWithPath (path +"\u002f\u0041\u006e\u0079");_ba !=nil {return _ba ;};};return nil ;};func NewSimpleLiteral ()*SimpleLiteral {_ec :=&SimpleLiteral {};
+return _ec };func (_gdd *SimpleLiteral )UnmarshalXML (d *_b .Decoder ,start _b .StartElement )error {for {_cec ,_dc :=d .Token ();if _dc !=nil {return _g .Errorf ("\u0070a\u0072\u0073\u0069\u006eg\u0020\u0053\u0069\u006d\u0070l\u0065L\u0069t\u0065\u0072\u0061\u006c\u003a\u0020\u0025s",_dc );
+};if _dee ,_fb :=_cec .(_b .EndElement );_fb &&_dee .Name ==start .Name {break ;};};return nil ;};
 
 // Validate validates the ElementsGroup and its children
-func (_abg *ElementsGroup )Validate ()error {return _abg .ValidateWithPath ("\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070");};type ElementsGroup struct{Any *Any ;};func init (){_c .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0053\u0069\u006d\u0070\u006c\u0065\u004c\u0069\u0074\u0065\u0072\u0061\u006c",NewSimpleLiteral );
-_c .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0065\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072",NewElementContainer );
-_c .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0061\u006e\u0079",NewAny );_c .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070",NewElementsGroup );
+func (_ceb *ElementsGroup )Validate ()error {return _ceb .ValidateWithPath ("\u0045\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070");};func NewElementsGroup ()*ElementsGroup {_bg :=&ElementsGroup {};return _bg };type Any struct{SimpleLiteral };
+func init (){_f .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0053\u0069\u006d\u0070\u006c\u0065\u004c\u0069\u0074\u0065\u0072\u0061\u006c",NewSimpleLiteral );
+_f .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0065\u006ce\u006d\u0065\u006et\u0043\u006f\u006e\u0074\u0061\u0069\u006e\u0065\u0072",NewElementContainer );
+_f .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0061\u006e\u0079",NewAny );_f .RegisterConstructor ("\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0070\u0075\u0072\u006c\u002e\u006f\u0072\u0067/\u0064c\u002f\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u002f\u0031\u002e\u0031\u002f","\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0073\u0047\u0072\u006f\u0075\u0070",NewElementsGroup );
 };

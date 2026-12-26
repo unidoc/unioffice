@@ -9,404 +9,408 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package drawing ;import (_cb "github.com/unidoc/unioffice/v2";_a "github.com/unidoc/unioffice/v2/color";_f "github.com/unidoc/unioffice/v2/common";_gf "github.com/unidoc/unioffice/v2/measurement";_cf "github.com/unidoc/unioffice/v2/schema/soo/dml";_gd "math";
-_c "strconv";_g "strings";);
-
-// IsSlideJump returns true if the link jumps to another slide of the same
-// presentation.
-func (_b Hyperlink )IsSlideJump ()bool {return _b .action ()==_ad };func (_cbc ShapeProperties )SetSolidFill (c _a .Color ){_cbc .clearFill ();_cbc ._ege .FillPropertiesChoice .SolidFill =_cf .NewCT_SolidColorFillProperties ();_cbc ._ege .FillPropertiesChoice .SolidFill .SrgbClr =_cf .NewCT_SRgbColor ();
-_cbc ._ege .FillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
-
-// SetGeometry sets the shape type of the shape
-func (_caf ShapeProperties )SetGeometry (g _cf .ST_ShapeType ){if _caf ._ege .GeometryChoice .PrstGeom ==nil {_caf ._ege .GeometryChoice .PrstGeom =_cf .NewCT_PresetGeometry2D ();};_caf ._ege .GeometryChoice .PrstGeom .PrstAttr =g ;};
-
-// ShowJump is a slide-show navigation target that needs no relationship, as
-// offered by PowerPoint's "Place in This Document" hyperlink dialog.
-type ShowJump string ;
-
-// SetStrike sets the strikethrough style of a run. Passing
-// dml.ST_TextStrikeTypeUnset removes the attribute so the run inherits.
-func (_adc RunProperties )SetStrike (s _cf .ST_TextStrikeType ){_adc ._ddac .StrikeAttr =s };func (_dc Hyperlink )action ()string {if _dc ._cff ==nil ||_dc ._cff .ActionAttr ==nil {return "";};return *_dc ._cff .ActionAttr ;};
-
-// Align returns the paragraph alignment.
-func (_cba ParagraphProperties )Align ()_cf .ST_TextAlignType {return _cba ._dd .AlgnAttr };
-
-// BulletFont returns the font of the bullet character, or "" when unset.
-func (_bc ParagraphProperties )BulletFont ()string {if _bc ._dd .TextBulletTypefaceChoice ==nil ||_bc ._dd .TextBulletTypefaceChoice .BuFont ==nil {return "";};return _bc ._dd .TextBulletTypefaceChoice .BuFont .TypefaceAttr ;};
-
-// BulletChar returns the bullet character of the paragraph, or "" when unset.
-func (_eeb ParagraphProperties )BulletChar ()string {if _eeb ._dd .TextBulletChoice ==nil ||_eeb ._dd .TextBulletChoice .BuChar ==nil {return "";};return _eeb ._dd .TextBulletChoice .BuChar .CharAttr ;};
-
-// SetUnderline sets the underline style of a run. Passing
-// dml.ST_TextUnderlineTypeUnset removes the attribute so the run inherits.
-func (_agd RunProperties )SetUnderline (u _cf .ST_TextUnderlineType ){_agd ._ddac .UAttr =u };
-
-// SetBold controls the bolding of a run.
-func (_gcg RunProperties )SetBold (b bool ){_gcg ._ddac .BAttr =_cb .Bool (b )};
-
-// DefaultTabSize returns the distance between default tab stops and true when
-// it is set. Both the numeric and the "0.5in" style forms are read.
-func (_caa ParagraphProperties )DefaultTabSize ()(_gf .Distance ,bool ){return _dffb (_caa ._dd .DefTabSzAttr );};func (_gb LineProperties )SetSolidFill (c _a .Color ){_gb .clearFill ();_gb ._gfe .LineFillPropertiesChoice .SolidFill =_cf .NewCT_SolidColorFillProperties ();
-_gb ._gfe .LineFillPropertiesChoice .SolidFill .SrgbClr =_cf .NewCT_SRgbColor ();_gb ._gfe .LineFillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
-
-// TabStop is a single custom tab stop of a paragraph.
-type TabStop struct{Position _gf .Distance ;Align _cf .ST_TextTabAlignType ;};
-
-// SetWidth sets the line width, MS products treat zero as the minimum width
-// that can be displayed.
-func (_ca LineProperties )SetWidth (w _gf .Distance ){_ca ._gfe .WAttr =_cb .Int32 (int32 (w /_gf .EMU ))};
-
-// X returns the inner wrapped XML type.
-func (_eg LineProperties )X ()*_cf .CT_LineProperties {return _eg ._gfe };
-
-// SetTooltip sets the text shown when hovering over the link; an empty string
-// removes it.
-func (_ce Hyperlink )SetTooltip (text string ){if _ce ._cff ==nil {return ;};if text ==""{_ce ._cff .TooltipAttr =nil ;}else {_ce ._cff .TooltipAttr =_cb .String (text );};};
-
-// Strike returns the strikethrough style of a run.
-func (_eac RunProperties )Strike ()_cf .ST_TextStrikeType {return _eac ._ddac .StrikeAttr };
-
-// SetSuperscript raises the run using the baseline offset PowerPoint applies
-// for superscript.
-func (_dce RunProperties )SetSuperscript (){_dce .SetBaseline (_bed )};
-
-// SetSize sets the font size of the run text
-func (_bcc RunProperties )SetSize (sz _gf .Distance ){_bcc ._ddac .SzAttr =_cb .Int32 (_cbdb (sz ))};
-
-// Properties returns the paragraph properties.
-func (_fd Paragraph )Properties ()ParagraphProperties {if _fd ._dab .PPr ==nil {_fd ._dab .PPr =_cf .NewCT_TextParagraphProperties ();};return MakeParagraphProperties (_fd ._dab .PPr );};
-
-// Italic returns true if the run is italic.
-func (_gfec RunProperties )Italic ()bool {return _gfec ._ddac .IAttr !=nil &&*_gfec ._ddac .IAttr };
-
-// SetItalic controls the italicizing of a run.
-func (_ebb RunProperties )SetItalic (b bool ){_ebb ._ddac .IAttr =_cb .Bool (b )};
-
-// Hyperlink is the click action of a run or shape (a:hlinkClick). It is
-// created through the SetHyperlink and SetShowJump methods of RunProperties,
-// presentation.TextBox and presentation.Image.
-type Hyperlink struct{_cff *_cf .CT_Hyperlink };
-
-// SetLevel sets the level of indentation of a paragraph.
-func (_de ParagraphProperties )SetLevel (idx int32 ){_de ._dd .LvlAttr =_cb .Int32 (idx )};
-
-// Baseline returns the baseline shift in percent of the font size and true
-// when it is set. Both the numeric and the "30%" style forms are read.
-func (_efa RunProperties )Baseline ()(float64 ,bool ){if _efa ._ddac .BaselineAttr ==nil {return 0,false ;};if _eda :=_efa ._ddac .BaselineAttr .ST_PercentageDecimal ;_eda !=nil {return float64 (*_eda )/1000,true ;};if _gbae :=_efa ._ddac .BaselineAttr .ST_Percentage ;
-_gbae !=nil {if _bef ,_bfb :=_c .ParseFloat (_g .TrimSuffix (*_gbae ,"\u0025"),64);_bfb ==nil {return _bef ,true ;};};return 0,false ;};
-
-// Underline returns the underline style of a run.
-func (_ffd RunProperties )Underline ()_cf .ST_TextUnderlineType {return _ffd ._ddac .UAttr };
-
-// SetSubscript lowers the run using the baseline offset PowerPoint applies
-// for subscript.
-func (_gcd RunProperties )SetSubscript (){_gcd .SetBaseline (_dfe )};type LineProperties struct{_gfe *_cf .CT_LineProperties };
-
-// Tooltip returns the hover text of the link.
-func (_cbd Hyperlink )Tooltip ()string {if _cbd ._cff ==nil ||_cbd ._cff .TooltipAttr ==nil {return "";};return *_cbd ._cff .TooltipAttr ;};
-
-// SetFont controls the font of a run.
-func (_bbg RunProperties )SetFont (s string ){_bbg ._ddac .Latin =_cf .NewCT_TextFont ();_bbg ._ddac .Latin .TypefaceAttr =s ;};
-
-// MakeHyperlink constructs a new Hyperlink wrapper.
-func MakeHyperlink (x *_cf .CT_Hyperlink )Hyperlink {return Hyperlink {x }};
-
-// Hyperlink returns the run's click link, if it has one.
-func (_cbb RunProperties )Hyperlink ()(Hyperlink ,bool ){if _cbb ._ddac .HlinkClick ==nil {return Hyperlink {},false ;};return Hyperlink {_cbb ._ddac .HlinkClick },true ;};
-
-// Level returns the level of indentation of a paragraph, or zero when unset.
-func (_cgf ParagraphProperties )Level ()int32 {if _cgf ._dd .LvlAttr ==nil {return 0;};return *_cgf ._dd .LvlAttr ;};
-
-// SetPosition sets the position of the shape.
-func (_cca ShapeProperties )SetPosition (x ,y _gf .Distance ){_cca .ensureXfrm ();if _cca ._ege .Xfrm .Off ==nil {_cca ._ege .Xfrm .Off =_cf .NewCT_Point2D ();};_cca ._ege .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_cb .Int64 (int64 (x /_gf .EMU ));_cca ._ege .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_cb .Int64 (int64 (y /_gf .EMU ));
-};
-
-// SetNumbered controls if bullets are numbered or not.
-func (_gba ParagraphProperties )SetNumbered (scheme _cf .ST_TextAutonumberScheme ){if scheme ==_cf .ST_TextAutonumberSchemeUnset {_gba ._dd .TextBulletChoice .BuAutoNum =nil ;}else {_gba ._dd .TextBulletChoice .BuAutoNum =_cf .NewCT_TextAutonumberBullet ();
-_gba ._dd .TextBulletChoice .BuAutoNum .TypeAttr =scheme ;};};
-
-// Properties returns the run's properties.
-func (_fa Run )Properties ()RunProperties {if _fa ._ddg .TextRunChoice .R ==nil {_fa ._ddg .TextRunChoice .R =_cf .NewCT_RegularTextRun ();};if _fa ._ddg .TextRunChoice .R .RPr ==nil {_fa ._ddg .TextRunChoice .R .RPr =_cf .NewCT_TextCharacterProperties ();
-};return RunProperties {_fa ._ddg .TextRunChoice .R .RPr };};const (LineJoinRound LineJoin =iota ;LineJoinBevel ;LineJoinMiter ;);
-
-// SetSpaceAfterPercent sets the space after the paragraph as a percentage of
-// the font size. It replaces a points value.
-func (_gc ParagraphProperties )SetSpaceAfterPercent (pct float64 ){_gc ._dd .SpcAft =_eb (pct )};
-
-// RightMargin returns the right margin of the paragraph and true when it is set.
-func (_fff ParagraphProperties )RightMargin ()(_gf .Distance ,bool ){return _ced (_fff ._dd .MarRAttr )};
-
-// SetBulletChar sets the bullet character for the paragraph.
-func (_ceg ParagraphProperties )SetBulletChar (c string ){if c ==""{_ceg ._dd .TextBulletChoice .BuChar =nil ;}else {_ceg ._dd .TextBulletChoice .BuChar =_cf .NewCT_TextCharBullet ();_ceg ._dd .TextBulletChoice .BuChar .CharAttr =c ;};};
-
-// SetSize sets the width and height of the shape.
-func (_bga ShapeProperties )SetSize (w ,h _gf .Distance ){_bga .SetWidth (w );_bga .SetHeight (h )};
-
-// X returns the inner wrapped XML type.
-func (_ge Hyperlink )X ()*_cf .CT_Hyperlink {return _ge ._cff };
-
-// SetFlipHorizontal controls if the shape is flipped horizontally.
-func (_beb ShapeProperties )SetFlipHorizontal (b bool ){_beb .ensureXfrm ();if !b {_beb ._ege .Xfrm .FlipHAttr =nil ;}else {_beb ._ege .Xfrm .FlipHAttr =_cb .Bool (true );};};const (_ad ="\u0070\u0070\u0061ct\u0069\u006f\u006e\u003a\u002f\u002f\u0068\u006c\u0069\u006e\u006b\u0073\u006c\u0064\u006a\u0075\u006d\u0070";
-_ff ="\u0070\u0070\u0061\u0063\u0074\u0069\u006f\u006e\u003a\u002f/\u0068\u006c\u0069\u006e\u006b\u0073\u0068o\u0077\u006a\u0075\u006d\u0070\u003f\u006a\u0075\u006d\u0070\u003d";);
-
-// SetJoin sets the line join style.
-func (_dga LineProperties )SetJoin (e LineJoin ){_dga ._gfe .LineJoinPropertiesChoice =_cf .NewEG_LineJoinPropertiesChoice ();switch e {case LineJoinRound :_dga ._gfe .LineJoinPropertiesChoice .Round =_cf .NewCT_LineJoinRound ();case LineJoinBevel :_dga ._gfe .LineJoinPropertiesChoice .Bevel =_cf .NewCT_LineJoinBevel ();
-case LineJoinMiter :_dga ._gfe .LineJoinPropertiesChoice .Miter =_cf .NewCT_LineJoinMiterProperties ();};};
+package drawing ;import (_c "github.com/unidoc/unioffice/v2";_d "github.com/unidoc/unioffice/v2/color";_ce "github.com/unidoc/unioffice/v2/common";_cg "github.com/unidoc/unioffice/v2/measurement";_f "github.com/unidoc/unioffice/v2/schema/soo/dml";_e "math";
+_bb "strconv";_g "strings";);
 
 // Run is a run within a paragraph.
-type Run struct{_ddg *_cf .EG_TextRun };
+type Run struct{_ebda *_f .EG_TextRun };
 
-// GetPosition gets the position of the shape in EMU.
-func (_afge ShapeProperties )GetPosition ()(int64 ,int64 ){_afge .ensureXfrm ();if _afge ._ege .Xfrm .Off ==nil {_afge ._ege .Xfrm .Off =_cf .NewCT_Point2D ();};return *_afge ._ege .Xfrm .Off .XAttr .ST_CoordinateUnqualified ,*_afge ._ege .Xfrm .Off .YAttr .ST_CoordinateUnqualified ;
-};func _bf (_cfa _gf .Distance )*_cf .CT_TextSpacing {_caef :=_cf .NewCT_TextSpacing ();_caef .TextSpacingChoice .SpcPts =_cf .NewCT_TextSpacingPoint ();_caef .TextSpacingChoice .SpcPts .ValAttr =_cbdb (_cfa );return _caef ;};
+// SetLineSpacingPercent sets the line spacing as a percentage of the font
+// size, e.g. 150 for one-and-a-half spacing. It replaces a points value.
+func (_fgbc ParagraphProperties )SetLineSpacingPercent (pct float64 ){_fgbc ._ee .LnSpc =_bef (pct )};
 
-// SetFlipVertical controls if the shape is flipped vertically.
-func (_bdfc ShapeProperties )SetFlipVertical (b bool ){_bdfc .ensureXfrm ();if !b {_bdfc ._ege .Xfrm .FlipVAttr =nil ;}else {_bdfc ._ege .Xfrm .FlipVAttr =_cb .Bool (true );};};
-
-// Font returns the latin font typeface of a run, or "" when unset.
-func (_abf RunProperties )Font ()string {if _abf ._ddac .Latin ==nil {return "";};return _abf ._ddac .Latin .TypefaceAttr ;};
-
-// SetAlign controls the paragraph alignment
-func (_ed ParagraphProperties )SetAlign (a _cf .ST_TextAlignType ){_ed ._dd .AlgnAttr =a };
-
-// ClearTabStops removes all custom tab stops from the paragraph.
-func (_edg ParagraphProperties )ClearTabStops (){_edg ._dd .TabLst =nil };
-
-// AddRun adds a new run to a paragraph.
-func (_aed Paragraph )AddRun ()Run {_cae :=MakeRun (_cf .NewEG_TextRun ());_aed ._dab .EG_TextRun =append (_aed ._dab .EG_TextRun ,_cae .X ());return _cae ;};
-
-// LineJoin is the type of line join
-type LineJoin byte ;
-
-// SpaceAfterPercent returns the space after the paragraph in percent and true
-// when it is set as a percentage.
-func (_be ParagraphProperties )SpaceAfterPercent ()(float64 ,bool ){return _fbf (_be ._dd .SpcAft )};
-
-// SetCaps sets the capitalization of a run (small caps or all caps). Passing
-// dml.ST_TextCapsTypeUnset removes the attribute so the run inherits.
-func (_agdb RunProperties )SetCaps (c _cf .ST_TextCapsType ){_agdb ._ddac .CapAttr =c };func MakeShapeProperties (x *_cf .CT_ShapeProperties )ShapeProperties {return ShapeProperties {x }};const (_bed =30;_dfe =-25;);
-
-// FontAlign returns the vertical alignment of fonts on a line.
-func (_ab ParagraphProperties )FontAlign ()_cf .ST_TextFontAlignType {return _ab ._dd .FontAlgnAttr };
-
-// SpaceAfterPoints returns the space after the paragraph and true when it is
-// set as an exact distance.
-func (_ef ParagraphProperties )SpaceAfterPoints ()(_gf .Distance ,bool ){return _cega (_ef ._dd .SpcAft )};
-
-// Kerning returns the font size at and above which kerning pairs are applied
-// and true when it is set.
-func (_ead RunProperties )Kerning ()(_gf .Distance ,bool ){if _ead ._ddac .KernAttr ==nil {return 0,false ;};return _gf .Distance (*_ead ._ddac .KernAttr )*_gf .HundredthPoint ,true ;};
-
-// X returns the inner wrapped XML type.
-func (_aff ShapeProperties )X ()*_cf .CT_ShapeProperties {return _aff ._ege };func (_ga LineProperties )SetNoFill (){_ga .clearFill ();_ga ._gfe .LineFillPropertiesChoice .NoFill =_cf .NewCT_NoFillProperties ();};
-
-// SetLeftMargin sets the left margin of the paragraph.
-func (_gee ParagraphProperties )SetLeftMargin (d _gf .Distance ){_gee ._dd .MarLAttr =_cb .Int32 (int32 (_gf .ToEMU (float64 (d ))));};
-
-// SetSpaceBeforePoints sets the space before the paragraph to an exact
-// distance. It replaces a percent value.
-func (_dbg ParagraphProperties )SetSpaceBeforePoints (d _gf .Distance ){_dbg ._dd .SpcBef =_bf (d )};
-
-// SolidFill returns the RGB text color of a run and true when the run has a
-// solid RGB fill. Theme (scheme) color fills and other fill kinds report
-// false; reach them through X().
-func (_fae RunProperties )SolidFill ()(_a .Color ,bool ){_dde :=_fae ._ddac .FillPropertiesChoice ;if _dde ==nil ||_dde .SolidFill ==nil ||_dde .SolidFill .SrgbClr ==nil {return _a .Auto ,false ;};return _a .FromHex (_dde .SolidFill .SrgbClr .ValAttr ),true ;
-};
-
-// SetSpaceBeforePercent sets the space before the paragraph as a percentage
-// of the font size. It replaces a points value.
-func (_dda ParagraphProperties )SetSpaceBeforePercent (pct float64 ){_dda ._dd .SpcBef =_eb (pct )};
-
-// SetRTL controls whether the paragraph text flows right to left.
-func (_gfeb ParagraphProperties )SetRTL (b bool ){_gfeb ._dd .RtlAttr =_cb .Bool (b )};
-
-// ShowJump returns the slide-show navigation target of the link, if it has
-// one.
-func (_df Hyperlink )ShowJump ()(ShowJump ,bool ){_e :=_df .action ();if !_g .HasPrefix (_e ,_ff ){return "",false ;};return ShowJump (_g .TrimPrefix (_e ,_ff )),true ;};
-
-// SetBaseline shifts the run above (positive) or below (negative) the
-// baseline by a percentage of the font size, e.g. 30 for superscript.
-func (_acb RunProperties )SetBaseline (pct float64 ){_acb ._ddac .BaselineAttr =&_cf .ST_Percentage {ST_PercentageDecimal :_cb .Int32 (_dff (pct ))};};func _cega (_gbe *_cf .CT_TextSpacing )(_gf .Distance ,bool ){if _gbe ==nil ||_gbe .TextSpacingChoice ==nil ||_gbe .TextSpacingChoice .SpcPts ==nil {return 0,false ;
-};return _gf .Distance (_gbe .TextSpacingChoice .SpcPts .ValAttr )*_gf .HundredthPoint ,true ;};
-
-// RTL returns true if the paragraph text flows right to left.
-func (_age ParagraphProperties )RTL ()bool {return _age ._dd .RtlAttr !=nil &&*_age ._dd .RtlAttr };
-
-// MakeParagraph constructs a new paragraph wrapper.
-func MakeParagraph (x *_cf .CT_TextParagraph )Paragraph {return Paragraph {x }};
-
-// SpaceBeforePoints returns the space before the paragraph and true when it
-// is set as an exact distance.
-func (_cfe ParagraphProperties )SpaceBeforePoints ()(_gf .Distance ,bool ){return _cega (_cfe ._dd .SpcBef );};
-
-// MakeParagraphProperties constructs a new ParagraphProperties wrapper.
-func MakeParagraphProperties (x *_cf .CT_TextParagraphProperties )ParagraphProperties {return ParagraphProperties {x };};func _cbdb (_db _gf .Distance )int32 {return int32 (_gd .Round (float64 (_db /_gf .HundredthPoint )))};func _dffb (_gfg *_cf .ST_Coordinate32 )(_gf .Distance ,bool ){if _gfg ==nil {return 0,false ;
-};if _eea :=_gfg .ST_Coordinate32Unqualified ;_eea !=nil {return _gf .Distance (_gf .FromEMU (int64 (*_eea ))),true ;};if _ebf :=_gfg .ST_UniversalMeasure ;_ebf !=nil {return _gf .ParseUniversalMeasure (*_ebf );};return 0,false ;};
+// SetLevel sets the level of indentation of a paragraph.
+func (_fgb ParagraphProperties )SetLevel (idx int32 ){_fgb ._ee .LvlAttr =_c .Int32 (idx )};
 
 // SetHyperlink makes clicking the run follow link, which must belong to the
 // slide (or other part) that contains the run. The returned Hyperlink can set
 // a tooltip.
-func (_ea RunProperties )SetHyperlink (link _f .Hyperlink )Hyperlink {if _f .Relationship (link ).X ()==nil {return Hyperlink {};};_bd :=_ea .ensureHyperlink ();_bd .SetTarget (link );return _bd ;};
-
-// LineSpacingPercent returns the line spacing in percent and true when it is
-// set as a percentage.
-func (_aeg ParagraphProperties )LineSpacingPercent ()(float64 ,bool ){return _fbf (_aeg ._dd .LnSpc )};
-
-// MakeRunProperties constructs a new RunProperties wrapper.
-func MakeRunProperties (x *_cf .CT_TextCharacterProperties )RunProperties {return RunProperties {x }};
-
-// SetShowJump makes clicking the run navigate the running slide show.
-func (_dg RunProperties )SetShowJump (j ShowJump )Hyperlink {_ae :=_dg .ensureHyperlink ();_ae .SetShowJump (j );return _ae ;};
-
-// Paragraph is a paragraph within a document.
-type Paragraph struct{_dab *_cf .CT_TextParagraph };
-
-// AddBreak adds a new line break to a paragraph.
-func (_cbbf Paragraph )AddBreak (){_fc :=_cf .NewEG_TextRun ();_fc .TextRunChoice .Br =_cf .NewCT_TextLineBreak ();_cbbf ._dab .EG_TextRun =append (_cbbf ._dab .EG_TextRun ,_fc );};
-
-// RunProperties controls the run properties.
-type RunProperties struct{_ddac *_cf .CT_TextCharacterProperties ;};type ShapeProperties struct{_ege *_cf .CT_ShapeProperties };
-
-// SpaceBeforePercent returns the space before the paragraph in percent and
-// true when it is set as a percentage.
-func (_eab ParagraphProperties )SpaceBeforePercent ()(float64 ,bool ){return _fbf (_eab ._dd .SpcBef )};
-
-// SetWidth sets the width of the shape.
-func (_gdc ShapeProperties )SetWidth (w _gf .Distance ){_gdc .ensureXfrm ();if _gdc ._ege .Xfrm .Ext ==nil {_gdc ._ege .Xfrm .Ext =_cf .NewCT_PositiveSize2D ();};_gdc ._ege .Xfrm .Ext .CxAttr =int64 (w /_gf .EMU );};
-
-// SetDefaultTabSize sets the distance between default tab stops.
-func (_fffc ParagraphProperties )SetDefaultTabSize (d _gf .Distance ){_fffc ._dd .DefTabSzAttr =&_cf .ST_Coordinate32 {ST_Coordinate32Unqualified :_cb .Int32 (int32 (_gf .ToEMU (float64 (d ))))};};
-
-// X returns the inner wrapped XML type.
-func (_cbe RunProperties )X ()*_cf .CT_TextCharacterProperties {return _cbe ._ddac };
-
-// SetSolidFill controls the text color of a run.
-func (_fgf RunProperties )SetSolidFill (c _a .Color ){_fgf ._ddac .FillPropertiesChoice =_cf .NewEG_FillPropertiesChoice ();_fgf ._ddac .FillPropertiesChoice .SolidFill =_cf .NewCT_SolidColorFillProperties ();_fgf ._ddac .FillPropertiesChoice .SolidFill .SrgbClr =_cf .NewCT_SRgbColor ();
-_fgf ._ddac .FillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
-
-// RelID returns the relationship ID the link points at, or "" for a show
-// jump.
-func (_cd Hyperlink )RelID ()string {if _cd ._cff ==nil ||_cd ._cff .IdAttr ==nil {return "";};return *_cd ._cff .IdAttr ;};
-
-// Language returns the language tag of the run text, or "" when unset.
-func (_eee RunProperties )Language ()string {if _eee ._ddac .LangAttr ==nil {return "";};return *_eee ._ddac .LangAttr ;};
+func (_fe RunProperties )SetHyperlink (link _ce .Hyperlink )Hyperlink {if _ce .Relationship (link ).X ()==nil {return Hyperlink {};};_dff :=_fe .ensureHyperlink ();_dff .SetTarget (link );return _dff ;};
 
 // AddTabStop appends a custom tab stop at pos from the left edge of the text
 // box with the given alignment.
-func (_gag ParagraphProperties )AddTabStop (pos _gf .Distance ,align _cf .ST_TextTabAlignType ){if _gag ._dd .TabLst ==nil {_gag ._dd .TabLst =_cf .NewCT_TextTabStopList ();};_cfd :=_cf .NewCT_TextTabStop ();_cfd .PosAttr =&_cf .ST_Coordinate32 {ST_Coordinate32Unqualified :_cb .Int32 (int32 (_gf .ToEMU (float64 (pos ))))};
-_cfd .AlgnAttr =align ;_gag ._dd .TabLst .Tab =append (_gag ._dd .TabLst .Tab ,_cfd );};func (_fbc LineProperties )clearFill (){_fbc ._gfe .LineFillPropertiesChoice =_cf .NewEG_LineFillPropertiesChoice ();};
+func (_ece ParagraphProperties )AddTabStop (pos _cg .Distance ,align _f .ST_TextTabAlignType ){if _ece ._ee .TabLst ==nil {_ece ._ee .TabLst =_f .NewCT_TextTabStopList ();};_ded :=_f .NewCT_TextTabStop ();_ded .PosAttr =&_f .ST_Coordinate32 {ST_Coordinate32Unqualified :_c .Int32 (int32 (_cg .ToEMU (float64 (pos ))))};
+_ded .AlgnAttr =align ;_ece ._ee .TabLst .Tab =append (_ece ._ee .TabLst .Tab ,_ded );};
+
+// SetSpaceAfterPoints sets the space after the paragraph to an exact
+// distance. It replaces a percent value.
+func (_daa ParagraphProperties )SetSpaceAfterPoints (d _cg .Distance ){_daa ._ee .SpcAft =_gc (d )};
+
+// SetJoin sets the line join style.
+func (_bea LineProperties )SetJoin (e LineJoin ){_bea ._be .LineJoinPropertiesChoice =_f .NewEG_LineJoinPropertiesChoice ();switch e {case LineJoinRound :_bea ._be .LineJoinPropertiesChoice .Round =_f .NewCT_LineJoinRound ();case LineJoinBevel :_bea ._be .LineJoinPropertiesChoice .Bevel =_f .NewCT_LineJoinBevel ();
+case LineJoinMiter :_bea ._be .LineJoinPropertiesChoice .Miter =_f .NewCT_LineJoinMiterProperties ();};};const (_fga =30;_cee =-25;);
+
+// Strike returns the strikethrough style of a run.
+func (_dec RunProperties )Strike ()_f .ST_TextStrikeType {return _dec ._ab .StrikeAttr };func _bgb (_ebe *_f .ST_Coordinate32 )(_cg .Distance ,bool ){if _ebe ==nil {return 0,false ;};if _deb :=_ebe .ST_Coordinate32Unqualified ;_deb !=nil {return _cg .Distance (_cg .FromEMU (int64 (*_deb ))),true ;
+};if _afb :=_ebe .ST_UniversalMeasure ;_afb !=nil {return _cg .ParseUniversalMeasure (*_afb );};return 0,false ;};
+
+// RunProperties controls the run properties.
+type RunProperties struct{_ab *_f .CT_TextCharacterProperties ;};
+
+// Hyperlink is the click action of a run or shape (a:hlinkClick). It is
+// created through the SetHyperlink and SetShowJump methods of RunProperties,
+// presentation.TextBox and presentation.Image.
+type Hyperlink struct{_bg *_f .CT_Hyperlink };
+
+// SetCaps sets the capitalization of a run (small caps or all caps). Passing
+// dml.ST_TextCapsTypeUnset removes the attribute so the run inherits.
+func (_afcg RunProperties )SetCaps (c _f .ST_TextCapsType ){_afcg ._ab .CapAttr =c };
+
+// SpaceAfterPoints returns the space after the paragraph and true when it is
+// set as an exact distance.
+func (_gaa ParagraphProperties )SpaceAfterPoints ()(_cg .Distance ,bool ){return _dgd (_gaa ._ee .SpcAft )};
+
+// SetShowJump makes clicking the run navigate the running slide show.
+func (_feg RunProperties )SetShowJump (j ShowJump )Hyperlink {_aca :=_feg .ensureHyperlink ();_aca .SetShowJump (j );return _aca ;};
+
+// SetBulletFont controls the font for the bullet character.
+func (_bba ParagraphProperties )SetBulletFont (f string ){if f ==""{_bba ._ee .TextBulletTypefaceChoice .BuFont =nil ;}else {_bba ._ee .TextBulletTypefaceChoice .BuFont =_f .NewCT_TextFont ();_bba ._ee .TextBulletTypefaceChoice .BuFont .TypefaceAttr =f ;
+};};
+
+// SetCharacterSpacing sets the extra space added between characters. Negative
+// values condense the text.
+func (_edg RunProperties )SetCharacterSpacing (d _cg .Distance ){_edg ._ab .SpcAttr =&_f .ST_TextPoint {ST_TextPointUnqualified :_c .Int32 (_ga (d ))};};
+
+// Indent returns the first line indent of the paragraph and true when it is
+// set.
+func (_baf ParagraphProperties )Indent ()(_cg .Distance ,bool ){return _dag (_baf ._ee .IndentAttr )};func _dgd (_fdb *_f .CT_TextSpacing )(_cg .Distance ,bool ){if _fdb ==nil ||_fdb .TextSpacingChoice ==nil ||_fdb .TextSpacingChoice .SpcPts ==nil {return 0,false ;
+};return _cg .Distance (_fdb .TextSpacingChoice .SpcPts .ValAttr )*_cg .HundredthPoint ,true ;};
+
+// SetSubscript lowers the run using the baseline offset PowerPoint applies
+// for subscript.
+func (_cf RunProperties )SetSubscript (){_cf .SetBaseline (_cee )};
+
+// SpaceAfterPercent returns the space after the paragraph in percent and true
+// when it is set as a percentage.
+func (_dee ParagraphProperties )SpaceAfterPercent ()(float64 ,bool ){return _cca (_dee ._ee .SpcAft )};
+
+// SpaceBeforePoints returns the space before the paragraph and true when it
+// is set as an exact distance.
+func (_cc ParagraphProperties )SpaceBeforePoints ()(_cg .Distance ,bool ){return _dgd (_cc ._ee .SpcBef )};
+
+// RTL returns true if the paragraph text flows right to left.
+func (_ebd ParagraphProperties )RTL ()bool {return _ebd ._ee .RtlAttr !=nil &&*_ebd ._ee .RtlAttr };
+
+// SetGeometry sets the shape type of the shape
+func (_ace ShapeProperties )SetGeometry (g _f .ST_ShapeType ){if _ace ._fef .GeometryChoice .PrstGeom ==nil {_ace ._fef .GeometryChoice .PrstGeom =_f .NewCT_PresetGeometry2D ();};_ace ._fef .GeometryChoice .PrstGeom .PrstAttr =g ;};
+
+// Font returns the latin font typeface of a run, or "" when unset.
+func (_fcg RunProperties )Font ()string {if _fcg ._ab .Latin ==nil {return "";};return _fcg ._ab .Latin .TypefaceAttr ;};
+
+// SetLineSpacingPoints sets the line spacing to an exact distance. It
+// replaces a percent value.
+func (_cb ParagraphProperties )SetLineSpacingPoints (d _cg .Distance ){_cb ._ee .LnSpc =_gc (d )};
+
+// Baseline returns the baseline shift in percent of the font size and true
+// when it is set. Both the numeric and the "30%" style forms are read.
+func (_aaa RunProperties )Baseline ()(float64 ,bool ){if _aaa ._ab .BaselineAttr ==nil {return 0,false ;};if _fega :=_aaa ._ab .BaselineAttr .ST_PercentageDecimal ;_fega !=nil {return float64 (*_fega )/1000,true ;};if _aba :=_aaa ._ab .BaselineAttr .ST_Percentage ;
+_aba !=nil {if _gfc ,_aaf :=_bb .ParseFloat (_g .TrimSuffix (*_aba ,"\u0025"),64);_aaf ==nil {return _gfc ,true ;};};return 0,false ;};
+
+// SetSolidFill controls the text color of a run.
+func (_cdg RunProperties )SetSolidFill (c _d .Color ){_cdg ._ab .FillPropertiesChoice =_f .NewEG_FillPropertiesChoice ();_cdg ._ab .FillPropertiesChoice .SolidFill =_f .NewCT_SolidColorFillProperties ();_cdg ._ab .FillPropertiesChoice .SolidFill .SrgbClr =_f .NewCT_SRgbColor ();
+_cdg ._ab .FillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
+
+// LineJoin is the type of line join
+type LineJoin byte ;func _bef (_ecef float64 )*_f .CT_TextSpacing {_gga :=_f .NewCT_TextSpacing ();_gga .TextSpacingChoice .SpcPct =_f .NewCT_TextSpacingPercent ();_gga .TextSpacingChoice .SpcPct .ValAttr .ST_TextSpacingPercent =_c .Int32 (_feb (_ecef ));
+return _gga ;};
+
+// CharacterSpacing returns the extra space added between characters and true
+// when it is set. Both the numeric and the "2.5pt" style forms are read.
+func (_gfe RunProperties )CharacterSpacing ()(_cg .Distance ,bool ){if _gfe ._ab .SpcAttr ==nil {return 0,false ;};if _eeb :=_gfe ._ab .SpcAttr .ST_TextPointUnqualified ;_eeb !=nil {return _cg .Distance (*_eeb )*_cg .HundredthPoint ,true ;};if _dab :=_gfe ._ab .SpcAttr .ST_UniversalMeasure ;
+_dab !=nil {return _cg .ParseUniversalMeasure (*_dab );};return 0,false ;};
+
+// SetDefaultTabSize sets the distance between default tab stops.
+func (_dc ParagraphProperties )SetDefaultTabSize (d _cg .Distance ){_dc ._ee .DefTabSzAttr =&_f .ST_Coordinate32 {ST_Coordinate32Unqualified :_c .Int32 (int32 (_cg .ToEMU (float64 (d ))))};};
+
+// LeftMargin returns the left margin of the paragraph and true when it is set.
+func (_fdf ParagraphProperties )LeftMargin ()(_cg .Distance ,bool ){return _dag (_fdf ._ee .MarLAttr )};
+
+// SetLanguage sets the language of the run text as a BCP 47 tag, e.g. "en-US".
+func (_geg RunProperties )SetLanguage (lang string ){_geg ._ab .LangAttr =_c .String (lang )};func (_ggg ShapeProperties )LineProperties ()LineProperties {if _ggg ._fef .Ln ==nil {_ggg ._fef .Ln =_f .NewCT_LineProperties ();};return LineProperties {_ggg ._fef .Ln };
+};
+
+// SetRTL controls whether the paragraph text flows right to left.
+func (_afc ParagraphProperties )SetRTL (b bool ){_afc ._ee .RtlAttr =_c .Bool (b )};
+
+// DefaultTabSize returns the distance between default tab stops and true when
+// it is set. Both the numeric and the "0.5in" style forms are read.
+func (_bcd ParagraphProperties )DefaultTabSize ()(_cg .Distance ,bool ){return _bgb (_bcd ._ee .DefTabSzAttr );};
+
+// TabStops returns the custom tab stops of the paragraph in file order.
+func (_ddf ParagraphProperties )TabStops ()[]TabStop {if _ddf ._ee .TabLst ==nil {return nil ;};_ca :=make ([]TabStop ,0,len (_ddf ._ee .TabLst .Tab ));for _ ,_baa :=range _ddf ._ee .TabLst .Tab {_agg ,_ :=_bgb (_baa .PosAttr );_ca =append (_ca ,TabStop {Position :_agg ,Align :_baa .AlgnAttr });
+};return _ca ;};
+
+// SetItalic controls the italicizing of a run.
+func (_cbb RunProperties )SetItalic (b bool ){_cbb ._ab .IAttr =_c .Bool (b )};
+
+// SetShowJump makes the link navigate the running slide show, replacing the
+// previous link whole. PowerPoint writes an empty r:id next to the action,
+// so this does too.
+func (_a Hyperlink )SetShowJump (j ShowJump ){if _a ._bg ==nil {return ;};*_a ._bg =_f .CT_Hyperlink {IdAttr :_c .String (""),ActionAttr :_c .String (_gd +string (j ))};};
+
+// X returns the inner wrapped XML type.
+func (_bf Hyperlink )X ()*_f .CT_Hyperlink {return _bf ._bg };
+
+// SetHeight sets the height of the shape.
+func (_agd ShapeProperties )SetHeight (h _cg .Distance ){_agd .ensureXfrm ();if _agd ._fef .Xfrm .Ext ==nil {_agd ._fef .Xfrm .Ext =_f .NewCT_PositiveSize2D ();};_agd ._fef .Xfrm .Ext .CyAttr =int64 (h /_cg .EMU );};
+
+// SetSuperscript raises the run using the baseline offset PowerPoint applies
+// for superscript.
+func (_fbb RunProperties )SetSuperscript (){_fbb .SetBaseline (_fga )};
+
+// Level returns the level of indentation of a paragraph, or zero when unset.
+func (_ggf ParagraphProperties )Level ()int32 {if _ggf ._ee .LvlAttr ==nil {return 0;};return *_ggf ._ee .LvlAttr ;};func _adc (_bbaf _f .ST_Coordinate )int64 {if _bbaf .ST_CoordinateUnqualified !=nil {return *_bbaf .ST_CoordinateUnqualified ;};if _bbaf .ST_UniversalMeasure !=nil {if _aae ,_ggfa :=_cg .ParseUniversalMeasure (*_bbaf .ST_UniversalMeasure );
+_ggfa {return int64 (_aae /_cg .EMU );};};return 0;};
+
+// SetAlign controls the paragraph alignment
+func (_fd ParagraphProperties )SetAlign (a _f .ST_TextAlignType ){_fd ._ee .AlgnAttr =a };
+
+// SetIndent sets the first line indent of the paragraph relative to the left
+// margin. Negative values produce a hanging indent.
+func (_fabe ParagraphProperties )SetIndent (d _cg .Distance ){_fabe ._ee .IndentAttr =_c .Int32 (int32 (_cg .ToEMU (float64 (d ))));};func _feb (_bd float64 )int32 {return int32 (_e .Round (_bd *1000))};
+
+// Properties returns the paragraph properties.
+func (_gg Paragraph )Properties ()ParagraphProperties {if _gg ._gae .PPr ==nil {_gg ._gae .PPr =_f .NewCT_TextParagraphProperties ();};return MakeParagraphProperties (_gg ._gae .PPr );};
+
+// Align returns the paragraph alignment.
+func (_aa ParagraphProperties )Align ()_f .ST_TextAlignType {return _aa ._ee .AlgnAttr };
+
+// Italic returns true if the run is italic.
+func (_dge RunProperties )Italic ()bool {return _dge ._ab .IAttr !=nil &&*_dge ._ab .IAttr };
+
+// LineSpacingPoints returns the line spacing and true when it is set as an
+// exact distance.
+func (_eee ParagraphProperties )LineSpacingPoints ()(_cg .Distance ,bool ){return _dgd (_eee ._ee .LnSpc )};
+
+// SetTooltip sets the text shown when hovering over the link; an empty string
+// removes it.
+func (_bc Hyperlink )SetTooltip (text string ){if _bc ._bg ==nil {return ;};if text ==""{_bc ._bg .TooltipAttr =nil ;}else {_bc ._bg .TooltipAttr =_c .String (text );};};
+
+// LineSpacingPercent returns the line spacing in percent and true when it is
+// set as a percentage.
+func (_fab ParagraphProperties )LineSpacingPercent ()(float64 ,bool ){return _cca (_fab ._ee .LnSpc )};
+
+// SetSize sets the width and height of the shape.
+func (_ddg ShapeProperties )SetSize (w ,h _cg .Distance ){_ddg .SetWidth (w );_ddg .SetHeight (h )};func (_ged ShapeProperties )SetNoFill (){_ged .clearFill ();_ged ._fef .FillPropertiesChoice .NoFill =_f .NewCT_NoFillProperties ();};
+
+// AddRun adds a new run to a paragraph.
+func (_eg Paragraph )AddRun ()Run {_ge :=MakeRun (_f .NewEG_TextRun ());_eg ._gae .EG_TextRun =append (_eg ._gae .EG_TextRun ,_ge .X ());return _ge ;};
+
+// Hyperlink returns the run's click link, if it has one.
+func (_dd RunProperties )Hyperlink ()(Hyperlink ,bool ){if _dd ._ab .HlinkClick ==nil {return Hyperlink {},false ;};return Hyperlink {_dd ._ab .HlinkClick },true ;};func MakeShapeProperties (x *_f .CT_ShapeProperties )ShapeProperties {return ShapeProperties {x }};
+
+
+// GetPosition gets the position of the shape in EMU, or 0 for a coordinate
+// that is not set. It does not change the shape.
+func (_gcf ShapeProperties )GetPosition ()(int64 ,int64 ){if _gcf ._fef .Xfrm ==nil ||_gcf ._fef .Xfrm .Off ==nil {return 0,0;};return _adc (_gcf ._fef .Xfrm .Off .XAttr ),_adc (_gcf ._fef .Xfrm .Off .YAttr );};
+
+// SetLeftMargin sets the left margin of the paragraph.
+func (_fgd ParagraphProperties )SetLeftMargin (d _cg .Distance ){_fgd ._ee .MarLAttr =_c .Int32 (int32 (_cg .ToEMU (float64 (d ))));};
+
+// SetPosition sets the position of the shape.
+func (_fcc ShapeProperties )SetPosition (x ,y _cg .Distance ){_fcc .ensureXfrm ();if _fcc ._fef .Xfrm .Off ==nil {_fcc ._fef .Xfrm .Off =_f .NewCT_Point2D ();};_fcc ._fef .Xfrm .Off .XAttr .ST_CoordinateUnqualified =_c .Int64 (int64 (x /_cg .EMU ));_fcc ._fef .Xfrm .Off .YAttr .ST_CoordinateUnqualified =_c .Int64 (int64 (y /_cg .EMU ));
+};
+
+// SetBold controls the bolding of a run.
+func (_acga RunProperties )SetBold (b bool ){_acga ._ab .BAttr =_c .Bool (b )};func (_ced ShapeProperties )SetSolidFill (c _d .Color ){_ced .clearFill ();_ced ._fef .FillPropertiesChoice .SolidFill =_f .NewCT_SolidColorFillProperties ();_ced ._fef .FillPropertiesChoice .SolidFill .SrgbClr =_f .NewCT_SRgbColor ();
+_ced ._fef .FillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
+
+// ClearHyperlink removes the run's click link; the text stays.
+func (_db RunProperties )ClearHyperlink (){_db ._ab .HlinkClick =nil };type LineProperties struct{_be *_f .CT_LineProperties };
+
+// MakeParagraph constructs a new paragraph wrapper.
+func MakeParagraph (x *_f .CT_TextParagraph )Paragraph {return Paragraph {x }};func (_ddd ShapeProperties )ensureXfrm (){if _ddd ._fef .Xfrm ==nil {_ddd ._fef .Xfrm =_f .NewCT_Transform2D ();};};
+
+// SetStrike sets the strikethrough style of a run. Passing
+// dml.ST_TextStrikeTypeUnset removes the attribute so the run inherits.
+func (_gdd RunProperties )SetStrike (s _f .ST_TextStrikeType ){_gdd ._ab .StrikeAttr =s };
+
+// SetFont controls the font of a run.
+func (_bgd RunProperties )SetFont (s string ){_bgd ._ab .Latin =_f .NewCT_TextFont ();_bgd ._ab .Latin .TypefaceAttr =s ;};
+
+// MakeRunProperties constructs a new RunProperties wrapper.
+func MakeRunProperties (x *_f .CT_TextCharacterProperties )RunProperties {return RunProperties {x }};
+
+// SetFontAlign sets the vertical alignment of differently sized fonts on a
+// line. Passing dml.ST_TextFontAlignTypeUnset removes the attribute.
+func (_beg ParagraphProperties )SetFontAlign (a _f .ST_TextFontAlignType ){_beg ._ee .FontAlgnAttr =a };
+
+// ClearTabStops removes all custom tab stops from the paragraph.
+func (_bac ParagraphProperties )ClearTabStops (){_bac ._ee .TabLst =nil };
+
+// SetSpaceBeforePoints sets the space before the paragraph to an exact
+// distance. It replaces a percent value.
+func (_afg ParagraphProperties )SetSpaceBeforePoints (d _cg .Distance ){_afg ._ee .SpcBef =_gc (d )};
+
+// ParagraphProperties allows controlling paragraph properties.
+type ParagraphProperties struct{_ee *_f .CT_TextParagraphProperties ;};
+
+// IsSlideJump returns true if the link jumps to another slide of the same
+// presentation.
+func (_df Hyperlink )IsSlideJump ()bool {return _df .action ()==_ec };
+
+// MakeHyperlink constructs a new Hyperlink wrapper.
+func MakeHyperlink (x *_f .CT_Hyperlink )Hyperlink {return Hyperlink {x }};
+
+// Paragraph is a paragraph within a document.
+type Paragraph struct{_gae *_f .CT_TextParagraph };
+
+// X returns the inner wrapped XML type.
+func (_eced Run )X ()*_f .EG_TextRun {return _eced ._ebda };const (LineJoinRound LineJoin =iota ;LineJoinBevel ;LineJoinMiter ;);func _ga (_ff _cg .Distance )int32 {return int32 (_e .Round (float64 (_ff /_cg .HundredthPoint )))};
+
+// SetRightMargin sets the right margin of the paragraph.
+func (_bgg ParagraphProperties )SetRightMargin (d _cg .Distance ){_bgg ._ee .MarRAttr =_c .Int32 (int32 (_cg .ToEMU (float64 (d ))));};
+
+// BulletFont returns the font of the bullet character, or "" when unset.
+func (_eb ParagraphProperties )BulletFont ()string {if _eb ._ee .TextBulletTypefaceChoice ==nil ||_eb ._ee .TextBulletTypefaceChoice .BuFont ==nil {return "";};return _eb ._ee .TextBulletTypefaceChoice .BuFont .TypefaceAttr ;};const (ShowJumpFirstSlide ShowJump ="\u0066\u0069\u0072\u0073\u0074\u0073\u006c\u0069\u0064\u0065";
+ShowJumpLastSlide ShowJump ="\u006ca\u0073\u0074\u0073\u006c\u0069\u0064e";ShowJumpNextSlide ShowJump ="\u006ee\u0078\u0074\u0073\u006c\u0069\u0064e";ShowJumpPreviousSlide ShowJump ="\u0070\u0072\u0065\u0076\u0069\u006f\u0075\u0073\u0073\u006c\u0069\u0064\u0065";
+ShowJumpLastSlideViewed ShowJump ="\u006ca\u0073t\u0073\u006c\u0069\u0064\u0065\u0076\u0069\u0065\u0077\u0065\u0064";ShowJumpEndShow ShowJump ="\u0065n\u0064\u0073\u0068\u006f\u0077";);
+
+// Caps returns the capitalization of a run.
+func (_ae RunProperties )Caps ()_f .ST_TextCapsType {return _ae ._ab .CapAttr };
+
+// Underline returns the underline style of a run.
+func (_cga RunProperties )Underline ()_f .ST_TextUnderlineType {return _cga ._ab .UAttr };
+
+// SetSpaceBeforePercent sets the space before the paragraph as a percentage
+// of the font size. It replaces a points value.
+func (_ebb ParagraphProperties )SetSpaceBeforePercent (pct float64 ){_ebb ._ee .SpcBef =_bef (pct )};
+
+// BulletChar returns the bullet character of the paragraph, or "" when unset.
+func (_gdb ParagraphProperties )BulletChar ()string {if _gdb ._ee .TextBulletChoice ==nil ||_gdb ._ee .TextBulletChoice .BuChar ==nil {return "";};return _gdb ._ee .TextBulletChoice .BuChar .CharAttr ;};
+
+// SetBaseline shifts the run above (positive) or below (negative) the
+// baseline by a percentage of the font size, e.g. 30 for superscript.
+func (_aag RunProperties )SetBaseline (pct float64 ){_aag ._ab .BaselineAttr =&_f .ST_Percentage {ST_PercentageDecimal :_c .Int32 (_feb (pct ))};};
+
+// FontAlign returns the vertical alignment of fonts on a line.
+func (_acg ParagraphProperties )FontAlign ()_f .ST_TextFontAlignType {return _acg ._ee .FontAlgnAttr };const (_ec ="\u0070\u0070\u0061ct\u0069\u006f\u006e\u003a\u002f\u002f\u0068\u006c\u0069\u006e\u006b\u0073\u006c\u0064\u006a\u0075\u006d\u0070";_gd ="\u0070\u0070\u0061\u0063\u0074\u0069\u006f\u006e\u003a\u002f/\u0068\u006c\u0069\u006e\u006b\u0073\u0068o\u0077\u006a\u0075\u006d\u0070\u003f\u006a\u0075\u006d\u0070\u003d";
+);
+
+// SetBulletChar sets the bullet character for the paragraph.
+func (_dgg ParagraphProperties )SetBulletChar (c string ){if c ==""{_dgg ._ee .TextBulletChoice .BuChar =nil ;}else {_dgg ._ee .TextBulletChoice .BuChar =_f .NewCT_TextCharBullet ();_dgg ._ee .TextBulletChoice .BuChar .CharAttr =c ;};};
+
+// Numbered returns the auto-numbering scheme of the paragraph bullets, or
+// dml.ST_TextAutonumberSchemeUnset when bullets are not numbered.
+func (_gbc ParagraphProperties )Numbered ()_f .ST_TextAutonumberScheme {if _gbc ._ee .TextBulletChoice ==nil ||_gbc ._ee .TextBulletChoice .BuAutoNum ==nil {return _f .ST_TextAutonumberSchemeUnset ;};return _gbc ._ee .TextBulletChoice .BuAutoNum .TypeAttr ;
+};
+
+// SetWidth sets the width of the shape.
+func (_cec ShapeProperties )SetWidth (w _cg .Distance ){_cec .ensureXfrm ();if _cec ._fef .Xfrm .Ext ==nil {_cec ._fef .Xfrm .Ext =_f .NewCT_PositiveSize2D ();};_cec ._fef .Xfrm .Ext .CxAttr =int64 (w /_cg .EMU );};
+
+// Bold returns true if the run is bold.
+func (_gfg RunProperties )Bold ()bool {return _gfg ._ab .BAttr !=nil &&*_gfg ._ab .BAttr };
 
 // SetTarget points the link at a relationship of the part that holds the
 // run or shape. A slide relationship (presentation.Slide.AddSlideJump) is
 // written as a slide jump, any other one as a plain click link. The previous
 // link is replaced whole: its tooltip, sound, target frame and other
 // attributes are cleared.
-func (_ag Hyperlink )SetTarget (link _f .Hyperlink ){_da :=_f .Relationship (link );if _ag ._cff ==nil ||_da .X ()==nil {return ;};*_ag ._cff =_cf .CT_Hyperlink {IdAttr :_cb .String (_da .ID ())};if _da .Type ()==_cb .SlideType {_ag ._cff .ActionAttr =_cb .String (_ad );
-};};func (_afb ShapeProperties )SetNoFill (){_afb .clearFill ();_afb ._ege .FillPropertiesChoice .NoFill =_cf .NewCT_NoFillProperties ();};
+func (_da Hyperlink )SetTarget (link _ce .Hyperlink ){_fb :=_ce .Relationship (link );if _da ._bg ==nil ||_fb .X ()==nil {return ;};*_da ._bg =_f .CT_Hyperlink {IdAttr :_c .String (_fb .ID ())};if _fb .Type ()==_c .SlideType {_da ._bg .ActionAttr =_c .String (_ec );
+};};func (_ac Hyperlink )action ()string {if _ac ._bg ==nil ||_ac ._bg .ActionAttr ==nil {return "";};return *_ac ._bg .ActionAttr ;};
 
-// SetHeight sets the height of the shape.
-func (_fda ShapeProperties )SetHeight (h _gf .Distance ){_fda .ensureXfrm ();if _fda ._ege .Xfrm .Ext ==nil {_fda ._ege .Xfrm .Ext =_cf .NewCT_PositiveSize2D ();};_fda ._ege .Xfrm .Ext .CyAttr =int64 (h /_gf .EMU );};
+// Size returns the font size of the run text and true when it is set.
+func (_cab RunProperties )Size ()(_cg .Distance ,bool ){if _cab ._ab .SzAttr ==nil {return 0,false ;};return _cg .Distance (*_cab ._ab .SzAttr )*_cg .HundredthPoint ,true ;};
 
-// SetBulletFont controls the font for the bullet character.
-func (_ee ParagraphProperties )SetBulletFont (f string ){if f ==""{_ee ._dd .TextBulletTypefaceChoice .BuFont =nil ;}else {_ee ._dd .TextBulletTypefaceChoice .BuFont =_cf .NewCT_TextFont ();_ee ._dd .TextBulletTypefaceChoice .BuFont .TypefaceAttr =f ;};
+// Kerning returns the font size at and above which kerning pairs are applied
+// and true when it is set.
+func (_aed RunProperties )Kerning ()(_cg .Distance ,bool ){if _aed ._ab .KernAttr ==nil {return 0,false ;};return _cg .Distance (*_aed ._ab .KernAttr )*_cg .HundredthPoint ,true ;};func (_ag RunProperties )ensureHyperlink ()Hyperlink {if _ag ._ab .HlinkClick ==nil {_ag ._ab .HlinkClick =_f .NewCT_Hyperlink ();
+};return Hyperlink {_ag ._ab .HlinkClick };};
+
+// SetWidth sets the line width, MS products treat zero as the minimum width
+// that can be displayed.
+func (_bfc LineProperties )SetWidth (w _cg .Distance ){_bfc ._be .WAttr =_c .Int32 (int32 (w /_cg .EMU ))};
+
+// X returns the inner wrapped XML type.
+func (_gag ShapeProperties )X ()*_f .CT_ShapeProperties {return _gag ._fef };
+
+// Properties returns the run's properties.
+func (_cea Run )Properties ()RunProperties {if _cea ._ebda .TextRunChoice .R ==nil {_cea ._ebda .TextRunChoice .R =_f .NewCT_RegularTextRun ();};if _cea ._ebda .TextRunChoice .R .RPr ==nil {_cea ._ebda .TextRunChoice .R .RPr =_f .NewCT_TextCharacterProperties ();
+};return RunProperties {_cea ._ebda .TextRunChoice .R .RPr };};func (_fcd LineProperties )clearFill (){_fcd ._be .LineFillPropertiesChoice =_f .NewEG_LineFillPropertiesChoice ();};
+
+// SpaceBeforePercent returns the space before the paragraph in percent and
+// true when it is set as a percentage.
+func (_beae ParagraphProperties )SpaceBeforePercent ()(float64 ,bool ){return _cca (_beae ._ee .SpcBef )};func (_dgeg ShapeProperties )clearFill (){_dgeg ._fef .FillPropertiesChoice =_f .NewEG_FillPropertiesChoice ();};
+
+// X returns the inner wrapped XML type.
+func (_de LineProperties )X ()*_f .CT_LineProperties {return _de ._be };
+
+// MakeParagraphProperties constructs a new ParagraphProperties wrapper.
+func MakeParagraphProperties (x *_f .CT_TextParagraphProperties )ParagraphProperties {return ParagraphProperties {x };};
+
+// AddBreak adds a new line break to a paragraph.
+func (_dg Paragraph )AddBreak (){_dfb :=_f .NewEG_TextRun ();_dfb .TextRunChoice .Br =_f .NewCT_TextLineBreak ();_dg ._gae .EG_TextRun =append (_dg ._gae .EG_TextRun ,_dfb );};
+
+// SetFlipHorizontal controls if the shape is flipped horizontally.
+func (_abae ShapeProperties )SetFlipHorizontal (b bool ){_abae .ensureXfrm ();if !b {_abae ._fef .Xfrm .FlipHAttr =nil ;}else {_abae ._fef .Xfrm .FlipHAttr =_c .Bool (true );};};func (_af LineProperties )SetNoFill (){_af .clearFill ();_af ._be .LineFillPropertiesChoice .NoFill =_f .NewCT_NoFillProperties ();
+};
+
+// X returns the inner wrapped XML type.
+func (_fff Paragraph )X ()*_f .CT_TextParagraph {return _fff ._gae };
+
+// ShowJump returns the slide-show navigation target of the link, if it has
+// one.
+func (_gb Hyperlink )ShowJump ()(ShowJump ,bool ){_bbg :=_gb .action ();if !_g .HasPrefix (_bbg ,_gd ){return "",false ;};return ShowJump (_g .TrimPrefix (_bbg ,_gd )),true ;};
+
+// SetUnderline sets the underline style of a run. Passing
+// dml.ST_TextUnderlineTypeUnset removes the attribute so the run inherits.
+func (_ed RunProperties )SetUnderline (u _f .ST_TextUnderlineType ){_ed ._ab .UAttr =u };
+
+// TabStop is a single custom tab stop of a paragraph.
+type TabStop struct{Position _cg .Distance ;Align _f .ST_TextTabAlignType ;};func (_bfa LineProperties )SetSolidFill (c _d .Color ){_bfa .clearFill ();_bfa ._be .LineFillPropertiesChoice .SolidFill =_f .NewCT_SolidColorFillProperties ();_bfa ._be .LineFillPropertiesChoice .SolidFill .SrgbClr =_f .NewCT_SRgbColor ();
+_bfa ._be .LineFillPropertiesChoice .SolidFill .SrgbClr .ValAttr =*c .AsRGBString ();};
+
+// RightMargin returns the right margin of the paragraph and true when it is set.
+func (_gf ParagraphProperties )RightMargin ()(_cg .Distance ,bool ){return _dag (_gf ._ee .MarRAttr )};
+
+// SolidFill returns the RGB text color of a run and true when the run has a
+// solid RGB fill. Theme (scheme) color fills and other fill kinds report
+// false; reach them through X().
+func (_bdc RunProperties )SolidFill ()(_d .Color ,bool ){_cgab :=_bdc ._ab .FillPropertiesChoice ;if _cgab ==nil ||_cgab .SolidFill ==nil ||_cgab .SolidFill .SrgbClr ==nil {return _d .Auto ,false ;};return _d .FromHex (_cgab .SolidFill .SrgbClr .ValAttr ),true ;
 };
 
 // SetText sets the run's text contents.
-func (_feg Run )SetText (s string ){_feg ._ddg .TextRunChoice .Br =nil ;_feg ._ddg .TextRunChoice .Fld =nil ;if _feg ._ddg .TextRunChoice .R ==nil {_feg ._ddg .TextRunChoice .R =_cf .NewCT_RegularTextRun ();};_feg ._ddg .TextRunChoice .R .T =s ;};
-
-// SetSpaceAfterPoints sets the space after the paragraph to an exact
-// distance. It replaces a percent value.
-func (_gce ParagraphProperties )SetSpaceAfterPoints (d _gf .Distance ){_gce ._dd .SpcAft =_bf (d )};
-
-// SetLineSpacingPercent sets the line spacing as a percentage of the font
-// size, e.g. 150 for one-and-a-half spacing. It replaces a points value.
-func (_bb ParagraphProperties )SetLineSpacingPercent (pct float64 ){_bb ._dd .LnSpc =_eb (pct )};
-
-// SetKerning sets the font size at and above which kerning pairs are applied.
-func (_ddd RunProperties )SetKerning (d _gf .Distance ){_ddd ._ddac .KernAttr =_cb .Int32 (_cbdb (d ))};func _fbf (_cec *_cf .CT_TextSpacing )(float64 ,bool ){if _cec ==nil ||_cec .TextSpacingChoice ==nil ||_cec .TextSpacingChoice .SpcPct ==nil {return 0,false ;
-};_fg :=_cec .TextSpacingChoice .SpcPct .ValAttr ;if _ecc :=_fg .ST_TextSpacingPercent ;_ecc !=nil {return float64 (*_ecc )/1000,true ;};if _bdf :=_fg .ST_Percentage ;_bdf !=nil {if _ede ,_af :=_c .ParseFloat (_g .TrimSuffix (*_bdf ,"\u0025"),64);_af ==nil {return _ede ,true ;
-};};return 0,false ;};
-
-// SetLineSpacingPoints sets the line spacing to an exact distance. It
-// replaces a percent value.
-func (_ece ParagraphProperties )SetLineSpacingPoints (d _gf .Distance ){_ece ._dd .LnSpc =_bf (d )};func (_ec RunProperties )ensureHyperlink ()Hyperlink {if _ec ._ddac .HlinkClick ==nil {_ec ._ddac .HlinkClick =_cf .NewCT_Hyperlink ();};return Hyperlink {_ec ._ddac .HlinkClick };
+func (_gaea Run )SetText (s string ){_gaea ._ebda .TextRunChoice .Br =nil ;_gaea ._ebda .TextRunChoice .Fld =nil ;if _gaea ._ebda .TextRunChoice .R ==nil {_gaea ._ebda .TextRunChoice .R =_f .NewCT_RegularTextRun ();};_gaea ._ebda .TextRunChoice .R .T =s ;
 };
 
-// LineSpacingPoints returns the line spacing and true when it is set as an
-// exact distance.
-func (_eae ParagraphProperties )LineSpacingPoints ()(_gf .Distance ,bool ){return _cega (_eae ._dd .LnSpc );};
-
-// X returns the inner wrapped XML type.
-func (_gaa Run )X ()*_cf .EG_TextRun {return _gaa ._ddg };
-
-// TabStops returns the custom tab stops of the paragraph in file order.
-func (_bg ParagraphProperties )TabStops ()[]TabStop {if _bg ._dd .TabLst ==nil {return nil ;};_caed :=make ([]TabStop ,0,len (_bg ._dd .TabLst .Tab ));for _ ,_fe :=range _bg ._dd .TabLst .Tab {_fdc ,_ :=_dffb (_fe .PosAttr );_caed =append (_caed ,TabStop {Position :_fdc ,Align :_fe .AlgnAttr });
-};return _caed ;};
-
-// CharacterSpacing returns the extra space added between characters and true
-// when it is set. Both the numeric and the "2.5pt" style forms are read.
-func (_cab RunProperties )CharacterSpacing ()(_gf .Distance ,bool ){if _cab ._ddac .SpcAttr ==nil {return 0,false ;};if _fgd :=_cab ._ddac .SpcAttr .ST_TextPointUnqualified ;_fgd !=nil {return _gf .Distance (*_fgd )*_gf .HundredthPoint ,true ;};if _dgf :=_cab ._ddac .SpcAttr .ST_UniversalMeasure ;
-_dgf !=nil {return _gf .ParseUniversalMeasure (*_dgf );};return 0,false ;};func (_gab ShapeProperties )clearFill (){_gab ._ege .FillPropertiesChoice =_cf .NewEG_FillPropertiesChoice ();};
-
-// Caps returns the capitalization of a run.
-func (_aa RunProperties )Caps ()_cf .ST_TextCapsType {return _aa ._ddac .CapAttr };
-
-// Numbered returns the auto-numbering scheme of the paragraph bullets, or
-// dml.ST_TextAutonumberSchemeUnset when bullets are not numbered.
-func (_fcb ParagraphProperties )Numbered ()_cf .ST_TextAutonumberScheme {if _fcb ._dd .TextBulletChoice ==nil ||_fcb ._dd .TextBulletChoice .BuAutoNum ==nil {return _cf .ST_TextAutonumberSchemeUnset ;};return _fcb ._dd .TextBulletChoice .BuAutoNum .TypeAttr ;
-};
-
-// ParagraphProperties allows controlling paragraph properties.
-type ParagraphProperties struct{_dd *_cf .CT_TextParagraphProperties ;};func (_ffdb ShapeProperties )ensureXfrm (){if _ffdb ._ege .Xfrm ==nil {_ffdb ._ege .Xfrm =_cf .NewCT_Transform2D ();};};const (ShowJumpFirstSlide ShowJump ="\u0066\u0069\u0072\u0073\u0074\u0073\u006c\u0069\u0064\u0065";
-ShowJumpLastSlide ShowJump ="\u006ca\u0073\u0074\u0073\u006c\u0069\u0064e";ShowJumpNextSlide ShowJump ="\u006ee\u0078\u0074\u0073\u006c\u0069\u0064e";ShowJumpPreviousSlide ShowJump ="\u0070\u0072\u0065\u0076\u0069\u006f\u0075\u0073\u0073\u006c\u0069\u0064\u0065";
-ShowJumpLastSlideViewed ShowJump ="\u006ca\u0073t\u0073\u006c\u0069\u0064\u0065\u0076\u0069\u0065\u0077\u0065\u0064";ShowJumpEndShow ShowJump ="\u0065n\u0064\u0073\u0068\u006f\u0077";);
-
-// SetCharacterSpacing sets the extra space added between characters. Negative
-// values condense the text.
-func (_cdc RunProperties )SetCharacterSpacing (d _gf .Distance ){_cdc ._ddac .SpcAttr =&_cf .ST_TextPoint {ST_TextPointUnqualified :_cb .Int32 (_cbdb (d ))};};
+// SetNumbered controls if bullets are numbered or not.
+func (_fa ParagraphProperties )SetNumbered (scheme _f .ST_TextAutonumberScheme ){if scheme ==_f .ST_TextAutonumberSchemeUnset {_fa ._ee .TextBulletChoice .BuAutoNum =nil ;}else {_fa ._ee .TextBulletChoice .BuAutoNum =_f .NewCT_TextAutonumberBullet ();_fa ._ee .TextBulletChoice .BuAutoNum .TypeAttr =scheme ;
+};};
 
 // MakeRun constructs a new Run wrapper.
-func MakeRun (x *_cf .EG_TextRun )Run {return Run {x }};
+func MakeRun (x *_f .EG_TextRun )Run {return Run {x }};
 
-// SetLanguage sets the language of the run text as a BCP 47 tag, e.g. "en-US".
-func (_gfgg RunProperties )SetLanguage (lang string ){_gfgg ._ddac .LangAttr =_cb .String (lang )};
+// Language returns the language tag of the run text, or "" when unset.
+func (_bfg RunProperties )Language ()string {if _bfg ._ab .LangAttr ==nil {return "";};return *_bfg ._ab .LangAttr ;};
 
-// Indent returns the first line indent of the paragraph and true when it is
-// set.
-func (_dcc ParagraphProperties )Indent ()(_gf .Distance ,bool ){return _ced (_dcc ._dd .IndentAttr )};func _ced (_dfg *int32 )(_gf .Distance ,bool ){if _dfg ==nil {return 0,false ;};return _gf .Distance (_gf .FromEMU (int64 (*_dfg ))),true ;};
+// SetKerning sets the font size at and above which kerning pairs are applied.
+func (_abg RunProperties )SetKerning (d _cg .Distance ){_abg ._ab .KernAttr =_c .Int32 (_ga (d ))};type ShapeProperties struct{_fef *_f .CT_ShapeProperties };func _dag (_dfa *int32 )(_cg .Distance ,bool ){if _dfa ==nil {return 0,false ;};return _cg .Distance (_cg .FromEMU (int64 (*_dfa ))),true ;
+};func _cca (_ccd *_f .CT_TextSpacing )(float64 ,bool ){if _ccd ==nil ||_ccd .TextSpacingChoice ==nil ||_ccd .TextSpacingChoice .SpcPct ==nil {return 0,false ;};_egg :=_ccd .TextSpacingChoice .SpcPct .ValAttr ;if _dffg :=_egg .ST_TextSpacingPercent ;_dffg !=nil {return float64 (*_dffg )/1000,true ;
+};if _fad :=_egg .ST_Percentage ;_fad !=nil {if _agc ,_gdc :=_bb .ParseFloat (_g .TrimSuffix (*_fad ,"\u0025"),64);_gdc ==nil {return _agc ,true ;};};return 0,false ;};
 
-// SetFontAlign sets the vertical alignment of differently sized fonts on a
-// line. Passing dml.ST_TextFontAlignTypeUnset removes the attribute.
-func (_eca ParagraphProperties )SetFontAlign (a _cf .ST_TextFontAlignType ){_eca ._dd .FontAlgnAttr =a };
+// SetSize sets the font size of the run text
+func (_fca RunProperties )SetSize (sz _cg .Distance ){_fca ._ab .SzAttr =_c .Int32 (_ga (sz ))};
+
+// ShowJump is a slide-show navigation target that needs no relationship, as
+// offered by PowerPoint's "Place in This Document" hyperlink dialog.
+type ShowJump string ;func _gc (_cd _cg .Distance )*_f .CT_TextSpacing {_bgc :=_f .NewCT_TextSpacing ();_bgc .TextSpacingChoice .SpcPts =_f .NewCT_TextSpacingPoint ();_bgc .TextSpacingChoice .SpcPts .ValAttr =_ga (_cd );return _bgc ;};
+
+// Tooltip returns the hover text of the link.
+func (_fg Hyperlink )Tooltip ()string {if _fg ._bg ==nil ||_fg ._bg .TooltipAttr ==nil {return "";};return *_fg ._bg .TooltipAttr ;};
+
+// SetSpaceAfterPercent sets the space after the paragraph as a percentage of
+// the font size. It replaces a points value.
+func (_fcdc ParagraphProperties )SetSpaceAfterPercent (pct float64 ){_fcdc ._ee .SpcAft =_bef (pct )};
+
+// RelID returns the relationship ID the link points at, or "" for a show
+// jump.
+func (_fc Hyperlink )RelID ()string {if _fc ._bg ==nil ||_fc ._bg .IdAttr ==nil {return "";};return *_fc ._bg .IdAttr ;};
 
 // X returns the inner wrapped XML type.
-func (_cc Paragraph )X ()*_cf .CT_TextParagraph {return _cc ._dab };
+func (_ba ParagraphProperties )X ()*_f .CT_TextParagraphProperties {return _ba ._ee };
 
 // X returns the inner wrapped XML type.
-func (_cef ParagraphProperties )X ()*_cf .CT_TextParagraphProperties {return _cef ._dd };
+func (_fcf RunProperties )X ()*_f .CT_TextCharacterProperties {return _fcf ._ab };
 
-// SetIndent sets the first line indent of the paragraph relative to the left
-// margin. Negative values produce a hanging indent.
-func (_cdg ParagraphProperties )SetIndent (d _gf .Distance ){_cdg ._dd .IndentAttr =_cb .Int32 (int32 (_gf .ToEMU (float64 (d ))));};func _eb (_fef float64 )*_cf .CT_TextSpacing {_bgg :=_cf .NewCT_TextSpacing ();_bgg .TextSpacingChoice .SpcPct =_cf .NewCT_TextSpacingPercent ();
-_bgg .TextSpacingChoice .SpcPct .ValAttr .ST_TextSpacingPercent =_cb .Int32 (_dff (_fef ));return _bgg ;};
-
-// SetShowJump makes the link navigate the running slide show, replacing the
-// previous link whole. PowerPoint writes an empty r:id next to the action,
-// so this does too.
-func (_fb Hyperlink )SetShowJump (j ShowJump ){if _fb ._cff ==nil {return ;};*_fb ._cff =_cf .CT_Hyperlink {IdAttr :_cb .String (""),ActionAttr :_cb .String (_ff +string (j ))};};
-
-// LeftMargin returns the left margin of the paragraph and true when it is set.
-func (_ba ParagraphProperties )LeftMargin ()(_gf .Distance ,bool ){return _ced (_ba ._dd .MarLAttr )};
-
-// Bold returns true if the run is bold.
-func (_afg RunProperties )Bold ()bool {return _afg ._ddac .BAttr !=nil &&*_afg ._ddac .BAttr };
-
-// Size returns the font size of the run text and true when it is set.
-func (_efc RunProperties )Size ()(_gf .Distance ,bool ){if _efc ._ddac .SzAttr ==nil {return 0,false ;};return _gf .Distance (*_efc ._ddac .SzAttr )*_gf .HundredthPoint ,true ;};
-
-// SetRightMargin sets the right margin of the paragraph.
-func (_ac ParagraphProperties )SetRightMargin (d _gf .Distance ){_ac ._dd .MarRAttr =_cb .Int32 (int32 (_gf .ToEMU (float64 (d ))));};func _dff (_cg float64 )int32 {return int32 (_gd .Round (_cg *1000))};func (_dgff ShapeProperties )LineProperties ()LineProperties {if _dgff ._ege .Ln ==nil {_dgff ._ege .Ln =_cf .NewCT_LineProperties ();
-};return LineProperties {_dgff ._ege .Ln };};
-
-// ClearHyperlink removes the run's click link; the text stays.
-func (_aec RunProperties )ClearHyperlink (){_aec ._ddac .HlinkClick =nil };
+// SetFlipVertical controls if the shape is flipped vertically.
+func (_fgc ShapeProperties )SetFlipVertical (b bool ){_fgc .ensureXfrm ();if !b {_fgc ._fef .Xfrm .FlipVAttr =nil ;}else {_fgc ._fef .Xfrm .FlipVAttr =_c .Bool (true );};};

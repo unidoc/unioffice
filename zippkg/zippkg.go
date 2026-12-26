@@ -9,140 +9,120 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package zippkg ;import (_f "archive/zip";_a "bytes";_gg "encoding/xml";_b "errors";_e "fmt";_ef "github.com/unidoc/unioffice/v2";_ba "github.com/unidoc/unioffice/v2/common/tempstorage";_ce "github.com/unidoc/unioffice/v2/internal/nsscope";_af "github.com/unidoc/unioffice/v2/internal/sort";
-_gb "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_d "io";_fa "path";_c "sort";_aa "strings";);
+package zippkg ;import (_f "archive/zip";_bb "bytes";_cf "encoding/xml";_e "errors";_c "fmt";_bbb "github.com/unidoc/unioffice/v2";_be "github.com/unidoc/unioffice/v2/common/tempstorage";_ab "github.com/unidoc/unioffice/v2/internal/nsscope";_g "github.com/unidoc/unioffice/v2/internal/sort";
+_ac "github.com/unidoc/unioffice/v2/schema/soo/pkg/relationships";_fg "io";_bf "path";_a "sort";_cb "strings";);func _bgd (_cfa func (string )(_fg .Writer ,error ),_ecc string ,_edb []byte )error {_gfdf ,_ggb :=_cfa (_ecc );if _ggb !=nil {return _c .Errorf ("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",_ecc ,_ggb );
+};_ ,_ggb =_fg .Copy (_gfdf ,_bb .NewReader (_edb ));return _ggb ;};
+
+// AddFileFromBytes takes a byte array and adds it at a given path to a zip file.
+func AddFileFromBytes (z *_f .Writer ,zipPath string ,data []byte )error {return _bgd (_adf (z ),zipPath ,data );};
+
+// Has reports whether an entry with the given name was already created.
+func (_acf *Writer )Has (name string )bool {_ ,_ffg :=_acf ._cef [_cb .ToLower (name )];return _ffg };func (_bfd *Writer )record (_eda string ){if _bfd ._cef ==nil {_bfd ._cef =map[string ]struct{}{};};_bfd ._cef [_cb .ToLower (_eda )]=struct{}{};};
+
+// MarshalXML creates a file inside of a zip and marshals an object as xml, prefixing it
+// with a standard XML header.
+func MarshalXML (z *_f .Writer ,filename string ,v interface{})error {return _bee (z .CreateHeader ,filename ,v );};
 
 // TargetPath returns the part Decode filled ifc from with filled true, or else
 // the first path ifc was registered with. path is empty when ifc was never
 // registered.
-func (_da *DecodeMap )TargetPath (ifc interface{})(_bb string ,_feb bool ){if _febb ,_dac :=_da ._ab [ifc ];_dac {return _febb ,true ;};return _da ._gd [ifc ],false ;};
+func (_da *DecodeMap )TargetPath (ifc interface{})(_ee string ,_gfa bool ){if _ddg ,_cea :=_da ._cfbf [ifc ];_cea {return _ddg ,true ;};return _da ._gb [ifc ],false ;};const XMLHeader ="\u003c\u003f\u0078\u006d\u006c\u0020\u0076e\u0072\u0073\u0069o\u006e\u003d\u00221\u002e\u0030\"\u0020\u0065\u006e\u0063\u006f\u0064i\u006eg=\u0022\u0055\u0054\u0046\u002d\u0038\u0022\u0020\u0073\u0074\u0061\u006e\u0064\u0061\u006c\u006f\u006e\u0065\u003d\u0022\u0079\u0065\u0073\u0022\u003f\u003e"+"\u000a";
+func _adf (_fea *_f .Writer )func (string )(_fg .Writer ,error ){return func (_db string )(_fg .Writer ,error ){return _fea .CreateHeader (_df (_db ))};};
 
-// ExtractToDiskTmp extracts a zip file to a temporary file in a given path,
-// returning the name of the file.
-func ExtractToDiskTmp (f *_f .File ,path string )(string ,error ){_aca ,_cec :=_ba .TempFile (path ,"\u007a\u007a");if _cec !=nil {return "",_cec ;};defer _aca .Close ();_cgg ,_cec :=f .Open ();if _cec !=nil {return "",_cec ;};defer _cgg .Close ();_ ,_cec =_d .Copy (_aca ,_cgg );
-if _cec !=nil {return "",_cec ;};return _aca .Name (),nil ;};
+// Decode unmarshals the content of a *zip.File as XML to a given destination.
+func Decode (f *_f .File ,dest interface{})error {_fed ,_aag :=f .Open ();if _aag !=nil {return _c .Errorf ("e\u0072r\u006f\u0072\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",f .Name ,_aag );};defer _fed .Close ();_ga ,_ed :=_ab .NewDecoder (_fed );
+defer _ed ();if _fag :=_ga .Decode (dest );_fag !=nil {var _eb *_cf .SyntaxError ;if _e .As (_fag ,&_eb )&&_eb .Line ==1{_eb .Line =_ab .Line (_ga );};return _c .Errorf ("e\u0072\u0072\u006f\u0072 d\u0065c\u006f\u0064\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",f .Name ,_fag );
+};if _ddf ,_fac :=dest .(*_ac .Relationships );_fac {for _bd ,_ecd :=range _ddf .Relationship {switch _ecd .TypeAttr {case _bbb .OfficeDocumentTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .OfficeDocumentType ;case _bbb .StylesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .StylesType ;
+case _bbb .ThemeTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ThemeType ;case _bbb .ControlTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ControlType ;case _bbb .SettingsTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .SettingsType ;
+case _bbb .ImageTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ImageType ;case _bbb .CommentsTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .CommentsType ;case _bbb .ThumbnailTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ThumbnailType ;
+case _bbb .DrawingTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .DrawingType ;case _bbb .ChartTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ChartType ;case _bbb .ExtendedPropertiesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ExtendedPropertiesType ;
+case _bbb .CustomXMLTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .CustomXMLType ;case _bbb .CustomPropertiesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .CustomPropertiesType ;case _bbb .HyperLinkTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .HyperLinkType ;
+case _bbb .WorksheetTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .WorksheetType ;case _bbb .SharedStringsTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .SharedStringsType ;case _bbb .TableTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .TableType ;
+case _bbb .HeaderTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .HeaderType ;case _bbb .FooterTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .FooterType ;case _bbb .NumberingTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .NumberingType ;
+case _bbb .FontTableTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .FontTableType ;case _bbb .WebSettingsTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .WebSettingsType ;case _bbb .FootNotesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .FootNotesType ;
+case _bbb .EndNotesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .EndNotesType ;case _bbb .PresentationPropertiesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .PresentationPropertiesType ;case _bbb .ViewPropertiesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .ViewPropertiesType ;
+case _bbb .TableStylesTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .TableStylesType ;case _bbb .SlideTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .SlideType ;case _bbb .VMLDrawingTypeStrict :_ddf .Relationship [_bd ].TypeAttr =_bbb .VMLDrawingType ;
+};};_a .Slice (_ddf .Relationship ,func (_gac ,_af int )bool {_ccca :=_ddf .Relationship [_gac ];_ced :=_ddf .Relationship [_af ];return _g .NaturalCompare (_ccca .IdAttr ,_ced .IdAttr );});};return nil ;};
+
+// MarshalXMLByType marshals v as XML to the file name of typ.
+func MarshalXMLByType (z *_f .Writer ,dt _bbb .DocType ,typ string ,v interface{})error {return _bee (z .CreateHeader ,_bbb .AbsoluteFilename (dt ,typ ,0),v );};func (_de *DecodeMap )IndexFor (path string )int {return _de ._d [path ]};
+
+// RecordTarget records the rewritten relationship target for a source part,
+// so later relationships to the same part can reuse it.
+func (_gg *DecodeMap )RecordTarget (path ,target string ){_gg ._ea [path ]=target };var _cag =[]byte {'/','>'};
+
+// Wrap returns a Writer around an existing zip writer. Entries created before
+// wrapping are not known to it.
+func Wrap (z *_f .Writer )*Writer {return &Writer {_fbe :z }};var _abde =[]byte {'\r','\n'};func _gba (_gad func (string )(_fg .Writer ,error ),_abae ,_bg string )error {_bba ,_gge :=_gad (_abae );if _gge !=nil {return _c .Errorf ("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",_abae ,_gge );
+};_ef ,_gge :=_be .Open (_bg );if _gge !=nil {return _c .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",_bg ,_gge );};defer _ef .Close ();_ ,_gge =_fg .Copy (_bba ,_ef );return _gge ;};
+
+// WriteXMLByTypeIndex writes v as XML to the indexed file name of typ.
+func (_cab *Writer )WriteXMLByTypeIndex (dt _bbb .DocType ,typ string ,idx int ,v interface{})error {return _cab .WriteXML (_bbb .AbsoluteFilename (dt ,typ ,idx ),v );};func _df (_fbf string )*_f .FileHeader {return &_f .FileHeader {Name :_fbf ,Method :_f .Deflate ,ModifiedDate :_eeb };
+};
+
+// CreateHeader adds an entry described by fh and records its name.
+func (_bfff *Writer )CreateHeader (fh *_f .FileHeader )(_fg .Writer ,error ){_ggba ,_afga :=_bfff ._fbe .CreateHeader (fh );if _afga ==nil {_bfff .record (fh .Name );};return _ggba ,_afga ;};func _bee (_ebf func (*_f .FileHeader )(_fg .Writer ,error ),_cbb string ,_bgf interface{})error {_cff :=_df (_cbb );
+_cca ,_dge :=_ebf (_cff );if _dge !=nil {return _c .Errorf ("\u0063\u0072\u0065\u0061ti\u006e\u0067\u0020\u0025\u0073\u0020\u0069\u006e\u0020\u007a\u0069\u0070\u003a\u0020%\u0073",_cbb ,_dge );};_ ,_dge =_cca .Write ([]byte (XMLHeader ));if _dge !=nil {return _c .Errorf ("\u0063\u0072e\u0061\u0074\u0069\u006e\u0067\u0020\u0078\u006d\u006c\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0025\u0073: \u0025\u0073",_cbb ,_dge );
+};if _dge =_cf .NewEncoder (SelfClosingWriter {_cca }).Encode (_bgf );_dge !=nil {return _c .Errorf ("\u006d\u0061\u0072\u0073\u0068\u0061\u006c\u0069\u006e\u0067\u0020\u0025s\u003a\u0020\u0025\u0073",_cbb ,_dge );};_ ,_dge =_cca .Write (_abde );return _dge ;
+};
 
 // SelfClosingWriter wraps a writer and replaces XML tags of the
 // type <foo></foo> with <foo/>
-type SelfClosingWriter struct{W _d .Writer ;};func _aba (_bf func (string )(_d .Writer ,error ),_ccd ,_fda string )error {_ccc ,_eff :=_bf (_ccd );if _eff !=nil {return _e .Errorf ("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",_ccd ,_eff );
-};_fec ,_eff :=_ba .Open (_fda );if _eff !=nil {return _e .Errorf ("e\u0072r\u006f\u0072\u0020\u006f\u0070\u0065\u006e\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",_fda ,_eff );};defer _fec .Close ();_ ,_eff =_d .Copy (_ccc ,_fec );return _eff ;};
+type SelfClosingWriter struct{W _fg .Writer ;};
+
+// AddFileFromStorage reads a file from internal storage and adds it at a given path to a zip file.
+// NOTE: If disk storage cannot be used, memory storage can be used instead by calling memstore.SetAsStorage().
+func AddFileFromStorage (z *_f .Writer ,zipPath ,storagePath string )error {return _gba (_adf (z ),zipPath ,storagePath );};
+
+// RelationsPathFor returns the relations path for a given filename.
+func RelationsPathFor (path string )string {_gfd :=_cb .Split (path ,"\u002f");_gdg :=_cb .Join (_gfd [0:len (_gfd )-1],"\u002f");_gegb :=_gfd [len (_gfd )-1];_gdg +="\u002f_\u0072\u0065\u006c\u0073\u002f";_gegb +="\u002e\u0072\u0065l\u0073";return _gdg +_gegb ;
+};
+
+// ExtractToDiskTmp extracts a zip file to a temporary file in a given path,
+// returning the name of the file.
+func ExtractToDiskTmp (f *_f .File ,path string )(string ,error ){_edf ,_cfd :=_be .TempFile (path ,"\u007a\u007a");if _cfd !=nil {return "",_cfd ;};defer _edf .Close ();_ggfb ,_cfd :=f .Open ();if _cfd !=nil {return "",_cfd ;};defer _ggfb .Close ();_ ,_cfd =_fg .Copy (_edf ,_ggfb );
+if _cfd !=nil {return "",_cfd ;};return _edf .Name (),nil ;};
+
+// SetOnNewRelationshipFunc sets the function to be called when a new
+// relationship has been discovered.
+func (_aa *DecodeMap )SetOnNewRelationshipFunc (fn OnNewRelationshipFunc ){_aa ._ca =fn };func (_caa SelfClosingWriter )Write (b []byte )(int ,error ){_bbba :=0;_dde :=0;for _cfc :=0;_cfc < len (b )-2;_cfc ++{if b [_cfc ]=='>'&&b [_cfc +1]=='<'&&b [_cfc +2]=='/'{_aea :=[]byte {};
+_afg :=_cfc ;for _fbfe :=_cfc ;_fbfe >=0;_fbfe --{if b [_fbfe ]==' '{_afg =_fbfe ;}else if b [_fbfe ]=='<'{_aea =b [_fbfe +1:_afg ];break ;};};_fbb :=[]byte {};for _dff :=_cfc +3;_dff < len (b );_dff ++{if b [_dff ]=='>'{_fbb =b [_cfc +3:_dff ];break ;
+};};if !_bb .Equal (_aea ,_fbb ){continue ;};_gc ,_dbc :=_caa .W .Write (b [_bbba :_cfc ]);if _dbc !=nil {return _dde +_gc ,_dbc ;};_dde +=_gc ;_ ,_dbc =_caa .W .Write (_cag );if _dbc !=nil {return _dde ,_dbc ;};_dde +=3;for _fdb :=_cfc +2;_fdb < len (b )&&b [_fdb ]!='>';
+_fdb ++{_dde ++;_bbba =_fdb +2;_cfc =_bbba ;};};};_ebfg ,_aeab :=_caa .W .Write (b [_bbba :]);return _ebfg +_dde ,_aeab ;};
 
 // TargetFor returns the rewritten relationship target recorded for a source
 // part.
-func (_fgd *DecodeMap )TargetFor (path string )(string ,bool ){_baa ,_fab :=_fgd ._eb [path ];return _baa ,_fab ;};
-
-// Decode unmarshals the content of a *zip.File as XML to a given destination.
-func Decode (f *_f .File ,dest interface{})error {_df ,_bed :=f .Open ();if _bed !=nil {return _e .Errorf ("e\u0072r\u006f\u0072\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0025\u0073: \u0025\u0073",f .Name ,_bed );};defer _df .Close ();_aac ,_bdb :=_ce .NewDecoder (_df );
-defer _bdb ();if _dgg :=_aac .Decode (dest );_dgg !=nil {var _defd *_gg .SyntaxError ;if _b .As (_dgg ,&_defd )&&_defd .Line ==1{_defd .Line =_ce .Line (_aac );};return _e .Errorf ("e\u0072\u0072\u006f\u0072 d\u0065c\u006f\u0064\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",f .Name ,_dgg );
-};if _ece ,_fgdf :=dest .(*_gb .Relationships );_fgdf {for _ga ,_fed :=range _ece .Relationship {switch _fed .TypeAttr {case _ef .OfficeDocumentTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .OfficeDocumentType ;case _ef .StylesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .StylesType ;
-case _ef .ThemeTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ThemeType ;case _ef .ControlTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ControlType ;case _ef .SettingsTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .SettingsType ;case _ef .ImageTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ImageType ;
-case _ef .CommentsTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .CommentsType ;case _ef .ThumbnailTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ThumbnailType ;case _ef .DrawingTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .DrawingType ;
-case _ef .ChartTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ChartType ;case _ef .ExtendedPropertiesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ExtendedPropertiesType ;case _ef .CustomXMLTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .CustomXMLType ;
-case _ef .CustomPropertiesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .CustomPropertiesType ;case _ef .WorksheetTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .WorksheetType ;case _ef .SharedStringsTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .SharedStringsType ;
-case _ef .TableTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .TableType ;case _ef .HeaderTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .HeaderType ;case _ef .FooterTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .FooterType ;case _ef .NumberingTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .NumberingType ;
-case _ef .FontTableTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .FontTableType ;case _ef .WebSettingsTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .WebSettingsType ;case _ef .FootNotesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .FootNotesType ;
-case _ef .EndNotesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .EndNotesType ;case _ef .PresentationPropertiesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .PresentationPropertiesType ;case _ef .ViewPropertiesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .ViewPropertiesType ;
-case _ef .TableStylesTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .TableStylesType ;case _ef .SlideTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .SlideType ;case _ef .VMLDrawingTypeStrict :_ece .Relationship [_ga ].TypeAttr =_ef .VMLDrawingType ;
-};};_c .Slice (_ece .Relationship ,func (_cb ,_ebd int )bool {_efg :=_ece .Relationship [_cb ];_efb :=_ece .Relationship [_ebd ];return _af .NaturalCompare (_efg .IdAttr ,_efb .IdAttr );});};return nil ;};
-
-// AddFileFromStorage reads a file from internal storage and adds it at zipPath.
-func (_bgc *Writer )AddFileFromStorage (zipPath ,storagePath string )error {return _aba (_bgc .Create ,zipPath ,storagePath );};
-
-// Close finishes the zip package.
-func (_cdd *Writer )Close ()error {return _cdd ._faf .Close ()};
+func (_ag *DecodeMap )TargetFor (path string )(string ,bool ){_aba ,_dg :=_ag ._ea [path ];return _aba ,_dg ;};
 
 // Writer writes entries to a zip package and records the name of every entry
 // it created, so a document writer can tell which parts it already emitted.
 // Names are compared case-insensitively, as OPC part names are. Entries can
 // only be created through Writer, so none escape the record.
-type Writer struct{_faf *_f .Writer ;_ee map[string ]struct{};};
-
-// WriteXML creates an entry and marshals v into it as XML, prefixed with the
-// standard XML header.
-func (_dgf *Writer )WriteXML (filename string ,v interface{})error {return _afa (_dgf .CreateHeader ,filename ,v );};
-
-// RecordTarget records the rewritten relationship target for a source part,
-// so later relationships to the same part can reuse it.
-func (_bcc *DecodeMap )RecordTarget (path ,target string ){_bcc ._eb [path ]=target };const _dgb =1<<5|1;var _ad =[]byte {'/','>'};
-
-// Flush flushes buffered data to the underlying writer.
-func (_fca *Writer )Flush ()error {return _fca ._faf .Flush ()};const XMLHeader ="\u003c\u003f\u0078\u006d\u006c\u0020\u0076e\u0072\u0073\u0069o\u006e\u003d\u00221\u002e\u0030\"\u0020\u0065\u006e\u0063\u006f\u0064i\u006eg=\u0022\u0055\u0054\u0046\u002d\u0038\u0022\u0020\u0073\u0074\u0061\u006e\u0064\u0061\u006c\u006f\u006e\u0065\u003d\u0022\u0079\u0065\u0073\u0022\u003f\u003e"+"\u000a";
-
-
-// MarshalXMLByType marshals v as XML to the file name of typ.
-func MarshalXMLByType (z *_f .Writer ,dt _ef .DocType ,typ string ,v interface{})error {return _afa (z .CreateHeader ,_ef .AbsoluteFilename (dt ,typ ,0),v );};
-
-// SetOnNewRelationshipFunc sets the function to be called when a new
-// relationship has been discovered.
-func (_cef *DecodeMap )SetOnNewRelationshipFunc (fn OnNewRelationshipFunc ){_cef ._ca =fn };
-
-// AddFileFromBytes adds data as an entry at zipPath.
-func (_bad *Writer )AddFileFromBytes (zipPath string ,data []byte )error {return _ggf (_bad .Create ,zipPath ,data );};
-
-// Decode loops decoding targets registered with AddTarget and calling th
-func (_cde *DecodeMap )Decode (files []*_f .File )error {_cg :=1;for _cg > 0{for len (_cde ._ed )> 0{_dg :=_cde ._ed [0];_cde ._ed =_cde ._ed [1:];_cf :=_dg .Ifc .(*_gb .Relationships );for _ ,_ec :=range _cf .Relationship {_ae :=_cde ._bc [_cf ];_dc :=_aa .TrimPrefix (_ec .TargetAttr ,"\u002f");
-if _aa .HasPrefix (_ec .TargetAttr ,"\u002f"){_ =_cde ._ca (_cde ,_dc ,_ec .TypeAttr ,files ,_ec ,_dg );}else {if _aa .IndexByte (_ae ,'/')> -1{_fc :=_ae [:_aa .IndexByte (_ae ,'/')+1];if _aa .HasPrefix (_dc ,_fc ){_ae ="";};};if _aa .HasPrefix (_dc ,_ae ){_ae ="";
-};_ =_cde ._ca (_cde ,_ae +_dc ,_ec .TypeAttr ,files ,_ec ,_dg );};};};for _cdeb ,_fd :=range files {if _fd ==nil {continue ;};if _cdee ,_geg :=_cde ._ac [_fd .Name ];_geg {delete (_cde ._ac ,_fd .Name );if _cag :=Decode (_fd ,_cdee .Ifc );_cag !=nil {return _cag ;
-};_cde ._ab [_cdee .Ifc ]=_fd .Name ;files [_cdeb ]=nil ;if _aag ,_gc :=_cdee .Ifc .(*_gb .Relationships );_gc {_cde ._ed =append (_cde ._ed ,_cdee );_cgc ,_ :=_fa .Split (_fa .Clean (_fd .Name +"\u002f\u002e\u002e\u002f"));_cde ._bc [_aag ]=_cgc ;_cg ++;
-};};};_cg --;};return nil ;};func _dd (_dab string )*_f .FileHeader {return &_f .FileHeader {Name :_dab ,Method :_f .Deflate ,ModifiedDate :_dgb };};
-
-// MarshalXML creates a file inside of a zip and marshals an object as xml, prefixing it
-// with a standard XML header.
-func MarshalXML (z *_f .Writer ,filename string ,v interface{})error {return _afa (z .CreateHeader ,filename ,v );};
+type Writer struct{_fbe *_f .Writer ;_cef map[string ]struct{};};
 
 // AddTarget allows documents to register decode targets. Path is a path that
 // will be found in the zip file and ifc is an XML element that the file will be
 // unmarshaled to.  filePath is the absolute path to the target, ifc is the
 // object to decode into, sourceFileType is the type of file that the reference
 // was discovered in, and index is the index of the source file type.
-func (_ceg *DecodeMap )AddTarget (filePath string ,ifc interface{},sourceFileType string ,idx uint32 )bool {if _ceg ._ac ==nil {_ceg ._ac =make (map[string ]Target );_ceg ._bc =make (map[*_gb .Relationships ]string );_ceg ._def =make (map[string ]struct{});
-_ceg ._ab =make (map[interface{}]string );_ceg ._gd =make (map[interface{}]string );_ceg ._ag =make (map[string ]int );_ceg ._eb =make (map[string ]string );};if _fa .IsAbs (filePath ){filePath =_aa .TrimPrefix (filePath ,"\u002f");};_fe :=_fa .Clean (filePath );
-if _ ,_agg :=_ceg ._def [_fe ];_agg {return false ;};_ceg ._def [_fe ]=struct{}{};if _ ,_cc :=_ceg ._gd [ifc ];!_cc {_ceg ._gd [ifc ]=_fe ;};_ceg ._ac [_fe ]=Target {Path :_fe ,Typ :sourceFileType ,Ifc :ifc ,Index :idx };return true ;};
+func (_ccc *DecodeMap )AddTarget (filePath string ,ifc interface{},sourceFileType string ,idx uint32 )bool {if _ccc ._fa ==nil {_ccc ._fa =make (map[string ]Target );_ccc ._ba =make (map[*_ac .Relationships ]string );_ccc ._cfb =make (map[string ]struct{});
+_ccc ._cfbf =make (map[interface{}]string );_ccc ._gb =make (map[interface{}]string );_ccc ._d =make (map[string ]int );_ccc ._ea =make (map[string ]string );};if _bf .IsAbs (filePath ){filePath =_cb .TrimPrefix (filePath ,"\u002f");};_ceg :=_bf .Clean (filePath );
+if _ ,_ad :=_ccc ._cfb [_ceg ];_ad {return false ;};_ccc ._cfb [_ceg ]=struct{}{};if _ ,_dd :=_ccc ._gb [ifc ];!_dd {_ccc ._gb [ifc ]=_ceg ;};_ccc ._fa [_ceg ]=Target {Path :_ceg ,Typ :sourceFileType ,Ifc :ifc ,Index :idx };return true ;};const _eeb =1<<5|1;
 
-// CreateHeader adds an entry described by fh and records its name.
-func (_ceee *Writer )CreateHeader (fh *_f .FileHeader )(_d .Writer ,error ){_beda ,_aaa :=_ceee ._faf .CreateHeader (fh );if _aaa ==nil {_ceee .record (fh .Name );};return _beda ,_aaa ;};
 
-// RelationsPathFor returns the relations path for a given filename.
-func RelationsPathFor (path string )string {_ceeb :=_aa .Split (path ,"\u002f");_bd :=_aa .Join (_ceeb [0:len (_ceeb )-1],"\u002f");_bbg :=_ceeb [len (_ceeb )-1];_bd +="\u002f_\u0072\u0065\u006c\u0073\u002f";_bbg +="\u002e\u0072\u0065l\u0073";return _bd +_bbg ;
-};
-
-// Create adds an entry with the given name and records it.
-func (_bfe *Writer )Create (name string )(_d .Writer ,error ){return _bfe .CreateHeader (_dd (name ))};func _afa (_cad func (*_f .FileHeader )(_d .Writer ,error ),_gdcb string ,_bcd interface{})error {_ea :=_dd (_gdcb );_ccda ,_cce :=_cad (_ea );if _cce !=nil {return _e .Errorf ("\u0063\u0072\u0065\u0061ti\u006e\u0067\u0020\u0025\u0073\u0020\u0069\u006e\u0020\u007a\u0069\u0070\u003a\u0020%\u0073",_gdcb ,_cce );
-};_ ,_cce =_ccda .Write ([]byte (XMLHeader ));if _cce !=nil {return _e .Errorf ("\u0063\u0072e\u0061\u0074\u0069\u006e\u0067\u0020\u0078\u006d\u006c\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u006f\u0020\u0025\u0073: \u0025\u0073",_gdcb ,_cce );
-};if _cce =_gg .NewEncoder (SelfClosingWriter {_ccda }).Encode (_bcd );_cce !=nil {return _e .Errorf ("\u006d\u0061\u0072\u0073\u0068\u0061\u006c\u0069\u006e\u0067\u0020\u0025s\u003a\u0020\u0025\u0073",_gdcb ,_cce );};_ ,_cce =_ccda .Write (_cdeef );return _cce ;
-};
+// Flush flushes buffered data to the underlying writer.
+func (_fcf *Writer )Flush ()error {return _fcf ._fbe .Flush ()};
 
 // DecodeMap is used to walk a tree of relationships, decoding files and passing
 // control back to the document.
-type DecodeMap struct{_ac map[string ]Target ;_bc map[*_gb .Relationships ]string ;_ed []Target ;_ca OnNewRelationshipFunc ;_def map[string ]struct{};_ab map[interface{}]string ;_gd map[interface{}]string ;_ag map[string ]int ;_eb map[string ]string ;};
-func (_fgda *Writer )record (_egb string ){if _fgda ._ee ==nil {_fgda ._ee =map[string ]struct{}{};};_fgda ._ee [_aa .ToLower (_egb )]=struct{}{};};func (_fea SelfClosingWriter )Write (b []byte )(int ,error ){_gdcd :=0;_gaf :=0;for _acf :=0;_acf < len (b )-2;
-_acf ++{if b [_acf ]=='>'&&b [_acf +1]=='<'&&b [_acf +2]=='/'{_bg :=[]byte {};_fee :=_acf ;for _bea :=_acf ;_bea >=0;_bea --{if b [_bea ]==' '{_fee =_bea ;}else if b [_bea ]=='<'{_bg =b [_bea +1:_fee ];break ;};};_aff :=[]byte {};for _aaf :=_acf +3;_aaf < len (b );
-_aaf ++{if b [_aaf ]=='>'{_aff =b [_acf +3:_aaf ];break ;};};if !_a .Equal (_bg ,_aff ){continue ;};_cbd ,_gaa :=_fea .W .Write (b [_gdcd :_acf ]);if _gaa !=nil {return _gaf +_cbd ,_gaa ;};_gaf +=_cbd ;_ ,_gaa =_fea .W .Write (_ad );if _gaa !=nil {return _gaf ,_gaa ;
-};_gaf +=3;for _egf :=_acf +2;_egf < len (b )&&b [_egf ]!='>';_egf ++{_gaf ++;_gdcd =_egf +2;_acf =_gdcd ;};};};_fcc ,_ebc :=_fea .W .Write (b [_gdcd :]);return _fcc +_gaf ,_ebc ;};func _ggf (_dbf func (string )(_d .Writer ,error ),_ff string ,_gee []byte )error {_aeb ,_cge :=_dbf (_ff );
-if _cge !=nil {return _e .Errorf ("e\u0072\u0072\u006f\u0072 c\u0072e\u0061\u0074\u0069\u006e\u0067 \u0025\u0073\u003a\u0020\u0025\u0073",_ff ,_cge );};_ ,_cge =_d .Copy (_aeb ,_a .NewReader (_gee ));return _cge ;};type Target struct{Path string ;Typ string ;
-Ifc interface{};Index uint32 ;};
+type DecodeMap struct{_fa map[string ]Target ;_ba map[*_ac .Relationships ]string ;_ce []Target ;_ca OnNewRelationshipFunc ;_cfb map[string ]struct{};_cfbf map[interface{}]string ;_gb map[interface{}]string ;_d map[string ]int ;_ea map[string ]string ;
+};
 
 // NewWriter returns a Writer writing a new zip package to w.
-func NewWriter (w _d .Writer )*Writer {return Wrap (_f .NewWriter (w ))};func (_fg *DecodeMap )IndexFor (path string )int {return _fg ._ag [path ]};
+func NewWriter (w _fg .Writer )*Writer {return Wrap (_f .NewWriter (w ))};
 
-// Wrap returns a Writer around an existing zip writer. Entries created before
-// wrapping are not known to it.
-func Wrap (z *_f .Writer )*Writer {return &Writer {_faf :z }};func _ffg (_fgg *_f .Writer )func (string )(_d .Writer ,error ){return func (_aga string )(_d .Writer ,error ){return _fgg .CreateHeader (_dd (_aga ))};};
-
-// WriteXMLByType writes v as XML to the file name of typ.
-func (_cab *Writer )WriteXMLByType (dt _ef .DocType ,typ string ,v interface{})error {return _cab .WriteXML (_ef .AbsoluteFilename (dt ,typ ,0),v );};
-
-// AddFileFromBytes takes a byte array and adds it at a given path to a zip file.
-func AddFileFromBytes (z *_f .Writer ,zipPath string ,data []byte )error {return _ggf (_ffg (z ),zipPath ,data );};
-
-// MarshalXMLByTypeIndex marshals v as XML to the indexed file name of typ.
-func MarshalXMLByTypeIndex (z *_f .Writer ,dt _ef .DocType ,typ string ,idx int ,v interface{})error {return _afa (z .CreateHeader ,_ef .AbsoluteFilename (dt ,typ ,idx ),v );};var _cdeef =[]byte {'\r','\n'};
-
-// WriteXMLByTypeIndex writes v as XML to the indexed file name of typ.
-func (_bga *Writer )WriteXMLByTypeIndex (dt _ef .DocType ,typ string ,idx int ,v interface{})error {return _bga .WriteXML (_ef .AbsoluteFilename (dt ,typ ,idx ),v );};
-
-// Has reports whether an entry with the given name was already created.
-func (_bfb *Writer )Has (name string )bool {_ ,_aacg :=_bfb ._ee [_aa .ToLower (name )];return _aacg };
+// Create adds an entry with the given name and records it.
+func (_bda *Writer )Create (name string )(_fg .Writer ,error ){return _bda .CreateHeader (_df (name ))};type Target struct{Path string ;Typ string ;Ifc interface{};Index uint32 ;};
 
 // OnNewRelationshipFunc is called when a new relationship has been discovered.
 //
@@ -156,8 +136,31 @@ func (_bfb *Writer )Has (name string )bool {_ ,_aacg :=_bfb ._ee [_aa .ToLower (
 // target doesn't match where unioffice will write the file (e.g. read in
 // 'xl/worksheets/MyWorksheet.xml' and we'll write out
 // 'xl/worksheets/sheet1.xml')
-type OnNewRelationshipFunc func (_cd *DecodeMap ,_de ,_ge string ,_bag []*_f .File ,_cee *_gb .Relationship ,_db Target )error ;func (_gbf *DecodeMap )RecordIndex (path string ,idx int ){_gbf ._ag [path ]=idx };
+type OnNewRelationshipFunc func (_abg *DecodeMap ,_fc ,_eg string ,_abd []*_f .File ,_cc *_ac .Relationship ,_bef Target )error ;
 
-// AddFileFromStorage reads a file from internal storage and adds it at a given path to a zip file.
-// NOTE: If disk storage cannot be used, memory storage can be used instead by calling memstore.SetAsStorage().
-func AddFileFromStorage (z *_f .Writer ,zipPath ,storagePath string )error {return _aba (_ffg (z ),zipPath ,storagePath );};
+// WriteXML creates an entry and marshals v into it as XML, prefixed with the
+// standard XML header.
+func (_feg *Writer )WriteXML (filename string ,v interface{})error {return _bee (_feg .CreateHeader ,filename ,v );};
+
+// Decode loops decoding targets registered with AddTarget and calling th
+func (_abc *DecodeMap )Decode (files []*_f .File )error {_fe :=1;for _fe > 0{for len (_abc ._ce )> 0{_ggf :=_abc ._ce [0];_abc ._ce =_abc ._ce [1:];_ge :=_ggf .Ifc .(*_ac .Relationships );for _ ,_geg :=range _ge .Relationship {_fgd :=_abc ._ba [_ge ];_fb :=_cb .TrimPrefix (_geg .TargetAttr ,"\u002f");
+if _cb .HasPrefix (_geg .TargetAttr ,"\u002f"){_ =_abc ._ca (_abc ,_fb ,_geg .TypeAttr ,files ,_geg ,_ggf );}else {if _cb .IndexByte (_fgd ,'/')> -1{_fd :=_fgd [:_cb .IndexByte (_fgd ,'/')+1];if _cb .HasPrefix (_fb ,_fd ){_fgd ="";};};if _cb .HasPrefix (_fb ,_fgd ){_fgd ="";
+};_ =_abc ._ca (_abc ,_fgd +_fb ,_geg .TypeAttr ,files ,_geg ,_ggf );};};};for _ae ,_gfg :=range files {if _gfg ==nil {continue ;};if _eab ,_bff :=_abc ._fa [_gfg .Name ];_bff {delete (_abc ._fa ,_gfg .Name );if _gef :=Decode (_gfg ,_eab .Ifc );_gef !=nil {return _gef ;
+};_abc ._cfbf [_eab .Ifc ]=_gfg .Name ;files [_ae ]=nil ;if _ff ,_ec :=_eab .Ifc .(*_ac .Relationships );_ec {_abc ._ce =append (_abc ._ce ,_eab );_bc ,_ :=_bf .Split (_bf .Clean (_gfg .Name +"\u002f\u002e\u002e\u002f"));_abc ._ba [_ff ]=_bc ;_fe ++;};
+};};_fe --;};return nil ;};
+
+// Close finishes the zip package.
+func (_cba *Writer )Close ()error {return _cba ._fbe .Close ()};
+
+// AddFileFromBytes adds data as an entry at zipPath.
+func (_fgc *Writer )AddFileFromBytes (zipPath string ,data []byte )error {return _bgd (_fgc .Create ,zipPath ,data );};
+
+// AddFileFromStorage reads a file from internal storage and adds it at zipPath.
+func (_acd *Writer )AddFileFromStorage (zipPath ,storagePath string )error {return _gba (_acd .Create ,zipPath ,storagePath );};
+
+// MarshalXMLByTypeIndex marshals v as XML to the indexed file name of typ.
+func MarshalXMLByTypeIndex (z *_f .Writer ,dt _bbb .DocType ,typ string ,idx int ,v interface{})error {return _bee (z .CreateHeader ,_bbb .AbsoluteFilename (dt ,typ ,idx ),v );};func (_befc *DecodeMap )RecordIndex (path string ,idx int ){_befc ._d [path ]=idx };
+
+
+// WriteXMLByType writes v as XML to the file name of typ.
+func (_add *Writer )WriteXMLByType (dt _bbb .DocType ,typ string ,v interface{})error {return _add .WriteXML (_bbb .AbsoluteFilename (dt ,typ ,0),v );};

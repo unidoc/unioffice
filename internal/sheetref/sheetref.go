@@ -9,6 +9,6 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package sheetref ;import _e "strings";func SplitTopLevelRefs (refs string )[]string {_db :=[]string {};_dba :=false ;_ff :=0;for _ea ,_g :=range refs {switch _g {case '\'':_dba =!_dba ;case ',':if !_dba {_db =append (_db ,_e .TrimSpace (refs [_ff :_ea ]));
-_ff =_ea +1;};};};_db =append (_db ,_e .TrimSpace (refs [_ff :]));return _db ;};const (MaxColIdx =16383;MaxRowIdx =1048575;);func HasTopLevelComma (refs string )bool {_f :=false ;for _ ,_bb :=range refs {switch _bb {case '\'':_f =!_f ;case ',':if !_f {return true ;
-};};};return false ;};func UnquoteSheetName (name string )string {if len (name )>=2&&name [0]=='\''&&name [len (name )-1]=='\''{return _e .ReplaceAll (name [1:len (name )-1],"\u0027\u0027","\u0027");};return name ;};
+package sheetref ;import _b "strings";func SplitTopLevelRefs (refs string )[]string {_d :=[]string {};_f :=false ;_fg :=0;for _ec ,_fd :=range refs {switch _fd {case '\'':_f =!_f ;case ',':if !_f {_d =append (_d ,_b .TrimSpace (refs [_fg :_ec ]));_fg =_ec +1;
+};};};_d =append (_d ,_b .TrimSpace (refs [_fg :]));return _d ;};func UnquoteSheetName (name string )string {if len (name )>=2&&name [0]=='\''&&name [len (name )-1]=='\''{return _b .ReplaceAll (name [1:len (name )-1],"\u0027\u0027","\u0027");};return name ;
+};const (MaxColIdx =16383;MaxRowIdx =1048575;);func HasTopLevelComma (refs string )bool {_a :=false ;for _ ,_g :=range refs {switch _g {case '\'':_a =!_a ;case ',':if !_a {return true ;};};};return false ;};
