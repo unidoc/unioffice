@@ -9,637 +9,666 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package chart ;import (_f "fmt";_c "github.com/unidoc/unioffice/v2";_ae "github.com/unidoc/unioffice/v2/color";_bf "github.com/unidoc/unioffice/v2/drawing";_b "github.com/unidoc/unioffice/v2/internal/choiceorder";_dg "github.com/unidoc/unioffice/v2/measurement";
-_fc "github.com/unidoc/unioffice/v2/schema/soo/dml";_d "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";_a "math/rand";_dgf "slices";);
+package chart ;import (_c "fmt";_e "github.com/unidoc/unioffice/v2";_dg "github.com/unidoc/unioffice/v2/color";_db "github.com/unidoc/unioffice/v2/drawing";_bc "github.com/unidoc/unioffice/v2/internal/choiceorder";_bd "github.com/unidoc/unioffice/v2/internal/xlfn";
+_d "github.com/unidoc/unioffice/v2/measurement";_gb "github.com/unidoc/unioffice/v2/schema/soo/dml";_g "github.com/unidoc/unioffice/v2/schema/soo/dml/chart";_ea "math/rand";_ca "slices";);
 
-// AddSeries adds a default series to a Bubble chart.
-func (_acc BubbleChart )AddSeries ()BubbleChartSeries {_ada :=_acc .nextColor (len (_acc ._ebg .Ser ));_ef :=_d .NewCT_BubbleSer ();_acc ._ebg .Ser =append (_acc ._ebg .Ser ,_ef );_ef .Idx .ValAttr =uint32 (len (_acc ._ebg .Ser )-1);_ef .Order .ValAttr =uint32 (len (_acc ._ebg .Ser )-1);
-_dge :=BubbleChartSeries {_ef };_dge .InitializeDefaults ();_dge .Properties ().SetSolidFill (_ada );return _dge ;};
-
-// AreaChartSeries is a series to be used on an area chart.
-type AreaChartSeries struct{_fgf *_d .CT_AreaSer };func (_adab DataLabels )SetShowSeriesName (b bool ){_adab .setChoice (&_d .CT_DLblsChoice {ShowSerName :_ccefc (b )});};
-
-// Bar3DChart is a 3D bar chart.
-type Bar3DChart struct{chartBase ;_ffc *_d .CT_Bar3DChart ;};func (_bbf Bar3DChart )AddAxis (axis Axis ){_acf :=_d .NewCT_UnsignedInt ();_acf .ValAttr =axis .AxisID ();_bbf ._ffc .AxId =append (_bbf ._ffc .AxId ,_acf );};
-
-// Order returns the order of the series
-func (_agf ScatterChartSeries )Order ()uint32 {return _agf ._acea .Order .ValAttr };
-
-// Properties returns the bar chart series shape properties.
-func (_db AreaChartSeries )Properties ()_bf .ShapeProperties {if _db ._fgf .SpPr ==nil {_db ._fgf .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_db ._fgf .SpPr );};
-
-// SetText sets the series text.
-func (_gfcb PieChartSeries )SetText (s string ){_gfcb ._cbef .Tx =_d .NewCT_SerTx ();_gfcb ._cbef .Tx .SerTxChoice .V =&s ;};
-
-// InitializeDefaults initializes an Pie series to the default values.
-func (_eaa PieChartSeries )InitializeDefaults (){};
-
-// InitializeDefaults initializes a bar chart series to the default values.
-func (_ga BarChartSeries )InitializeDefaults (){};type chartBase struct{};
-
-// InitializeDefaults the bar chart to its defaults
-func (_af AreaChart )InitializeDefaults (){};
+// Pie3DChart is a Pie3D chart.
+type Pie3DChart struct{chartBase ;_cbc *_g .CT_Pie3DChart ;};func (_bcd DataLabels )SetShowValue (b bool ){_bcd .setChoice (&_g .CT_DLblsChoice {ShowVal :_ede (b )})};
 
 // X returns the inner wrapped XML type.
-func (_acb PieOfPieChart )X ()*_d .CT_OfPieChart {return _acb ._gdb };
+func (_eagd PieOfPieChart )X ()*_g .CT_OfPieChart {return _eagd ._fbg };func (_afda ValueAxis )SetMajorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_afda ._ecd .MajorTickMark =nil ;}else {_afda ._ecd .MajorTickMark =_g .NewCT_TickMark ();
+_afda ._ecd .MajorTickMark .ValAttr =m ;};};
 
-// AddSeries adds a default series to a Scatter chart.
-func (_acbc ScatterChart )AddSeries ()ScatterChartSeries {_dafg :=_acbc .nextColor (len (_acbc ._egb .Ser ));_befc :=_d .NewCT_ScatterSer ();_acbc ._egb .Ser =append (_acbc ._egb .Ser ,_befc );_befc .Idx .ValAttr =uint32 (len (_acbc ._egb .Ser )-1);_befc .Order .ValAttr =uint32 (len (_acbc ._egb .Ser )-1);
-_cfe :=ScatterChartSeries {_befc };_cfe .InitializeDefaults ();_cfe .Marker ().Properties ().LineProperties ().SetSolidFill (_dafg );_cfe .Marker ().Properties ().SetSolidFill (_dafg );return _cfe ;};
+// AddSeries adds a default series to a Stock chart.
+func (_gadb StockChart )AddSeries ()LineChartSeries {_eeaa :=_g .NewCT_LineSer ();_gadb ._edbb .Ser =append (_gadb ._edbb .Ser ,_eeaa );_eeaa .Idx .ValAttr =uint32 (len (_gadb ._edbb .Ser )-1);_eeaa .Order .ValAttr =uint32 (len (_gadb ._edbb .Ser )-1);
+_gdb :=LineChartSeries {_eeaa };_gdb .Values ().CreateEmptyNumberCache ();_gdb .Properties ().LineProperties ().SetNoFill ();return _gdb ;};
 
-// X returns the inner wrapped XML type.
-func (_bdb DoughnutChart )X ()*_d .CT_DoughnutChart {return _bdb ._agd };func (_bfd ValueAxis )SetCrosses (axis Axis ){_bfd ._dafgc .CrossAx .ValAttr =axis .AxisID ()};
-
-// InitializeDefaults initializes a Bubble chart series to the default values.
-func (_fde BubbleChartSeries )InitializeDefaults (){};
+// SetOrder sets the order of the series
+func (_adc SurfaceChartSeries )SetOrder (idx uint32 ){_adc ._cgf .Order .ValAttr =idx };type Line3DChart struct{chartBase ;_ade *_g .CT_Line3DChart ;};
 
 // AddSeries adds a default series to a line chart.
-func (_gefe Line3DChart )AddSeries ()LineChartSeries {_ggaf :=_gefe .nextColor (len (_gefe ._afe .Ser ));_efa :=_d .NewCT_LineSer ();_gefe ._afe .Ser =append (_gefe ._afe .Ser ,_efa );_efa .Idx .ValAttr =uint32 (len (_gefe ._afe .Ser )-1);_efa .Order .ValAttr =uint32 (len (_gefe ._afe .Ser )-1);
-_eg :=LineChartSeries {_efa };_eg .InitializeDefaults ();_eg .Properties ().LineProperties ().SetSolidFill (_ggaf );_eg .Properties ().SetSolidFill (_ggaf );return _eg ;};
+func (_cgc LineChart )AddSeries ()LineChartSeries {_bbbe :=_cgc .nextColor (len (_cgc ._bae .Ser ));_egb :=_g .NewCT_LineSer ();_cgc ._bae .Ser =append (_cgc ._bae .Ser ,_egb );_egb .Idx .ValAttr =uint32 (len (_cgc ._bae .Ser )-1);_egb .Order .ValAttr =uint32 (len (_cgc ._bae .Ser )-1);
+_geb :=LineChartSeries {_egb };_geb .InitializeDefaults ();_geb .Properties ().LineProperties ().SetSolidFill (_bbbe );return _geb ;};
 
-// SetText sets the series text
-func (_dabdd ScatterChartSeries )SetText (s string ){_dabdd ._acea .Tx =_d .NewCT_SerTx ();_dabdd ._acea .Tx .SerTxChoice .V =&s ;};
+// SetText sets the series text.
+func (_fagb RadarChartSeries )SetText (s string ){_fagb ._afba .Tx =_g .NewCT_SerTx ();_fagb ._afba .Tx .SerTxChoice .V =&s ;};
+
+// InitializeDefaults the bar chart to its defaults
+func (_bda BarChart )InitializeDefaults (){_bda .SetDirection (_g .ST_BarDirCol )};
 
 // X returns the inner wrapped XML type.
-func (_fbce Pie3DChart )X ()*_d .CT_Pie3DChart {return _fbce ._eda };
+func (_fedf RadarChart )X ()*_g .CT_RadarChart {return _fedf ._gffd };
+
+// Marker returns the marker properties.
+func (_dfcf ScatterChartSeries )Marker ()Marker {if _dfcf ._gdfb .Marker ==nil {_dfcf ._gdfb .Marker =_g .NewCT_Marker ();};return MakeMarker (_dfcf ._gdfb .Marker );};func MakeSeriesAxis (x *_g .CT_SerAx )SeriesAxis {return SeriesAxis {x }};
+
+// Properties returns the bar chart series shape properties.
+func (_afa PieChartSeries )Properties ()_db .ShapeProperties {if _afa ._ffe .SpPr ==nil {_afa ._ffe .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_afa ._ffe .SpPr );};
+
+// AddSeries adds a default series to an area chart.
+func (_bde Area3DChart )AddSeries ()AreaChartSeries {_cb :=_bde .nextColor (len (_bde ._gf .Ser ));_dbb :=_g .NewCT_AreaSer ();_bde ._gf .Ser =append (_bde ._gf .Ser ,_dbb );_dbb .Idx .ValAttr =uint32 (len (_bde ._gf .Ser )-1);_dbb .Order .ValAttr =uint32 (len (_bde ._gf .Ser )-1);
+_a :=AreaChartSeries {_dbb };_a .InitializeDefaults ();_a .Properties ().SetSolidFill (_cb );return _a ;};
 
 // Axis is the interface implemented by different axes when assigning to a
 // chart.
-type Axis interface{AxisID ()uint32 ;};func (_agc ScatterChartSeries )SetSmooth (b bool ){_agc ._acea .Smooth =_d .NewCT_Boolean ();_agc ._acea .Smooth .ValAttr =&b ;};
+type Axis interface{AxisID ()uint32 ;};
 
-// InitializeDefaults the Stock chart to its defaults
-func (_cfa StockChart )InitializeDefaults (){_cfa ._cab .HiLowLines =_d .NewCT_ChartLines ();_cfa ._cab .UpDownBars =_d .NewCT_UpDownBars ();_cfa ._cab .UpDownBars .GapWidth =_d .NewCT_GapAmount ();_cfa ._cab .UpDownBars .GapWidth .ValAttr =&_d .ST_GapAmount {};
-_cfa ._cab .UpDownBars .GapWidth .ValAttr .ST_GapAmountUShort =_c .Uint16 (150);_cfa ._cab .UpDownBars .UpBars =_d .NewCT_UpDownBar ();_cfa ._cab .UpDownBars .DownBars =_d .NewCT_UpDownBar ();};
-
-// X returns the inner wrapped XML type.
-func (_age ValueAxis )X ()*_d .CT_ValAx {return _age ._dafgc };
-
-// AddSeries adds a default series to an area chart.
-func (_dfe AreaChart )AddSeries ()AreaChartSeries {_bg :=_dfe .nextColor (len (_dfe ._dfc .Ser ));_ce :=_d .NewCT_AreaSer ();_dfe ._dfc .Ser =append (_dfe ._dfc .Ser ,_ce );_ce .Idx .ValAttr =uint32 (len (_dfe ._dfc .Ser )-1);_ce .Order .ValAttr =uint32 (len (_dfe ._dfc .Ser )-1);
-_ac :=AreaChartSeries {_ce };_ac .InitializeDefaults ();_ac .Properties ().SetSolidFill (_bg );return _ac ;};
-
-// X returns the inner wrapped XML type.
-func (_abd SurfaceChartSeries )X ()*_d .CT_SurfaceSer {return _abd ._dee };
-
-// Pie3DChart is a Pie3D chart.
-type Pie3DChart struct{chartBase ;_eda *_d .CT_Pie3DChart ;};
-
-// X returns the inner wrapped XML type.
-func (_cea AreaChartSeries )X ()*_d .CT_AreaSer {return _cea ._fgf };
-
-// X returns the inner wrapped XML type.
-func (_fccg Surface3DChart )X ()*_d .CT_Surface3DChart {return _fccg ._fdeeb };func MakeNumberDataSource (x *_d .CT_NumDataSource )NumberDataSource {return NumberDataSource {x }};
-
-// Index returns the index of the series
-func (_gge ScatterChartSeries )Index ()uint32 {return _gge ._acea .Idx .ValAttr };type Title struct{_eac *_d .CT_Title };
-
-// Values returns the value data source.
-func (_cbea RadarChartSeries )Values ()NumberDataSource {if _cbea ._bce .Val ==nil {_cbea ._bce .Val =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_cbea ._bce .Val );};func (_dgbc DataLabels )turnAllOff (){for _ ,_dbe :=range []*_d .CT_DLblsChoice {{ShowLegendKey :_ccefc (false )},{ShowVal :_ccefc (false )},{ShowCatName :_ccefc (false )},{ShowSerName :_ccefc (false )},{ShowPercent :_ccefc (false )},{ShowBubbleSize :_ccefc (false )},{ShowLeaderLines :_ccefc (false )}}{_dgbc ._dcg .DLblsChoice =_b .SetDLbls (_dgbc ._dcg .DLblsChoice ,_dbe );
-};};func (_gabb SurfaceChart )InitializeDefaults (){_gabb ._eeag .Wireframe =_d .NewCT_Boolean ();_gabb ._eeag .Wireframe .ValAttr =_c .Bool (false );_gabb ._eeag .BandFmts =_d .NewCT_BandFmts ();for _cffdd :=0;_cffdd < 15;_cffdd ++{_cgec :=_d .NewCT_BandFmt ();
-_cgec .Idx .ValAttr =uint32 (_cffdd );_cgec .SpPr =_fc .NewCT_ShapeProperties ();_cec :=_bf .MakeShapeProperties (_cgec .SpPr );_cec .SetSolidFill (_gabb .nextColor (_cffdd ));_gabb ._eeag .BandFmts .BandFmt =append (_gabb ._eeag .BandFmts .BandFmt ,_cgec );
-};};
-
-// LineChartSeries is the data series for a line chart.
-type LineChartSeries struct{_dbga *_d .CT_LineSer };
-
-// AddLine3DChart adds a new 3D line chart to a chart.
-func (_ddf Chart )AddLine3DChart ()Line3DChart {_ceae (_ddf ._gd .Chart );_cef :=_d .NewCT_PlotAreaChoice ();_ddf ._gd .Chart .PlotArea .PlotAreaChoice =append (_ddf ._gd .Chart .PlotArea .PlotAreaChoice ,_cef );_cef .Line3DChart =_d .NewCT_Line3DChart ();
-_cef .Line3DChart .Grouping =_d .NewCT_Grouping ();_cef .Line3DChart .Grouping .ValAttr =_d .ST_GroupingStandard ;return Line3DChart {_afe :_cef .Line3DChart };};
-
-// AddPieChart adds a new pie chart to a chart.
-func (_bgge Chart )AddPieChart ()PieChart {_aae :=_d .NewCT_PlotAreaChoice ();_bgge ._gd .Chart .PlotArea .PlotAreaChoice =append (_bgge ._gd .Chart .PlotArea .PlotAreaChoice ,_aae );_aae .PieChart =_d .NewCT_PieChart ();_ggb :=PieChart {_edad :_aae .PieChart };
-_ggb .InitializeDefaults ();return _ggb ;};
-
-// Area3DChart is an area chart that has a shaded area underneath a curve.
-type Area3DChart struct{chartBase ;_fg *_d .CT_Area3DChart ;};
-
-// SetText sets the series text
-func (_dccc LineChartSeries )SetText (s string ){_dccc ._dbga .Tx =_d .NewCT_SerTx ();_dccc ._dbga .Tx .SerTxChoice .V =&s ;};type NumberDataSource struct{_afcb *_d .CT_NumDataSource };func (_fbcd Title )ParagraphProperties ()_bf .ParagraphProperties {if _fbcd ._eac .Tx ==nil {_fbcd .SetText ("");
-};if _fbcd ._eac .Tx .TxChoice .Rich .P [0].PPr ==nil {_fbcd ._eac .Tx .TxChoice .Rich .P [0].PPr =_fc .NewCT_TextParagraphProperties ();};return _bf .MakeParagraphProperties (_fbcd ._eac .Tx .TxChoice .Rich .P [0].PPr );};
-
-// SetPosition sets where the labels are placed.
-func (_gdf DataLabels )SetPosition (p _d .ST_DLblPos ){_gcc :=&_d .CT_DLblsChoice {DLblPos :_d .NewCT_DLblPos ()};_gcc .DLblPos .ValAttr =p ;_gdf .setChoice (_gcc );};func (_fff LineChartSeries )SetSmooth (b bool ){_fff ._dbga .Smooth =_d .NewCT_Boolean ();
-_fff ._dbga .Smooth .ValAttr =&b ;};type Legend struct{_dbea *_d .CT_Legend };func (_fbbd DateAxis )AxisID ()uint32 {return _fbbd ._cbffc .AxId .ValAttr };func (_aaf ValueAxis )SetPosition (p _d .ST_AxPos ){_aaf ._dafgc .AxPos =_d .NewCT_AxPos ();_aaf ._dafgc .AxPos .ValAttr =p ;
-};
-
-// Properties returns the line chart series shape properties.
-func (_cbaf SurfaceChartSeries )Properties ()_bf .ShapeProperties {if _cbaf ._dee .SpPr ==nil {_cbaf ._dee .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_cbaf ._dee .SpPr );};
-
-// AddScatterChart adds a scatter (X/Y) chart.
-func (_eaf Chart )AddScatterChart ()ScatterChart {_cgc :=_d .NewCT_PlotAreaChoice ();_eaf ._gd .Chart .PlotArea .PlotAreaChoice =append (_eaf ._gd .Chart .PlotArea .PlotAreaChoice ,_cgc );_cgc .ScatterChart =_d .NewCT_ScatterChart ();_afd :=ScatterChart {_egb :_cgc .ScatterChart };
-_afd .InitializeDefaults ();return _afd ;};
+// AddSeries adds a default series to an Radar chart.
+func (_cgg RadarChart )AddSeries ()RadarChartSeries {_bef :=_cgg .nextColor (len (_cgg ._gffd .Ser ));_cfg :=_g .NewCT_RadarSer ();_cgg ._gffd .Ser =append (_cgg ._gffd .Ser ,_cfg );_cfg .Idx .ValAttr =uint32 (len (_cgg ._gffd .Ser )-1);_cfg .Order .ValAttr =uint32 (len (_cgg ._gffd .Ser )-1);
+_fda :=RadarChartSeries {_cfg };_fda .InitializeDefaults ();_fda .Properties ().SetSolidFill (_bef );return _fda ;};func (_ebd Legend )InitializeDefaults (){_ebd .SetPosition (_g .ST_LegendPosR );_ebd .SetOverlay (false );_ebd .Properties ().SetNoFill ();
+_ebd .Properties ().LineProperties ().SetNoFill ();};func (_fefd Title )paragraphProperties ()*_gb .CT_TextParagraphProperties {_dff :=_fefd ._fgb .TxPr ;if _fefd ._fgb .Tx !=nil &&_fefd ._fgb .Tx .TxChoice .Rich !=nil {_dff =_fefd ._fgb .Tx .TxChoice .Rich ;
+}else if _dff ==nil {_dff =_gb .NewCT_TextBody ();_fefd ._fgb .TxPr =_dff ;};if len (_dff .P )==0{_dff .P =[]*_gb .CT_TextParagraph {_gb .NewCT_TextParagraph ()};};_dbg :=_dff .P [0];if _dbg .PPr ==nil {_dbg .PPr =_gb .NewCT_TextParagraphProperties ();
+};return _dbg .PPr ;};func (_abd BarChart )AddAxis (axis Axis ){_af :=_g .NewCT_UnsignedInt ();_af .ValAttr =axis .AxisID ();_abd ._ff .AxId =append (_abd ._ff .AxId ,_af );};func (_dfga SurfaceChartSeries )Values ()NumberDataSource {if _dfga ._cgf .Val ==nil {_dfga ._cgf .Val =_g .NewCT_NumDataSource ();
+};_fccg :=MakeNumberDataSource (_dfga ._cgf .Val );_fccg .CreateEmptyNumberCache ();return _fccg ;};
 
 // BarChartSeries is a series to be used on a bar chart.
-type BarChartSeries struct{_aa *_d .CT_BarSer };
-
-// AddCategoryAxis adds a category axis.
-func (_cd Chart )AddCategoryAxis ()CategoryAxis {_cfc :=_d .NewCT_CatAx ();if _cd ._gd .Chart .PlotArea .PlotAreaChoice1 ==nil {_cd ._gd .Chart .PlotArea .PlotAreaChoice1 =[]*_d .CT_PlotAreaChoice1 {};};_cfc .AxId =_d .NewCT_UnsignedInt ();_cfc .AxId .ValAttr =0x7FFFFFFF&_a .Uint32 ();
-_cd ._gd .Chart .PlotArea .PlotAreaChoice1 =append (_cd ._gd .Chart .PlotArea .PlotAreaChoice1 ,&_d .CT_PlotAreaChoice1 {CatAx :_cfc });_cfc .Auto =_d .NewCT_Boolean ();_cfc .Auto .ValAttr =_c .Bool (true );_cfc .Delete =_d .NewCT_Boolean ();_cfc .Delete .ValAttr =_c .Bool (false );
-_cce :=MakeCategoryAxis (_cfc );_cce .InitializeDefaults ();return _cce ;};
-
-// X returns the inner wrapped XML type.
-func (_cf Bar3DChart )X ()*_d .CT_Bar3DChart {return _cf ._ffc };
-
-// AddLegend adds a legend to a chart, replacing any existing legend.
-func (_acd Chart )AddLegend ()Legend {_acd ._gd .Chart .Legend =_d .NewCT_Legend ();_dgdb :=MakeLegend (_acd ._gd .Chart .Legend );_dgdb .InitializeDefaults ();return _dgdb ;};
-
-// AddAreaChart adds a new area chart to a chart.
-func (_aab Chart )AddAreaChart ()AreaChart {_fbe :=_d .NewCT_PlotAreaChoice ();_aab ._gd .Chart .PlotArea .PlotAreaChoice =append (_aab ._gd .Chart .PlotArea .PlotAreaChoice ,_fbe );_fbe .AreaChart =_d .NewCT_AreaChart ();_eec :=AreaChart {_dfc :_fbe .AreaChart };
-_eec .InitializeDefaults ();return _eec ;};func (_ddg CategoryAxis )MajorGridLines ()GridLines {if _ddg ._dgcb .MajorGridlines ==nil {_ddg ._dgcb .MajorGridlines =_d .NewCT_ChartLines ();};return GridLines {_ddg ._dgcb .MajorGridlines };};
-
-// Properties returns the bar chart series shape properties.
-func (_aabc RadarChartSeries )Properties ()_bf .ShapeProperties {if _aabc ._bce .SpPr ==nil {_aabc ._bce .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_aabc ._bce .SpPr );};
-
-// AddPieOfPieChart adds a new pie chart to a chart.
-func (_fefb Chart )AddPieOfPieChart ()PieOfPieChart {_ceag :=_d .NewCT_PlotAreaChoice ();_fefb ._gd .Chart .PlotArea .PlotAreaChoice =append (_fefb ._gd .Chart .PlotArea .PlotAreaChoice ,_ceag );_ceag .OfPieChart =_d .NewCT_OfPieChart ();_cbge :=PieOfPieChart {_gdb :_ceag .OfPieChart };
-_cbge .InitializeDefaults ();return _cbge ;};func (_fgad Title )RunProperties ()_bf .RunProperties {if _fgad ._eac .Tx ==nil {_fgad .SetText ("");};if _fgad ._eac .Tx .TxChoice .Rich .P [0].EG_TextRun [0].TextRunChoice .R .RPr ==nil {_fgad ._eac .Tx .TxChoice .Rich .P [0].EG_TextRun [0].TextRunChoice .R .RPr =_fc .NewCT_TextCharacterProperties ();
-};return _bf .MakeRunProperties (_fgad ._eac .Tx .TxChoice .Rich .P [0].EG_TextRun [0].TextRunChoice .R .RPr );};
-
-// Properties returns the Bubble chart series shape properties.
-func (_bda BubbleChartSeries )Properties ()_bf .ShapeProperties {if _bda ._adc .SpPr ==nil {_bda ._adc .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_bda ._adc .SpPr );};
-
-// AreaChart is an area chart that has a shaded area underneath a curve.
-type AreaChart struct{chartBase ;_dfc *_d .CT_AreaChart ;};
-
-// SetIndex sets the index of the series
-func (_agae LineChartSeries )SetIndex (idx uint32 ){_agae ._dbga .Idx .ValAttr =idx };type ScatterChart struct{chartBase ;_egb *_d .CT_ScatterChart ;};
-
-// AddSurface3DChart adds a new 3D surface chart to a chart.
-func (_fbc Chart )AddSurface3DChart ()Surface3DChart {_afc :=_d .NewCT_PlotAreaChoice ();_fbc ._gd .Chart .PlotArea .PlotAreaChoice =append (_fbc ._gd .Chart .PlotArea .PlotAreaChoice ,_afc );_afc .Surface3DChart =_d .NewCT_Surface3DChart ();_ceae (_fbc ._gd .Chart );
-_deb :=Surface3DChart {_fdeeb :_afc .Surface3DChart };_deb .InitializeDefaults ();return _deb ;};func _ceae (_fa *_d .CT_Chart ){_fa .View3D =_d .NewCT_View3D ();_fa .View3D .RotX =_d .NewCT_RotX ();_fa .View3D .RotX .ValAttr =_c .Int8 (15);_fa .View3D .RotY =_d .NewCT_RotY ();
-_fa .View3D .RotY .ValAttr =_c .Uint16 (20);_fa .View3D .RAngAx =_d .NewCT_Boolean ();_fa .View3D .RAngAx .ValAttr =_c .Bool (false );_fa .Floor =_d .NewCT_Surface ();_fa .Floor .Thickness =_d .NewCT_Thickness ();_fa .Floor .Thickness .ValAttr .Uint32 =_c .Uint32 (0);
-_fa .SideWall =_d .NewCT_Surface ();_fa .SideWall .Thickness =_d .NewCT_Thickness ();_fa .SideWall .Thickness .ValAttr .Uint32 =_c .Uint32 (0);_fa .BackWall =_d .NewCT_Surface ();_fa .BackWall .Thickness =_d .NewCT_Thickness ();_fa .BackWall .Thickness .ValAttr .Uint32 =_c .Uint32 (0);
-};
-
-// AddAxis adds an axis to a Scatter chart.
-func (_eeb ScatterChart )AddAxis (axis Axis ){_abc :=_d .NewCT_UnsignedInt ();_abc .ValAttr =axis .AxisID ();_eeb ._egb .AxId =append (_eeb ._egb .AxId ,_abc );};func (_ccf SurfaceChartSeries )InitializeDefaults (){_ccf .Properties ().LineProperties ().SetWidth (1*_dg .Point );
-_ccf .Properties ().LineProperties ().SetSolidFill (_ae .Black );_ccf .Properties ().LineProperties ().SetJoin (_bf .LineJoinRound );};
-
-// Values returns the value data source.
-func (_gb BarChartSeries )Values ()NumberDataSource {if _gb ._aa .Val ==nil {_gb ._aa .Val =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_gb ._aa .Val );};func (_baag Marker )SetSymbol (s _d .ST_MarkerStyle ){if s ==_d .ST_MarkerStyleUnset {_baag ._bggg .Symbol =nil ;
-}else {_baag ._bggg .Symbol =_d .NewCT_MarkerStyle ();_baag ._bggg .Symbol .ValAttr =s ;};};
-
-// AddBubbleChart adds a new bubble chart.
-func (_bed Chart )AddBubbleChart ()BubbleChart {_dfcd :=_d .NewCT_PlotAreaChoice ();_bed ._gd .Chart .PlotArea .PlotAreaChoice =append (_bed ._gd .Chart .PlotArea .PlotAreaChoice ,_dfcd );_dfcd .BubbleChart =_d .NewCT_BubbleChart ();_gdc :=BubbleChart {_ebg :_dfcd .BubbleChart };
-_gdc .InitializeDefaults ();return _gdc ;};func (_fgc DateAxis )SetTickLabelPosition (p _d .ST_TickLblPos ){if p ==_d .ST_TickLblPosUnset {_fgc ._cbffc .TickLblPos =nil ;}else {_fgc ._cbffc .TickLblPos =_d .NewCT_TickLblPos ();_fgc ._cbffc .TickLblPos .ValAttr =p ;
-};};
-
-// Index returns the index of the series
-func (_eddb LineChartSeries )Index ()uint32 {return _eddb ._dbga .Idx .ValAttr };
-
-// X returns the inner wrapped XML type.
-func (_bgd PieChart )X ()*_d .CT_PieChart {return _bgd ._edad };func (_fcd DataLabels )SetShowLegendKey (b bool ){_fcd .setChoice (&_d .CT_DLblsChoice {ShowLegendKey :_ccefc (b )});};
-
-// RadarChartSeries is a series to be used on an Radar chart.
-type RadarChartSeries struct{_bce *_d .CT_RadarSer };
-
-// InitializeDefaults the bar chart to its defaults
-func (_ded DoughnutChart )InitializeDefaults (){_ded ._agd .VaryColors =_d .NewCT_Boolean ();_ded ._agd .VaryColors .ValAttr =_c .Bool (true );_ded ._agd .HoleSize =_d .NewCT_HoleSize ();_ded ._agd .HoleSize .ValAttr =&_d .ST_HoleSize {};_ded ._agd .HoleSize .ValAttr .ST_HoleSizeUByte =_c .Uint8 (50);
-};func MakeDataLabels (x *_d .CT_DLbls )DataLabels {return DataLabels {x }};func (_fgec DataLabels )SetShowCategoryName (b bool ){_fgec .setChoice (&_d .CT_DLblsChoice {ShowCatName :_ccefc (b )});};
-
-// Properties returns the bar chart series shape properties.
-func (_fb BarChartSeries )Properties ()_bf .ShapeProperties {if _fb ._aa .SpPr ==nil {_fb ._aa .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_fb ._aa .SpPr );};
-
-// X returns the inner wrapped XML type.
-func (_ebc Line3DChart )X ()*_d .CT_Line3DChart {return _ebc ._afe };func (_egg RadarChart )AddAxis (axis Axis ){_fdg :=_d .NewCT_UnsignedInt ();_fdg .ValAttr =axis .AxisID ();_egg ._aaec .AxId =append (_egg ._aaec .AxId ,_fdg );};
-
-// X returns the inner wrapped XML type.
-func (_bfe Area3DChart )X ()*_d .CT_Area3DChart {return _bfe ._fg };func (_ead SeriesAxis )AxisID ()uint32 {return _ead ._caeg .AxId .ValAttr };
-
-// X returns the inner wrapped XML type.
-func (_fdee DateAxis )X ()*_d .CT_DateAx {return _fdee ._cbffc };
-
-// AddSeries adds a default series to an Pie3D chart.
-func (_aeg Pie3DChart )AddSeries ()PieChartSeries {_gaf :=_d .NewCT_PieSer ();_aeg ._eda .Ser =append (_aeg ._eda .Ser ,_gaf );_gaf .Idx .ValAttr =uint32 (len (_aeg ._eda .Ser )-1);_gaf .Order .ValAttr =uint32 (len (_aeg ._eda .Ser )-1);_bef :=PieChartSeries {_gaf };
-_bef .InitializeDefaults ();return _bef ;};
-
-// AddSeries adds a default series to an Doughnut chart.
-func (_gfd DoughnutChart )AddSeries ()PieChartSeries {_dcc :=_d .NewCT_PieSer ();_gfd ._agd .Ser =append (_gfd ._agd .Ser ,_dcc );_dcc .Idx .ValAttr =uint32 (len (_gfd ._agd .Ser )-1);_dcc .Order .ValAttr =uint32 (len (_gfd ._agd .Ser )-1);_cbeb :=PieChartSeries {_dcc };
-_cbeb .InitializeDefaults ();return _cbeb ;};func (_fecc ValueAxis )Properties ()_bf .ShapeProperties {if _fecc ._dafgc .SpPr ==nil {_fecc ._dafgc .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_fecc ._dafgc .SpPr );};
-
-// X returns the inner wrapped XML type.
-func (_bb AreaChart )X ()*_d .CT_AreaChart {return _bb ._dfc };
+type BarChartSeries struct{_ad *_g .CT_BarSer };func (_deec Marker )Properties ()_db .ShapeProperties {if _deec ._deeg .SpPr ==nil {_deec ._deeg .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_deec ._deeg .SpPr );};
 
 // AddSurfaceChart adds a new surface chart to a chart.
-func (_bbb Chart )AddSurfaceChart ()SurfaceChart {_dfa :=_d .NewCT_PlotAreaChoice ();_bbb ._gd .Chart .PlotArea .PlotAreaChoice =append (_bbb ._gd .Chart .PlotArea .PlotAreaChoice ,_dfa );_dfa .SurfaceChart =_d .NewCT_SurfaceChart ();_ceae (_bbb ._gd .Chart );
-_bbb ._gd .Chart .View3D .RotX .ValAttr =_c .Int8 (90);_bbb ._gd .Chart .View3D .RotY .ValAttr =_c .Uint16 (0);_bbb ._gd .Chart .View3D .Perspective =_d .NewCT_Perspective ();_bbb ._gd .Chart .View3D .Perspective .ValAttr =_c .Uint8 (0);_dbg :=SurfaceChart {_eeag :_dfa .SurfaceChart };
-_dbg .InitializeDefaults ();return _dbg ;};func (_fbac LineChartSeries )InitializeDefaults (){_fbac .Properties ().LineProperties ().SetWidth (1*_dg .Point );_fbac .Properties ().LineProperties ().SetSolidFill (_ae .Black );_fbac .Properties ().LineProperties ().SetJoin (_bf .LineJoinRound );
-_fbac .Marker ().SetSymbol (_d .ST_MarkerStyleNone );_fbac .Labels ().SetShowLegendKey (false );_fbac .Labels ().SetShowValue (false );_fbac .Labels ().SetShowPercent (false );_fbac .Labels ().SetShowCategoryName (false );_fbac .Labels ().SetShowSeriesName (false );
-_fbac .Labels ().SetShowLeaderLines (false );};func (_dda Surface3DChart )InitializeDefaults (){_dda ._fdeeb .Wireframe =_d .NewCT_Boolean ();_dda ._fdeeb .Wireframe .ValAttr =_c .Bool (false );_dda ._fdeeb .BandFmts =_d .NewCT_BandFmts ();for _bgc :=0;
-_bgc < 15;_bgc ++{_bee :=_d .NewCT_BandFmt ();_bee .Idx .ValAttr =uint32 (_bgc );_bee .SpPr =_fc .NewCT_ShapeProperties ();_dafa :=_bf .MakeShapeProperties (_bee .SpPr );_dafa .SetSolidFill (_dda .nextColor (_bgc ));_dda ._fdeeb .BandFmts .BandFmt =append (_dda ._fdeeb .BandFmts .BandFmt ,_bee );
-};};type Line3DChart struct{chartBase ;_afe *_d .CT_Line3DChart ;};
+func (_ggad Chart )AddSurfaceChart ()SurfaceChart {_baab :=_g .NewCT_PlotAreaChoice ();_ggad ._ece .Chart .PlotArea .PlotAreaChoice =append (_ggad ._ece .Chart .PlotArea .PlotAreaChoice ,_baab );_baab .SurfaceChart =_g .NewCT_SurfaceChart ();_ged (_ggad ._ece .Chart );
+_ggad ._ece .Chart .View3D .RotX .ValAttr =_e .Int8 (90);_ggad ._ece .Chart .View3D .RotY .ValAttr =_e .Uint16 (0);_ggad ._ece .Chart .View3D .Perspective =_g .NewCT_Perspective ();_ggad ._ece .Chart .View3D .Perspective .ValAttr =_e .Uint8 (0);_gedb :=SurfaceChart {_ggg :_baab .SurfaceChart };
+_gedb .InitializeDefaults ();return _gedb ;};
 
-// AddArea3DChart adds a new area chart to a chart.
-func (_eecg Chart )AddArea3DChart ()Area3DChart {_ceae (_eecg ._gd .Chart );_dcb :=_d .NewCT_PlotAreaChoice ();_eecg ._gd .Chart .PlotArea .PlotAreaChoice =append (_eecg ._gd .Chart .PlotArea .PlotAreaChoice ,_dcb );_dcb .Area3DChart =_d .NewCT_Area3DChart ();
-_dgd :=Area3DChart {_fg :_dcb .Area3DChart };_dgd .InitializeDefaults ();return _dgd ;};func (_fgfb DateAxis )Properties ()_bf .ShapeProperties {if _fgfb ._cbffc .SpPr ==nil {_fgfb ._cbffc .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_fgfb ._cbffc .SpPr );
+// AddSeries adds a default series to an Doughnut chart.
+func (_fgag DoughnutChart )AddSeries ()PieChartSeries {_abgg :=_g .NewCT_PieSer ();_fgag ._adg .Ser =append (_fgag ._adg .Ser ,_abgg );_abgg .Idx .ValAttr =uint32 (len (_fgag ._adg .Ser )-1);_abgg .Order .ValAttr =uint32 (len (_fgag ._adg .Ser )-1);_cec :=PieChartSeries {_abgg };
+_cec .InitializeDefaults ();return _cec ;};func (_age ScatterChartSeries )SetSmooth (b bool ){_age ._gdfb .Smooth =_g .NewCT_Boolean ();_age ._gdfb .Smooth .ValAttr =&b ;};
+
+// SetDirection changes the direction of the bar chart (bar or column).
+func (_dcg BarChart )SetDirection (d _g .ST_BarDir ){_dcg ._ff .BarDir .ValAttr =d };
+
+// InitializeDefaults the bar chart to its defaults
+func (_acab Pie3DChart )InitializeDefaults (){_acab ._cbc .VaryColors =_g .NewCT_Boolean ();_acab ._cbc .VaryColors .ValAttr =_e .Bool (true );};
+
+// Properties returns the line chart series shape properties.
+func (_abga LineChartSeries )Properties ()_db .ShapeProperties {if _abga ._agc .SpPr ==nil {_abga ._agc .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_abga ._agc .SpPr );};func (_gecc DateAxis )SetMinorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_gecc ._gbb .MinorTickMark =nil ;
+}else {_gecc ._gbb .MinorTickMark =_g .NewCT_TickMark ();_gecc ._gbb .MinorTickMark .ValAttr =m ;};};
+
+// PieChart is a Pie chart.
+type PieChart struct{chartBase ;_bfe *_g .CT_PieChart ;};
+
+// Values returns the value data source.
+func (_baad PieChartSeries )Values ()NumberDataSource {if _baad ._ffe .Val ==nil {_baad ._ffe .Val =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_baad ._ffe .Val );};
+
+// InitializeDefaults the Stock chart to its defaults
+func (_cdcc StockChart )InitializeDefaults (){_cdcc ._edbb .HiLowLines =_g .NewCT_ChartLines ();_cdcc ._edbb .UpDownBars =_g .NewCT_UpDownBars ();_cdcc ._edbb .UpDownBars .GapWidth =_g .NewCT_GapAmount ();_cdcc ._edbb .UpDownBars .GapWidth .ValAttr =&_g .ST_GapAmount {};
+_cdcc ._edbb .UpDownBars .GapWidth .ValAttr .ST_GapAmountUShort =_e .Uint16 (150);_cdcc ._edbb .UpDownBars .UpBars =_g .NewCT_UpDownBar ();_cdcc ._edbb .UpDownBars .DownBars =_g .NewCT_UpDownBar ();};
+
+// AddSeries adds a default series to a bar chart.
+func (_acb Bar3DChart )AddSeries ()BarChartSeries {_gae :=_acb .nextColor (len (_acb ._ec .Ser ));_eba :=_g .NewCT_BarSer ();_acb ._ec .Ser =append (_acb ._ec .Ser ,_eba );_eba .Idx .ValAttr =uint32 (len (_acb ._ec .Ser )-1);_eba .Order .ValAttr =uint32 (len (_acb ._ec .Ser )-1);
+_ecf :=BarChartSeries {_eba };_ecf .InitializeDefaults ();_ecf .Properties ().SetSolidFill (_gae );return _ecf ;};
+
+// InitializeDefaults initializes a Bubble chart series to the default values.
+func (_fcfb BubbleChartSeries )InitializeDefaults (){};func (_afc DataLabels )setChoice (_fdf *_g .CT_DLblsChoice ){if _bgf :=_ca .IndexFunc (_afc ._gbd .DLblsChoice ,func (_aec *_g .CT_DLblsChoice )bool {return _bc .DLblsPos (_aec )==_bc .DLblsDelete });
+_bgf >=0{_bbb :=_afc ._gbd .DLblsChoice [_bgf ].Delete ;_afc ._gbd .DLblsChoice =_bc .RemoveDLbls (_afc ._gbd .DLblsChoice ,_bc .DLblsDelete );if _bbb .ValAttr ==nil ||*_bbb .ValAttr {_afc .turnAllOff ();};};_afc ._gbd .DLblsChoice =_bc .SetDLbls (_afc ._gbd .DLblsChoice ,_fdf );
 };
 
-// AddSeries adds a default series to a line chart.
-func (_fea LineChart )AddSeries ()LineChartSeries {_cfg :=_fea .nextColor (len (_fea ._ddfc .Ser ));_gda :=_d .NewCT_LineSer ();_fea ._ddfc .Ser =append (_fea ._ddfc .Ser ,_gda );_gda .Idx .ValAttr =uint32 (len (_fea ._ddfc .Ser )-1);_gda .Order .ValAttr =uint32 (len (_fea ._ddfc .Ser )-1);
-_eag :=LineChartSeries {_gda };_eag .InitializeDefaults ();_eag .Properties ().LineProperties ().SetSolidFill (_cfg );return _eag ;};
+// Values returns the value data source.
+func (_dae RadarChartSeries )Values ()NumberDataSource {if _dae ._afba .Val ==nil {_dae ._afba .Val =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_dae ._afba .Val );};func (_ffb LineChartSeries )Values ()NumberDataSource {if _ffb ._agc .Val ==nil {_ffb ._agc .Val =_g .NewCT_NumDataSource ();
+};return MakeNumberDataSource (_ffb ._agc .Val );};
+
+// BubbleChartSeries is a series to be used on a Bubble chart.
+type BubbleChartSeries struct{_bdgd *_g .CT_BubbleSer };
+
+// AddSeries adds a default series to a Bubble chart.
+func (_fcf BubbleChart )AddSeries ()BubbleChartSeries {_bdg :=_fcf .nextColor (len (_fcf ._fg .Ser ));_fd :=_g .NewCT_BubbleSer ();_fcf ._fg .Ser =append (_fcf ._fg .Ser ,_fd );_fd .Idx .ValAttr =uint32 (len (_fcf ._fg .Ser )-1);_fd .Order .ValAttr =uint32 (len (_fcf ._fg .Ser )-1);
+_bdd :=BubbleChartSeries {_fd };_bdd .InitializeDefaults ();_bdd .Properties ().SetSolidFill (_bdg );return _bdd ;};func (_beg GridLines )Properties ()_db .ShapeProperties {if _beg ._ddb .SpPr ==nil {_beg ._ddb .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_beg ._ddb .SpPr );
+};
+
+// BubbleChart is a 2D Bubble chart.
+type BubbleChart struct{chartBase ;_fg *_g .CT_BubbleChart ;};
+
+// AddSeries adds a default series to a Surface chart.
+func (_ecaa SurfaceChart )AddSeries ()SurfaceChartSeries {_gef :=_ecaa .nextColor (len (_ecaa ._ggg .Ser ));_bcag :=_g .NewCT_SurfaceSer ();_ecaa ._ggg .Ser =append (_ecaa ._ggg .Ser ,_bcag );_bcag .Idx .ValAttr =uint32 (len (_ecaa ._ggg .Ser )-1);_bcag .Order .ValAttr =uint32 (len (_ecaa ._ggg .Ser )-1);
+_deb :=SurfaceChartSeries {_bcag };_deb .InitializeDefaults ();_deb .Properties ().LineProperties ().SetSolidFill (_gef );return _deb ;};func (_acad CategoryAxis )SetMajorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_acad ._aad .MajorTickMark =nil ;
+}else {_acad ._aad .MajorTickMark =_g .NewCT_TickMark ();_acad ._aad .MajorTickMark .ValAttr =m ;};};
+
+// SetText sets the series text
+func (_fee LineChartSeries )SetText (s string ){_fee ._agc .Tx =_g .NewCT_SerTx ();_fee ._agc .Tx .SerTxChoice .V =&s ;};
+
+// AddPieChart adds a new pie chart to a chart.
+func (_abf Chart )AddPieChart ()PieChart {_fga :=_g .NewCT_PlotAreaChoice ();_abf ._ece .Chart .PlotArea .PlotAreaChoice =append (_abf ._ece .Chart .PlotArea .PlotAreaChoice ,_fga );_fga .PieChart =_g .NewCT_PieChart ();_dab :=PieChart {_bfe :_fga .PieChart };
+_dab .InitializeDefaults ();return _dab ;};
+
+// InitializeDefaults initializes a bar chart series to the default values.
+func (_ecb BarChartSeries )InitializeDefaults (){};func (_gaba CategoryAxis )AxisID ()uint32 {return _gaba ._aad .AxId .ValAttr };func (_dac Marker )SetSize (sz uint8 ){_dac ._deeg .Size =_g .NewCT_MarkerSize ();_dac ._deeg .Size .ValAttr =&sz ;};func (_ae BubbleChart )AddAxis (axis Axis ){_edd :=_g .NewCT_UnsignedInt ();
+_edd .ValAttr =axis .AxisID ();_ae ._fg .AxId =append (_ae ._fg .AxId ,_edd );};
+
+// AddLine3DChart adds a new 3D line chart to a chart.
+func (_gea Chart )AddLine3DChart ()Line3DChart {_ged (_gea ._ece .Chart );_gga :=_g .NewCT_PlotAreaChoice ();_gea ._ece .Chart .PlotArea .PlotAreaChoice =append (_gea ._ece .Chart .PlotArea .PlotAreaChoice ,_gga );_gga .Line3DChart =_g .NewCT_Line3DChart ();
+_gga .Line3DChart .Grouping =_g .NewCT_Grouping ();_gga .Line3DChart .Grouping .ValAttr =_g .ST_GroupingStandard ;return Line3DChart {_ade :_gga .Line3DChart };};func (_ddgb SeriesAxis )AxisID ()uint32 {return _ddgb ._deegd .AxId .ValAttr };func MakeMarker (x *_g .CT_Marker )Marker {return Marker {x }};
+
+
+// X returns the inner wrapped XML type.
+func (_aecg GridLines )X ()*_g .CT_ChartLines {return _aecg ._ddb };
+
+// Properties returns the line chart series shape properties.
+func (_cecf SurfaceChartSeries )Properties ()_db .ShapeProperties {if _cecf ._cgf .SpPr ==nil {_cecf ._cgf .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_cecf ._cgf .SpPr );};func (_cbga ValueAxis )SetPosition (p _g .ST_AxPos ){_cbga ._ecd .AxPos =_g .NewCT_AxPos ();
+_cbga ._ecd .AxPos .ValAttr =p ;};type chartBase struct{};func (_eca DateAxis )SetTickLabelPosition (p _g .ST_TickLblPos ){if p ==_g .ST_TickLblPosUnset {_eca ._gbb .TickLblPos =nil ;}else {_eca ._gbb .TickLblPos =_g .NewCT_TickLblPos ();_eca ._gbb .TickLblPos .ValAttr =p ;
+};};
+
+// X returns the inner wrapped XML type.
+func (_bbbg StockChart )X ()*_g .CT_StockChart {return _bbbg ._edbb };
+
+// AddAreaChart adds a new area chart to a chart.
+func (_fdc Chart )AddAreaChart ()AreaChart {_fcfbc :=_g .NewCT_PlotAreaChoice ();_fdc ._ece .Chart .PlotArea .PlotAreaChoice =append (_fdc ._ece .Chart .PlotArea .PlotAreaChoice ,_fcfbc );_fcfbc .AreaChart =_g .NewCT_AreaChart ();_aee :=AreaChart {_gbe :_fcfbc .AreaChart };
+_aee .InitializeDefaults ();return _aee ;};
+
+// Order returns the order of the series
+func (_bfd ScatterChartSeries )Order ()uint32 {return _bfd ._gdfb .Order .ValAttr };type Title struct{_fgb *_g .CT_Title };
+
+// AddArea3DChart adds a new area chart to a chart.
+func (_baa Chart )AddArea3DChart ()Area3DChart {_ged (_baa ._ece .Chart );_aef :=_g .NewCT_PlotAreaChoice ();_baa ._ece .Chart .PlotArea .PlotAreaChoice =append (_baa ._ece .Chart .PlotArea .PlotAreaChoice ,_aef );_aef .Area3DChart =_g .NewCT_Area3DChart ();
+_bgb :=Area3DChart {_gf :_aef .Area3DChart };_bgb .InitializeDefaults ();return _bgb ;};func (_gee Legend )SetOverlay (b bool ){_gee ._gbfa .Overlay =_g .NewCT_Boolean ();_gee ._gbfa .Overlay .ValAttr =_e .Bool (b );};func (_cdce LineChartSeries )CategoryAxis ()CategoryAxisDataSource {if _cdce ._agc .Cat ==nil {_cdce ._agc .Cat =_g .NewCT_AxDataSource ();
+};return MakeAxisDataSource (_cdce ._agc .Cat );};
+
+// SetHoleSize controls the hole size in the pie chart and is measured in percent.
+func (_bff DoughnutChart )SetHoleSize (pct uint8 ){if _bff ._adg .HoleSize ==nil {_bff ._adg .HoleSize =_g .NewCT_HoleSize ();};if _bff ._adg .HoleSize .ValAttr ==nil {_bff ._adg .HoleSize .ValAttr =&_g .ST_HoleSize {};};_bff ._adg .HoleSize .ValAttr .ST_HoleSizeUByte =&pct ;
+};type ScatterChart struct{chartBase ;_dfb *_g .CT_ScatterChart ;};
 
 // CategoryAxisDataSource specifies the data for an axis.  It's commonly used with
 // SetReference to set the axis data to a range of cells.
-type CategoryAxisDataSource struct{_cc *_d .CT_AxDataSource };
+type CategoryAxisDataSource struct{_gff *_g .CT_AxDataSource };
+
+// AddLegend adds a legend to a chart, replacing any existing legend.
+func (_edf Chart )AddLegend ()Legend {_edf ._ece .Chart .Legend =_g .NewCT_Legend ();_efd :=MakeLegend (_edf ._ece .Chart .Legend );_efd .InitializeDefaults ();return _efd ;};
+
+// Properties returns the bar chart series shape properties.
+func (_aag RadarChartSeries )Properties ()_db .ShapeProperties {if _aag ._afba .SpPr ==nil {_aag ._afba .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_aag ._afba .SpPr );};
+
+// CategoryAxis returns the category data source.
+func (_fa AreaChartSeries )CategoryAxis ()CategoryAxisDataSource {if _fa ._fe .Cat ==nil {_fa ._fe .Cat =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_fa ._fe .Cat );};
 
 // X returns the inner wrapped XML type.
-func (_aba Title )X ()*_d .CT_Title {return _aba ._eac };
-
-// Marker returns the marker properties.
-func (_bbd LineChartSeries )Marker ()Marker {if _bbd ._dbga .Marker ==nil {_bbd ._dbga .Marker =_d .NewCT_Marker ();};return MakeMarker (_bbd ._dbga .Marker );};
-
-// AddSeries adds a default series to a bar chart.
-func (_cee BarChart )AddSeries ()BarChartSeries {_ag :=_cee .nextColor (len (_cee ._cb .Ser ));_dgc :=_d .NewCT_BarSer ();_cee ._cb .Ser =append (_cee ._cb .Ser ,_dgc );_dgc .Idx .ValAttr =uint32 (len (_cee ._cb .Ser )-1);_dgc .Order .ValAttr =uint32 (len (_cee ._cb .Ser )-1);
-_cgf :=BarChartSeries {_dgc };_cgf .InitializeDefaults ();_cgf .Properties ().SetSolidFill (_ag );return _cgf ;};
-
-// InitializeDefaults initializes an area series to the default values.
-func (_ab AreaChartSeries )InitializeDefaults (){};
-
-// SetValues sets values directly on a source.
-func (_cgef NumberDataSource )SetValues (v []float64 ){_cgef .ensureChoice ();_cgef ._afcb .NumDataSourceChoice .NumRef =nil ;_cgef ._afcb .NumDataSourceChoice .NumLit =_d .NewCT_NumData ();_cgef ._afcb .NumDataSourceChoice .NumLit .PtCount =_d .NewCT_UnsignedInt ();
-_cgef ._afcb .NumDataSourceChoice .NumLit .PtCount .ValAttr =uint32 (len (v ));for _fegd ,_cbb :=range v {_cgef ._afcb .NumDataSourceChoice .NumLit .Pt =append (_cgef ._afcb .NumDataSourceChoice .NumLit .Pt ,&_d .CT_NumVal {IdxAttr :uint32 (_fegd ),V :_f .Sprintf ("\u0025\u0067",_cbb )});
-};};
-
-// PieChart is a Pie chart.
-type PieChart struct{chartBase ;_edad *_d .CT_PieChart ;};
-
-// SetOrder sets the order of the series
-func (_fcb ScatterChartSeries )SetOrder (idx uint32 ){_fcb ._acea .Order .ValAttr =idx };func (_ebee ValueAxis )SetMinorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_ebee ._dafgc .MinorTickMark =nil ;}else {_ebee ._dafgc .MinorTickMark =_d .NewCT_TickMark ();
-_ebee ._dafgc .MinorTickMark .ValAttr =m ;};};func (_dbc BubbleChart )AddAxis (axis Axis ){_caea :=_d .NewCT_UnsignedInt ();_caea .ValAttr =axis .AxisID ();_dbc ._ebg .AxId =append (_dbc ._ebg .AxId ,_caea );};func (_fbd SurfaceChartSeries )CategoryAxis ()CategoryAxisDataSource {if _fbd ._dee .Cat ==nil {_fbd ._dee .Cat =_d .NewCT_AxDataSource ();
-};return MakeAxisDataSource (_fbd ._dee .Cat );};type nullAxis byte ;
-
-// AddBar3DChart adds a new 3D bar chart to a chart.
-func (_cbe Chart )AddBar3DChart ()Bar3DChart {_ceae (_cbe ._gd .Chart );_fbf :=_d .NewCT_PlotAreaChoice ();_cbe ._gd .Chart .PlotArea .PlotAreaChoice =append (_cbe ._gd .Chart .PlotArea .PlotAreaChoice ,_fbf );_fbf .Bar3DChart =_d .NewCT_Bar3DChart ();
-_fbf .Bar3DChart .Grouping =_d .NewCT_BarGrouping ();_fbf .Bar3DChart .Grouping .ValAttr =_d .ST_BarGroupingStandard ;_bea :=Bar3DChart {_ffc :_fbf .Bar3DChart };_bea .InitializeDefaults ();return _bea ;};
-
-// AddDateAxis adds a value axis to the chart.
-func (_feff Chart )AddDateAxis ()DateAxis {_face :=_d .NewCT_DateAx ();if _feff ._gd .Chart .PlotArea .PlotAreaChoice1 ==nil {_feff ._gd .Chart .PlotArea .PlotAreaChoice1 =[]*_d .CT_PlotAreaChoice1 {};};_face .AxId =_d .NewCT_UnsignedInt ();_face .AxId .ValAttr =0x7FFFFFFF&_a .Uint32 ();
-_feff ._gd .Chart .PlotArea .PlotAreaChoice1 =append (_feff ._gd .Chart .PlotArea .PlotAreaChoice1 ,&_d .CT_PlotAreaChoice1 {DateAx :_face });_face .Delete =_d .NewCT_Boolean ();_face .Delete .ValAttr =_c .Bool (false );_face .Scaling =_d .NewCT_Scaling ();
-_face .Scaling .Orientation =_d .NewCT_Orientation ();_face .Scaling .Orientation .ValAttr =_d .ST_OrientationMinMax ;_face .AxSharedChoice =&_d .EG_AxSharedChoice {};_face .AxSharedChoice .Crosses =_d .NewCT_Crosses ();_face .AxSharedChoice .Crosses .ValAttr =_d .ST_CrossesAutoZero ;
-_fbfg :=DateAxis {_face };_fbfg .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_ae .LightGray );_fbfg .SetMajorTickMark (_d .ST_TickMarkOut );_fbfg .SetMinorTickMark (_d .ST_TickMarkIn );_fbfg .SetTickLabelPosition (_d .ST_TickLblPosNextTo );
-_fbfg .Properties ().LineProperties ().SetSolidFill (_ae .Black );_fbfg .SetPosition (_d .ST_AxPosL );return _fbfg ;};func (_fcc CategoryAxis )SetMajorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_fcc ._dgcb .MajorTickMark =nil ;}else {_fcc ._dgcb .MajorTickMark =_d .NewCT_TickMark ();
-_fcc ._dgcb .MajorTickMark .ValAttr =m ;};};
-
-// Labels returns the data label properties.
-func (_ccefe ScatterChartSeries )Labels ()DataLabels {if _ccefe ._acea .DLbls ==nil {_ccefe ._acea .DLbls =_d .NewCT_DLbls ();};return MakeDataLabels (_ccefe ._acea .DLbls );};func (_bfgc DateAxis )SetCrosses (axis Axis ){_bfgc ._cbffc .CrossAx .ValAttr =axis .AxisID ()};
-
-
-// AddSeries adds a default series to an Radar chart.
-func (_cba RadarChart )AddSeries ()RadarChartSeries {_eagf :=_cba .nextColor (len (_cba ._aaec .Ser ));_daba :=_d .NewCT_RadarSer ();_cba ._aaec .Ser =append (_cba ._aaec .Ser ,_daba );_daba .Idx .ValAttr =uint32 (len (_cba ._aaec .Ser )-1);_daba .Order .ValAttr =uint32 (len (_cba ._aaec .Ser )-1);
-_eeg :=RadarChartSeries {_daba };_eeg .InitializeDefaults ();_eeg .Properties ().SetSolidFill (_eagf );return _eeg ;};
-
-// SetIndex sets the index of the series
-func (_dfb ScatterChartSeries )SetIndex (idx uint32 ){_dfb ._acea .Idx .ValAttr =idx };
+func (_dcc Pie3DChart )X ()*_g .CT_Pie3DChart {return _dcc ._cbc };func (_aca CategoryAxis )SetCrosses (axis Axis ){_aca ._aad .AxSharedChoice =_g .NewEG_AxSharedChoice ();_aca ._aad .AxSharedChoice .Crosses =_g .NewCT_Crosses ();_aca ._aad .AxSharedChoice .Crosses .ValAttr =_g .ST_CrossesAutoZero ;
+_aca ._aad .CrossAx .ValAttr =axis .AxisID ();};
 
 // X returns the inner wrapped XML type.
-func (_eagd LineChartSeries )X ()*_d .CT_LineSer {return _eagd ._dbga };
+func (_eaee PieChartSeries )X ()*_g .CT_PieSer {return _eaee ._ffe };func (_cdc CategoryAxis )MajorGridLines ()GridLines {if _cdc ._aad .MajorGridlines ==nil {_cdc ._aad .MajorGridlines =_g .NewCT_ChartLines ();};return GridLines {_cdc ._aad .MajorGridlines };
+};
 
-// SetOrder sets the order of the series
-func (_cdg SurfaceChartSeries )SetOrder (idx uint32 ){_cdg ._dee .Order .ValAttr =idx };func (_cgfg CategoryAxis )SetTickLabelPosition (p _d .ST_TickLblPos ){if p ==_d .ST_TickLblPosUnset {_cgfg ._dgcb .TickLblPos =nil ;}else {_cgfg ._dgcb .TickLblPos =_d .NewCT_TickLblPos ();
-_cgfg ._dgcb .TickLblPos .ValAttr =p ;};};
+// AddSurface3DChart adds a new 3D surface chart to a chart.
+func (_ceg Chart )AddSurface3DChart ()Surface3DChart {_gcc :=_g .NewCT_PlotAreaChoice ();_ceg ._ece .Chart .PlotArea .PlotAreaChoice =append (_ceg ._ece .Chart .PlotArea .PlotAreaChoice ,_gcc );_gcc .Surface3DChart =_g .NewCT_Surface3DChart ();_ged (_ceg ._ece .Chart );
+_aaf :=Surface3DChart {_dadg :_gcc .Surface3DChart };_aaf .InitializeDefaults ();return _aaf ;};
+
+// AddValueAxis adds a value axis to the chart.
+func (_daa Chart )AddValueAxis ()ValueAxis {_ebe :=_g .NewCT_ValAx ();if _daa ._ece .Chart .PlotArea .PlotAreaChoice1 ==nil {_daa ._ece .Chart .PlotArea .PlotAreaChoice1 =[]*_g .CT_PlotAreaChoice1 {};};_ebe .AxId =_g .NewCT_UnsignedInt ();_ebe .AxId .ValAttr =0x7FFFFFFF&_ea .Uint32 ();
+_daa ._ece .Chart .PlotArea .PlotAreaChoice1 =append (_daa ._ece .Chart .PlotArea .PlotAreaChoice1 ,&_g .CT_PlotAreaChoice1 {ValAx :_ebe });_ebe .Delete =_g .NewCT_Boolean ();_ebe .Delete .ValAttr =_e .Bool (false );_ebe .Scaling =_g .NewCT_Scaling ();
+_ebe .Scaling .Orientation =_g .NewCT_Orientation ();_ebe .Scaling .Orientation .ValAttr =_g .ST_OrientationMinMax ;_ebe .AxSharedChoice =&_g .EG_AxSharedChoice {};_ebe .AxSharedChoice .Crosses =_g .NewCT_Crosses ();_ebe .AxSharedChoice .Crosses .ValAttr =_g .ST_CrossesAutoZero ;
+_ebe .CrossBetween =_g .NewCT_CrossBetween ();_ebe .CrossBetween .ValAttr =_g .ST_CrossBetweenBetween ;_eac :=MakeValueAxis (_ebe );_eac .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_dg .LightGray );_eac .SetMajorTickMark (_g .ST_TickMarkOut );
+_eac .SetMinorTickMark (_g .ST_TickMarkIn );_eac .SetTickLabelPosition (_g .ST_TickLblPosNextTo );_eac .Properties ().LineProperties ().SetSolidFill (_dg .Black );_eac .SetPosition (_g .ST_AxPosL );return _eac ;};func (_fdfc DateAxis )SetPosition (p _g .ST_AxPos ){_fdfc ._gbb .AxPos =_g .NewCT_AxPos ();
+_fdfc ._gbb .AxPos .ValAttr =p ;};func _ede (_efce bool )*_g .CT_Boolean {_fba :=_g .NewCT_Boolean ();_fba .ValAttr =_e .Bool (_efce );return _fba ;};
+
+// SetDisplayBlanksAs controls how missing values are displayed.
+func (_ceab Chart )SetDisplayBlanksAs (v _g .ST_DispBlanksAs ){_ceab ._ece .Chart .DispBlanksAs =_g .NewCT_DispBlanksAs ();_ceab ._ece .Chart .DispBlanksAs .ValAttr =v ;};
+
+// CategoryAxis returns the category data source.
+func (_aeed RadarChartSeries )CategoryAxis ()CategoryAxisDataSource {if _aeed ._afba .Cat ==nil {_aeed ._afba .Cat =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_aeed ._afba .Cat );};func (_afdg ScatterChart )InitializeDefaults (){_afdg ._dfb .ScatterStyle .ValAttr =_g .ST_ScatterStyleMarker ;
+};type LineChart struct{chartBase ;_bae *_g .CT_LineChart ;};func (_cae DateAxis )SetCrosses (axis Axis ){_cae ._gbb .CrossAx .ValAttr =axis .AxisID ()};func MakeChart (x *_g .ChartSpace )Chart {return Chart {x }};
+
+// AddPieOfPieChart adds a new pie chart to a chart.
+func (_be Chart )AddPieOfPieChart ()PieOfPieChart {_bgd :=_g .NewCT_PlotAreaChoice ();_be ._ece .Chart .PlotArea .PlotAreaChoice =append (_be ._ece .Chart .PlotArea .PlotAreaChoice ,_bgd );_bgd .OfPieChart =_g .NewCT_OfPieChart ();_gbf :=PieOfPieChart {_fbg :_bgd .OfPieChart };
+_gbf .InitializeDefaults ();return _gbf ;};
 
 // InitializeDefaults the bar chart to its defaults
-func (_df Area3DChart )InitializeDefaults (){};
+func (_dcef PieOfPieChart )InitializeDefaults (){_dcef ._fbg .VaryColors =_g .NewCT_Boolean ();_dcef ._fbg .VaryColors .ValAttr =_e .Bool (true );_dcef .SetType (_g .ST_OfPieTypePie );_dcef ._fbg .SecondPieSize =_g .NewCT_SecondPieSize ();_dcef ._fbg .SecondPieSize .ValAttr =&_g .ST_SecondPieSize {};
+_dcef ._fbg .SecondPieSize .ValAttr .ST_SecondPieSizeUShort =_e .Uint16 (75);_aae :=_g .NewCT_ChartLines ();_aae .SpPr =_gb .NewCT_ShapeProperties ();_dacf :=_db .MakeShapeProperties (_aae .SpPr );_dacf .LineProperties ().SetSolidFill (_dg .Auto );_dcef ._fbg .SerLines =append (_dcef ._fbg .SerLines ,_aae );
+};
+
+// InitializeDefaults the bar chart to its defaults
+func (_dc Bar3DChart )InitializeDefaults (){_dc .SetDirection (_g .ST_BarDirCol )};
 
 // X returns the inner wrapped XML type.
-func (_gfg Chart )X ()*_d .ChartSpace {return _gfg ._gd };
+func (_afd Chart )X ()*_g .ChartSpace {return _afd ._ece };
 
 // SetIndex sets the index of the series
-func (_bfaf SurfaceChartSeries )SetIndex (idx uint32 ){_bfaf ._dee .Idx .ValAttr =idx };type DataLabels struct{_dcg *_d .CT_DLbls };
+func (_eec LineChartSeries )SetIndex (idx uint32 ){_eec ._agc .Idx .ValAttr =idx };
+
+// X returns the inner wrapped XML type.
+func (_bcaf ScatterChartSeries )X ()*_g .CT_ScatterSer {return _bcaf ._gdfb };func (_cfec DataLabels )SetShowCategoryName (b bool ){_cfec .setChoice (&_g .CT_DLblsChoice {ShowCatName :_ede (b )});};func (_afb CategoryAxis )Properties ()_db .ShapeProperties {if _afb ._aad .SpPr ==nil {_afb ._aad .SpPr =_gb .NewCT_ShapeProperties ();
+};return _db .MakeShapeProperties (_afb ._aad .SpPr );};
+
+// AddBubbleChart adds a new bubble chart.
+func (_fgg Chart )AddBubbleChart ()BubbleChart {_eddd :=_g .NewCT_PlotAreaChoice ();_fgg ._ece .Chart .PlotArea .PlotAreaChoice =append (_fgg ._ece .Chart .PlotArea .PlotAreaChoice ,_eddd );_eddd .BubbleChart =_g .NewCT_BubbleChart ();_dbba :=BubbleChart {_fg :_eddd .BubbleChart };
+_dbba .InitializeDefaults ();return _dbba ;};
+
+// InitializeDefaults the bar chart to its defaults
+func (_bb AreaChart )InitializeDefaults (){};
+
+// X returns the inner wrapped XML type.
+func (_fcc SurfaceChartSeries )X ()*_g .CT_SurfaceSer {return _fcc ._cgf };
+
+// Properties returns the bar chart series shape properties.
+func (_ga AreaChartSeries )Properties ()_db .ShapeProperties {if _ga ._fe .SpPr ==nil {_ga ._fe .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_ga ._fe .SpPr );};
 
 // InitializeDefaults initializes an Radar series to the default values.
-func (_bbae RadarChartSeries )InitializeDefaults (){};
-
-// InitializeDefaults the bar chart to its defaults
-func (_cbgg RadarChart )InitializeDefaults (){_cbgg ._aaec .RadarStyle .ValAttr =_d .ST_RadarStyleMarker };
-
-// AddAxis adds an axis to a line chart.
-func (_bc Line3DChart )AddAxis (axis Axis ){_ebf :=_d .NewCT_UnsignedInt ();_ebf .ValAttr =axis .AxisID ();_bc ._afe .AxId =append (_bc ._afe .AxId ,_ebf );};func (_eab DateAxis )SetMinorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_eab ._cbffc .MinorTickMark =nil ;
-}else {_eab ._cbffc .MinorTickMark =_d .NewCT_TickMark ();_eab ._cbffc .MinorTickMark .ValAttr =m ;};};
-
-// Order returns the order of the series
-func (_gdg SurfaceChartSeries )Order ()uint32 {return _gdg ._dee .Order .ValAttr };func (_cbfc CategoryAxis )Properties ()_bf .ShapeProperties {if _cbfc ._dgcb .SpPr ==nil {_cbfc ._dgcb .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_cbfc ._dgcb .SpPr );
-};func (_eba Legend )Properties ()_bf .ShapeProperties {if _eba ._dbea .SpPr ==nil {_eba ._dbea .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_eba ._dbea .SpPr );};
-
-// AddDoughnutChart adds a new doughnut (pie with a hole in the center) chart to a chart.
-func (_def Chart )AddDoughnutChart ()DoughnutChart {_fga :=_d .NewCT_PlotAreaChoice ();_def ._gd .Chart .PlotArea .PlotAreaChoice =append (_def ._gd .Chart .PlotArea .PlotAreaChoice ,_fga );_fga .DoughnutChart =_d .NewCT_DoughnutChart ();_gfc :=DoughnutChart {_agd :_fga .DoughnutChart };
-_gfc .InitializeDefaults ();return _gfc ;};
-
-// X returns the inner wrapped XML type.
-func (_bcb RadarChartSeries )X ()*_d .CT_RadarSer {return _bcb ._bce };
-
-// X returns the inner wrapped XML type.
-func (_befb SurfaceChart )X ()*_d .CT_SurfaceChart {return _befb ._eeag };
-
-// Values returns the value data source.
-func (_ge BubbleChartSeries )Values ()NumberDataSource {if _ge ._adc .YVal ==nil {_ge ._adc .YVal =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_ge ._adc .YVal );};
-
-// Order returns the order of the series
-func (_dff LineChartSeries )Order ()uint32 {return _dff ._dbga .Order .ValAttr };func (_ec StockChart )AddAxis (axis Axis ){_aead :=_d .NewCT_UnsignedInt ();_aead .ValAttr =axis .AxisID ();_ec ._cab .AxId =append (_ec ._cab .AxId ,_aead );};
-
-// InitializeDefaults the bar chart to its defaults
-func (_cae BarChart )InitializeDefaults (){_cae .SetDirection (_d .ST_BarDirCol )};func (_efc DataLabels )SetShowPercent (b bool ){_efc .setChoice (&_d .CT_DLblsChoice {ShowPercent :_ccefc (b )});};func (_caa chartBase )nextColor (_fdef int )_ae .Color {return _ddfd [_fdef %len (_ddfd )]};
-
-
-// SetHoleSize controls the hole size in the pie chart and is measured in percent.
-func (_dcd DoughnutChart )SetHoleSize (pct uint8 ){if _dcd ._agd .HoleSize ==nil {_dcd ._agd .HoleSize =_d .NewCT_HoleSize ();};if _dcd ._agd .HoleSize .ValAttr ==nil {_dcd ._agd .HoleSize .ValAttr =&_d .ST_HoleSize {};};_dcd ._agd .HoleSize .ValAttr .ST_HoleSizeUByte =&pct ;
+func (_adge RadarChartSeries )InitializeDefaults (){};func (_ddff DataLabels )SetShowLegendKey (b bool ){_ddff .setChoice (&_g .CT_DLblsChoice {ShowLegendKey :_ede (b )});};func (_eedc Legend )Properties ()_db .ShapeProperties {if _eedc ._gbfa .SpPr ==nil {_eedc ._gbfa .SpPr =_gb .NewCT_ShapeProperties ();
+};return _db .MakeShapeProperties (_eedc ._gbfa .SpPr );};func (_aa nullAxis )AxisID ()uint32 {return 0};func (_beec StockChart )AddAxis (axis Axis ){_bbbea :=_g .NewCT_UnsignedInt ();_bbbea .ValAttr =axis .AxisID ();_beec ._edbb .AxId =append (_beec ._edbb .AxId ,_bbbea );
 };
 
-// SetNumberReference is used to set the source data to a range of cells containing
-// numbers.
-func (_aga CategoryAxisDataSource )SetNumberReference (s string ){_aga ._cc .AxDataSourceChoice =_d .NewCT_AxDataSourceChoice ();_aga ._cc .AxDataSourceChoice .NumRef =_d .NewCT_NumRef ();_aga ._cc .AxDataSourceChoice .NumRef .F =s ;};
-
-// X returns the inner wrapped XML type.
-func (_fae GridLines )X ()*_d .CT_ChartLines {return _fae ._ede };func (_gee CategoryAxis )InitializeDefaults (){_gee .SetPosition (_d .ST_AxPosB );_gee .SetMajorTickMark (_d .ST_TickMarkOut );_gee .SetMinorTickMark (_d .ST_TickMarkIn );_gee .SetTickLabelPosition (_d .ST_TickLblPosNextTo );
-_gee .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_ae .LightGray );_gee .Properties ().LineProperties ().SetSolidFill (_ae .Black );};
-
-// InitializeDefaults the bar chart to its defaults
-func (_gde Pie3DChart )InitializeDefaults (){_gde ._eda .VaryColors =_d .NewCT_Boolean ();_gde ._eda .VaryColors .ValAttr =_c .Bool (true );};
-
-// X returns the inner wrapped XML type.
-func (_gc BarChartSeries )X ()*_d .CT_BarSer {return _gc ._aa };
-
-// X returns the inner wrapped XML type.
-func (_afg RadarChart )X ()*_d .CT_RadarChart {return _afg ._aaec };func (_ff nullAxis )AxisID ()uint32 {return 0};
-
-// Values returns the bubble size data source.
-func (_fbb BubbleChartSeries )BubbleSizes ()NumberDataSource {if _fbb ._adc .BubbleSize ==nil {_fbb ._adc .BubbleSize =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_fbb ._adc .BubbleSize );};
-
-// Properties returns the line chart series shape properties.
-func (_dbd LineChartSeries )Properties ()_bf .ShapeProperties {if _dbd ._dbga .SpPr ==nil {_dbd ._dbga .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_dbd ._dbga .SpPr );};
-
-// Values returns the value data source.
-func (_aecd AreaChartSeries )Values ()NumberDataSource {if _aecd ._fgf .Val ==nil {_aecd ._fgf .Val =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_aecd ._fgf .Val );};
-
-// SetOrder sets the order of the series
-func (_bcf LineChartSeries )SetOrder (idx uint32 ){_bcf ._dbga .Order .ValAttr =idx };func (_cbfd ValueAxis )SetTickLabelPosition (p _d .ST_TickLblPos ){if p ==_d .ST_TickLblPosUnset {_cbfd ._dafgc .TickLblPos =nil ;}else {_cbfd ._dafgc .TickLblPos =_d .NewCT_TickLblPos ();
-_cbfd ._dafgc .TickLblPos .ValAttr =p ;};};func (_efeg SurfaceChartSeries )Values ()NumberDataSource {if _efeg ._dee .Val ==nil {_efeg ._dee .Val =_d .NewCT_NumDataSource ();};_fbff :=MakeNumberDataSource (_efeg ._dee .Val );_fbff .CreateEmptyNumberCache ();
-return _fbff ;};func (_eef DateAxis )MajorGridLines ()GridLines {if _eef ._cbffc .MajorGridlines ==nil {_eef ._cbffc .MajorGridlines =_d .NewCT_ChartLines ();};return GridLines {_eef ._cbffc .MajorGridlines };};func (_cdga ValueAxis )SetMajorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_cdga ._dafgc .MajorTickMark =nil ;
-}else {_cdga ._dafgc .MajorTickMark =_d .NewCT_TickMark ();_cdga ._dafgc .MajorTickMark .ValAttr =m ;};};
-
-// AddAxis adds an axis to a line chart.
-func (_gba LineChart )AddAxis (axis Axis ){_adb :=_d .NewCT_UnsignedInt ();_adb .ValAttr =axis .AxisID ();_gba ._ddfc .AxId =append (_gba ._ddfc .AxId ,_adb );};func MakeMarker (x *_d .CT_Marker )Marker {return Marker {x }};func (_cge DateAxis )SetPosition (p _d .ST_AxPos ){_cge ._cbffc .AxPos =_d .NewCT_AxPos ();
-_cge ._cbffc .AxPos .ValAttr =p ;};
-
-// BubbleChart is a 2D Bubble chart.
-type BubbleChart struct{chartBase ;_ebg *_d .CT_BubbleChart ;};
-
-// X returns the inner wrapped XML type.
-func (_fcdg ScatterChart )X ()*_d .CT_ScatterChart {return _fcdg ._egb };func (_caeb DataLabels )setChoice (_abg *_d .CT_DLblsChoice ){if _baa :=_dgf .IndexFunc (_caeb ._dcg .DLblsChoice ,func (_ffd *_d .CT_DLblsChoice )bool {return _b .DLblsPos (_ffd )==_b .DLblsDelete });
-_baa >=0{_ebeg :=_caeb ._dcg .DLblsChoice [_baa ].Delete ;_caeb ._dcg .DLblsChoice =_b .RemoveDLbls (_caeb ._dcg .DLblsChoice ,_b .DLblsDelete );if _ebeg .ValAttr ==nil ||*_ebeg .ValAttr {_caeb .turnAllOff ();};};_caeb ._dcg .DLblsChoice =_b .SetDLbls (_caeb ._dcg .DLblsChoice ,_abg );
-};
+// LineChartSeries is the data series for a line chart.
+type LineChartSeries struct{_agc *_g .CT_LineSer };
 
 // SetType sets the type the secone pie to either pie or bar
-func (_afa PieOfPieChart )SetType (t _d .ST_OfPieType ){_afa ._gdb .OfPieType .ValAttr =t };
+func (_cga PieOfPieChart )SetType (t _g .ST_OfPieType ){_cga ._fbg .OfPieType .ValAttr =t };
 
-// SetText sets the series text.
-func (_bba AreaChartSeries )SetText (s string ){_bba ._fgf .Tx =_d .NewCT_SerTx ();_bba ._fgf .Tx .SerTxChoice .V =&s ;};
+// Properties returns the Bubble chart series shape properties.
+func (_eae BubbleChartSeries )Properties ()_db .ShapeProperties {if _eae ._bdgd .SpPr ==nil {_eae ._bdgd .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_eae ._bdgd .SpPr );};
+
+// X returns the inner wrapped XML type.
+func (_cffg SurfaceChart )X ()*_g .CT_SurfaceChart {return _cffg ._ggg };
+
+// AddAxis adds an axis to a Surface chart.
+func (_gaef SurfaceChart )AddAxis (axis Axis ){_dfba :=_g .NewCT_UnsignedInt ();_dfba .ValAttr =axis .AxisID ();_gaef ._ggg .AxId =append (_gaef ._ggg .AxId ,_dfba );};
+
+// RadarChartSeries is a series to be used on an Radar chart.
+type RadarChartSeries struct{_afba *_g .CT_RadarSer };
+
+// RunProperties returns the properties of the first run or field of the rich
+// text, adding them when missing. Rich text without runs or fields uses the
+// first paragraph's default run properties, and a title linked to a cell or an
+// auto title uses those in c:txPr.
+func (_gece Title )RunProperties ()_db .RunProperties {if _gece ._fgb .Tx !=nil &&_gece ._fgb .Tx .TxChoice .Rich !=nil {if _dgec :=_aga (_gece ._fgb .Tx .TxChoice .Rich );_dgec !=nil {if *_dgec ==nil {*_dgec =_gb .NewCT_TextCharacterProperties ();};return _db .MakeRunProperties (*_dgec );
+};};_fcfa :=_gece .paragraphProperties ();if _fcfa .DefRPr ==nil {_fcfa .DefRPr =_gb .NewCT_TextCharacterProperties ();};return _db .MakeRunProperties (_fcfa .DefRPr );};
 
 // StockChart is a 2D Stock chart.
-type StockChart struct{chartBase ;_cab *_d .CT_StockChart ;};
-
-// SurfaceChart is a 3D surface chart, viewed from the top-down.
-type SurfaceChart struct{chartBase ;_eeag *_d .CT_SurfaceChart ;};
+type StockChart struct{chartBase ;_edbb *_g .CT_StockChart ;};
 
 // X returns the inner wrapped XML type.
-func (_dcf BubbleChartSeries )X ()*_d .CT_BubbleSer {return _dcf ._adc };
+func (_eg AreaChart )X ()*_g .CT_AreaChart {return _eg ._gbe };
+
+// X returns the inner wrapped XML type.
+func (_dgf LineChart )X ()*_g .CT_LineChart {return _dgf ._bae };
+
+// SetText sets the series text.
+func (_eag AreaChartSeries )SetText (s string ){_eag ._fe .Tx =_g .NewCT_SerTx ();_eag ._fe .Tx .SerTxChoice .V =&s ;};
+
+// Marker returns the marker properties.
+func (_dbbb LineChartSeries )Marker ()Marker {if _dbbb ._agc .Marker ==nil {_dbbb ._agc .Marker =_g .NewCT_Marker ();};return MakeMarker (_dbbb ._agc .Marker );};func (_fef DateAxis )Properties ()_db .ShapeProperties {if _fef ._gbb .SpPr ==nil {_fef ._gbb .SpPr =_gb .NewCT_ShapeProperties ();
+};return _db .MakeShapeProperties (_fef ._gbb .SpPr );};
+
+// AddSeries adds a default series to an Pie chart.
+func (_cef PieChart )AddSeries ()PieChartSeries {_bgfc :=_g .NewCT_PieSer ();_cef ._bfe .Ser =append (_cef ._bfe .Ser ,_bgfc );_bgfc .Idx .ValAttr =uint32 (len (_cef ._bfe .Ser )-1);_bgfc .Order .ValAttr =uint32 (len (_cef ._bfe .Ser )-1);_abfg :=PieChartSeries {_bgfc };
+_abfg .InitializeDefaults ();return _abfg ;};func (_gdg SeriesAxis )SetCrosses (axis Axis ){_gdg ._deegd .CrossAx .ValAttr =axis .AxisID ()};func (_edef ValueAxis )AxisID ()uint32 {return _edef ._ecd .AxId .ValAttr };
+
+// SetIndex sets the index of the series
+func (_agcc SurfaceChartSeries )SetIndex (idx uint32 ){_agcc ._cgf .Idx .ValAttr =idx };func _aga (_gbaec *_gb .CT_TextBody )**_gb .CT_TextCharacterProperties {for _ ,_fbb :=range _gbaec .P {for _ ,_ada :=range _fbb .EG_TextRun {switch _gcd :=_ada .TextRunChoice ;
+{case _gcd .R !=nil :return &_gcd .R .RPr ;case _gcd .Fld !=nil :return &_gcd .Fld .RPr ;};};};return nil ;};
+
+// X returns the inner wrapped XML type.
+func (_ded LineChartSeries )X ()*_g .CT_LineSer {return _ded ._agc };
+
+// SetValues sets values directly on a source.
+func (_aeg NumberDataSource )SetValues (v []float64 ){_aeg .ensureChoice ();_aeg ._gce .NumDataSourceChoice .NumRef =nil ;_aeg ._gce .NumDataSourceChoice .NumLit =_g .NewCT_NumData ();_aeg ._gce .NumDataSourceChoice .NumLit .PtCount =_g .NewCT_UnsignedInt ();
+_aeg ._gce .NumDataSourceChoice .NumLit .PtCount .ValAttr =uint32 (len (v ));for _feff ,_fbc :=range v {_aeg ._gce .NumDataSourceChoice .NumLit .Pt =append (_aeg ._gce .NumDataSourceChoice .NumLit .Pt ,&_g .CT_NumVal {IdxAttr :uint32 (_feff ),V :_c .Sprintf ("\u0025\u0067",_fbc )});
+};};
+
+// InitializeDefaults initializes an Pie series to the default values.
+func (_ggc PieChartSeries )InitializeDefaults (){};
+
+// Values returns the value data source.
+func (_def AreaChartSeries )Values ()NumberDataSource {if _def ._fe .Val ==nil {_def ._fe .Val =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_def ._fe .Val );};func MakeTitle (x *_g .CT_Title )Title {return Title {x }};func (_gcca DataLabels )SetShowSeriesName (b bool ){_gcca .setChoice (&_g .CT_DLblsChoice {ShowSerName :_ede (b )});
+};func (_agea SurfaceChart )InitializeDefaults (){_agea ._ggg .Wireframe =_g .NewCT_Boolean ();_agea ._ggg .Wireframe .ValAttr =_e .Bool (false );_agea ._ggg .BandFmts =_g .NewCT_BandFmts ();for _bgae :=0;_bgae < 15;_bgae ++{_cdg :=_g .NewCT_BandFmt ();
+_cdg .Idx .ValAttr =uint32 (_bgae );_cdg .SpPr =_gb .NewCT_ShapeProperties ();_agg :=_db .MakeShapeProperties (_cdg .SpPr );_agg .SetSolidFill (_agea .nextColor (_bgae ));_agea ._ggg .BandFmts .BandFmt =append (_agea ._ggg .BandFmts .BandFmt ,_cdg );};
+};func (_cge ValueAxis )SetMinorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_cge ._ecd .MinorTickMark =nil ;}else {_cge ._ecd .MinorTickMark =_g .NewCT_TickMark ();_cge ._ecd .MinorTickMark .ValAttr =m ;};};type Marker struct{_deeg *_g .CT_Marker };
+
+
+// AddAxis adds an axis to a line chart.
+func (_eeag LineChart )AddAxis (axis Axis ){_gfad :=_g .NewCT_UnsignedInt ();_gfad .ValAttr =axis .AxisID ();_eeag ._bae .AxId =append (_eeag ._bae .AxId ,_gfad );};
+
+// X returns the inner wrapped XML type.
+func (_bac RadarChartSeries )X ()*_g .CT_RadarSer {return _bac ._afba };
+
+// SetValues is used to set the source data to a set of values.
+func (_fea CategoryAxisDataSource )SetValues (v []string ){_fea ._gff .AxDataSourceChoice =_g .NewCT_AxDataSourceChoice ();_fea ._gff .AxDataSourceChoice .StrLit =_g .NewCT_StrData ();_fea ._gff .AxDataSourceChoice .StrLit .PtCount =_g .NewCT_UnsignedInt ();
+_fea ._gff .AxDataSourceChoice .StrLit .PtCount .ValAttr =uint32 (len (v ));for _cg ,_afe :=range v {_fea ._gff .AxDataSourceChoice .StrLit .Pt =append (_fea ._gff .AxDataSourceChoice .StrLit .Pt ,&_g .CT_StrVal {IdxAttr :uint32 (_cg ),V :_afe });};};func (_dbaf Legend )SetPosition (p _g .ST_LegendPos ){if p ==_g .ST_LegendPosUnset {_dbaf ._gbfa .LegendPos =nil ;
+}else {_dbaf ._gbfa .LegendPos =_g .NewCT_LegendPos ();_dbaf ._gbfa .LegendPos .ValAttr =p ;};};
+
+// X returns the inner wrapped XML type.
+func (_egd Marker )X ()*_g .CT_Marker {return _egd ._deeg };func MakeNumberDataSource (x *_g .CT_NumDataSource )NumberDataSource {return NumberDataSource {x }};func MakeDataLabels (x *_g .CT_DLbls )DataLabels {return DataLabels {x }};var _dgb =[]_dg .Color {_dg .RGB (0x33,0x66,0xcc),_dg .RGB (0xDC,0x39,0x12),_dg .RGB (0xFF,0x99,0x00),_dg .RGB (0x10,0x96,0x18),_dg .RGB (0x99,0x00,0x99),_dg .RGB (0x3B,0x3E,0xAC),_dg .RGB (0x00,0x99,0xC6),_dg .RGB (0xDD,0x44,0x77),_dg .RGB (0x66,0xAA,0x00),_dg .RGB (0xB8,0x2E,0x2E),_dg .RGB (0x31,0x63,0x95),_dg .RGB (0x99,0x44,0x99),_dg .RGB (0x22,0xAA,0x99),_dg .RGB (0xAA,0xAA,0x11),_dg .RGB (0x66,0x33,0xCC),_dg .RGB (0xE6,0x73,0x00),_dg .RGB (0x8B,0x07,0x07),_dg .RGB (0x32,0x92,0x62),_dg .RGB (0x55,0x74,0xA6),_dg .RGB (0x3B,0x3E,0xAC)};
+
+
+// SetText sets the series text
+func (_becg ScatterChartSeries )SetText (s string ){_becg ._gdfb .Tx =_g .NewCT_SerTx ();_becg ._gdfb .Tx .SerTxChoice .V =&s ;};
+
+// Properties returns the line chart series shape properties.
+func (_ecaf ScatterChartSeries )Properties ()_db .ShapeProperties {if _ecaf ._gdfb .SpPr ==nil {_ecaf ._gdfb .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_ecaf ._gdfb .SpPr );};
+
+// InitializeDefaults initializes an area series to the default values.
+func (_cce AreaChartSeries )InitializeDefaults (){};
+
+// AddDateAxis adds a value axis to the chart.
+func (_edb Chart )AddDateAxis ()DateAxis {_baf :=_g .NewCT_DateAx ();if _edb ._ece .Chart .PlotArea .PlotAreaChoice1 ==nil {_edb ._ece .Chart .PlotArea .PlotAreaChoice1 =[]*_g .CT_PlotAreaChoice1 {};};_baf .AxId =_g .NewCT_UnsignedInt ();_baf .AxId .ValAttr =0x7FFFFFFF&_ea .Uint32 ();
+_edb ._ece .Chart .PlotArea .PlotAreaChoice1 =append (_edb ._ece .Chart .PlotArea .PlotAreaChoice1 ,&_g .CT_PlotAreaChoice1 {DateAx :_baf });_baf .Delete =_g .NewCT_Boolean ();_baf .Delete .ValAttr =_e .Bool (false );_baf .Scaling =_g .NewCT_Scaling ();
+_baf .Scaling .Orientation =_g .NewCT_Orientation ();_baf .Scaling .Orientation .ValAttr =_g .ST_OrientationMinMax ;_baf .AxSharedChoice =&_g .EG_AxSharedChoice {};_baf .AxSharedChoice .Crosses =_g .NewCT_Crosses ();_baf .AxSharedChoice .Crosses .ValAttr =_g .ST_CrossesAutoZero ;
+_ecee :=DateAxis {_baf };_ecee .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_dg .LightGray );_ecee .SetMajorTickMark (_g .ST_TickMarkOut );_ecee .SetMinorTickMark (_g .ST_TickMarkIn );_ecee .SetTickLabelPosition (_g .ST_TickLblPosNextTo );
+_ecee .Properties ().LineProperties ().SetSolidFill (_dg .Black );_ecee .SetPosition (_g .ST_AxPosL );return _ecee ;};
+
+// X returns the inner wrapped XML type.
+func (_ecge ValueAxis )X ()*_g .CT_ValAx {return _ecge ._ecd };func (_cgd ScatterChartSeries )CategoryAxis ()CategoryAxisDataSource {if _cgd ._gdfb .XVal ==nil {_cgd ._gdfb .XVal =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_cgd ._gdfb .XVal );
+};
+
+// AreaChart is an area chart that has a shaded area underneath a curve.
+type AreaChart struct{chartBase ;_gbe *_g .CT_AreaChart ;};func (_edff ScatterChartSeries )InitializeDefaults (){_edff .Properties ().LineProperties ().SetNoFill ();_edff .Marker ().SetSymbol (_g .ST_MarkerStyleAuto );_edff .Labels ().SetShowLegendKey (false );
+_edff .Labels ().SetShowValue (true );_edff .Labels ().SetShowPercent (false );_edff .Labels ().SetShowCategoryName (false );_edff .Labels ().SetShowSeriesName (false );_edff .Labels ().SetShowLeaderLines (false );};func (_ee CategoryAxis )InitializeDefaults (){_ee .SetPosition (_g .ST_AxPosB );
+_ee .SetMajorTickMark (_g .ST_TickMarkOut );_ee .SetMinorTickMark (_g .ST_TickMarkIn );_ee .SetTickLabelPosition (_g .ST_TickLblPosNextTo );_ee .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_dg .LightGray );_ee .Properties ().LineProperties ().SetSolidFill (_dg .Black );
+};type CategoryAxis struct{_aad *_g .CT_CatAx };
+
+// X returns the inner wrapped XML type.
+func (_feb BarChartSeries )X ()*_g .CT_BarSer {return _feb ._ad };func (_acc Surface3DChart )InitializeDefaults (){_acc ._dadg .Wireframe =_g .NewCT_Boolean ();_acc ._dadg .Wireframe .ValAttr =_e .Bool (false );_acc ._dadg .BandFmts =_g .NewCT_BandFmts ();
+for _cegc :=0;_cegc < 15;_cegc ++{_gbae :=_g .NewCT_BandFmt ();_gbae .Idx .ValAttr =uint32 (_cegc );_gbae .SpPr =_gb .NewCT_ShapeProperties ();_bcac :=_db .MakeShapeProperties (_gbae .SpPr );_bcac .SetSolidFill (_acc .nextColor (_cegc ));_acc ._dadg .BandFmts .BandFmt =append (_acc ._dadg .BandFmts .BandFmt ,_gbae );
+};};type DataLabels struct{_gbd *_g .CT_DLbls };
+
+// AddTitle sets a new title on the chart.
+func (_dbf Chart )AddTitle ()Title {_dbf ._ece .Chart .Title =_g .NewCT_Title ();_dbf ._ece .Chart .Title .Overlay =_g .NewCT_Boolean ();_dbf ._ece .Chart .Title .Overlay .ValAttr =_e .Bool (false );_dbf ._ece .Chart .AutoTitleDeleted =_g .NewCT_Boolean ();
+_dbf ._ece .Chart .AutoTitleDeleted .ValAttr =_e .Bool (false );_efcc :=MakeTitle (_dbf ._ece .Chart .Title );_efcc .InitializeDefaults ();return _efcc ;};type SeriesAxis struct{_deegd *_g .CT_SerAx };func (_ecc RadarChart )AddAxis (axis Axis ){_fdff :=_g .NewCT_UnsignedInt ();
+_fdff .ValAttr =axis .AxisID ();_ecc ._gffd .AxId =append (_ecc ._gffd .AxId ,_fdff );};func (_cbda SeriesAxis )InitializeDefaults (){};
+
+// Values returns the value data source.
+func (_bddf BubbleChartSeries )Values ()NumberDataSource {if _bddf ._bdgd .YVal ==nil {_bddf ._bdgd .YVal =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_bddf ._bdgd .YVal );};
+
+// Order returns the order of the series
+func (_gdf LineChartSeries )Order ()uint32 {return _gdf ._agc .Order .ValAttr };
+
+// Index returns the index of the series
+func (_edac LineChartSeries )Index ()uint32 {return _edac ._agc .Idx .ValAttr };type DateAxis struct{_gbb *_g .CT_DateAx };
+
+// ParagraphProperties returns the properties of the first paragraph, or of the
+// c:txPr paragraph for a title linked to a cell or an auto title.
+func (_debc Title )ParagraphProperties ()_db .ParagraphProperties {return _db .MakeParagraphProperties (_debc .paragraphProperties ());};
+
+// InitializeDefaults the Bubble chart to its defaults
+func (_cbg BubbleChart )InitializeDefaults (){};
+
+// AddBar3DChart adds a new 3D bar chart to a chart.
+func (_ba Chart )AddBar3DChart ()Bar3DChart {_ged (_ba ._ece .Chart );_gd :=_g .NewCT_PlotAreaChoice ();_ba ._ece .Chart .PlotArea .PlotAreaChoice =append (_ba ._ece .Chart .PlotArea .PlotAreaChoice ,_gd );_gd .Bar3DChart =_g .NewCT_Bar3DChart ();_gd .Bar3DChart .Grouping =_g .NewCT_BarGrouping ();
+_gd .Bar3DChart .Grouping .ValAttr =_g .ST_BarGroupingStandard ;_bg :=Bar3DChart {_ec :_gd .Bar3DChart };_bg .InitializeDefaults ();return _bg ;};
+
+// AddPie3DChart adds a new pie chart to a chart.
+func (_cea Chart )AddPie3DChart ()Pie3DChart {_ged (_cea ._ece .Chart );_fafe :=_g .NewCT_PlotAreaChoice ();_cea ._ece .Chart .PlotArea .PlotAreaChoice =append (_cea ._ece .Chart .PlotArea .PlotAreaChoice ,_fafe );_fafe .Pie3DChart =_g .NewCT_Pie3DChart ();
+_eefa :=Pie3DChart {_cbc :_fafe .Pie3DChart };_eefa .InitializeDefaults ();return _eefa ;};func (_fdg ValueAxis )SetTickLabelPosition (p _g .ST_TickLblPos ){if p ==_g .ST_TickLblPosUnset {_fdg ._ecd .TickLblPos =nil ;}else {_fdg ._ecd .TickLblPos =_g .NewCT_TickLblPos ();
+_fdg ._ecd .TickLblPos .ValAttr =p ;};};
+
+// PieChartSeries is a series to be used on an Pie chart.
+type PieChartSeries struct{_ffe *_g .CT_PieSer };
+
+// SetExplosion sets the value that the segements of the pie are 'exploded' by
+func (_fff PieChartSeries )SetExplosion (v uint32 ){_fff ._ffe .Explosion =_g .NewCT_UnsignedInt ();_fff ._ffe .Explosion .ValAttr =v ;};
+
+// BarChart is a 2D bar chart.
+type BarChart struct{chartBase ;_ff *_g .CT_BarChart ;};type Legend struct{_gbfa *_g .CT_Legend };func (_eed DataLabels )SetShowLeaderLines (b bool ){_eed .setChoice (&_g .CT_DLblsChoice {ShowLeaderLines :_ede (b )});};
+
+// CategoryAxis returns the category data source.
+func (_bga PieChartSeries )CategoryAxis ()CategoryAxisDataSource {if _bga ._ffe .Cat ==nil {_bga ._ffe .Cat =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_bga ._ffe .Cat );};func (_gaa CategoryAxis )SetPosition (p _g .ST_AxPos ){_gaa ._aad .AxPos =_g .NewCT_AxPos ();
+_gaa ._aad .AxPos .ValAttr =p ;};
 
 // InitializeDefaults the bar chart to its defaults
-func (_daf PieChart )InitializeDefaults (){_daf ._edad .VaryColors =_d .NewCT_Boolean ();_daf ._edad .VaryColors .ValAttr =_c .Bool (true );};
+func (_agcd RadarChart )InitializeDefaults (){_agcd ._gffd .RadarStyle .ValAttr =_g .ST_RadarStyleMarker };func (_df Area3DChart )AddAxis (axis Axis ){_dfc :=_g .NewCT_UnsignedInt ();_dfc .ValAttr =axis .AxisID ();_df ._gf .AxId =append (_df ._gf .AxId ,_dfc );
+};
 
 // X returns the inner wrapped XML type.
-func (_ebad SeriesAxis )X ()*_d .CT_SerAx {return _ebad ._caeg };func (_aec AreaChart )AddAxis (axis Axis ){_fge :=_d .NewCT_UnsignedInt ();_fge .ValAttr =axis .AxisID ();_aec ._dfc .AxId =append (_aec ._dfc .AxId ,_fge );};
+func (_cc AreaChartSeries )X ()*_g .CT_AreaSer {return _cc ._fe };
+
+// InitializeDefaults the bar chart to its defaults
+func (_cf Area3DChart )InitializeDefaults (){};
+
+// CategoryAxis returns the category data source.
+func (_da BarChartSeries )CategoryAxis ()CategoryAxisDataSource {if _da ._ad .Cat ==nil {_da ._ad .Cat =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_da ._ad .Cat );};
+
+// Area3DChart is an area chart that has a shaded area underneath a curve.
+type Area3DChart struct{chartBase ;_gf *_g .CT_Area3DChart ;};
+
+// X returns the inner wrapped XML type.
+func (_gba BubbleChart )X ()*_g .CT_BubbleChart {return _gba ._fg };var NullAxis Axis =nullAxis (0);
+
+// X returns the inner wrapped XML type.
+func (_acdd SeriesAxis )X ()*_g .CT_SerAx {return _acdd ._deegd };func (_cac DateAxis )AxisID ()uint32 {return _cac ._gbb .AxId .ValAttr };
+
+// AddLineChart adds a new line chart to a chart.
+func (_ce Chart )AddLineChart ()LineChart {_gc :=_g .NewCT_PlotAreaChoice ();_ce ._ece .Chart .PlotArea .PlotAreaChoice =append (_ce ._ece .Chart .PlotArea .PlotAreaChoice ,_gc );_gc .LineChart =_g .NewCT_LineChart ();_gc .LineChart .Grouping =_g .NewCT_Grouping ();
+_gc .LineChart .Grouping .ValAttr =_g .ST_GroupingStandard ;return LineChart {_bae :_gc .LineChart };};
+
+// CategoryAxis returns the category data source.
+func (_fcbg BubbleChartSeries )CategoryAxis ()CategoryAxisDataSource {if _fcbg ._bdgd .XVal ==nil {_fcbg ._bdgd .XVal =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_fcbg ._bdgd .XVal );};
+
+// AddStockChart adds a new stock chart.
+func (_dca Chart )AddStockChart ()StockChart {_dba :=_g .NewCT_PlotAreaChoice ();_dca ._ece .Chart .PlotArea .PlotAreaChoice =append (_dca ._ece .Chart .PlotArea .PlotAreaChoice ,_dba );_dba .StockChart =_g .NewCT_StockChart ();_dfg :=StockChart {_edbb :_dba .StockChart };
+_dfg .InitializeDefaults ();return _dfg ;};
+
+// SetText replaces the title's text with s as one paragraph with one run. The
+// first paragraph's properties and the run properties of the first run or field
+// are kept. A title linked to a cell, or an auto title, takes its c:txPr
+// formatting into the new text.
+func (_ecg Title )SetText (s string ){if _ecg ._fgb .Tx ==nil {_ecg ._fgb .Tx =_g .NewCT_Tx ();};_gdbd :=_ecg ._fgb .Tx .TxChoice .Rich ;if _gdbd ==nil {_gdbd =_ecg ._fgb .TxPr ;if _gdbd ==nil {_gdbd =_gb .NewCT_TextBody ();};_ecg ._fgb .TxPr =nil ;_ecg ._fgb .Tx .TxChoice .StrRef =nil ;
+_ecg ._fgb .Tx .TxChoice .Rich =_gdbd ;};_ebb :=_gb .NewCT_TextParagraph ();if len (_gdbd .P )> 0{_ebb .PPr =_gdbd .P [0].PPr ;_ebb .EndParaRPr =_gdbd .P [0].EndParaRPr ;};_bad :=_gb .NewCT_RegularTextRun ();_bad .T =s ;if _dace :=_aga (_gdbd );_dace !=nil {_bad .RPr =*_dace ;
+};_ccc :=_gb .NewEG_TextRun ();_ccc .TextRunChoice .R =_bad ;_ebb .EG_TextRun =[]*_gb .EG_TextRun {_ccc };_gdbd .P =[]*_gb .CT_TextParagraph {_ebb };};
+
+// AddAxis adds an axis to a line chart.
+func (_caa Line3DChart )AddAxis (axis Axis ){_eaef :=_g .NewCT_UnsignedInt ();_eaef .ValAttr =axis .AxisID ();_caa ._ade .AxId =append (_caa ._ade .AxId ,_eaef );};func (_ace ValueAxis )MajorGridLines ()GridLines {if _ace ._ecd .MajorGridlines ==nil {_ace ._ecd .MajorGridlines =_g .NewCT_ChartLines ();
+};return GridLines {_ace ._ecd .MajorGridlines };};func (_bag ValueAxis )Properties ()_db .ShapeProperties {if _bag ._ecd .SpPr ==nil {_bag ._ecd .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_bag ._ecd .SpPr );};
+
+// Order returns the order of the series
+func (_eeaag SurfaceChartSeries )Order ()uint32 {return _eeaag ._cgf .Order .ValAttr };
+
+// X returns the inner wrapped XML type.
+func (_cd Area3DChart )X ()*_g .CT_Area3DChart {return _cd ._gf };type GridLines struct{_ddb *_g .CT_ChartLines };
+
+// AddCategoryAxis adds a category axis.
+func (_fed Chart )AddCategoryAxis ()CategoryAxis {_ddg :=_g .NewCT_CatAx ();if _fed ._ece .Chart .PlotArea .PlotAreaChoice1 ==nil {_fed ._ece .Chart .PlotArea .PlotAreaChoice1 =[]*_g .CT_PlotAreaChoice1 {};};_ddg .AxId =_g .NewCT_UnsignedInt ();_ddg .AxId .ValAttr =0x7FFFFFFF&_ea .Uint32 ();
+_fed ._ece .Chart .PlotArea .PlotAreaChoice1 =append (_fed ._ece .Chart .PlotArea .PlotAreaChoice1 ,&_g .CT_PlotAreaChoice1 {CatAx :_ddg });_ddg .Auto =_g .NewCT_Boolean ();_ddg .Auto .ValAttr =_e .Bool (true );_ddg .Delete =_g .NewCT_Boolean ();_ddg .Delete .ValAttr =_e .Bool (false );
+_faa :=MakeCategoryAxis (_ddg );_faa .InitializeDefaults ();return _faa ;};
+
+// AddSeries adds a default series to an Pie chart.
+func (_gcf PieOfPieChart )AddSeries ()PieChartSeries {_bdac :=_g .NewCT_PieSer ();_gcf ._fbg .Ser =append (_gcf ._fbg .Ser ,_bdac );_bdac .Idx .ValAttr =uint32 (len (_gcf ._fbg .Ser )-1);_bdac .Order .ValAttr =uint32 (len (_gcf ._fbg .Ser )-1);_fec :=PieChartSeries {_bdac };
+_fec .InitializeDefaults ();return _fec ;};
+
+// RemoveTitle removes any existing title from the chart.
+func (_cbd Chart )RemoveTitle (){_cbd ._ece .Chart .Title =nil ;_cbd ._ece .Chart .AutoTitleDeleted =_g .NewCT_Boolean ();_cbd ._ece .Chart .AutoTitleDeleted .ValAttr =_e .Bool (true );};func (_febe CategoryAxis )SetTickLabelPosition (p _g .ST_TickLblPos ){if p ==_g .ST_TickLblPosUnset {_febe ._aad .TickLblPos =nil ;
+}else {_febe ._aad .TickLblPos =_g .NewCT_TickLblPos ();_febe ._aad .TickLblPos .ValAttr =p ;};};type SurfaceChartSeries struct{_cgf *_g .CT_SurfaceSer };func _ged (_cde *_g .CT_Chart ){_cde .View3D =_g .NewCT_View3D ();_cde .View3D .RotX =_g .NewCT_RotX ();
+_cde .View3D .RotX .ValAttr =_e .Int8 (15);_cde .View3D .RotY =_g .NewCT_RotY ();_cde .View3D .RotY .ValAttr =_e .Uint16 (20);_cde .View3D .RAngAx =_g .NewCT_Boolean ();_cde .View3D .RAngAx .ValAttr =_e .Bool (false );_cde .Floor =_g .NewCT_Surface ();
+_cde .Floor .Thickness =_g .NewCT_Thickness ();_cde .Floor .Thickness .ValAttr .Uint32 =_e .Uint32 (0);_cde .SideWall =_g .NewCT_Surface ();_cde .SideWall .Thickness =_g .NewCT_Thickness ();_cde .SideWall .Thickness .ValAttr .Uint32 =_e .Uint32 (0);_cde .BackWall =_g .NewCT_Surface ();
+_cde .BackWall .Thickness =_g .NewCT_Thickness ();_cde .BackWall .Thickness .ValAttr .Uint32 =_e .Uint32 (0);};type nullAxis byte ;func (_acd chartBase )nextColor (_ddf int )_dg .Color {return _dgb [_ddf %len (_dgb )]};
+
+// X returns the inner wrapped XML type.
+func (_dgc Line3DChart )X ()*_g .CT_Line3DChart {return _dgc ._ade };
+
+// Values returns the bubble size data source.
+func (_gab BubbleChartSeries )BubbleSizes ()NumberDataSource {if _gab ._bdgd .BubbleSize ==nil {_gab ._bdgd .BubbleSize =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_gab ._bdgd .BubbleSize );};type ValueAxis struct{_ecd *_g .CT_ValAx };func (_gec DateAxis )SetMajorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_gec ._gbb .MajorTickMark =nil ;
+}else {_gec ._gbb .MajorTickMark =_g .NewCT_TickMark ();_gec ._gbb .MajorTickMark .ValAttr =m ;};};
+
+// SetPosition sets where the labels are placed.
+func (_dbc DataLabels )SetPosition (p _g .ST_DLblPos ){_fb :=&_g .CT_DLblsChoice {DLblPos :_g .NewCT_DLblPos ()};_fb .DLblPos .ValAttr =p ;_dbc .setChoice (_fb );};
 
 // SetDirection changes the direction of the bar chart (bar or column).
-func (_dc BarChart )SetDirection (d _d .ST_BarDir ){_dc ._cb .BarDir .ValAttr =d };func MakeTitle (x *_d .CT_Title )Title {return Title {x }};
+func (_bf Bar3DChart )SetDirection (d _g .ST_BarDir ){_bf ._ec .BarDir .ValAttr =d };
 
-// Chart is a generic chart.
-type Chart struct{_gd *_d .ChartSpace };func (_gab ScatterChart )InitializeDefaults (){_gab ._egb .ScatterStyle .ValAttr =_d .ST_ScatterStyleMarker ;};type ValueAxis struct{_dafgc *_d .CT_ValAx };
+// SetText sets the series text.
+func (_fcb BubbleChartSeries )SetText (s string ){_fcb ._bdgd .Tx =_g .NewCT_SerTx ();_fcb ._bdgd .Tx .SerTxChoice .V =&s ;};
 
-// AddSeries adds a default series to a Stock chart.
-func (_bgfe StockChart )AddSeries ()LineChartSeries {_facc :=_d .NewCT_LineSer ();_bgfe ._cab .Ser =append (_bgfe ._cab .Ser ,_facc );_facc .Idx .ValAttr =uint32 (len (_bgfe ._cab .Ser )-1);_facc .Order .ValAttr =uint32 (len (_bgfe ._cab .Ser )-1);_eea :=LineChartSeries {_facc };
-_eea .Values ().CreateEmptyNumberCache ();_eea .Properties ().LineProperties ().SetNoFill ();return _eea ;};
+// AddSeries adds a default series to a Scatter chart.
+func (_bee ScatterChart )AddSeries ()ScatterChartSeries {_cbe :=_bee .nextColor (len (_bee ._dfb .Ser ));_bba :=_g .NewCT_ScatterSer ();_bee ._dfb .Ser =append (_bee ._dfb .Ser ,_bba );_bba .Idx .ValAttr =uint32 (len (_bee ._dfb .Ser )-1);_bba .Order .ValAttr =uint32 (len (_bee ._dfb .Ser )-1);
+_eeg :=ScatterChartSeries {_bba };_eeg .InitializeDefaults ();_eeg .Marker ().Properties ().LineProperties ().SetSolidFill (_cbe );_eeg .Marker ().Properties ().SetSolidFill (_cbe );return _eeg ;};
 
 // X returns the inner wrapped XML type.
-func (_cgb StockChart )X ()*_d .CT_StockChart {return _cgb ._cab };
+func (_eaa DoughnutChart )X ()*_g .CT_DoughnutChart {return _eaa ._adg };
+
+// MakeAxisDataSource constructs an AxisDataSource wrapper.
+func MakeAxisDataSource (x *_g .CT_AxDataSource )CategoryAxisDataSource {return CategoryAxisDataSource {x };};
+
+// AddSeries adds a default series to a Surface chart.
+func (_cbf Surface3DChart )AddSeries ()SurfaceChartSeries {_gda :=_cbf .nextColor (len (_cbf ._dadg .Ser ));_dga :=_g .NewCT_SurfaceSer ();_cbf ._dadg .Ser =append (_cbf ._dadg .Ser ,_dga );_dga .Idx .ValAttr =uint32 (len (_cbf ._dadg .Ser )-1);_dga .Order .ValAttr =uint32 (len (_cbf ._dadg .Ser )-1);
+_bbba :=SurfaceChartSeries {_dga };_bbba .InitializeDefaults ();_bbba .Properties ().LineProperties ().SetSolidFill (_gda );return _bbba ;};
+
+// SetText sets the series text.
+func (_faab PieChartSeries )SetText (s string ){_faab ._ffe .Tx =_g .NewCT_SerTx ();_faab ._ffe .Tx .SerTxChoice .V =&s ;};
+
+// X returns the inner wrapped XML type.
+func (_dea Title )X ()*_g .CT_Title {return _dea ._fgb };func (_efc Chart )AddSeriesAxis ()SeriesAxis {_gad :=_g .NewCT_SerAx ();if _efc ._ece .Chart .PlotArea .PlotAreaChoice1 ==nil {_efc ._ece .Chart .PlotArea .PlotAreaChoice1 =[]*_g .CT_PlotAreaChoice1 {};
+};_gad .AxId =_g .NewCT_UnsignedInt ();_gad .AxId .ValAttr =0x7FFFFFFF&_ea .Uint32 ();_efc ._ece .Chart .PlotArea .PlotAreaChoice1 =append (_efc ._ece .Chart .PlotArea .PlotAreaChoice1 ,&_g .CT_PlotAreaChoice1 {SerAx :_gad });_gad .Delete =_g .NewCT_Boolean ();
+_gad .Delete .ValAttr =_e .Bool (false );_afbd :=MakeSeriesAxis (_gad );_afbd .InitializeDefaults ();return _afbd ;};
+
+// AddSeries adds a default series to a line chart.
+func (_gfa Line3DChart )AddSeries ()LineChartSeries {_cdfb :=_gfa .nextColor (len (_gfa ._ade .Ser ));_cbgg :=_g .NewCT_LineSer ();_gfa ._ade .Ser =append (_gfa ._ade .Ser ,_cbgg );_cbgg .Idx .ValAttr =uint32 (len (_gfa ._ade .Ser )-1);_cbgg .Order .ValAttr =uint32 (len (_gfa ._ade .Ser )-1);
+_eda :=LineChartSeries {_cbgg };_eda .InitializeDefaults ();_eda .Properties ().LineProperties ().SetSolidFill (_cdfb );_eda .Properties ().SetSolidFill (_cdfb );return _eda ;};
+
+// Values returns the value data source.
+func (_gg BarChartSeries )Values ()NumberDataSource {if _gg ._ad .Val ==nil {_gg ._ad .Val =_g .NewCT_NumDataSource ();};return MakeNumberDataSource (_gg ._ad .Val );};
+
+// X returns the inner wrapped XML type.
+func (_ge BarChart )X ()*_g .CT_BarChart {return _ge ._ff };
+
+// Properties returns the bar chart series shape properties.
+func (_dce BarChartSeries )Properties ()_db .ShapeProperties {if _dce ._ad .SpPr ==nil {_dce ._ad .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_dce ._ad .SpPr );};func (_edbg Marker )SetSymbol (s _g .ST_MarkerStyle ){if s ==_g .ST_MarkerStyleUnset {_edbg ._deeg .Symbol =nil ;
+}else {_edbg ._deeg .Symbol =_g .NewCT_MarkerStyle ();_edbg ._deeg .Symbol .ValAttr =s ;};};func MakeValueAxis (x *_g .CT_ValAx )ValueAxis {return ValueAxis {x }};
+
+// AddRadarChart adds a new radar chart to a chart.
+func (_dad Chart )AddRadarChart ()RadarChart {_dda :=_g .NewCT_PlotAreaChoice ();_dad ._ece .Chart .PlotArea .PlotAreaChoice =append (_dad ._ece .Chart .PlotArea .PlotAreaChoice ,_dda );_dda .RadarChart =_g .NewCT_RadarChart ();_abe :=RadarChart {_gffd :_dda .RadarChart };
+_abe .InitializeDefaults ();return _abe ;};
 
 // SetLabelReference is used to set the source data to a range of cells
 // containing strings.
-func (_be CategoryAxisDataSource )SetLabelReference (s string ){_be ._cc .AxDataSourceChoice =_d .NewCT_AxDataSourceChoice ();_be ._cc .AxDataSourceChoice .StrRef =_d .NewCT_StrRef ();_be ._cc .AxDataSourceChoice .StrRef .F =s ;};
+func (_efe CategoryAxisDataSource )SetLabelReference (s string ){_efe ._gff .AxDataSourceChoice =_g .NewCT_AxDataSourceChoice ();_efe ._gff .AxDataSourceChoice .StrRef =_g .NewCT_StrRef ();_efe ._gff .AxDataSourceChoice .StrRef .F =_bd .AddPrefix (s );
+};func (_abg DataLabels )turnAllOff (){for _ ,_fag :=range []*_g .CT_DLblsChoice {{ShowLegendKey :_ede (false )},{ShowVal :_ede (false )},{ShowCatName :_ede (false )},{ShowSerName :_ede (false )},{ShowPercent :_ede (false )},{ShowBubbleSize :_ede (false )},{ShowLeaderLines :_ede (false )}}{_abg ._gbd .DLblsChoice =_bc .SetDLbls (_abg ._gbd .DLblsChoice ,_fag );
+};};
 
-// Properties returns the chart's shape properties.
-func (_bff Chart )Properties ()_bf .ShapeProperties {if _bff ._gd .SpPr ==nil {_bff ._gd .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_bff ._gd .SpPr );};
+// Surface3DChart is a 3D view of a surface chart.
+type Surface3DChart struct{chartBase ;_dadg *_g .CT_Surface3DChart ;};
 
-// Properties returns the bar chart series shape properties.
-func (_dged PieChartSeries )Properties ()_bf .ShapeProperties {if _dged ._cbef .SpPr ==nil {_dged ._cbef .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_dged ._cbef .SpPr );};
+// SetNumberReference is used to set the source data to a range of cells containing
+// numbers.
+func (_aff CategoryAxisDataSource )SetNumberReference (s string ){_aff ._gff .AxDataSourceChoice =_g .NewCT_AxDataSourceChoice ();_aff ._gff .AxDataSourceChoice .NumRef =_g .NewCT_NumRef ();_aff ._gff .AxDataSourceChoice .NumRef .F =_bd .AddPrefix (s );
+};
+
+// ScatterChartSeries is the data series for a scatter chart.
+type ScatterChartSeries struct{_gdfb *_g .CT_ScatterSer };
+
+// SetText sets the series text
+func (_cfd SurfaceChartSeries )SetText (s string ){_cfd ._cgf .Tx =_g .NewCT_SerTx ();_cfd ._cgf .Tx .SerTxChoice .V =&s ;};
+
+// X returns the inner wrapped XML type.
+func (_ab Bar3DChart )X ()*_g .CT_Bar3DChart {return _ab ._ec };
+
+// X returns the inner wrapped XML type.
+func (_dge Surface3DChart )X ()*_g .CT_Surface3DChart {return _dge ._dadg };
 
 // RemoveLegend removes the legend if the chart has one.
-func (_agb Chart )RemoveLegend (){_agb ._gd .Chart .Legend =nil };func (_cbfa ValueAxis )MajorGridLines ()GridLines {if _cbfa ._dafgc .MajorGridlines ==nil {_cbfa ._dafgc .MajorGridlines =_d .NewCT_ChartLines ();};return GridLines {_cbfa ._dafgc .MajorGridlines };
-};
+func (_cbgc Chart )RemoveLegend (){_cbgc ._ece .Chart .Legend =nil };func (_afdab ValueAxis )SetCrosses (axis Axis ){_afdab ._ecd .CrossAx .ValAttr =axis .AxisID ()};
 
-// InitializeDefaults the Bubble chart to its defaults
-func (_edf BubbleChart )InitializeDefaults (){};func (_cgcc Chart )AddSeriesAxis ()SeriesAxis {_fgd :=_d .NewCT_SerAx ();if _cgcc ._gd .Chart .PlotArea .PlotAreaChoice1 ==nil {_cgcc ._gd .Chart .PlotArea .PlotAreaChoice1 =[]*_d .CT_PlotAreaChoice1 {};};
-_fgd .AxId =_d .NewCT_UnsignedInt ();_fgd .AxId .ValAttr =0x7FFFFFFF&_a .Uint32 ();_cgcc ._gd .Chart .PlotArea .PlotAreaChoice1 =append (_cgcc ._gd .Chart .PlotArea .PlotAreaChoice1 ,&_d .CT_PlotAreaChoice1 {SerAx :_fgd });_fgd .Delete =_d .NewCT_Boolean ();
-_fgd .Delete .ValAttr =_c .Bool (false );_dfab :=MakeSeriesAxis (_fgd );_dfab .InitializeDefaults ();return _dfab ;};
-
-// X returns the inner wrapped XML type.
-func (_fe BarChart )X ()*_d .CT_BarChart {return _fe ._cb };func (_agaa Legend )SetOverlay (b bool ){_agaa ._dbea .Overlay =_d .NewCT_Boolean ();_agaa ._dbea .Overlay .ValAttr =_c .Bool (b );};func (_aebg CategoryAxis )SetMinorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_aebg ._dgcb .MinorTickMark =nil ;
-}else {_aebg ._dgcb .MinorTickMark =_d .NewCT_TickMark ();_aebg ._dgcb .MinorTickMark .ValAttr =m ;};};
-
-// CategoryAxis returns the category data source.
-func (_fca AreaChartSeries )CategoryAxis ()CategoryAxisDataSource {if _fca ._fgf .Cat ==nil {_fca ._fgf .Cat =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_fca ._fgf .Cat );};var NullAxis Axis =nullAxis (0);func (_fee CategoryAxis )AxisID ()uint32 {return _fee ._dgcb .AxId .ValAttr };
-
-
-// AddValueAxis adds a value axis to the chart.
-func (_feg Chart )AddValueAxis ()ValueAxis {_adag :=_d .NewCT_ValAx ();if _feg ._gd .Chart .PlotArea .PlotAreaChoice1 ==nil {_feg ._gd .Chart .PlotArea .PlotAreaChoice1 =[]*_d .CT_PlotAreaChoice1 {};};_adag .AxId =_d .NewCT_UnsignedInt ();_adag .AxId .ValAttr =0x7FFFFFFF&_a .Uint32 ();
-_feg ._gd .Chart .PlotArea .PlotAreaChoice1 =append (_feg ._gd .Chart .PlotArea .PlotAreaChoice1 ,&_d .CT_PlotAreaChoice1 {ValAx :_adag });_adag .Delete =_d .NewCT_Boolean ();_adag .Delete .ValAttr =_c .Bool (false );_adag .Scaling =_d .NewCT_Scaling ();
-_adag .Scaling .Orientation =_d .NewCT_Orientation ();_adag .Scaling .Orientation .ValAttr =_d .ST_OrientationMinMax ;_adag .AxSharedChoice =&_d .EG_AxSharedChoice {};_adag .AxSharedChoice .Crosses =_d .NewCT_Crosses ();_adag .AxSharedChoice .Crosses .ValAttr =_d .ST_CrossesAutoZero ;
-_adag .CrossBetween =_d .NewCT_CrossBetween ();_adag .CrossBetween .ValAttr =_d .ST_CrossBetweenBetween ;_cbff :=MakeValueAxis (_adag );_cbff .MajorGridLines ().Properties ().LineProperties ().SetSolidFill (_ae .LightGray );_cbff .SetMajorTickMark (_d .ST_TickMarkOut );
-_cbff .SetMinorTickMark (_d .ST_TickMarkIn );_cbff .SetTickLabelPosition (_d .ST_TickLblPosNextTo );_cbff .Properties ().LineProperties ().SetSolidFill (_ae .Black );_cbff .SetPosition (_d .ST_AxPosL );return _cbff ;};
-
-// AddSeries adds a default series to a bar chart.
-func (_bbe Bar3DChart )AddSeries ()BarChartSeries {_fd :=_bbe .nextColor (len (_bbe ._ffc .Ser ));_cg :=_d .NewCT_BarSer ();_bbe ._ffc .Ser =append (_bbe ._ffc .Ser ,_cg );_cg .Idx .ValAttr =uint32 (len (_bbe ._ffc .Ser )-1);_cg .Order .ValAttr =uint32 (len (_bbe ._ffc .Ser )-1);
-_ad :=BarChartSeries {_cg };_ad .InitializeDefaults ();_ad .Properties ().SetSolidFill (_fd );return _ad ;};
-
-// AddRadarChart adds a new radar chart to a chart.
-func (_fac Chart )AddRadarChart ()RadarChart {_fec :=_d .NewCT_PlotAreaChoice ();_fac ._gd .Chart .PlotArea .PlotAreaChoice =append (_fac ._gd .Chart .PlotArea .PlotAreaChoice ,_fec );_fec .RadarChart =_d .NewCT_RadarChart ();_fba :=RadarChart {_aaec :_fec .RadarChart };
-_fba .InitializeDefaults ();return _fba ;};func _ccefc (_fbbe bool )*_d .CT_Boolean {_gea :=_d .NewCT_Boolean ();_gea .ValAttr =_c .Bool (_fbbe );return _gea ;};func (_cbg CategoryAxis )SetPosition (p _d .ST_AxPos ){_cbg ._dgcb .AxPos =_d .NewCT_AxPos ();
-_cbg ._dgcb .AxPos .ValAttr =p ;};
-
-// InitializeDefaults the bar chart to its defaults
-func (_aeb Bar3DChart )InitializeDefaults (){_aeb .SetDirection (_d .ST_BarDirCol )};
+// Index returns the index of the series
+func (_cebg ScatterChartSeries )Index ()uint32 {return _cebg ._gdfb .Idx .ValAttr };func (_cbfa SurfaceChartSeries )InitializeDefaults (){_cbfa .Properties ().LineProperties ().SetWidth (1*_d .Point );_cbfa .Properties ().LineProperties ().SetSolidFill (_dg .Black );
+_cbfa .Properties ().LineProperties ().SetJoin (_db .LineJoinRound );};func (_abdc LineChartSeries )InitializeDefaults (){_abdc .Properties ().LineProperties ().SetWidth (1*_d .Point );_abdc .Properties ().LineProperties ().SetSolidFill (_dg .Black );_abdc .Properties ().LineProperties ().SetJoin (_db .LineJoinRound );
+_abdc .Marker ().SetSymbol (_g .ST_MarkerStyleNone );_abdc .Labels ().SetShowLegendKey (false );_abdc .Labels ().SetShowValue (false );_abdc .Labels ().SetShowPercent (false );_abdc .Labels ().SetShowCategoryName (false );_abdc .Labels ().SetShowSeriesName (false );
+_abdc .Labels ().SetShowLeaderLines (false );};
 
 // SetText sets the series text.
-func (_edd BubbleChartSeries )SetText (s string ){_edd ._adc .Tx =_d .NewCT_SerTx ();_edd ._adc .Tx .SerTxChoice .V =&s ;};func MakeLegend (l *_d .CT_Legend )Legend {return Legend {l }};
-
-// AddBarChart adds a new bar chart to a chart.
-func (_gga Chart )AddBarChart ()BarChart {_ba :=_d .NewCT_PlotAreaChoice ();_gga ._gd .Chart .PlotArea .PlotAreaChoice =append (_gga ._gd .Chart .PlotArea .PlotAreaChoice ,_ba );_ba .BarChart =_d .NewCT_BarChart ();_ba .BarChart .Grouping =_d .NewCT_BarGrouping ();
-_ba .BarChart .Grouping .ValAttr =_d .ST_BarGroupingStandard ;_bfg :=BarChart {_cb :_ba .BarChart };_bfg .InitializeDefaults ();return _bfg ;};func MakeCategoryAxis (x *_d .CT_CatAx )CategoryAxis {return CategoryAxis {x }};
-
-// SetExplosion sets the value that the segements of the pie are 'exploded' by
-func (_dafc PieChartSeries )SetExplosion (v uint32 ){_dafc ._cbef .Explosion =_d .NewCT_UnsignedInt ();_dafc ._cbef .Explosion .ValAttr =v ;};
-
-// BarChart is a 2D bar chart.
-type BarChart struct{chartBase ;_cb *_d .CT_BarChart ;};func MakeSeriesAxis (x *_d .CT_SerAx )SeriesAxis {return SeriesAxis {x }};
-
-// X returns the inner wrapped XML type.
-func (_ccg Marker )X ()*_d .CT_Marker {return _ccg ._bggg };func (_dab LineChartSeries )CategoryAxis ()CategoryAxisDataSource {if _dab ._dbga .Cat ==nil {_dab ._dbga .Cat =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_dab ._dbga .Cat );};
-
-// Labels returns the data label properties.
-func (_aecc LineChartSeries )Labels ()DataLabels {if _aecc ._dbga .DLbls ==nil {_aecc ._dbga .DLbls =_d .NewCT_DLbls ();};return MakeDataLabels (_aecc ._dbga .DLbls );};func (_gbc Title )SetText (s string ){if _gbc ._eac .Tx ==nil {_gbc ._eac .Tx =_d .NewCT_Tx ();
-};if _gbc ._eac .Tx .TxChoice .Rich ==nil {_gbc ._eac .Tx .TxChoice .Rich =_fc .NewCT_TextBody ();};var _efef *_fc .CT_TextParagraph ;if len (_gbc ._eac .Tx .TxChoice .Rich .P )==0{_efef =_fc .NewCT_TextParagraph ();_gbc ._eac .Tx .TxChoice .Rich .P =[]*_fc .CT_TextParagraph {_efef };
-}else {_efef =_gbc ._eac .Tx .TxChoice .Rich .P [0];};var _gdab *_fc .EG_TextRun ;if len (_efef .EG_TextRun )==0{_gdab =_fc .NewEG_TextRun ();_efef .EG_TextRun =[]*_fc .EG_TextRun {_gdab };}else {_gdab =_efef .EG_TextRun [0];};if _gdab .TextRunChoice .R ==nil {_gdab .TextRunChoice .R =_fc .NewCT_RegularTextRun ();
-};_gdab .TextRunChoice .R .T =s ;};type LineChart struct{chartBase ;_ddfc *_d .CT_LineChart ;};type SeriesAxis struct{_caeg *_d .CT_SerAx };
-
-// X returns the inner wrapped XML type.
-func (_bbbb LineChart )X ()*_d .CT_LineChart {return _bbbb ._ddfc };func (_cdab NumberDataSource )SetReference (s string ){_cdab .ensureChoice ();if _cdab ._afcb .NumDataSourceChoice .NumRef ==nil {_cdab ._afcb .NumDataSourceChoice .NumRef =_d .NewCT_NumRef ();
-};_cdab ._afcb .NumDataSourceChoice .NumRef .F =s ;};func (_efec SeriesAxis )InitializeDefaults (){};func (_aea Marker )SetSize (sz uint8 ){_aea ._bggg .Size =_d .NewCT_MarkerSize ();_aea ._bggg .Size .ValAttr =&sz ;};func (_gcg ScatterChartSeries )Values ()NumberDataSource {if _gcg ._acea .YVal ==nil {_gcg ._acea .YVal =_d .NewCT_NumDataSource ();
-};return MakeNumberDataSource (_gcg ._acea .YVal );};
-
-// SetText sets the series text.
-func (_cbc BarChartSeries )SetText (s string ){_cbc ._aa .Tx =_d .NewCT_SerTx ();_cbc ._aa .Tx .SerTxChoice .V =&s ;};func (_acfa ScatterChartSeries )CategoryAxis ()CategoryAxisDataSource {if _acfa ._acea .XVal ==nil {_acfa ._acea .XVal =_d .NewCT_AxDataSource ();
-};return MakeAxisDataSource (_acfa ._acea .XVal );};
-
-// X returns the inner wrapped XML type.
-func (_cbf BubbleChart )X ()*_d .CT_BubbleChart {return _cbf ._ebg };
+func (_bca BarChartSeries )SetText (s string ){_bca ._ad .Tx =_g .NewCT_SerTx ();_bca ._ad .Tx .SerTxChoice .V =&s ;};
 
 // AddSeries adds a default series to an area chart.
-func (_g Area3DChart )AddSeries ()AreaChartSeries {_gg :=_g .nextColor (len (_g ._fg .Ser ));_ca :=_d .NewCT_AreaSer ();_g ._fg .Ser =append (_g ._fg .Ser ,_ca );_ca .Idx .ValAttr =uint32 (len (_g ._fg .Ser )-1);_ca .Order .ValAttr =uint32 (len (_g ._fg .Ser )-1);
-_eb :=AreaChartSeries {_ca };_eb .InitializeDefaults ();_eb .Properties ().SetSolidFill (_gg );return _eb ;};
+func (_ac AreaChart )AddSeries ()AreaChartSeries {_dd :=_ac .nextColor (len (_ac ._gbe .Ser ));_f :=_g .NewCT_AreaSer ();_ac ._gbe .Ser =append (_ac ._gbe .Ser ,_f );_f .Idx .ValAttr =uint32 (len (_ac ._gbe .Ser )-1);_f .Order .ValAttr =uint32 (len (_ac ._gbe .Ser )-1);
+_de :=AreaChartSeries {_f };_de .InitializeDefaults ();_de .Properties ().SetSolidFill (_dd );return _de ;};func (_ecbe NumberDataSource )ensureChoice (){if _ecbe ._gce .NumDataSourceChoice ==nil {_ecbe ._gce .NumDataSourceChoice =_g .NewCT_NumDataSourceChoice ();
+};};
 
-// SetValues is used to set the source data to a set of values.
-func (_ee CategoryAxisDataSource )SetValues (v []string ){_ee ._cc .AxDataSourceChoice =_d .NewCT_AxDataSourceChoice ();_ee ._cc .AxDataSourceChoice .StrLit =_d .NewCT_StrData ();_ee ._cc .AxDataSourceChoice .StrLit .PtCount =_d .NewCT_UnsignedInt ();_ee ._cc .AxDataSourceChoice .StrLit .PtCount .ValAttr =uint32 (len (v ));
-for _caf ,_bgg :=range v {_ee ._cc .AxDataSourceChoice .StrLit .Pt =append (_ee ._cc .AxDataSourceChoice .StrLit .Pt ,&_d .CT_StrVal {IdxAttr :uint32 (_caf ),V :_bgg });};};
+// X returns the inner wrapped XML type.
+func (_ceb ScatterChart )X ()*_g .CT_ScatterChart {return _ceb ._dfb };func MakeLegend (l *_g .CT_Legend )Legend {return Legend {l }};
 
-// AddStockChart adds a new stock chart.
-func (_de Chart )AddStockChart ()StockChart {_gbb :=_d .NewCT_PlotAreaChoice ();_de ._gd .Chart .PlotArea .PlotAreaChoice =append (_de ._gd .Chart .PlotArea .PlotAreaChoice ,_gbb );_gbb .StockChart =_d .NewCT_StockChart ();_da :=StockChart {_cab :_gbb .StockChart };
-_da .InitializeDefaults ();return _da ;};func (_cgfd GridLines )Properties ()_bf .ShapeProperties {if _cgfd ._ede .SpPr ==nil {_cgfd ._ede .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_cgfd ._ede .SpPr );};func (_efce DateAxis )SetMajorTickMark (m _d .ST_TickMark ){if m ==_d .ST_TickMarkUnset {_efce ._cbffc .MajorTickMark =nil ;
-}else {_efce ._cbffc .MajorTickMark =_d .NewCT_TickMark ();_efce ._cbffc .MajorTickMark .ValAttr =m ;};};func (_cbgec Title )InitializeDefaults (){_cbgec .SetText ("\u0054\u0069\u0074l\u0065");_cbgec .RunProperties ().SetSize (16*_dg .Point );_cbgec .RunProperties ().SetSolidFill (_ae .Black );
-_cbgec .RunProperties ().SetFont ("\u0043\u0061\u006c\u0069\u0062\u0020\u0072\u0069");_cbgec .RunProperties ().SetBold (false );};func MakeValueAxis (x *_d .CT_ValAx )ValueAxis {return ValueAxis {x }};
+// Properties returns the chart's shape properties.
+func (_ceag Chart )Properties ()_db .ShapeProperties {if _ceag ._ece .SpPr ==nil {_ceag ._ece .SpPr =_gb .NewCT_ShapeProperties ();};return _db .MakeShapeProperties (_ceag ._ece .SpPr );};
 
-// RadarChart is an Radar chart that has a shaded Radar underneath a curve.
-type RadarChart struct{chartBase ;_aaec *_d .CT_RadarChart ;};
+// X returns the inner wrapped XML type.
+func (_febb DateAxis )X ()*_g .CT_DateAx {return _febb ._gbb };
 
-// PieOfPieChart is a Pie chart with an extra Pie chart.
-type PieOfPieChart struct{chartBase ;_gdb *_d .CT_OfPieChart ;};func (_ggf DataLabels )SetShowLeaderLines (b bool ){_ggf .setChoice (&_d .CT_DLblsChoice {ShowLeaderLines :_ccefc (b )});};func (_ccc Legend )InitializeDefaults (){_ccc .SetPosition (_d .ST_LegendPosR );
-_ccc .SetOverlay (false );_ccc .Properties ().SetNoFill ();_ccc .Properties ().LineProperties ().SetNoFill ();};
+// DoughnutChart is a Doughnut chart.
+type DoughnutChart struct{chartBase ;_adg *_g .CT_DoughnutChart ;};
 
-// AddAxis adds an axis to a Surface chart.
-func (_bbee Surface3DChart )AddAxis (axis Axis ){_ffca :=_d .NewCT_UnsignedInt ();_ffca .ValAttr =axis .AxisID ();_bbee ._fdeeb .AxId =append (_bbee ._fdeeb .AxId ,_ffca );};type DateAxis struct{_cbffc *_d .CT_DateAx };func (_adf BarChart )AddAxis (axis Axis ){_ea :=_d .NewCT_UnsignedInt ();
-_ea .ValAttr =axis .AxisID ();_adf ._cb .AxId =append (_adf ._cb .AxId ,_ea );};
+// X returns the inner wrapped XML type.
+func (_fge Legend )X ()*_g .CT_Legend {return _fge ._gbfa };
 
-// InitializeDefaults the bar chart to its defaults
-func (_aaeg PieOfPieChart )InitializeDefaults (){_aaeg ._gdb .VaryColors =_d .NewCT_Boolean ();_aaeg ._gdb .VaryColors .ValAttr =_c .Bool (true );_aaeg .SetType (_d .ST_OfPieTypePie );_aaeg ._gdb .SecondPieSize =_d .NewCT_SecondPieSize ();_aaeg ._gdb .SecondPieSize .ValAttr =&_d .ST_SecondPieSize {};
-_aaeg ._gdb .SecondPieSize .ValAttr .ST_SecondPieSizeUShort =_c .Uint16 (75);_ege :=_d .NewCT_ChartLines ();_ege .SpPr =_fc .NewCT_ShapeProperties ();_ace :=_bf .MakeShapeProperties (_ege .SpPr );_ace .LineProperties ().SetSolidFill (_ae .Auto );_aaeg ._gdb .SerLines =append (_aaeg ._gdb .SerLines ,_ege );
-};
-
-// AddSeries adds a default series to an Pie chart.
-func (_fdc PieChart )AddSeries ()PieChartSeries {_cga :=_d .NewCT_PieSer ();_fdc ._edad .Ser =append (_fdc ._edad .Ser ,_cga );_cga .Idx .ValAttr =uint32 (len (_fdc ._edad .Ser )-1);_cga .Order .ValAttr =uint32 (len (_fdc ._edad .Ser )-1);_cdd :=PieChartSeries {_cga };
-_cdd .InitializeDefaults ();return _cdd ;};func (_bgf LineChartSeries )Values ()NumberDataSource {if _bgf ._dbga .Val ==nil {_bgf ._dbga .Val =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_bgf ._dbga .Val );};
-
-// CategoryAxis returns the category data source.
-func (_ebe BubbleChartSeries )CategoryAxis ()CategoryAxisDataSource {if _ebe ._adc .XVal ==nil {_ebe ._adc .XVal =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_ebe ._adc .XVal );};
-
-// CategoryAxis returns the category data source.
-func (_bbba PieChartSeries )CategoryAxis ()CategoryAxisDataSource {if _bbba ._cbef .Cat ==nil {_bbba ._cbef .Cat =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_bbba ._cbef .Cat );};func (_gef CategoryAxis )SetCrosses (axis Axis ){_gef ._dgcb .AxSharedChoice =_d .NewEG_AxSharedChoice ();
-_gef ._dgcb .AxSharedChoice .Crosses =_d .NewCT_Crosses ();_gef ._dgcb .AxSharedChoice .Crosses .ValAttr =_d .ST_CrossesAutoZero ;_gef ._dgcb .CrossAx .ValAttr =axis .AxisID ();};func (_ebag ValueAxis )AxisID ()uint32 {return _ebag ._dafgc .AxId .ValAttr };
-
-
-// MakeAxisDataSource constructs an AxisDataSource wrapper.
-func MakeAxisDataSource (x *_d .CT_AxDataSource )CategoryAxisDataSource {return CategoryAxisDataSource {x };};
-
-// AddSeries adds a default series to a Surface chart.
-func (_dce SurfaceChart )AddSeries ()SurfaceChartSeries {_bgcb :=_dce .nextColor (len (_dce ._eeag .Ser ));_add :=_d .NewCT_SurfaceSer ();_dce ._eeag .Ser =append (_dce ._eeag .Ser ,_add );_add .Idx .ValAttr =uint32 (len (_dce ._eeag .Ser )-1);_add .Order .ValAttr =uint32 (len (_dce ._eeag .Ser )-1);
-_bab :=SurfaceChartSeries {_add };_bab .InitializeDefaults ();_bab .Properties ().LineProperties ().SetSolidFill (_bgcb );return _bab ;};
-
-// RemoveTitle removes any existing title from the chart.
-func (_ceaf Chart )RemoveTitle (){_ceaf ._gd .Chart .Title =nil ;_ceaf ._gd .Chart .AutoTitleDeleted =_d .NewCT_Boolean ();_ceaf ._gd .Chart .AutoTitleDeleted .ValAttr =_c .Bool (true );};func (_efe ScatterChartSeries )InitializeDefaults (){_efe .Properties ().LineProperties ().SetNoFill ();
-_efe .Marker ().SetSymbol (_d .ST_MarkerStyleAuto );_efe .Labels ().SetShowLegendKey (false );_efe .Labels ().SetShowValue (true );_efe .Labels ().SetShowPercent (false );_efe .Labels ().SetShowCategoryName (false );_efe .Labels ().SetShowSeriesName (false );
-_efe .Labels ().SetShowLeaderLines (false );};type GridLines struct{_ede *_d .CT_ChartLines };
-
-// SetText sets the series text.
-func (_cafg RadarChartSeries )SetText (s string ){_cafg ._bce .Tx =_d .NewCT_SerTx ();_cafg ._bce .Tx .SerTxChoice .V =&s ;};
-
-// CategoryAxis returns the category data source.
-func (_faf RadarChartSeries )CategoryAxis ()CategoryAxisDataSource {if _faf ._bce .Cat ==nil {_faf ._bce .Cat =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_faf ._bce .Cat );};type CategoryAxis struct{_dgcb *_d .CT_CatAx };
-
-// Marker returns the marker properties.
-func (_adfd ScatterChartSeries )Marker ()Marker {if _adfd ._acea .Marker ==nil {_adfd ._acea .Marker =_d .NewCT_Marker ();};return MakeMarker (_adfd ._acea .Marker );};
-
-// SetDirection changes the direction of the bar chart (bar or column).
-func (_ed Bar3DChart )SetDirection (d _d .ST_BarDir ){_ed ._ffc .BarDir .ValAttr =d };
+// SetOrder sets the order of the series
+func (_ccd ScatterChartSeries )SetOrder (idx uint32 ){_ccd ._gdfb .Order .ValAttr =idx };
 
 // CreateEmptyNumberCache creates an empty number cache, which is used sometimes
 // to increase file format compatibility.  It should actually contain the
 // computed cell data, but just creating an empty one is good enough.
-func (_fbg NumberDataSource )CreateEmptyNumberCache (){_fbg .ensureChoice ();if _fbg ._afcb .NumDataSourceChoice .NumRef ==nil {_fbg ._afcb .NumDataSourceChoice .NumRef =_d .NewCT_NumRef ();};_fbg ._afcb .NumDataSourceChoice .NumLit =nil ;_fbg ._afcb .NumDataSourceChoice .NumRef .NumCache =_d .NewCT_NumData ();
-_fbg ._afcb .NumDataSourceChoice .NumRef .NumCache .PtCount =_d .NewCT_UnsignedInt ();_fbg ._afcb .NumDataSourceChoice .NumRef .NumCache .PtCount .ValAttr =0;};
+func (_ceaa NumberDataSource )CreateEmptyNumberCache (){_ceaa .ensureChoice ();if _ceaa ._gce .NumDataSourceChoice .NumRef ==nil {_ceaa ._gce .NumDataSourceChoice .NumRef =_g .NewCT_NumRef ();};_ceaa ._gce .NumDataSourceChoice .NumLit =nil ;_ceaa ._gce .NumDataSourceChoice .NumRef .NumCache =_g .NewCT_NumData ();
+_ceaa ._gce .NumDataSourceChoice .NumRef .NumCache .PtCount =_g .NewCT_UnsignedInt ();_ceaa ._gce .NumDataSourceChoice .NumRef .NumCache .PtCount .ValAttr =0;};
 
-// CategoryAxis returns the category data source.
-func (_bd BarChartSeries )CategoryAxis ()CategoryAxisDataSource {if _bd ._aa .Cat ==nil {_bd ._aa .Cat =_d .NewCT_AxDataSource ();};return MakeAxisDataSource (_bd ._aa .Cat );};
+// RadarChart is an Radar chart that has a shaded Radar underneath a curve.
+type RadarChart struct{chartBase ;_gffd *_g .CT_RadarChart ;};func (_abda DateAxis )MajorGridLines ()GridLines {if _abda ._gbb .MajorGridlines ==nil {_abda ._gbb .MajorGridlines =_g .NewCT_ChartLines ();};return GridLines {_abda ._gbb .MajorGridlines };
+};
 
-// AddPie3DChart adds a new pie chart to a chart.
-func (_cff Chart )AddPie3DChart ()Pie3DChart {_ceae (_cff ._gd .Chart );_fef :=_d .NewCT_PlotAreaChoice ();_cff ._gd .Chart .PlotArea .PlotAreaChoice =append (_cff ._gd .Chart .PlotArea .PlotAreaChoice ,_fef );_fef .Pie3DChart =_d .NewCT_Pie3DChart ();
-_ebed :=Pie3DChart {_eda :_fef .Pie3DChart };_ebed .InitializeDefaults ();return _ebed ;};func (_gf Area3DChart )AddAxis (axis Axis ){_dd :=_d .NewCT_UnsignedInt ();_dd .ValAttr =axis .AxisID ();_gf ._fg .AxId =append (_gf ._fg .AxId ,_dd );};
+// SetReference sets the source data to a range of cells or a defined name.
+func (_cdeb NumberDataSource )SetReference (s string ){_cdeb .ensureChoice ();if _cdeb ._gce .NumDataSourceChoice .NumRef ==nil {_cdeb ._gce .NumDataSourceChoice .NumRef =_g .NewCT_NumRef ();};_cdeb ._gce .NumDataSourceChoice .NumRef .F =_bd .AddPrefix (s );
+};
 
-// SetText sets the series text
-func (_bdg SurfaceChartSeries )SetText (s string ){_bdg ._dee .Tx =_d .NewCT_SerTx ();_bdg ._dee .Tx .SerTxChoice .V =&s ;};type Marker struct{_bggg *_d .CT_Marker };func (_ccef DataLabels )SetShowValue (b bool ){_ccef .setChoice (&_d .CT_DLblsChoice {ShowVal :_ccefc (b )})};
+// AddSeries adds a default series to a bar chart.
+func (_ed BarChart )AddSeries ()BarChartSeries {_faf :=_ed .nextColor (len (_ed ._ff .Ser ));_cdf :=_g .NewCT_BarSer ();_ed ._ff .Ser =append (_ed ._ff .Ser ,_cdf );_cdf .Idx .ValAttr =uint32 (len (_ed ._ff .Ser )-1);_cdf .Order .ValAttr =uint32 (len (_ed ._ff .Ser )-1);
+_fc :=BarChartSeries {_cdf };_fc .InitializeDefaults ();_fc .Properties ().SetSolidFill (_faf );return _fc ;};func (_bed DataLabels )SetShowPercent (b bool ){_bed .setChoice (&_g .CT_DLblsChoice {ShowPercent :_ede (b )});};
 
+// SetOrder sets the order of the series
+func (_fde LineChartSeries )SetOrder (idx uint32 ){_fde ._agc .Order .ValAttr =idx };
 
-// AddTitle sets a new title on the chart.
-func (_cfd Chart )AddTitle ()Title {_cfd ._gd .Chart .Title =_d .NewCT_Title ();_cfd ._gd .Chart .Title .Overlay =_d .NewCT_Boolean ();_cfd ._gd .Chart .Title .Overlay .ValAttr =_c .Bool (false );_cfd ._gd .Chart .AutoTitleDeleted =_d .NewCT_Boolean ();
-_cfd ._gd .Chart .AutoTitleDeleted .ValAttr =_c .Bool (false );_dgb :=MakeTitle (_cfd ._gd .Chart .Title );_dgb .InitializeDefaults ();return _dgb ;};
+// AddAxis adds an axis to a Scatter chart.
+func (_bffa ScatterChart )AddAxis (axis Axis ){_fad :=_g .NewCT_UnsignedInt ();_fad .ValAttr =axis .AxisID ();_bffa ._dfb .AxId =append (_bffa ._dfb .AxId ,_fad );};
 
-// PieChartSeries is a series to be used on an Pie chart.
-type PieChartSeries struct{_cbef *_d .CT_PieSer };
+// PieOfPieChart is a Pie chart with an extra Pie chart.
+type PieOfPieChart struct{chartBase ;_fbg *_g .CT_OfPieChart ;};
 
-// Properties returns the line chart series shape properties.
-func (_dgdd ScatterChartSeries )Properties ()_bf .ShapeProperties {if _dgdd ._acea .SpPr ==nil {_dgdd ._acea .SpPr =_fc .NewCT_ShapeProperties ();};return _bf .MakeShapeProperties (_dgdd ._acea .SpPr );};
+// SurfaceChart is a 3D surface chart, viewed from the top-down.
+type SurfaceChart struct{chartBase ;_ggg *_g .CT_SurfaceChart ;};func (_cdca Title )InitializeDefaults (){_cdca .SetText ("\u0054\u0069\u0074l\u0065");_cdca .RunProperties ().SetSize (16*_d .Point );_cdca .RunProperties ().SetSolidFill (_dg .Black );_cdca .RunProperties ().SetFont ("\u0043a\u006c\u0069\u0062\u0072\u0069");
+_cdca .RunProperties ().SetBold (false );};
 
-// SetDisplayBlanksAs controls how missing values are displayed.
-func (_gca Chart )SetDisplayBlanksAs (v _d .ST_DispBlanksAs ){_gca ._gd .Chart .DispBlanksAs =_d .NewCT_DispBlanksAs ();_gca ._gd .Chart .DispBlanksAs .ValAttr =v ;};var _ddfd =[]_ae .Color {_ae .RGB (0x33,0x66,0xcc),_ae .RGB (0xDC,0x39,0x12),_ae .RGB (0xFF,0x99,0x00),_ae .RGB (0x10,0x96,0x18),_ae .RGB (0x99,0x00,0x99),_ae .RGB (0x3B,0x3E,0xAC),_ae .RGB (0x00,0x99,0xC6),_ae .RGB (0xDD,0x44,0x77),_ae .RGB (0x66,0xAA,0x00),_ae .RGB (0xB8,0x2E,0x2E),_ae .RGB (0x31,0x63,0x95),_ae .RGB (0x99,0x44,0x99),_ae .RGB (0x22,0xAA,0x99),_ae .RGB (0xAA,0xAA,0x11),_ae .RGB (0x66,0x33,0xCC),_ae .RGB (0xE6,0x73,0x00),_ae .RGB (0x8B,0x07,0x07),_ae .RGB (0x32,0x92,0x62),_ae .RGB (0x55,0x74,0xA6),_ae .RGB (0x3B,0x3E,0xAC)};
-func (_bcfb NumberDataSource )ensureChoice (){if _bcfb ._afcb .NumDataSourceChoice ==nil {_bcfb ._afcb .NumDataSourceChoice =_d .NewCT_NumDataSourceChoice ();};};func (_debf Legend )SetPosition (p _d .ST_LegendPos ){if p ==_d .ST_LegendPosUnset {_debf ._dbea .LegendPos =nil ;
-}else {_debf ._dbea .LegendPos =_d .NewCT_LegendPos ();_debf ._dbea .LegendPos .ValAttr =p ;};};
+// AddScatterChart adds a scatter (X/Y) chart.
+func (_efa Chart )AddScatterChart ()ScatterChart {_dfa :=_g .NewCT_PlotAreaChoice ();_efa ._ece .Chart .PlotArea .PlotAreaChoice =append (_efa ._ece .Chart .PlotArea .PlotAreaChoice ,_dfa );_dfa .ScatterChart =_g .NewCT_ScatterChart ();_eab :=ScatterChart {_dfb :_dfa .ScatterChart };
+_eab .InitializeDefaults ();return _eab ;};
+
+// Labels returns the data label properties.
+func (_eagb LineChartSeries )Labels ()DataLabels {if _eagb ._agc .DLbls ==nil {_eagb ._agc .DLbls =_g .NewCT_DLbls ();};return MakeDataLabels (_eagb ._agc .DLbls );};
+
+// AreaChartSeries is a series to be used on an area chart.
+type AreaChartSeries struct{_fe *_g .CT_AreaSer };func (_bdb SurfaceChartSeries )CategoryAxis ()CategoryAxisDataSource {if _bdb ._cgf .Cat ==nil {_bdb ._cgf .Cat =_g .NewCT_AxDataSource ();};return MakeAxisDataSource (_bdb ._cgf .Cat );};func (_cff ScatterChartSeries )Values ()NumberDataSource {if _cff ._gdfb .YVal ==nil {_cff ._gdfb .YVal =_g .NewCT_NumDataSource ();
+};return MakeNumberDataSource (_cff ._gdfb .YVal );};
+
+// Chart is a generic chart.
+type Chart struct{_ece *_g .ChartSpace };
 
 // Index returns the index of the series
-func (_cfeg SurfaceChartSeries )Index ()uint32 {return _cfeg ._dee .Idx .ValAttr };
+func (_bfg SurfaceChartSeries )Index ()uint32 {return _bfg ._cgf .Idx .ValAttr };
+
+// AddBarChart adds a new bar chart to a chart.
+func (_eea Chart )AddBarChart ()BarChart {_eef :=_g .NewCT_PlotAreaChoice ();_eea ._ece .Chart .PlotArea .PlotAreaChoice =append (_eea ._ece .Chart .PlotArea .PlotAreaChoice ,_eef );_eef .BarChart =_g .NewCT_BarChart ();_eef .BarChart .Grouping =_g .NewCT_BarGrouping ();
+_eef .BarChart .Grouping .ValAttr =_g .ST_BarGroupingStandard ;_cfe :=BarChart {_ff :_eef .BarChart };_cfe .InitializeDefaults ();return _cfe ;};
+
+// AddSeries adds a default series to an Pie3D chart.
+func (_bec Pie3DChart )AddSeries ()PieChartSeries {_bgdc :=_g .NewCT_PieSer ();_bec ._cbc .Ser =append (_bec ._cbc .Ser ,_bgdc );_bgdc .Idx .ValAttr =uint32 (len (_bec ._cbc .Ser )-1);_bgdc .Order .ValAttr =uint32 (len (_bec ._cbc .Ser )-1);_ebf :=PieChartSeries {_bgdc };
+_ebf .InitializeDefaults ();return _ebf ;};
+
+// AddDoughnutChart adds a new doughnut (pie with a hole in the center) chart to a chart.
+func (_fcd Chart )AddDoughnutChart ()DoughnutChart {_ceaf :=_g .NewCT_PlotAreaChoice ();_fcd ._ece .Chart .PlotArea .PlotAreaChoice =append (_fcd ._ece .Chart .PlotArea .PlotAreaChoice ,_ceaf );_ceaf .DoughnutChart =_g .NewCT_DoughnutChart ();_ccef :=DoughnutChart {_adg :_ceaf .DoughnutChart };
+_ccef .InitializeDefaults ();return _ccef ;};
+
+// InitializeDefaults the bar chart to its defaults
+func (_bcb PieChart )InitializeDefaults (){_bcb ._bfe .VaryColors =_g .NewCT_Boolean ();_bcb ._bfe .VaryColors .ValAttr =_e .Bool (true );};
 
 // X returns the inner wrapped XML type.
-func (_bac Legend )X ()*_d .CT_Legend {return _bac ._dbea };
+func (_edde PieChart )X ()*_g .CT_PieChart {return _edde ._bfe };
 
 // X returns the inner wrapped XML type.
-func (_dfd ScatterChartSeries )X ()*_d .CT_ScatterSer {return _dfd ._acea };
+func (_ag BubbleChartSeries )X ()*_g .CT_BubbleSer {return _ag ._bdgd };
 
-// BubbleChartSeries is a series to be used on a Bubble chart.
-type BubbleChartSeries struct{_adc *_d .CT_BubbleSer };type SurfaceChartSeries struct{_dee *_d .CT_SurfaceSer };
+// InitializeDefaults the bar chart to its defaults
+func (_fgge DoughnutChart )InitializeDefaults (){_fgge ._adg .VaryColors =_g .NewCT_Boolean ();_fgge ._adg .VaryColors .ValAttr =_e .Bool (true );_fgge ._adg .HoleSize =_g .NewCT_HoleSize ();_fgge ._adg .HoleSize .ValAttr =&_g .ST_HoleSize {};_fgge ._adg .HoleSize .ValAttr .ST_HoleSizeUByte =_e .Uint8 (50);
+};func (_eb AreaChart )AddAxis (axis Axis ){_cdb :=_g .NewCT_UnsignedInt ();_cdb .ValAttr =axis .AxisID ();_eb ._gbe .AxId =append (_eb ._gbe .AxId ,_cdb );};func (_ddc LineChartSeries )SetSmooth (b bool ){_ddc ._agc .Smooth =_g .NewCT_Boolean ();_ddc ._agc .Smooth .ValAttr =&b ;
+};func (_dbe CategoryAxis )SetMinorTickMark (m _g .ST_TickMark ){if m ==_g .ST_TickMarkUnset {_dbe ._aad .MinorTickMark =nil ;}else {_dbe ._aad .MinorTickMark =_g .NewCT_TickMark ();_dbe ._aad .MinorTickMark .ValAttr =m ;};};func (_dee Bar3DChart )AddAxis (axis Axis ){_ef :=_g .NewCT_UnsignedInt ();
+_ef .ValAttr =axis .AxisID ();_dee ._ec .AxId =append (_dee ._ec .AxId ,_ef );};
 
-// X returns the inner wrapped XML type.
-func (_gcb PieChartSeries )X ()*_d .CT_PieSer {return _gcb ._cbef };
-
-// AddSeries adds a default series to an Pie chart.
-func (_ceb PieOfPieChart )AddSeries ()PieChartSeries {_fcac :=_d .NewCT_PieSer ();_ceb ._gdb .Ser =append (_ceb ._gdb .Ser ,_fcac );_fcac .Idx .ValAttr =uint32 (len (_ceb ._gdb .Ser )-1);_fcac .Order .ValAttr =uint32 (len (_ceb ._gdb .Ser )-1);_dabd :=PieChartSeries {_fcac };
-_dabd .InitializeDefaults ();return _dabd ;};func (_bfa SeriesAxis )SetCrosses (axis Axis ){_bfa ._caeg .CrossAx .ValAttr =axis .AxisID ()};
-
-// Surface3DChart is a 3D view of a surface chart.
-type Surface3DChart struct{chartBase ;_fdeeb *_d .CT_Surface3DChart ;};
+// SetIndex sets the index of the series
+func (_geda ScatterChartSeries )SetIndex (idx uint32 ){_geda ._gdfb .Idx .ValAttr =idx };type NumberDataSource struct{_gce *_g .CT_NumDataSource };
 
 // AddAxis adds an axis to a Surface chart.
-func (_cffc SurfaceChart )AddAxis (axis Axis ){_dgdf :=_d .NewCT_UnsignedInt ();_dgdf .ValAttr =axis .AxisID ();_cffc ._eeag .AxId =append (_cffc ._eeag .AxId ,_dgdf );};
+func (_eee Surface3DChart )AddAxis (axis Axis ){_eff :=_g .NewCT_UnsignedInt ();_eff .ValAttr =axis .AxisID ();_eee ._dadg .AxId =append (_eee ._dadg .AxId ,_eff );};
 
-// AddLineChart adds a new line chart to a chart.
-func (_gbg Chart )AddLineChart ()LineChart {_fcg :=_d .NewCT_PlotAreaChoice ();_gbg ._gd .Chart .PlotArea .PlotAreaChoice =append (_gbg ._gd .Chart .PlotArea .PlotAreaChoice ,_fcg );_fcg .LineChart =_d .NewCT_LineChart ();_fcg .LineChart .Grouping =_d .NewCT_Grouping ();
-_fcg .LineChart .Grouping .ValAttr =_d .ST_GroupingStandard ;return LineChart {_ddfc :_fcg .LineChart };};
+// Labels returns the data label properties.
+func (_geag ScatterChartSeries )Labels ()DataLabels {if _geag ._gdfb .DLbls ==nil {_geag ._gdfb .DLbls =_g .NewCT_DLbls ();};return MakeDataLabels (_geag ._gdfb .DLbls );};func MakeCategoryAxis (x *_g .CT_CatAx )CategoryAxis {return CategoryAxis {x }};
 
-// Values returns the value data source.
-func (_gafc PieChartSeries )Values ()NumberDataSource {if _gafc ._cbef .Val ==nil {_gafc ._cbef .Val =_d .NewCT_NumDataSource ();};return MakeNumberDataSource (_gafc ._cbef .Val );};
 
-// DoughnutChart is a Doughnut chart.
-type DoughnutChart struct{chartBase ;_agd *_d .CT_DoughnutChart ;};
-
-// ScatterChartSeries is the data series for a scatter chart.
-type ScatterChartSeries struct{_acea *_d .CT_ScatterSer };func MakeChart (x *_d .ChartSpace )Chart {return Chart {x }};func (_cda Marker )Properties ()_bf .ShapeProperties {if _cda ._bggg .SpPr ==nil {_cda ._bggg .SpPr =_fc .NewCT_ShapeProperties ();};
-return _bf .MakeShapeProperties (_cda ._bggg .SpPr );};
-
-// AddSeries adds a default series to a Surface chart.
-func (_fbag Surface3DChart )AddSeries ()SurfaceChartSeries {_aac :=_fbag .nextColor (len (_fbag ._fdeeb .Ser ));_beee :=_d .NewCT_SurfaceSer ();_fbag ._fdeeb .Ser =append (_fbag ._fdeeb .Ser ,_beee );_beee .Idx .ValAttr =uint32 (len (_fbag ._fdeeb .Ser )-1);
-_beee .Order .ValAttr =uint32 (len (_fbag ._fdeeb .Ser )-1);_cffd :=SurfaceChartSeries {_beee };_cffd .InitializeDefaults ();_cffd .Properties ().LineProperties ().SetSolidFill (_aac );return _cffd ;};
+// Bar3DChart is a 3D bar chart.
+type Bar3DChart struct{chartBase ;_ec *_g .CT_Bar3DChart ;};

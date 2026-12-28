@@ -9,38 +9,38 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package tempstorage ;import _e "io";
+package tempstorage ;import _ag "io";
+
+// RemoveAll removes all files according to the dir argument prefix.
+func RemoveAll (dir string )error {return _g .RemoveAll (dir )};
 
 // CopyFile copies the storage file at src into a new file in the directory
 // dir and returns the copy's path. A copy that cannot be completed is
 // removed.
-func CopyFile (src ,dir string )(string ,error ){_gd ,_ab :=_ed .Open (src );if _ab !=nil {return "",_ab ;};defer _gd .Close ();_cb ,_ab :=_ed .TempFile (dir ,"\u007a\u007a");if _ab !=nil {return "",_ab ;};if _ ,_b :=_e .Copy (_cb ,_gd );_b !=nil {_cb .Close ();
-_ed .RemoveAll (_cb .Name ());return "",_b ;};if _dg :=_cb .Close ();_dg !=nil {_ed .RemoveAll (_cb .Name ());return "",_dg ;};return _cb .Name (),nil ;};
+func CopyFile (src ,dir string )(string ,error ){_dg ,_cb :=_g .Open (src );if _cb !=nil {return "",_cb ;};defer _dg .Close ();_ge ,_cb :=_g .TempFile (dir ,"\u007a\u007a");if _cb !=nil {return "",_cb ;};if _ ,_gf :=_ag .Copy (_ge ,_dg );_gf !=nil {_ge .Close ();
+_g .RemoveAll (_ge .Name ());return "",_gf ;};if _agd :=_ge .Close ();_agd !=nil {_g .RemoveAll (_ge .Name ());return "",_agd ;};return _ge .Name (),nil ;};
 
-// SetAsStorage changes temporary storage to newStorage.
-func SetAsStorage (newStorage storage ){_ed =newStorage };var _ed storage ;
-
-// Open returns tempstorage File object by name.
-func Open (path string )(File ,error ){return _ed .Open (path )};
+// TempDir creates a name for a new temp directory using a pattern argument.
+func TempDir (pattern string )(string ,error ){return _g .TempDir (pattern )};type storage interface{Open (_d string )(File ,error );TempFile (_b ,_f string )(File ,error );TempDir (_c string )(string ,error );RemoveAll (_fb string )error ;Add (_fe string )error ;
+};
 
 // File is a representation of a storage file
 // with Read, Write, Close and Name methods identical to os.File.
-type File interface{_e .Reader ;_e .ReaderAt ;_e .Writer ;_e .Closer ;Name ()string ;};
+type File interface{_ag .Reader ;_ag .ReaderAt ;_ag .Writer ;_ag .Closer ;Name ()string ;};var _g storage ;
+
+// TempFile creates new empty file in the storage and returns it.
+func TempFile (dir ,pattern string )(File ,error ){return _g .TempFile (dir ,pattern )};
+
+// SetAsStorage changes temporary storage to newStorage.
+func SetAsStorage (newStorage storage ){_g =newStorage };
+
+// Open returns tempstorage File object by name.
+func Open (path string )(File ,error ){return _g .Open (path )};
+
+// Add reads a file from a disk and adds it to the storage.
+func Add (path string )error {return _g .Add (path )};
 
 // Release tells the storage that the caller of Add no longer needs the file
 // at path; a storage that keeps added files frees one once every caller has
 // released it. A storage that reads files from disk ignores it.
-func Release (path string )error {if _ae ,_ga :=_ed .(interface{Release (_db string )error ;});_ga {return _ae .Release (path );};return nil ;};
-
-// RemoveAll removes all files according to the dir argument prefix.
-func RemoveAll (dir string )error {return _ed .RemoveAll (dir )};
-
-// TempDir creates a name for a new temp directory using a pattern argument.
-func TempDir (pattern string )(string ,error ){return _ed .TempDir (pattern )};
-
-// Add reads a file from a disk and adds it to the storage.
-func Add (path string )error {return _ed .Add (path )};
-
-// TempFile creates new empty file in the storage and returns it.
-func TempFile (dir ,pattern string )(File ,error ){return _ed .TempFile (dir ,pattern )};type storage interface{Open (_a string )(File ,error );TempFile (_f ,_g string )(File ,error );TempDir (_d string )(string ,error );RemoveAll (_aa string )error ;Add (_da string )error ;
-};
+func Release (path string )error {if _e ,_bd :=_g .(interface{Release (_fg string )error ;});_bd {return _e .Release (path );};return nil ;};

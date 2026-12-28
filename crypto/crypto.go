@@ -13,52 +13,51 @@
 // algorithm types used by document protection and by document encryption.
 // The hash is the salted, iterated hash of ISO/IEC 29500-1 (18.3.1.85, 18.2.29,
 // 17.15.1.28) used by SpreadsheetML and WordprocessingML protection.
-package crypto ;import (_b "crypto/md5";_fa "crypto/rand";_bc "crypto/sha1";_gd "crypto/sha256";_bb "crypto/sha512";_bd "crypto/subtle";_ge "encoding/base64";_cd "encoding/binary";_g "fmt";_ba "hash";_f "unicode/utf16";);const MaxSpinCount =10000000;const DefaultSpinCount =100000;
-const DefaultAlgorithm ="\u0053H\u0041\u002d\u0035\u0031\u0032";
+package crypto ;import (_e "crypto/md5";_be "crypto/rand";_egd "crypto/sha1";_bb "crypto/sha256";_eg "crypto/sha512";_b "crypto/subtle";_fb "encoding/base64";_dc "encoding/binary";_d "fmt";_ab "hash";_f "unicode/utf16";);const SaltSize =16;
 
 // SpinCount converts a file-supplied iteration count to an int, reporting false
 // when it is negative or above MaxSpinCount.
-func SpinCount (n int64 )(int ,bool ){if n < 0||n > MaxSpinCount {return 0,false ;};return int (n ),true ;};var _ff =map[int64 ]string {3:"\u004d\u0044\u0035",4:"\u0053\u0048\u0041-\u0031",12:"\u0053H\u0041\u002d\u0032\u0035\u0036",13:"\u0053H\u0041\u002d\u0033\u0038\u0034",14:"\u0053H\u0041\u002d\u0035\u0031\u0032"};
+func SpinCount (n int64 )(int ,bool ){if n < 0||n > MaxSpinCount {return 0,false ;};return int (n ),true ;};
 
+// AlgorithmFromSid maps a w:cryptAlgorithmSid value to an algorithm name.
+func AlgorithmFromSid (sid int64 )(string ,bool ){_egc ,_bc :=_fd [sid ];return _egc ,_bc };const DefaultAlgorithm ="\u0053H\u0041\u002d\u0035\u0031\u0032";var _fd =map[int64 ]string {3:"\u004d\u0044\u0035",4:"\u0053\u0048\u0041-\u0031",12:"\u0053H\u0041\u002d\u0032\u0035\u0036",13:"\u0053H\u0041\u002d\u0033\u0038\u0034",14:"\u0053H\u0041\u002d\u0035\u0031\u0032"};
+const (EncryptionDefault EncryptionAlgorithm =iota ;EncryptionAES128 ;EncryptionAES192 ;EncryptionAES256 ;);
+
+// HashFor returns the hash constructor for an OOXML algorithm name.
+func HashFor (algorithm string )(func ()_ab .Hash ,bool ){_g ,_ec :=_fc [algorithm ];return _g ,_ec };
+
+// Verify reports whether password reproduces the base64 hash for the base64 salt.
+func Verify (algorithm ,password ,saltB64 ,hashB64 string ,spinCount int )bool {_acb ,_ag :=_fb .StdEncoding .DecodeString (saltB64 );if _ag !=nil {return false ;};_dg ,_ag :=_fb .StdEncoding .DecodeString (hashB64 );if _ag !=nil {return false ;};_bg ,_ag :=Hash (algorithm ,password ,_acb ,spinCount );
+if _ag !=nil {return false ;};return _b .ConstantTimeCompare (_bg ,_dg )==1;};
+
+// Hash computes H0 = H(salt + UTF-16LE(password)) followed by spinCount rounds
+// of Hn = H(Hn-1 + LE32(n-1)).
+func Hash (algorithm ,password string ,salt []byte ,spinCount int )([]byte ,error ){_fa ,_bed :=_fc [algorithm ];if !_bed {return nil ,_d .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0068\u0061\u0073h\u0020\u0061\u006c\u0067\u006fr\u0069\u0074h\u006d\u0020\u0025\u0071",algorithm );
+};_ff :=_fa ();_ff .Write (salt );_ff .Write (UTF16LE (password ));_ac :=_ff .Sum (nil );_egg :=make ([]byte ,0,len (_ac ));var _dcf [4]byte ;for _ce :=0;_ce < spinCount ;_ce ++{_dc .LittleEndian .PutUint32 (_dcf [:],uint32 (_ce ));_ff .Reset ();_ff .Write (_ac );
+_ff .Write (_dcf [:]);_ac =_ff .Sum (_egg [:0]);};return _ac ,nil ;};const DefaultSpinCount =100000;
+
+// NewSalt returns SaltSize cryptographically random bytes.
+func NewSalt ()[]byte {_c :=make ([]byte ,SaltSize );_be .Read (_c );return _c };const MaxSpinCount =10000000;
 
 // SidFromAlgorithm maps an algorithm name to its w:cryptAlgorithmSid value.
-func SidFromAlgorithm (algorithm string )(int64 ,bool ){for _cgb ,_ce :=range _ff {if _ce ==algorithm {return _cgb ,true ;};};return 0,false ;};var _d =map[string ]func ()_ba .Hash {"\u004d\u0044\u0035":_b .New ,"\u0053\u0048\u0041-\u0031":_bc .New ,"\u0053H\u0041\u002d\u0032\u0035\u0036":_gd .New ,"\u0053H\u0041\u002d\u0033\u0038\u0034":_bb .New384 ,"\u0053H\u0041\u002d\u0035\u0031\u0032":_bb .New };
-
+func SidFromAlgorithm (algorithm string )(int64 ,bool ){for _ga ,_fcd :=range _fd {if _fcd ==algorithm {return _ga ,true ;};};return 0,false ;};
 
 // EncryptionAlgorithm selects the agile cipher strength on write.
 type EncryptionAlgorithm int ;
 
+// SaveOptions controls how a file is written. A nil *SaveOptions or an empty
+// Password writes an ordinary unencrypted package. A non-empty Password writes
+// agile encryption; standard and RC4/CryptoAPI are not written. The password is
+// the only secret; UniOffice stores no key.
+type SaveOptions struct{Password string ;Encryption EncryptionAlgorithm ;};var _fc =map[string ]func ()_ab .Hash {"\u004d\u0044\u0035":_e .New ,"\u0053\u0048\u0041-\u0031":_egd .New ,"\u0053H\u0041\u002d\u0032\u0035\u0036":_bb .New ,"\u0053H\u0041\u002d\u0033\u0038\u0034":_eg .New384 ,"\u0053H\u0041\u002d\u0035\u0031\u0032":_eg .New };
+
+
 // UTF16LE returns the UTF-16 little-endian encoding of s, used by the OOXML
 // password hashes.
-func UTF16LE (s string )[]byte {_ea :=_f .Encode ([]rune (s ));_cfa :=make ([]byte ,2*len (_ea ));for _fb ,_bbd :=range _ea {_cd .LittleEndian .PutUint16 (_cfa [2*_fb :],_bbd );};return _cfa ;};const SaltSize =16;
-
-// NewSalt returns SaltSize cryptographically random bytes.
-func NewSalt ()[]byte {_gb :=make ([]byte ,SaltSize );_fa .Read (_gb );return _gb };
-
-// Verify reports whether password reproduces the base64 hash for the base64 salt.
-func Verify (algorithm ,password ,saltB64 ,hashB64 string ,spinCount int )bool {_bde ,_cc :=_ge .StdEncoding .DecodeString (saltB64 );if _cc !=nil {return false ;};_gbc ,_cc :=_ge .StdEncoding .DecodeString (hashB64 );if _cc !=nil {return false ;};_df ,_cc :=Hash (algorithm ,password ,_bde ,spinCount );
-if _cc !=nil {return false ;};return _bd .ConstantTimeCompare (_df ,_gbc )==1;};
+func UTF16LE (s string )[]byte {_bgb :=_f .Encode ([]rune (s ));_cf :=make ([]byte ,2*len (_bgb ));for _gd ,_df :=range _bgb {_dc .LittleEndian .PutUint16 (_cf [2*_gd :],_df );};return _cf ;};
 
 // OpenOptions controls how a file is opened. A nil *OpenOptions or an empty
 // Password opens an ordinary unencrypted package. UniOffice reads agile and
 // standard MS-OFFCRYPTO AES encryption; RC4 and CryptoAPI encryption are not
 // supported. The password is the only secret; UniOffice stores no key.
 type OpenOptions struct{Password string ;};
-
-// SaveOptions controls how a file is written. A nil *SaveOptions or an empty
-// Password writes an ordinary unencrypted package. A non-empty Password writes
-// agile encryption; standard and RC4/CryptoAPI are not written. The password is
-// the only secret; UniOffice stores no key.
-type SaveOptions struct{Password string ;Encryption EncryptionAlgorithm ;};
-
-// Hash computes H0 = H(salt + UTF-16LE(password)) followed by spinCount rounds
-// of Hn = H(Hn-1 + LE32(n-1)).
-func Hash (algorithm ,password string ,salt []byte ,spinCount int )([]byte ,error ){_bg ,_e :=_d [algorithm ];if !_e {return nil ,_g .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0068\u0061\u0073h\u0020\u0061\u006c\u0067\u006fr\u0069\u0074h\u006d\u0020\u0025\u0071",algorithm );
-};_a :=_bg ();_a .Write (salt );_a .Write (UTF16LE (password ));_cf :=_a .Sum (nil );_dd :=make ([]byte ,0,len (_cf ));var _ef [4]byte ;for _aa :=0;_aa < spinCount ;_aa ++{_cd .LittleEndian .PutUint32 (_ef [:],uint32 (_aa ));_a .Reset ();_a .Write (_cf );
-_a .Write (_ef [:]);_cf =_a .Sum (_dd [:0]);};return _cf ,nil ;};
-
-// AlgorithmFromSid maps a w:cryptAlgorithmSid value to an algorithm name.
-func AlgorithmFromSid (sid int64 )(string ,bool ){_gf ,_cgd :=_ff [sid ];return _gf ,_cgd };const (EncryptionDefault EncryptionAlgorithm =iota ;EncryptionAES128 ;EncryptionAES192 ;EncryptionAES256 ;);
-
-// HashFor returns the hash constructor for an OOXML algorithm name.
-func HashFor (algorithm string )(func ()_ba .Hash ,bool ){_cg ,_da :=_d [algorithm ];return _cg ,_da };
